@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么为一场关键会议准备发言？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么为一场关键会议准备发言？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文｜怎么为一场关键会议准备发言？</h1>
+<p><strong>交付对象：</strong> 成稿步骤（面向读者的最终文章/操作指南）。
+<strong>调研与核对基准日：</strong> 2026-12-21。
+<strong>本步性质：</strong> 只汇编成稿所需的最终上下文，不直接写成稿正文，不新增调研结论。</p>
+<p><strong>上下文完整性声明：</strong></p>
+<ul><li><strong>01-clarify.md</strong> 末尾被截断 142 字符，问题定义、边界、子任务、证据标准、诚实边界、关键变量与验收口径的大部分可见；本上下文只采用可见内容，不补写缺失尾部。</li><li><strong>03-research.md</strong> 被截断 3541 字符；本上下文只采用可见来源笔记与附表，不引用未见部分。</li><li><strong>04-synthesis.md</strong> 被截断 4684 字符；本上下文只采用可见的结论、来源状态、证据级、单源部分与张力表可见部分，不假设其后还有哪些章节。</li><li><strong>02 未提供</strong>；本步不推断其内容。</li><li><strong>核对口径：</strong> 下列链接与“打开状态”来自 03、04 在 2026-12-21 调研轮的实际打开记录。本步为上下文汇编，<strong>未重新抓取网页，也未读取任何本地文件</strong>。成稿步骤凡写“某人说某做法”，只可使用下表中已列明且上游已核对的内容；<strong>不得新增未核对的链接、引文、页码、时间戳、标题、作者或数据</strong>。若成稿步骤自行打开页面核对，须记录新的访问日期与实际可见范围；遇付费墙、登录墙、截断则标“证据不足”。</li></ul>
+<hr>
+<h2>一、读者画像</h2>
+<p>&gt; <strong>性质说明：</strong> 以下是基于 01 的问题定义、缺失变量与验收口径构造的<strong>写作假设</strong>，不是已获得的用户真实信息。01 明确：用户尚未提供具体会议类型、时间、角色、听众、形式、行业、文化语境与风险等级。成稿遇到不确定处，必须显式假设与分支，不能替读者编造处境。</p>
+<h3>1. 主读者：即将上场的“关键会议发言者”</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">维度</th><th scope="col" class="align-left">写作假设</th><th scope="col" class="align-left">对成稿的含义</th></tr></thead><tbody><tr><td class="align-left"><strong>身份与任务</strong></td><td class="align-left">职场中的项目负责人、部门管理者、技术/产品/业务专家、内部提案人或创业者；即将在一次关键会议上发言，要推动决定、争取资源或批准、通过评审答辩，或至少避免被误解与反对。</td><td class="align-left">用“你/你的会议”直接称呼；例子覆盖汇报、提案、答辩、质询与问答，不只限登台演讲。</td></tr><tr><td class="align-left"><strong>时间与压力</strong></td><td class="align-left">会议通常在数天到两周内；也可能只剩 24–72 小时。工作被切碎，既要处理业务又要准备发言。</td><td class="align-left">必须提供快速可用的最小路径、优先级与降级方案；不能只给“提前两周这样做”。</td></tr><tr><td class="align-left"><strong>已有准备</strong></td><td class="align-left">手里可能有数据、邮件、旧材料或草稿幻灯片，也可能没有初稿；不一定是表达高手；看过“要自信、要有眼神交流、少放字”等通用建议，但觉得用不上。</td><td class="align-left">不要从“什么是好演讲”讲起；直接帮读者决定“说什么、拿什么证明、要什么、怎么练、被问怎么办”。</td></tr><tr><td class="align-left"><strong>知识状态</strong></td><td class="align-left">知道要准备，但不知道先做什么；容易把准备等同于写逐字稿、做 PPT、背话术；未必清楚真正的决策链、听众立场与成功标准。</td><td class="align-left">先纠正窄化理解，再给步骤；每一步都说明“为什么做、做到什么程度算够”。</td></tr><tr><td class="align-left"><strong>核心痛点</strong></td><td class="align-left">信息太多不知取舍；观点说不清；证据堆砌但讲不出意义；请求模糊；怕被追问、打断、超时；不知道会后怎么算成功。</td><td class="align-left">每个核心章节都应落到可执行动作或模板，而不止于原则。</td></tr><tr><td class="align-left"><strong>情绪状态</strong></td><td class="align-left">紧张、怕忘词、怕被问倒、怕超时、怕讲不清；希望有掌控感与底气。</td><td class="align-left">语气要稳定、尊重、非评判；不制造恐慌，不卖弄“气场/天赋”；把准备变成可完成的小步骤。</td></tr><tr><td class="align-left"><strong>阅读场景</strong></td><td class="align-left">注意力稀缺；可能在手机或电脑上碎片阅读、会前临时查阅；先扫结论、清单、模板，再决定是否深读。</td><td class="align-left">结论先行；短段落；清单、表格、场景分支；关键句可一眼找到；避免长篇学术综述。</td></tr><tr><td class="align-left"><strong>信任与反感</strong></td><td class="align-left">不信任“三招搞定”“研究表明”却无出处的说法；反感操纵人心、搞办公室政治或空泛说教。</td><td class="align-left">证据身份透明；不确定处直说；预沟通等建议注明单源与合规边界，不写成“权谋术”。</td></tr><tr><td class="align-left"><strong>读完的期待</strong></td><td class="align-left">能立刻写下自己的核心信息、2–3 个证据点、具体请求；完成一次计时预演；准备好最可能被问的几个问题；知道被压缩、被打断时怎么办；知道会后如何确认结果。</td><td class="align-left">成稿要产出“能带走就能用”的一页式准备成果，而非只有阅读快感。</td></tr></tbody></table></div>
+<p><strong>合成情境示意（非真实用户信息，仅供成稿定调）：</strong> 周二上午收到通知，周四下午要在部门决策会上用 10 分钟申请一个试点预算；参会者有直属上级、财务负责人和一位曾质疑项目价值的业务负责人；手里有三份数据、一封旧邮件和一个旧版幻灯片。读者想知道：先做什么、哪些可以砍、开口第一句说什么、如果被砍到 3 分钟或 1 分钟怎么办、被追问时怎么接。</p>
+<h3>2. 读者必须在会前能回答的问题</h3>
+<p>成稿应让主读者在会前回答以下六问（来自 01 验收口径），并补充一个时间压力问题：</p>
+<ol><li><strong>我要推动的一个具体决定或行动是什么？</strong></li><li><strong>关键听众为什么现在必须关心？</strong></li><li><strong>我最有力的证据和最大风险是什么？</strong></li><li><strong>最可能被追问的尖锐问题有哪些？</strong></li><li><strong>如果只给我 1 分钟，怎么说？</strong></li><li><strong>会后如何确认结果？</strong></li><li><strong>如果只有 10 分钟、24 小时或几天，我该保留什么、舍弃什么？</strong></li></ol>
+<h3>3. 次级读者与场景分支</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">读者/场景</th><th scope="col" class="align-left">典型处境</th><th scope="col" class="align-left">首要需求</th><th scope="col" class="align-left">写作注意</th></tr></thead><tbody><tr><td class="align-left"><strong>决策审批/资源争取型</strong></td><td class="align-left">要在会上拿到批准、预算、人员或试点许可</td><td class="align-left">结果定义；决策者与影响者；一句主张；少量关键证据；具体请求与异议应对</td><td class="align-left">主场景，可展开最细；但不能把所有会议都写成“提请求”</td></tr><tr><td class="align-left"><strong>评审/答辩/专家质询型</strong></td><td class="align-left">方案、论文、项目或投资被评审，面临连续追问</td><td class="align-left">清晰主张；证据链与边界；诚实处理不确定性；问答与预演</td><td class="align-left">问答比重更高；不要把“总体积极”写成回避坏消息</td></tr><tr><td class="align-left"><strong>汇报同步/例会型</strong></td><td class="align-left">向领导或团队同步进展、风险与下一步，未必需要当场批准</td><td class="align-left">发生了什么、意味着什么、下一步是什么；简洁与取舍</td><td class="align-left">允许“告知”而非强迫要决定；仍可准备边界清楚的下一步建议</td></tr><tr><td class="align-left"><strong>紧急准备型</strong></td><td class="align-left">会议在 24–72 小时内，材料零散、无完整预演时间</td><td class="align-left">最小可行准备路径；压缩版发言；高风险问题与降级方案</td><td class="align-left">必须明确“最低保留项”，但不能声称该分档经过验证</td></tr><tr><td class="align-left"><strong>辅助者</strong></td><td class="align-left">参谋长、助理、传播/咨询顾问替发言者准备</td><td class="align-left">可复用清单、判断依据、模板与边界</td><td class="align-left">解释“为什么这样排优先级”，方便其向发言者解释</td></tr><tr><td class="align-left"><strong>高风险坏消息/危机说明</strong></td><td class="align-left">裁员、事故、诉讼、监管问询、重大负面事件</td><td class="align-left">仅需边界提醒：须由法务、合规、HR、公关专业审核</td><td class="align-left">不作为详细操作场景展开；不得替代专业意见</td></tr></tbody></table></div>
+<h3>4. 读者画像的使用规则</h3>
+<ol><li>上述画像是<strong>写作假设</strong>，不是用户事实；若成稿步骤没有拿到更具体的用户信息，必须保留“若你是……/如果会议是……”的分支。</li><li>尊重读者的判断力：把读者当作“在压力下做决策的成年人”，不是“不会说话的演讲菜鸟”。</li><li>成稿要回答的是<strong>一个具体发言者在会前的准备</strong>，不是泛泛的职场沟通课；所有建议都应能被读者在会前有限时间内执行。</li></ol>
+<hr>
+<h2>二、问题界定</h2>
+<h3>1. 最终成稿要回答的核心问题</h3>
+<p>&gt; 在信息不完备、时间有限、听众注意力稀缺且存在组织约束的条件下，一个即将在关键会议上发言的人，应如何完成会前诊断、内容构建、预演与应变准备，使发言促成清晰理解与具体行动（决定、批准、支持，或至少不形成反对），并能在会前自检准备质量、在会后验证实际效果？</p>
+<h3>2. 四个工作定义（沿用 01 口径）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">概念</th><th scope="col" class="align-left">本问题中的定义</th></tr></thead><tbody><tr><td class="align-left"><strong>关键会议</strong></td><td class="align-left">发言结果可能对决策、资源分配、关系、声誉或职业后果产生显著影响，且会后难以逆转的会议。“关键”主要由<strong>后果与不可逆性</strong>决定，不由会议规模或正式程度单独决定。</td></tr><tr><td class="align-left"><strong>发言</strong></td><td class="align-left">包括正式汇报、提案、答辩、谈判表态、讨论中的关键意见以及问答环节，不限于念稿或登台演讲。</td></tr><tr><td class="align-left"><strong>准备</strong></td><td class="align-left">从得知会议安排到会议结束前，围绕目标、听众、内容、材料、演练与应变所做的一切可事先完成的工作。</td></tr><tr><td class="align-left"><strong>有效</strong></td><td class="align-left">分两层：<strong>会中可观察</strong>（听众听懂、关键人表态、进入决策或同意下一步）；<strong>会后可验证</strong>（形成决定、行动项或明确后续安排）。</td></tr></tbody></table></div>
+<h3>3. 最终成稿必须覆盖的七个环节</h3>
+<p>以下来自 01 的后续验收口径，成稿可按平台调整章节顺序，但内容不可缺失：</p>
+<ol><li><strong>会前诊断</strong>：会议真实目的、要推动的决定/行动、决策者与影响者、听众已知/立场/关切、形式与时间限制。</li><li><strong>目标与主张</strong>：把目标压成一句核心信息或具体请求；区分告知、说服、请求批准、答辩、同步。</li><li><strong>结构与证据</strong>：内容结构、详略取舍；数据、不确定性、案例与幻灯片各自服务什么；证据要少而能解释含义。</li><li><strong>问答与预演</strong>：最可能被问的危险问题、异议准备、红队/角色扮演、计时与脱稿演练、轻度压力预演。</li><li><strong>现场应变</strong>：被打断、超时、被压缩、跑题、敌意提问、多人同时提问、线上/混合延迟等；区分会前可准备与只能现场判断的部分。</li><li><strong>时间分级</strong>：24 小时 / 3–7 天 / 2 周以上不同时间预算下的取舍；明确“最低可接受完成度”与降级条件。</li><li><strong>会后确认</strong>：确认决定、行动项、负责人、期限与后续反馈；把会后验证纳入“有效”。</li></ol>
+<h3>4. 至少三类会议场景的差异</h3>
+<p>成稿应至少对以下三类场景写出差异与适用条件（综合建议，须标注证据身份，详见第四、五节）：</p>
+<ul><li><strong>决策审批/资源争取</strong>：重点是结果、决策链、核心主张、关键证据、具体请求与反对意见。</li><li><strong>评审/答辩/专家质询</strong>：重点是论点、证据链、不确定性承认、连续追问与边界。</li><li><strong>汇报同步/例会</strong>：重点是增量的“什么变了—意味着什么—下一步”；不一定需要请求批准。</li><li>（可选）<strong>危机说明/坏消息沟通</strong>：只做边界提醒与专业审核提示，不展开完整话术方案。</li></ul>
+<h3>5. 明确不覆盖的边界</h3>
+<p>成稿不得把以下内容展开成主线；仅在与发言人自身准备直接相关时作为约束条件提及：</p>
+<ul><li>通用口才与演讲训练（发声、肢体语言、舞台恐惧的系统矫正、即兴表演、长期表达能力培养）；</li><li>会议组织与主持（议程设计、会场安排、主持人控场、技术后勤全流程）；</li><li>公关、法务、合规与危机口径（裁员、事故、诉讼、监管问询、敏感披露等仅做边界提醒，不替代专业审核）；</li><li>完整谈判策略（报价、让步、联盟、博弈方案）；</li><li>幻灯片与数据可视化教学（版式、配色、图表设计）；只谈“材料如何服务发言目标”；</li><li>会后项目执行与任务管理；只把“是否形成明确决定/行动项”纳入验收；</li><li>心理治疗与焦虑干预；若紧张已达到影响功能的程度，应另行寻求专业帮助；</li><li>替读者虚构会议内幕、听众立场、数据、组织政治或领导偏好。</li></ul>
+<h3>6. 成稿应纠正的三种窄化理解</h3>
+<ol><li><strong>准备 = 写稿、做 PPT、练口才</strong>：会漏掉目标设定、决策链分析、证据组织、问答准备与会后验收。</li><li><strong>关键 = 规格高、人多、正式</strong>：小范围会议的决定后果可能远大于大型例会；关键由后果与不可逆性决定。</li><li><strong>好发言 = 信息讲全、现场反应快</strong>：在决策场景中，“让听众形成清晰判断并知道下一步”可能比覆盖全部信息更重要；但这一点的证据边界须按第四节处理，不能写成已证实定律。</li></ol>
+<h3>7. “10 分钟准备”的特别界定</h3>
+<ul><li>现有已打开来源中，<strong>没有可核验的统一“10 分钟完成全部准备”流程</strong>。</li><li>Duarte 的“把摘要按只有 5 分钟来准备、细节留给问答”说的是<strong>发言内容的压缩长度</strong>，不是“用 5 分钟做准备”。</li><li>Talaera 的“3-2-1”法是唯一直接给出 10 分钟步骤的公开页面，但无署名、属培训机构内容、无原始研究引用与效果数据，只能作为<strong>公开实践方案样本</strong>，不能当作已验证方法。</li><li>成稿若提供“10 分钟最低版本”，必须标注为<strong>基于多源原则的综合建议</strong>，不得写成“研究证明的十分钟准备法”。</li></ul>
+<h3>8. 成稿应让读者完成的一页式准备成果（综合验收标准）</h3>
+<p>&gt; 以下为综合 01 验收要求与 04 多源原则整理的<strong>目标产出模板</strong>，不是任何单一来源原文；成稿可据此设计清单/表格，但须标注为综合建议模板。</p>
+<ul><li>会议类型、时长、议程位置、形式（线下/线上/混合）、距会议时间；</li><li>我要推动的具体结果（决定/批准/支持/同步/答辩）与我的角色、可承诺范围；</li><li>关键听众与决策链：谁拍板、谁能否决、谁有影响力、谁受直接影响、谁缺席但事后有意见；</li><li>一句话核心信息（让听众离开时能复述的那一句）；</li><li>不超过 2–3 个证据点，以及每一点“对听众意味着什么”；</li><li>具体请求：要什么决定、希望谁做什么、何时需要；若无需请求，明确下一步；</li><li>最可能被追问的 3 个问题、危险点与回应要点；</li><li>1 分钟压缩版；</li><li>预演记录：是否出声、是否计时、卡壳点、修改点；</li><li>会后确认：决定/行动项/负责人/期限/反馈方式。</li></ul>
+<hr>
+<h2>三、可用证据清单（带链接）</h2>
+<h3>1. 编号与引用陷阱（必读）</h3>
+<p>上游存在两套容易混淆的编号：</p>
+<ul><li><strong>03 正文</strong>用 S1–S11 简写，<strong>03 附表</strong>又用 [S01]–[S21] 编号；</li><li><strong>04 正文</strong>沿用 03 附表编号（[S07]–[S18]），但 <strong>04 末尾附表</strong>又把 10 个链接重新编成 [S01]–[S10]。</li><li>典型冲突：<strong>04 正文 [S07] = Stanford GSB 2015</strong>；而 <strong>04 附表 [S07] = Judith Humphrey 书页</strong>，<strong>04 附表 [S01] 才是 Stanford GSB 2015</strong>。</li><li>为防误引，本上下文统一使用 <strong>E01–E12</strong>（核心与身份页）、<strong>B01–B05</strong>（仅背景）、<strong>X01–X04</strong>（不可作方法证据）。成稿引用时建议直接写“作者/机构 + 日期 + 链接”，或使用本表 E 编号；<strong>不要沿用裸 S 编号</strong>。</li></ul>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">本上下文编号</th><th scope="col" class="align-left">来源简称</th><th scope="col" class="align-left">03 附表编号（04 正文沿用）</th><th scope="col" class="align-left">04 附表编号</th></tr></thead><tbody><tr><td class="align-left">E01</td><td class="align-left">Matt Abrahams，Stanford GSB Insights，2015-03-02</td><td class="align-left">[S07]</td><td class="align-left">[S01]</td></tr><tr><td class="align-left">E02</td><td class="align-left">Matt Abrahams，Stanford GSB Insights，2017-01-04</td><td class="align-left">[S08]</td><td class="align-left">[S02]</td></tr><tr><td class="align-left">E03</td><td class="align-left">Think Fast, Talk Smart 第 308 期，2026-07-23</td><td class="align-left">[S09]</td><td class="align-left">[S03]</td></tr><tr><td class="align-left">E04</td><td class="align-left">Think Fast, Talk Smart 第 334 期，2026-10-22</td><td class="align-left">[S10]</td><td class="align-left">[S04]</td></tr><tr><td class="align-left">E05</td><td class="align-left">Nancy Duarte，Duarte 博客，更新于 2026-11-24</td><td class="align-left">[S11]</td><td class="align-left">[S05]</td></tr><tr><td class="align-left">E06</td><td class="align-left">Judith Humphrey 博客，2018-01-14</td><td class="align-left">[S12]</td><td class="align-left">[S06]</td></tr><tr><td class="align-left">E07</td><td class="align-left">Judith Humphrey《Speaking as a Leader》书页</td><td class="align-left">[S14]</td><td class="align-left">[S07]</td></tr><tr><td class="align-left">E08</td><td class="align-left">RALI 全文转载页，2025-07-18</td><td class="align-left">[S16]</td><td class="align-left">[S09]</td></tr><tr><td class="align-left">E09</td><td class="align-left">Fast Company 原文，2025-07-18</td><td class="align-left">[S15]</td><td class="align-left">[S08]</td></tr><tr><td class="align-left">E10</td><td class="align-left">Talaera，页面日期 2026-05-28</td><td class="align-left">[S18]</td><td class="align-left">[S10]</td></tr><tr><td class="align-left">E11</td><td class="align-left">Matt Abrahams 官方简介</td><td class="align-left">[S06]</td><td class="align-left">—</td></tr><tr><td class="align-left">E12</td><td class="align-left">Judith Humphrey 官方主页</td><td class="align-left">[S13]</td><td class="align-left">—</td></tr></tbody></table></div>
+<p><strong>证据强度总判断：</strong> 本清单中没有任何已核实的 A 级效果研究（系统综述、元分析、同行评议实证、可查方法官方统计）。主要来源是署名实践者的规范性建议或机构内容，按 01 的 A–D 口径大体落在 B–C 实践材料范围，<strong>不能表述为“研究证明”</strong>；E10 为无署名培训机构内容，仅作 D 档线索/实践样本；B01–B05 与截断页未重新核实，不能作为结论依据。成稿不必逐条贴字母等级，但必须保留上述强度限制。</p>
+<h3>2. 核心可用来源 E01–E10</h3>
+<h4>E01｜Matt Abrahams，Stanford GSB Insights，2015-03-02</h4>
+<ul><li><strong>链接：</strong> <a href="https://www.gsb.stanford.edu/insights/matt-abrahams-tips-techniques-more-confident-compelling-presentations" rel="noopener noreferrer">https://www.gsb.stanford.edu/insights/matt-abrahams-tips-techniques-more-confident-compelling-presentations</a></li><li><strong>核对状态：</strong> 上游完整打开；页面标注 27 分钟阅读；本步未重新抓取。</li><li><strong>可用于：</strong> “我的听众需要从我这里听到什么？”作为准备箴言；反对逐字稿/全文备注，建议用问题清单作提纲；结构如 What? So what? Now what?、Past–Present–Future、Comparison–Contrast、Cause–Effect、Problem–Solution–Benefit；用三种不同类型证据（数据点、证词、轶事）避免单一类型疲劳；给数字补上下文、用类比；预演要站起来讲、做聚焦片段练习、在相似场地用真实设备；问答先用自己的话复述问题（paraphrase）以确认理解、争取时间、承认情绪。</li><li><strong>限制与不可推出：</strong> 文中称“结构化信息记忆效果高约 40%”，并称证据三角验证有定性和定量研究支持，但<strong>正文未附原始论文、作者或链接</strong>，只能记为“作者引用的研究说法，原始出处未核实”，不得写成“研究证明 40%”。2015 年文章，部分工具与场景例子较旧；与 E02–E04 同属 Abrahams 内容生态，互证时不重复算独立作者。</li></ul>
+<h4>E02｜Matt Abrahams，Stanford GSB Insights，2017-01-04</h4>
+<ul><li><strong>链接：</strong> <a href="https://www.gsb.stanford.edu/insights/one-communication-tool-you-should-add-your-toolkit" rel="noopener noreferrer">https://www.gsb.stanford.edu/insights/one-communication-tool-you-should-add-your-toolkit</a></li><li><strong>核对状态：</strong> 上游完整打开；页面标注 5 分钟阅读；本步未重新抓取。</li><li><strong>可用于：</strong> 诊断听众的知识、期待和态度；把统计数字翻译成听众能理解的语境；What? So what? Now what? 的完整结构——关键想法、对听众的含义、希望听众产生的想法/感受/行动；“Now what”要清楚、直接、注意语气。</li><li><strong>限制与不可推出：</strong> 通用沟通文章，不是关键会议专项研究；无对照实验或会议结果数据；与 E01/E03/E04 同作者生态，不能算多条独立互证。</li></ul>
+<h4>E03｜Think Fast, Talk Smart 第 308 期，2026-07-23</h4>
+<ul><li><strong>链接：</strong> <a href="https://www.fastersmarter.io/308-ask-matt-anything-from-nerves-to-know-how-in-high-stakes-moments/" rel="noopener noreferrer">https://www.fastersmarter.io/308-ask-matt-anything-from-nerves-to-know-how-in-high-stakes-moments/</a></li><li><strong>核对状态：</strong> 上游完整打开，含全文转录；本步未重新抓取。</li><li><strong>可用于：</strong> 将高压下表达困难解释为“认知负荷”：压力、情绪与语言处理占用同一带宽；会前了解听众可能的情绪状态以减少意外；“Activity”：下一次高风险谈话或演示前，设计时器、录音或找同事，在轻度压力下预演一次，注意“哪里失去清晰度”，再针对改进。</li><li><strong>限制与不可推出：</strong> 直播问答整理，不是“十分钟准备”的完整流程；无效果数据；页面摘要提到 breathwork，但可核正文没有给出像 E08 那样的逐步呼吸法；与 E01/E02/E04 同作者生态，不独立计数。</li></ul>
+<h4>E04｜Think Fast, Talk Smart 第 334 期，2026-10-22</h4>
+<ul><li><strong>链接：</strong> <a href="https://www.fastersmarter.io/334-quick-thinks-how-to-make-the-most-out-of-meetings/" rel="noopener noreferrer">https://www.fastersmarter.io/334-quick-thinks-how-to-make-the-most-out-of-meetings/</a></li><li><strong>核对状态：</strong> 上游完整打开，含全文转录；本步未重新抓取。</li><li><strong>可用于：</strong> 会议目标的“know, feel, do”三分法（希望听众知道什么、感受到什么、做什么）；议程项目标明结果是决策、讨论还是告知；强调结尾形成决定与下一步。</li><li><strong>限制与不可推出：</strong> 主要内容是<strong>会议设计</strong>而非个人发言准备流程；只能作为“目标与结果”的侧证，不能写成个人发言步骤；与 E01/E02/E03 同生态，不独立计数。</li></ul>
+<h4>E05｜Nancy Duarte，Duarte 博客，更新于 2026-11-24</h4>
+<ul><li><strong>链接：</strong> <a href="https://www.duarte.com/blog/top-5-presentation-mistakes-everyone-makes/" rel="noopener noreferrer">https://www.duarte.com/blog/top-5-presentation-mistakes-everyone-makes/</a></li><li><strong>核对状态：</strong> 上游完整打开，逐项核对 1–9 条错误；本步未重新抓取。</li><li><strong>可用于：</strong> 高风险演示中决策者已有大量事实，缺的是“你怎么看事实、建议什么”；把观点与事实分开（“事实是安全的；观点有风险……但没有人能批准一个事实”）；只给最重要的三个数据并说明这三个意味着什么；让听众成为主角，动手前先想每个利益相关者已知什么、被什么驱动、从他们的立场看是什么样；把摘要按只有 5 分钟来准备，细节留给问答；具体请求要点名决定、谁负责、何时需要，说完停下来让对方回应；用手机录开场一分钟检查是否单调。</li><li><strong>限制与不可推出：</strong> 页面是 Duarte 公司的内容营销文章，同时推广课程与咨询；“211 场工作坊都有人回答‘信息太多’”属机构内部计数，不是公开可复核的抽样，不能当研究证据；“三个数据”来自工作坊经验，页面未引用认知研究，不能证明“三是普遍认知极限”；文章没有给出按分钟排列的十分钟准备流程；“5 分钟摘要”不能等同“十分钟完成全部准备”。</li></ul>
+<h4>E06｜Judith Humphrey，博客，2018-01-14</h4>
+<ul><li><strong>链接：</strong> <a href="https://judithhumphrey.com/first-rule-leaders-message/" rel="noopener noreferrer">https://judithhumphrey.com/first-rule-leaders-message/</a></li><li><strong>核对状态：</strong> 上游完整打开；文末注明改编自 2017-11-13 Fast Company 专栏；本步未重新抓取。</li><li><strong>可用于：</strong> 领导力的第一件事是自己的信息；反对把核心信息留到最后，主张把信息放在开头；一条好信息的六件事：只是一个想法、用一句话说清、有吸引力、承载信念、总体积极、可识别；用“我的观点是……”“我的信息是……”“我认为……”等标记语让听众听出核心信息；给出把冗长表达压缩为一句的例子（如“我们有信心为你交付”）。</li><li><strong>限制与不可推出：</strong> 规范性建议，不是实证研究结论；2018 年博客，不覆盖远程/混合会议、线上打断等较新场景；六条标准不是对照实验支持的“规律”；“总体积极”与对抗性质询、坏消息沟通之间的边界未解决，不能写成“任何场合都要积极包装”。</li></ul>
+<h4>E07｜Judith Humphrey，《Speaking as a Leader》书页</h4>
+<ul><li><strong>链接：</strong> <a href="https://judithhumphrey.com/books/speaking-as-a-leader/" rel="noopener noreferrer">https://judithhumphrey.com/books/speaking-as-a-leader/</a></li><li><strong>核对状态：</strong> 上游完整打开；属出版社/作者宣传材料；本步未重新抓取。</li><li><strong>可用于：</strong> 仅辅助核对作者身份与著作背景；书页列出的四步模型（像领导者一样思考、像领导者一样写自己的脚本、使用领导者的语言、形成领导者的存在感）可作背景；“Script yourself as a leader”不等于逐字背诵全文，页面没有这样定义。</li><li><strong>限制与不可推出：</strong> 宣传材料，不承担方法效果证据；与 E06 同属 Humphrey 组，不独立计数。</li></ul>
+<h4>E08｜RALI 全文转载页，2025-07-18（与 E09 同一篇文章）</h4>
+<ul><li><strong>链接：</strong> <a href="https://ralionline.com/newsinsights/how-to-avoid-getting-ambushed-in-a-high-stakes-meeting/" rel="noopener noreferrer">https://ralionline.com/newsinsights/how-to-avoid-getting-ambushed-in-a-high-stakes-meeting/</a></li><li><strong>核对状态：</strong> 上游完整打开；页面无作者署名；与 E09 为同一篇文章的两个页面；本步未重新抓取。</li><li><strong>可用于：</strong> 高风险会议中一组可落到准备的策略：明确期望结果、关键决策者与影响者及其关切；画支持者、怀疑者、可能沉默者；写下“你希望离开房间后他们说的那一句话”；以关键信息开头、用 2–3 个业务对齐要点支撑、以清晰请求收尾；预备可能异议与提出者；准备“暂停短语”（如 “That&#x27;s a great point. Let me address that specifically.”、“Let me clarify that…”）；提前与关键利益相关方对齐、非正式交流想法、争取有影响力的支持者、在直接对抗有风险时考虑横向影响或可信中间人；想象积极结果、锚定可信度、到场时做小仪式/深呼吸、准备中性短语；开场与结尾出声练、找信任同事角色扮演并抛“曲线球”。</li><li><strong>限制与不可推出：</strong> 与 E09 同源，只算一条来源链；开篇 “Cora” 案例与“辅导过数十家公司”属作者自述，页面未给出可独立核实的组织、数据或结果，只能算实践者叙述；预沟通、支持者、心态与呼吸等具体步骤在其他已打开来源中无同等具体互证，<strong>单源</strong>；不能写成“已验证有效”或“保证避免伏击”；政治性做法须受保密、组织规范与合规约束，不能写成权谋术；不能替代法务/合规/HR/公关意见。</li></ul>
+<h4>E09｜Fast Company 原文，2025-07-18</h4>
+<ul><li><strong>链接：</strong> <a href="https://www.fastcompany.com/91369251/how-to-avoid-getting-ambushed-in-a-high-stakes-meeting" rel="noopener noreferrer">https://www.fastcompany.com/91369251/how-to-avoid-getting-ambushed-in-a-high-stakes-meeting</a></li><li><strong>核对状态：</strong> 上游部分打开：标题、作者、日期、开头可见；正文在“EXPAND TO CONTINUE READING”后截断；本步未重新抓取。</li><li><strong>可用于：</strong> 核对标题、作者、日期与开头；据 04 记录，作者链为 Fernandez/Landis，与 E08 是同一篇文章。</li><li><strong>限制与不可推出：</strong> 正文截断，不能作为方法内容证据；不能声称“已读完 Fast Company 原文全文”；与 E08 同源，不能当第二条独立来源。</li></ul>
+<h4>E10｜Talaera，页面日期 2026-05-28</h4>
+<ul><li><strong>链接：</strong> <a href="https://www.talaera.com/speaking/meeting-preparation-high-stakes/" rel="noopener noreferrer">https://www.talaera.com/speaking/meeting-preparation-high-stakes/</a></li><li><strong>核对状态：</strong> 上游完整打开；页面无作者署名；属培训机构内容，页面在推广课程与英语培训服务；本步未重新抓取。</li><li><strong>可用于：</strong> 作为“公开实践层面已有直接 10 分钟方案”的样本：其“3-2-1”法给出 3 个关键点、2 个可能异议、1 个清晰请求；按分钟分段；建议逐字写下开场句并说一遍；每个要点配一个事实/数字/日期；每个异议配一句回应；进场前把请求说出口一次；准备三四个应急短语。</li><li><strong>限制与不可推出：</strong> <strong>唯一直接回答“10 分钟怎么准备”的页面</strong>，但无署名、属培训机构营销内容、未引用原始研究、未报告使用后的会议效果；与原主要来源不构成独立互证，只是同类实践建议的另一版本；不能写成“3-2-1 法已被验证有效”或“十分钟准备有统一科学流程”；成稿若采用，只能标为“一种公开实践方案样本（未验证）”。</li></ul>
+<h3>3. 仅用于身份核对的页面 E11–E12</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">页面与链接</th><th scope="col" class="align-left">核对状态</th><th scope="col" class="align-left">用途与限制</th></tr></thead><tbody><tr><td class="align-left">E11</td><td class="align-left">Matt Abrahams 官方简介：<a href="https://mattabrahams.com/about/" rel="noopener noreferrer">https://mattabrahams.com/about/</a></td><td class="align-left">上游完整打开；无发布日期</td><td class="align-left">仅核对作者身份与自述背景；客户名单、“帮助过 IPO/诺贝尔奖/TED/WEF 演讲者”等均属本人网站自述，不作方法效果证据。</td></tr><tr><td class="align-left">E12</td><td class="align-left">Judith Humphrey 官方主页：<a href="https://judithhumphrey.com/" rel="noopener noreferrer">https://judithhumphrey.com/</a></td><td class="align-left">上游完整打开；无发布日期</td><td class="align-left">仅核对作者身份与著作背景；与 E06/E07 同组，不独立计数。</td></tr></tbody></table></div>
+<h3>4. 仅作背景、未核实、不得充当发言准备证据 B01–B05</h3>
+<p>&gt; 以下来自 03 标注的“复用资料”：沿用既有会议议程/纪要研究摘记，<strong>本轮没有打开原链接复查，未核实</strong>；只能作为背景线索，不得在成稿中写成本轮证据，也不得计入互证。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">原链接</th><th scope="col" class="align-left">上游记录用途（仅背景）</th></tr></thead><tbody><tr><td class="align-left">B01</td><td class="align-left">https://handbook.gitlab.com/handbook/company/culture/all-remote/live-doc-meetings/</td><td class="align-left">会前 live doc 的 Context、预读材料与期望产出结构；未复查。</td></tr><tr><td class="align-left">B02</td><td class="align-left">https://handbook.gitlab.com/handbook/company/culture/all-remote/meetings/</td><td class="align-left">会前明确目标、唯一议程源与材料提前量；未复查。</td></tr><tr><td class="align-left">B03</td><td class="align-left">https://www.atlassian.com/team-playbook/plays/page-led-meeting?tab=instructions</td><td class="align-left">会前约 30 分钟写一页“目的/范围、期望产出、关键讨论点”；未复查。</td></tr><tr><td class="align-left">B04</td><td class="align-left">https://www.atlassian.com/blog/productivity/page-led-meetings</td><td class="align-left">会前文档与会议形式的背景线索；未复查。</td></tr><tr><td class="align-left">B05</td><td class="align-left">https://www.chiefofstaff.network/guides/leadership-team-meeting-agenda</td><td class="align-left">会末 read-back 决定/行动/仍未决与承诺核对；未复查。</td></tr></tbody></table></div>
+<h3>5. 已打开但不作为方法证据的页面 X01–X04</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">页面与链接</th><th scope="col" class="align-left">上游核对状态</th><th scope="col" class="align-left">排除原因</th></tr></thead><tbody><tr><td class="align-left">X01</td><td class="align-left">Harvard Business Review《The Secret to a Good Meeting? Preparation.》：<a href="https://hbr.org/2023/06/the-secret-to-a-good-meeting-preparation" rel="noopener noreferrer">https://hbr.org/2023/06/the-secret-to-a-good-meeting-preparation</a></td><td class="align-left">部分打开：仅摘要、第一段和作者简介，其余截断</td><td class="align-left">正文不可见，不能作为方法证据。</td></tr><tr><td class="align-left">X02</td><td class="align-left">Talaera？不，此处为 Mi.Coach《High-Stakes Meeting Communication Playbook》：<a href="https://www.mi.coach/blog/high-stakes-meeting-communication-playbook" rel="noopener noreferrer">https://www.mi.coach/blog/high-stakes-meeting-communication-playbook</a></td><td class="align-left">完整打开；页面标注“AI Search Optimized”</td><td class="align-left">获客型内容，无独立证据基础，不进入主笔记。</td></tr><tr><td class="align-left">X03</td><td class="align-left">Winning Presentations《Executive Presentation Outline》：<a href="https://winningpresentations.com/executive-presentation-outline/" rel="noopener noreferrer">https://winningpresentations.com/executive-presentation-outline/</a></td><td class="align-left">完整打开</td><td class="align-left">课程销售页；案例与“认知极限”说法无出处，不进入主笔记。</td></tr><tr><td class="align-left">X04</td><td class="align-left">Judith Humphrey，Fast Company《Stop hiding behind your slides》：<a href="https://www.fastcompany.com/91424259/stop-hiding-behind-your-slides" rel="noopener noreferrer">https://www.fastcompany.com/91424259/stop-hiding-behind-your-slides</a></td><td class="align-left">部分打开：第二项后截断</td><td class="align-left">正文不全，不用于方法依据。</td></tr></tbody></table></div>
+<p>&gt; <strong>注意：</strong> X02–X04 的上游记录均来自 03 的“其他已打开、未作为主依据的页面”；04 可见部分只列出 X01（[S17]）与 X04（[S21]）等排除项。成稿不得把 X 类页面升级为方法依据。</p>
+<hr>
+<h2>四、可引用的推论及其边界</h2>
+<p>&gt; 以下把“原文直接写到”“多源同向的实践建议”“单源”“综合推论”“未决张力”分开。<strong>成稿不得把实践建议升级为研究结论，也不得把综合推论写成某位作者原话。</strong></p>
+<h3>A. 多源同向的实践建议（可写为“多位实践者反复建议”，不可写“研究证明”）</h3>
+<h4>R1｜先定会议要推动的结果与关键听众处境</h4>
+<ul><li><strong>依据：</strong> E01（听众箴言、诊断知识/期待/态度）、E02（So what / Now what）、E05（让听众成为主角，先想利益相关者已知/驱动/立场）、E08（先定义期望结果、关键决策者与影响者及关切）；E10 同向但身份弱；E04 仅作为会议目标侧证，不是个人流程。</li><li><strong>成稿可用表述：</strong> “在决定讲什么之前，先问两件事：这次会议要推动什么结果？关键听众已经知道什么、最在意什么、会从什么立场听你讲？”</li><li><strong>边界：</strong> 属实践者规范建议，不是因果实验结论；不能写“先分析听众就一定能提高会议成效”；E08 与 E10 不构成高质量独立互证。</li></ul>
+<h4>R2｜把主张压成“一个观点、一句话”，并让听众听得出这是核心信息</h4>
+<ul><li><strong>依据：</strong> E06（只是一个想法、一句话说清、用标记语让人识别；把信息放开头）、E05（没有明确观点是高风险演示首要错误；决策者需要判断与建议，没人能批准一个事实）、E02（What? So what? Now what?）、E08（以关键信息开头；写下希望听众离开时说的那一句话）、E10（逐字写开场句并说一遍）。</li><li><strong>成稿可用表述：</strong> “把你的核心判断压成一句听众能复述的话；在开场不久让人听出‘这是我的观点’，而不是把结论藏到最后。”</li><li><strong>边界：</strong> 必须由 E06 明确写“放在开头，而不是结尾”；E05 强调观点是演示存在的理由，但未规定必须第一句；没有已打开来源用对照研究证明“前置优于后置”。当听众想听的与你相信的相反时，是调整主张、调整表达还是坚持，来源未给取舍规则（见 D 组张力）。</li></ul>
+<h4>R3｜证据要少而精，并解释“这意味着什么”</h4>
+<ul><li><strong>依据：</strong> E05（面对 40 个数据点，只给最重要的三个并说明含义；平衡信息与洞察）、E02（先给关键少数信息，再回答对听众的意义）、E01（三种不同类型证据，如数据、证词、轶事，避免单一类型疲劳）、E08（2–3 个业务对齐要点，用数据、例子、故事支撑）、E10（3 个关键点，每点一个事实/数字/日期）。</li><li><strong>成稿可用表述：</strong> “不要把所有数据搬上台；挑出最有决策价值的少数证据，并替听众说出‘所以这对你意味着什么’。可以用不同类型证据互补，但总量要克制。”</li><li><strong>边界：</strong> 计量单位不同：E05 是“最重要的三个<strong>数据点</strong>”，E01 是“三种不同<strong>证据类型</strong>”，E08 是“2–3 个<strong>要点</strong>”，E10 是“3 个<strong>关键点</strong>”。不能相加成“3 个观点 × 3 类证据 × 3 个数据点”；原文没有统一总量上限或优先级。E01 的“40% 记忆提升”与 E05 的“211 场工作坊”均不能当研究证据；“三个数据点是普遍认知极限”不能由 E05 证明。</li></ul>
+<h4>R4｜结尾落到具体请求：点名决定、负责人、时间，说完停下来</h4>
+<ul><li><strong>依据：</strong> E05（请求是高风险演示存在的理由；点名决定、谁负责、何时需要；例如“我今天需要批准试点预算，这样下季度才能启动”；说完停下来让对方回应）、E02（Now what 落到行动）、E08（清晰请求收尾，模糊会给异议留空间）、E10（进场前写 1 个清晰请求并说出口）。</li><li><strong>成稿可用表述：</strong> “如果你要的是决定或批准，结尾不要停在‘谢谢大家’，而要明确：你要什么决定、希望谁做什么、什么时候需要，然后停下来听回应。”</li><li><strong>边界：</strong> 不是所有会议都必须提具体请求（汇报同步、例会可以只明确下一步）；点名负责人与期限在角色/权限/文化不允许时不可生搬；来源没有证明该做法在所有文化都适用；不能替读者虚构“谁负责、何时批准”。</li></ul>
+<h4>R5｜预演要出声、计时、录音或找同事，在轻度压力下暴露“哪里失去清晰度”</h4>
+<ul><li><strong>依据：</strong> E01（反对只在脑中过稿或翻幻灯片；站起来讲；focused practice 每次练一个片段；在真实或相似场地用真实设备；反对背整篇稿因为可能招致大脑空白）、E03（计时、录音或找同事，在轻度压力下预演一次，注意哪里失去清晰度）、E05（用手机录开场一分钟，检查是否单调）、E08（开场和结尾出声练；找信任同事角色扮演、抛曲线球）、E10（开场句和请求各说出口一次；准备应急短语）。</li><li><strong>成稿可用表述：</strong> “至少做一次出声、计时、带轻微压力的预演；录下来或请同事听，找出你失去清晰度的位置，再改那一小段。”</li><li><strong>边界：</strong> 没有来源比较“录音、计时、同事角色扮演、正式场地练习”哪一种更有效，也没有说明各练几次足够；不能写“录音一次就保证不紧张”；“反对背整篇稿”是 E01 的观点，不等于反对关键句脚本（见 D 组张力）。</li></ul>
+<h4>R6｜问答与敌意提问：先争取时间、释义、承认情绪，再回应</h4>
+<ul><li><strong>依据：</strong> E01（回答前先用自己的话复述问题，以确认理解、争取思考时间、承认情绪，还可连接问题或转移过度发言者）、E08（预计异议与提出者，准备暂停短语）、E03（一般性情绪管理与高压认知负荷侧证，但无逐步呼吸法）。</li><li><strong>成稿可用表述：</strong> “被问住时不要急着抢答；先复述问题、给自己两秒思考、承认对方的关切，再简短回应。会前准备几句中性暂停短语，能降低被追问时的失控感。”</li><li><strong>边界：</strong> “暂停短语→释义→承认情绪→简短回应→回到请求”作为一个整合流程，<strong>是综合多源原则后的推论</strong>，未见来源按此整体验证；E08 的暂停短语属单源；没有来源验证“对敌意提问的某套固定话术一定有效”。</li></ul>
+<h3>B. 单源或弱证据（必须显式标注，不能包装为共识或研究）</h3>
+<h4>R7｜会前预沟通、争取支持者与横向影响</h4>
+<ul><li><strong>依据：</strong> 仅 E08（与 E09 同一来源链）。包括提前与关键利益相关方对齐、非正式交流想法、争取有影响力的会议支持者、在直接对抗有风险时考虑横向影响或可信中间人。</li><li><strong>成稿可用表述（若写）：</strong> “一篇关于高风险会议的实践文章建议，在合理与合规的范围内提前与关键利益相关方沟通、减少意外反对；这是单源实践者经验，未经独立验证。”</li><li><strong>边界：</strong> 单源、无效果数据；不能写成“必须做”“能保证避免伏击”“所有组织都适用”；不得鼓励绕过正式决策流程、侵犯保密要求或操纵他人；在权力关系不适当时，直接对抗风险也不意味着可以搞暗箱操作。更稳妥的写法是：提供“若组织规范允许、且不违反保密，可考虑提前对齐”的条件式建议，并提示风险与边界。</li></ul>
+<h4>R8｜心态与现场自持的具体步骤</h4>
+<ul><li><strong>依据：</strong> E08 提出想象积极结果、锚定自己的可信度、到场时做小仪式/深呼吸、准备中性短语；E03 只在一般层面提到情绪调节与 breathwork，未给出同样的逐步做法。</li><li><strong>成稿可用表述：</strong> “若紧张影响你开口，可尝试进场前做几次缓慢呼吸、回想一个能证明你准备充分的证据；这是实践者建议，不是临床方法。”</li><li><strong>边界：</strong> 具体步骤基本单源；不能写“深呼吸/可视化能治疗焦虑”或作临床效果声明；若紧张已达到影响功能的程度，应另行寻求专业帮助；不要把“心态训练”写成关键会议准备的主线。</li></ul>
+<h4>R9｜“10 分钟 3-2-1”作为公开实践样本</h4>
+<ul><li><strong>依据：</strong> 仅 E10（无署名、培训机构推广内容、无研究引用与效果数据）。</li><li><strong>成稿可用表述：</strong> “公开实践中确有一种‘3-2-1’十分钟方案：3 个关键点、2 个可能异议、1 个清晰请求（Talaera，页面日期 2026-05-28，无署名培训机构内容，未经验证）。它可作为时间极紧时的草稿起点，但不能当作科学验证的标准流程。”</li><li><strong>边界：</strong> 不能写成“十分钟准备法已被验证”“3-2-1 是通用最佳做法”；不能把它的存在当作其他来源支持同一流程；不能把 E05 的“5 分钟摘要”与“10 分钟准备”混为一谈。</li></ul>
+<h3>C. 综合推论与待验证工作流（必须标为“综合建议/本流水线推论”）</h3>
+<h4>R10｜完整准备流程：从结果到会后确认</h4>
+<ul><li><strong>综合推论：</strong> 一个可操作的完整工作流可以是：<strong>定结果 → 识听众与决策链 → 写一句核心主张 → 选少量证据并翻译成听众含义 → 写具体请求 → 出声限时预演与问答演练 → 做被压缩/被打断/质疑的应变预案 → 会后确认决定与行动项</strong>。</li><li><strong>说明：</strong> 该流程是综合 E01/E02/E05/E06/E08/E10 等实践建议整理的<strong>工作流</strong>，不是任何单一来源原样提出并验证的流程；顺序也不是唯一正确；E06 偏“信息优先”，E01/E05 偏“听众优先”，写作时可说明两种起点在实际准备中会反复来回校正。</li><li><strong>边界：</strong> 不能写成“研究证明按此八步就能成功”；不能省略适用条件与时间分支；不能把会后确认写成已验证的因果环节（见 R14）。</li></ul>
+<h4>R11｜24 小时 / 3–7 天 / 2 周以上分档</h4>
+<ul><li><strong>综合推论：</strong> 可按时间预算裁剪：例如时间极短时只保留“结果—关键听众—一句主张—少量证据—具体请求—一次出声演练—最可能的 3 个追问”；时间更充裕时再增加材料准备、角色扮演、预沟通、场景分支与多轮演练。</li><li><strong>说明：</strong> 01 的 T8 只把它列为待研究子任务；已打开来源没有给出按 24 小时、3–7 天、2 周以上分层且经验证的效果路径。成稿的分档必须是<strong>基于优先级的综合建议</strong>，并写明“最低可接受完成度”和“何时算准备不足”。</li><li><strong>边界：</strong> 不得写“研究表明 24 小时准备应做 X 步”；不得虚构各档的完成标准来自某作者；必须按会议类型与风险调整，高风险坏消息场景仍须专业审核。</li></ul>
+<h4>R12｜不同会议场景的差异</h4>
+<ul><li><strong>综合推论：</strong> 决策审批/资源争取（重结果、决策链、具体请求、反对意见）；评审/答辩（重主张、证据链、不确定性、追问）；汇报同步（重增量、含义、下一步，未必需要批准）；危机/坏消息（重专业审核与边界）。E04 的 “know, feel, do” 与“决策/讨论/告知”可作为目标分类的侧证，但不能单独支撑完整场景差异表。</li><li><strong>边界：</strong> 现有已打开来源没有提供跨场景对照实验或统一场景矩阵；具体差异属综合建议/实践推论，成稿应标明“下表为综合整理，不是已核实的研究结论”。危机说明只做边界提醒，不写具体公关/法律话术。</li></ul>
+<h4>R13｜问答整合流程“暂停—释义—承认—回应—回到请求”</h4>
+<ul><li><strong>综合推论：</strong> 把 E01 的释义、E08 的暂停短语与情绪承认、E05 的“说完请求后停下来”整合成可练习的问答回路。</li><li><strong>边界：</strong> 这是综合推论，未见来源验证整套流程；对敌意、跑题、多人同时提问、线上延迟等具体场面，来源没有直接实验证据；应区分“会前可准备”与“只能现场判断”。</li></ul>
+<h4>R14｜会后确认闭环</h4>
+<ul><li><strong>综合推论：</strong> 会后尽快确认：决定了什么、行动项是什么、谁负责、何时完成、还有什么未决；必要时用书面方式向相关人复核。</li><li><strong>说明：</strong> 01 的验收口径要求把“会后确认”纳入；03 的复用背景 B05 提到会末 read-back，但 B05 <strong>本轮未重新打开，未核实</strong>。因此成稿写会后确认时，应标为“建议/操作推导”，不要写“来源证明”；也不得假装已核实 B05 原文。</li><li><strong>边界：</strong> 不展开任务管理、项目执行与资源协调；只到“确认与记录”为止。</li></ul>
+<h3>D. 未决张力：并列呈现，不得强行合并或选边</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">议题</th><th scope="col" class="align-left">一侧原文</th><th scope="col" class="align-left">另一侧原文</th><th scope="col" class="align-left">成稿处理规则</th></tr></thead><tbody><tr><td class="align-left"><strong>全文稿/背诵 vs 关键句脚本</strong></td><td class="align-left">E01 明说“我讨厌发言稿和全文备注”，认为只招致背诵、增加表演焦虑；反对背整篇稿，因为可能招致大脑空白；建议问题清单。</td><td class="align-left">E10 建议逐字写开场句并说一遍、背三四个应急短语；E07 把“Script yourself as a leader”列为书页模型，但未定义为逐字背全文；E06 只要求核心信息压成一句。</td><td class="align-left">一侧反对的是全文稿、全文备注与全文背诵；另一侧要求关键句、短语脚本化，范围可能不同但来源未比较两者；如何按发言长度、语言压力、是否需即兴取舍，<strong>未决</strong>。成稿若要给建议，须标为作者判断而非来源结论。</td></tr><tr><td class="align-left"><strong>听众需求优先 vs 自己的观点/信念优先</strong></td><td class="align-left">E01 把“听众需要从我这里听到什么”作为箴言；E05 要求听众成为主角；E08 从期望结果、决策者关切出发；E10 从结果倒推开场。</td><td class="align-left">E06 强调清楚、可信、有说服力、属于自己的想法，好信息要承载信念，不能用半心半意的套话削弱；E07 书页称要讲“你所相信的、并希望别人也相信的”。</td><td class="align-left">两者并非简单二选一：E06 也要求打动听众头脑和心，E01/E05 也未要求放弃判断。真正未决点是：<strong>当听众想听与你相信的相反时，调整主张、调整表达，还是坚持并承担后果？</strong> 已打开来源无取舍规则；成稿不得假装已解决。</td></tr><tr><td class="align-left"><strong>总体积极框架 vs 预备对抗性场面/坏消息</strong></td><td class="align-left">E06 要求信息总体积极，即使传递坏消息也要“多留在高地”，从负面转向可能性与目标，“总是从负面走向正面”。</td><td class="align-left">E08 假设会议可能出现伏击、竞争议程与有组织反对，要求画支持/怀疑/沉默地图、准备中性短语、提前铺垫；E05 强调观点有风险与情绪利害，但未要求总是积极。</td><td class="align-left">可拼成“方向积极，但对阻力有准备”，但 E06 未处理恶意质询、联盟反对或必须直说坏消息的场景；E08 未说明何时、如何保持积极框架。在坏消息与强烈反对下，“积极”与“坦率”的边界<strong>未决</strong>；成稿不得强迫读者“永远积极”，也不得把对抗当默认。</td></tr><tr><td class="align-left"><strong>三个数据点 vs 三类证据 vs 2–3 个要点</strong></td><td class="align-left">E05：只给最重要的三个数据并解释含义。</td><td class="align-left">E01：三种不同类型证据（数据、证词、轶事）；E08：2–3 个业务对齐要点；E10：3 个关键点，每点配事实/数字/日期。</td><td class="align-left">四者计量单位不同，不能相加；原文没有统一总量上限或优先级。成稿若整合，必须说明这是综合建议，并避免制造“3×3×3”的过载配方。</td></tr><tr><td class="align-left"><strong>5 分钟摘要 vs 10 分钟准备</strong></td><td class="align-left">E05 建议把摘要按只有 5 分钟来准备，细节留给问答。</td><td class="align-left">E10 给出直接 10 分钟准备步骤。</td><td class="align-left">表面像冲突，实为不同变量：<strong>5 分钟是发言内容的压缩长度，10 分钟是准备时间</strong>。不得混用；E10 的证据身份不足，不能借 E05 给自己背书。</td></tr></tbody></table></div>
+<h3>E. 绝对禁止写入成稿的推断与表述</h3>
+<ul><li>“研究证明结构化信息记忆提高 40%”或把 E01 的未附出处说法写成“Abrahams 的研究证明……”。</li><li>“Duarte 对 211 场工作坊的调查证明……”“211 场都表明……”——机构内部计数，不是公开可复核抽样。</li><li>“三个数据点是认知极限/科学定律”。</li><li>“Talaera 3-2-1 法已被验证能提升会议效果”“十分钟准备法已有统一科学流程”。</li><li>“三种证据 = 三个数据点 = 三个要点，可以叠成 3×3”。</li><li>“会前预沟通能保证避免伏击/保证通过”“找支持者、横向影响一定有效”。</li><li>“深呼吸/可视化能治疗焦虑”或任何临床效果声明。</li><li>“只要按步骤做，就一定能拿到批准/说服所有人/避免失败”。</li><li>“关键会议就是大型、正式、高层会议”。</li><li>“好发言就是把信息讲全、现场反应快”。</li><li>“所有会议都必须结论先行、都必须提具体请求”。</li><li>把 E08 的 “Cora” 案例或“辅导过数十家公司”写成经独立核实的真实组织成果。</li><li>把 X01–X04、B01–B05 或任何截断页面写成已核实的方法证据。</li></ul>
+<hr>
+<h2>五、逐条写作约束</h2>
+<p>&gt; 以下约束对成稿步骤具有直接约束力。每条尽量可检查；若与成稿平台规则冲突，以平台规则为先，但不得违反证据与边界红线。</p>
+<h3>A. 定位、范围与读者</h3>
+<p><strong>W01｜写“操作指南”，不写文献综述。</strong> 面向即将上场的发言者，帮助其完成会前准备；正文先给结论与可执行框架，前 300 字内让读者知道“先做什么”，不要把研究背景、作者介绍、证据等级说明堆在开头。</p>
+<p><strong>W02｜按注意力稀缺设计可跳读结构。</strong> 使用结论先行、短段落、清单、表格、模板与场景分支；关键句一眼可见；术语首次出现即解释；避免长段学术引注阻塞正文，可把来源与边界放在文末来源表、边栏或脚注。</p>
+<p><strong>W03｜严格遵守问题边界。</strong> 只回答“单个发言人为某一次具体关键会议做会前准备”；不越界到通用口才训练、会议主持、完整谈判策略、幻灯片设计教学、会后项目执行、心理治疗，也不替代法务/合规/HR/公关意见。</p>
+<p><strong>W04｜纠正三种窄化。</strong> 明确写出并纠正：准备≠写稿/PPT/口才；关键≠规格高/人多/正式；好发言≠信息讲全/现场反应快。不得在后续行文中又默认这些窄化。</p>
+<p><strong>W05｜显式处理未知信息。</strong> 用户未提供具体会议类型、时间、角色、听众、形式、行业、文化语境与风险等级；成稿必须用“若你……/如果会议是……”分支，或说明“以下按……假设”。不得替读者虚构会议内幕、听众立场、组织政治或领导偏好。</p>
+<p><strong>W06｜覆盖七个环节与至少三类场景差异。</strong> 会前诊断、目标与主张、结构与证据、问答与预演、现场应变、时间分级、会后确认七项缺一不可；至少写清除决策审批/资源争取、评审答辩/专家质询、汇报同步/例会三类场景的差异与适用条件；危机/坏消息只做边界提醒。</p>
+<p><strong>W07｜让读者能完成一页式准备成果。</strong> 成稿应帮助读者产出第二节第 8 条列出的字段（会议与角色、结果、关键听众、一句话核心信息、2–3 个证据点及含义、具体请求、追问与回应、1 分钟版、预演记录、会后确认）。可以是模板、表格、提示问题或分步填写，但必须可执行。</p>
+<p><strong>W08｜明确“有效”的两层与效果不确定性。</strong> 会中可观察（听懂、关键人表态、进入决策或同意下一步）+ 会后可验证（决定、行动项、明确后续）；同时写明：准备只能提高成功概率，不能保证结果；会议结果受决策者偏好、组织政治、时机、信息不对称、外部事件与现场互动影响。</p>
+<h3>B. 结构、场景与时间压力</h3>
+<p><strong>W09｜每个方法建议写清适用条件。</strong> 至少说明“适用前提/不适用条件/需要什么信息”；没有前提的万能句不要写。涉及角色权限、组织文化、线上/混合形式时，给出分支或标注未知。</p>
+<p><strong>W10｜至少给出可操作的问答与预演部分。</strong> 不能只写“要准备问答”“要多练”；要给出可照着做的步骤，例如列出最可能被问的 3 个问题并写回应要点、准备中性暂停短语、做一次计时出声预演、录音或请同事听并记录“哪里失去清晰度”、准备被压缩到 1 分钟/3 分钟的版本。由于“暂停—释义—承认—回应—回到请求”是综合推论，若写成整合流程，须标注“综合建议/未见整套流程验证”。</p>
+<p><strong>W11｜现场应变要分“会前可准备”与“只能现场判断”。</strong> 至少覆盖：被压缩时间、被打断、超时、跑题、被质疑/敌意提问、多人同时提问、线上/混合延迟中的若干项。给出降级方案（如直接说核心信息+请求、把细节留到会后）。<strong>远程/混合会议的具体技巧</strong>在已打开来源中缺少直接证据，若写具体操作，标为“一般性推论/证据不足”，不得写成来源结论。</p>
+<p><strong>W12｜时间分档与十分钟版本必须标注为综合建议。</strong> 若提供 24 小时 / 3–7 天 / 2 周以上分档，说明每档保留什么、舍弃什么、最低可接受完成度，并标注“基于优先级的综合建议，并非已验证路径”。若提供 10 分钟版本：可以介绍 Talaera 的 3-2-1 法，但必须写明“无署名培训机构内容，仅作实践样本，未经验证”；其余十分钟流程只能标为“综合建议”。不得把 Duarte 的“5 分钟摘要”混同为“5 分钟准备”。</p>
+<p><strong>W13｜高风险/坏消息只做边界提醒。</strong> 涉及裁员、事故、诉讼、监管问询、重大危机、敏感披露等，明确建议由法务、合规、HR、公关专业审核；成稿不提供具体对外口径或替代专业意见。心理方面：不提供临床或治疗建议；若紧张达到影响功能的程度，应另行寻求专业帮助。</p>
+<h3>C. 证据、引用与事实边界</h3>
+<p><strong>W14｜所有“某人说某做法”必须可追溯。</strong> 首次出现时写清作者/机构、页面/文章标识（上游有标题则用，无准确标题不要编）、日期与链接；可使用本上下文 E 编号作简称，但文末须有完整链接表。不得使用未列在本上下文且未经成稿步骤实际打开核对的来源。</p>
+<p><strong>W15｜不得沿用裸 S 编号。</strong> 04 正文与 04 附表编号冲突；成稿要么用 E01–E12，要么直接用“姓名+日期+链接”。不得写“根据 [S07]”而不说明是哪套表。</p>
+<p><strong>W16｜不得新增事实、引文、数据、页码或时间戳。</strong> 只使用 03/04 已记录的原文要点；本步未重新打开页面，成稿若不能自行核对，不得补充“原话”“页码”“第几段”“第几分钟”。若自行打开核对，须记录新的访问日期与实际可见范围，并更新状态。引用 E06/E05 等的短句仅限上游记录中已有的短引；不得扩写为长篇“原话”。</p>
+<p><strong>W17｜诚实标注证据身份。</strong> 在关键建议旁或统一说明中，区分并使用：“原文直接写到”“多源同向的实践建议”“单源实践者经验”“综合推论”“未核实/证据不足”。禁止把实践建议写成“研究证明/科学表明/大量研究证实/临床验证”；禁止写“来源证明”除非确有已核实的 A 级研究（本清单没有）。</p>
+<p><strong>W18｜不得错误归并计量单位。</strong> E05 的“三个数据点”、E01 的“三类证据”、E08 的“2–3 个要点”、E10 的“3 个关键点”必须分别表述；不得叠加成“3×3×3”，不得写“三种证据就是三个数据点”。</p>
+<p><strong>W19｜单源内容必须显著标注。</strong> 会前预沟通/争取支持者/横向影响（R7）、具体心态与呼吸步骤（R8）、Talaera 3-2-1（R9）必须写明“单源”“实践者经验/培训机构内容”“未验证”等；不得让读者误以为是多源共识或研究结论。E08 的案例与“辅导过数十家公司”属自述，不能作事实证据；更稳妥是不写该案例。</p>
+<p><strong>W20｜未决张力并列呈现，不强行折中、不伪装已解决。</strong> 全文稿/背诵 vs 关键句脚本；听众需求 vs 自己的观点/信念；总体积极 vs 对抗性场面/坏消息；数据/证据/要点数量；5 分钟摘要 vs 10 分钟准备——遇到这些议题，要么并列说明两种做法与适用条件，要么明确“这一点没有定论”，要么明确“以下是作者判断，不是来源结论”。不得擅自选边后写成普遍规律。</p>
+<p><strong>W21｜区分四类陈述，不把相关写成因果。</strong> 研究结论、事实数据、规范性建议、个人经验必须让读者分得清；不能把 E05 的工作坊经验写成研究数据，不能把 E01 未核实的研究转述写成事实，不能把 E08 的个人案例写成因果证明；不得用“因为做了 X，所以一定 Y”的句式包装经验建议。</p>
+<p><strong>W22｜注意来源适用性与时效。</strong> 管理与传播来源主要来自英语世界、特定组织样本或实践者经验；在国企、民企、政府、学术、跨文化会议中的适用性需单独核验，成稿应提示“文化/组织语境不同时，直接程度、请求方式与互动预期需调整”。稳定的沟通原则可引用较早文献（如 E01/E02/E06），但涉及工具、平台、远程/混合、线上打断等实践，本清单缺少已核实的近期专项来源，若写具体做法须标“一般性推论/证据不足”。</p>
+<h3>D. 语气、伦理、格式与边界</h3>
+<p><strong>W23｜不编造，不虚构案例。</strong> 不编造会议内幕、听众立场、数据、组织政治、领导偏好、案例、引文、链接、DOI、页码、访谈；如为说明而构造假设例子，必须明示“示例（虚构，仅用于说明）”，不得写成真实案例。不得把 E08 的 “Cora” 写成经独立核实的组织结果。</p>
+<p><strong>W24｜伦理与合规底线。</strong> 预沟通、争取支持者、横向影响等建议必须放在合法合规、尊重保密要求与组织规范的前提下，写成“减少意外、澄清关切、提高决策质量”的条件式做法；不得鼓励操纵、暗箱操作、绕过正式流程、传播谣言或利用他人偏见。不要用“伏击”“摆平”等对抗性框架作为全文默认语气；E08 的“伏击”视角应作为该文作者视角标注。</p>
+<p><strong>W25｜语气清楚、直接、尊重、不制造恐慌。</strong> 用“你”直接对话；用短句与动作动词；不居高临下，不嘲笑“不会演讲的人”；不用“三招搞定”“只要……就……”的营销句式；不用恐惧营销（“不这样做就完了”）；不写“成功学/气场/天赋决定论”。对紧张与不确定给予正常化，同时给可执行的小步骤。</p>
+<p><strong>W26｜模板、话术与示例必须区分来源。</strong> 成稿中的模板、填空句、中性短语、提问清单，除明确标注来自 E05/E06/E08/E10 的短例外，均属“综合建议/示例模板”，不得写成某作者原话；中文示例句要标注“可按你的会议改写”，不能暗示是来源原文或保证有效。Duarte 的例句（如“我今天需要批准试点预算，这样下季度才能启动”）如引用，须标明出自 E05 的示例。E08 的英文暂停短语如引用，须标明出自 E08 且仅为示例。</p>
+<p><strong>W27｜专业边界与转介。</strong> 不提供法律、合规、监管、医疗或心理治疗意见；不把沟通建议写成“能治疗演讲焦虑”；不越界指导裁员/事故/诉讼/监管问询等高风险对外沟通的具体口径，遇到此类情形明确建议专业审核。若读者处于危机/坏消息场景，可保留通用的“先明确结果与关键听众、准备问答、预演”等有限原则，但必须提示专业审核与风险边界。</p>
+<p><strong>W28｜篇幅与版式服从可执行性。</strong> 若平台未另行规定篇幅，建议正文约 3500–6000 字（不含模板、清单与来源表）；优先保留可执行步骤、清单、场景分支与问答示例，把学术性说明压缩为边栏/脚注/末尾来源表。不要写成研究报告或文献综述；也不要为了短而删掉边界、适用条件与证据身份说明。</p>
+<p><strong>W29｜证据不足处仍可给“有限建议”，但必须标明性质。</strong> 证据不足不等于什么都不说；可给基于实践与逻辑的“综合建议/经验性建议”，但要明确“这不是已核实研究结论”，并提醒读者按自身会议类型、角色、文化、时间与风险调整。反之，也不得用“证据不足”作为借口回避行动建议。</p>
+<p><strong>W30｜建议成稿骨架（可按平台调整）。</strong> 可参考如下结构，但七环节、三类场景与自检不可缺：</p>
+<ol><li>开头：给读者一个最小心智模型或“先做哪三件事”（结论先行）；</li><li>会前诊断：结果、决策链、听众已知/立场/关切、时间与形式；</li><li>目标与主张：一句话核心信息；区分告知/说服/请求批准/答辩/同步；</li><li>证据与结构：少而精的证据、解释含义、结构模板、幻灯片只服务发言目标；</li><li>问答、预演与现场应变：最可能的问题、暂停/释义、计时出声演练、被压缩与被打断的降级；</li><li>场景差异：决策审批、评审答辩、汇报同步（危机/坏消息仅边界提醒）；</li><li>时间分档：24 小时/3–7 天/2 周以上，以及 10 分钟最低版本（均标注综合建议）；</li><li>会后确认与一页式自检表；</li><li>来源与证据边界说明（列 E01–E10 链接、状态、限制）。</li></ol>
+<p><strong>W31｜成稿步骤若自行复核网页。</strong> 应优先核对拟直接引用的 E01、E02、E05、E06、E08、E10 关键页面；记录访问日期与实际可见范围。遇页面更新、付费墙、登录墙、截断、删除或作者/日期变化，按新状态标注“证据不足/以本次可见为准”，不得用搜索摘要替代原文。若无法复核，保留本上下文的“上游已核对、05 未重新抓取”状态并据此措辞。</p>
+<hr>
+<h2>六、成稿交付前验收清单</h2>
+<p>成稿完成后，逐条勾选；任一项为“否”则返工。</p>
+<ul><li>[ ] <strong>范围合规：</strong> 只回答单个发言人为某一次具体关键会议的会前准备；未写成通用口才、会议主持、完整谈判、幻灯片设计、心理咨询或专业法律/公关意见。</li><li>[ ] <strong>七环节齐全：</strong> 会前诊断、目标与主张、结构与证据、问答与预演、现场应变、时间分级、会后确认均覆盖。</li><li>[ ] <strong>三类场景：</strong> 至少写清决策审批/资源争取、评审答辩/专家质询、汇报同步/例会的差异与适用条件；危机/坏消息只做边界提醒。</li><li>[ ] <strong>读者可执行：</strong> 读者能完成一页式准备成果（结果与请求、关键听众、一句话主张、2–3 个证据点及含义、关键问题回应、1 分钟版、预演、会后确认）。</li><li>[ ] <strong>六问可答：</strong> 读者读完能回答 01 的六问：要推动什么、关键听众为何现在关心、最有力证据与最大风险、最可能追问、1 分钟版、如何确认结果；并能回答时间极短时怎么办。</li><li>[ ] <strong>证据透明：</strong> 每个“某人说某做法”都有 E 编号或完整姓名+日期+链接；未引入未核对来源；未沿用 04 附表错误编号；截断/无署名/未复查来源已标注。</li><li>[ ] <strong>无禁用声称：</strong> 未出现“研究证明 40%”“211 场证明”“三个数据点是认知极限”“3-2-1 已获验证”“保证成功/避免伏击”“治疗焦虑”等表述；未叠加 3×3；未把单源写成共识。</li><li>[ ] <strong>张力处理正确：</strong> 全文稿/背诵 vs 关键句脚本、听众需求 vs 自身信念、积极框架 vs 对抗/坏消息、数量单位、5 分钟摘要 vs 10 分钟准备均已按“未决/条件式/作者判断”处理，未强行选边。</li><li>[ ] <strong>时间与十分钟标注：</strong> 24 小时/3–7 天/2 周分档与任何十分钟流程均标注“综合建议”；Talaera 仅作为未验证实践样本；“5 分钟摘要”未被混同为“5 分钟准备”。</li><li>[ ] <strong>边界与转介：</strong> 高风险/坏消息提示专业审核；心理问题提示专业帮助；不提供越界建议；明确准备只提高概率、不保证结果。</li><li>[ ] <strong>不虚构：</strong> 无编造会议、听众、数据、组织政治、案例、引文、链接、页码；假设性示例已标明虚构；E08 案例未被当作事实证据。</li><li>[ ] <strong>语气与格式：</strong> 可读、可跳读、可照做；证据说明不淹没正文；无营销式恐吓或居高临下；模板与来源原话已区分。</li></ul>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

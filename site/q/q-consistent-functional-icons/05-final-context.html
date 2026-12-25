@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么设计一套含义与画法一致的功能图标？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么设计一套含义与画法一致的功能图标？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：含义与画法一致的功能图标设计</h1>
+<h2>一、本步用途与读者画像</h2>
+<p><strong>主要读者</strong>：负责把本步上下文写成 06 成稿的人。该读者已经了解 01、03、04 的阶段结论，不需要重读调研过程；需要的是可以直接照着组织正文的写作要求，包括提纲、证据原则和写作约束。</p>
+<p><strong>次要读者</strong>：审稿人和项目负责人，用来判断成稿是否越出了证据边界。</p>
+<p><strong>读者已知</strong>：问题范围；“一致”有多种可能含义；现有两项记录属于机构层面的设计规范与制作指导，不是用户实验研究，也不是合规标准文本；直接归因与综合推导的区别。</p>
+<p><strong>读者不需要</strong>：来源信息清单、链接、检索过程、个人取证叙述，以及任何关于获取或复核状态的声明。</p>
+<p>本步只确定写作上下文，不写成稿正文。成稿中的每一项主张，都应该能在下面的提纲、证据原则和写作约束中找到对应位置。</p>
+<h2>二、问题界定与写作口径</h2>
+<ul><li><strong>核心问题</strong>：怎么设计一套含义与画法一致的功能图标？</li><li><strong>范围</strong>：数字产品界面中用来指示功能、操作或必要状态的静态图标。不覆盖品牌标志、吉祥物、装饰插画、信息图、公共导视、实体面板符号、字体制作、动效声效、授权问题与完整无障碍合规认证。</li><li><strong>“一致”不能当作单一标准</strong>。01 提出的五种可能含义，包括指称准确、彼此可区分、符合惯例、家族统一、跨位置稳定，在本轮证据里只有两项得到固定来源的直接承载：符号与含义稳定对应、含义模糊时显式处理【直接归因｜S02】；系统内语义去重、以统一制作规则形成同一套并进入审查【直接归因｜S01】。其余维度只能作为待证问题或缺口呈现，不能写成已经成立的结论。</li><li><strong>全文立场</strong>：可以回答“应当建立哪些约束和检查”，不能回答“哪种图形最易懂”“哪套体系更好”“达到什么数值才算合格”。对后一类问题一律保留为证据不足。</li><li><strong>写作人称</strong>：面向业务与设计团队写规范说明，不用个人取证口吻，不用“我们发现”“实测表明”等未经支撑的表述。</li></ul>
+<h2>三、06 成稿正文提纲</h2>
+<h3>第1节 问题的重新表述</h3>
+<p><strong>目的</strong>：让读者意识到“把图标画得像同一套”不等于“含义与画法一致”。</p>
+<p><strong>要点</strong>：</p>
+<ul><li>从读者熟悉的“风格统一”切入，指出真正需要同时处理的是符号、含义、画法、使用四者之间的关系。</li><li>说明“一致”至少有五种可能要求，而且彼此可能冲突：家族特征增强可能削弱图标之间的区分；沿用用户熟悉的隐喻可能与既定画法风格冲突。这是分析性界定，不标为来源直接陈述。</li><li>说明本文范围与不覆盖对象。</li><li>说明全文承诺：给出可供团队执行的约束与检查顺序，不给出“最易懂图标”的结论。</li></ul>
+<p><strong>避免</strong>：以“行业标准认为”“用户普遍更容易理解”这类没有证据的说法开场。</p>
+<h3>第2节 把“一致”拆成两条可检查的线</h3>
+<p><strong>目的</strong>：把口号改写成可以逐项检查的对象。</p>
+<p><strong>要点</strong>：</p>
+<ul><li><strong>符号—含义线</strong>：同一符号保持同一含义；含义模糊时配文字标签或移除【直接归因｜S02】。</li><li><strong>系统—制作线</strong>：新增前检查是否与既有图标语义重复；以统一的画板留白、网格、简单形状、命名、可缩放导出形成同一套制作规则，并进入审查【直接归因｜S01】。</li><li>两条线回答不同问题：前者问“这个图形是否稳定地指这个功能”，后者问“这套图标是否按同一规则生产、是否值得新增”。</li><li>两条线不能互相替代；把二者并列为“含义与画法一致”的检查框架，属于综合推论【综合推导｜S01】【综合推导｜S02】。</li><li>说明首次理解、跨文化惯例、标签与语境补偿、长期漂移、验收指标等问题，本轮证据不足，留到第6节集中说明。</li></ul>
+<p><strong>避免</strong>：把两条线写成有先后高低或效果优劣的排序。</p>
+<h3>第3节 两项规范各自约束什么、不约束什么</h3>
+<p><strong>目的</strong>：把每条来源的可用边界讲清，防止跨边界使用。</p>
+<p><strong>要点</strong>：</p>
+<ul><li><strong>系统去重与制作审查</strong>：可用于新增必要性判断、语义冗余检查、制作规则与审查入流程；不能推出用户更易理解，也不能把 32px 与 2px 外推到其他产品、设备形态或平台；各项要求是强制、推荐还是建议，记录未区分【直接归因｜S01】。</li><li><strong>含义稳定与使用检查</strong>：可用于同一符号同一含义、歧义时配文字或移除、具体用例中检查识别与对比、独立有意义图标给描述、纯装饰图标避免冗余朗读、原创通用几何草图与含义映射；记录未给出网格、线宽或家族制作参数，不能单独据此建立画法体系；“检查识别与对比”没有任务、样本、通过标准或误认判定方式，不能当作验收指标；不能据此宣称合规【直接归因｜S02】。</li><li>两项的适用面不对称，没有互相替代的依据【综合推导｜S01】【综合推导｜S02】。</li></ul>
+<p><strong>避免</strong>：用一项来源补出另一项来源没有覆盖的内容。</p>
+<h3>第4节 相同点、差异与两处表面张力</h3>
+<p><strong>目的</strong>：呈现两项规范的同与异，以及无法代其裁决的冲突。</p>
+<p><strong>要点</strong>：</p>
+<ul><li><strong>相同点</strong>：都把语义控制作为图标工作的组成部分；都把要求嵌入流程，而不只是提出视觉原则；都追求“一致”，但所指不同。</li><li><strong>差异</strong>：一项偏制作、系统去重与贡献审查，一项偏符号含义、界面用法与描述；制作参数与使用原则不对称。</li><li><strong>张力一：“独特”与“一致”的层次差异</strong>。可把“不新增同义冗余图标”与“既有符号含义保持稳定”理解为两个层次并存；这是综合推论，不是原文对冲突的裁决【综合推导｜S01】【综合推导｜S02】。</li><li><strong>张力二：家族统一与彼此区分</strong>。统一制作规则可能强化“看起来属于同一套”，具体用例检查要求“彼此可识别”；两项记录都没有给出冲突时的优先顺序或量化取舍标准，只能并列保留【综合推导｜S01】【综合推导｜S02】。</li></ul>
+<p><strong>避免</strong>：评分、排名、加权，或自行宣布哪一方优先。</p>
+<h3>第5节 可组织的检查流程，尚待验证</h3>
+<p><strong>目的</strong>：给团队一个可以试用的工作顺序，同时严格标出其推论性质。</p>
+<p><strong>要点</strong>：</p>
+<ul><li>开头明确：这是对两项规范的组织性整合，不是原文直接陈述，也不是唯一或最优顺序，尚未经过效果验证【综合推导｜S01】【综合推导｜S02】。</li><li>五步顺序：功能语义与去重判断；建立符号—含义映射并列出具体使用用例；按统一制作规则绘制并进入审查；在具体用例中检查识别与对比，处理歧义与描述配置；把制作审查与使用检查并列为两道关口，不能互相替代。</li><li>每步只写清定性的输入、动作与产出，不虚构角色、时限、通过率或工具名称。</li><li>明示缺口：各步骤由谁负责、通过标准、失败后如何处置、版本如何维护，记录均未给出；团队采用时需自行定义并另行验证【综合推导｜S01】【综合推导｜S02】。</li></ul>
+<p><strong>避免</strong>：把流程写成“最佳实践”“行业通行方法”或“已证明有效”。</p>
+<h3>第6节 现在还不能回答的问题</h3>
+<p><strong>目的</strong>：把证据不足集中、明确地交代，防止读者把规范要求当成效果结论。</p>
+<p><strong>要点</strong>：</p>
+<ul><li>逐条列出共同缺口：不同图形隐喻对首次使用者、熟练使用者、领域专家的理解差异；家族特征与彼此区分之间的取舍；平台、行业、年龄、文化背景的影响；文字标签、摆放位置、任务语境、状态变化的补偿程度；目标产品与两项体系之间迁移的适用性；理解正确率、混淆、反应时间、主观一致感、无障碍识别等指标各自能证明什么以及可接受基准；是否已经达到“含义与画法一致”。</li><li>每一条都以“证据不足”或“现有记录不能支持”收束。</li><li>说明两项记录均未提供具体图标个案、误认实例、审计样本或版本记录，因此不能印证实际理解效果、长期一致性、无障碍效果或合规性【综合推导｜S01】【综合推导｜S02】。</li></ul>
+<p><strong>避免</strong>：用常识、从业经验或标题信息填空。</p>
+<h3>第7节 给设计团队的落地建议</h3>
+<p><strong>目的</strong>：把约束转为团队可执行的动作，同时保持建议性质。</p>
+<p><strong>要点</strong>：</p>
+<ul><li>全节标注为基于规范的综合建议，不是效果证明。</li><li>建议方向：新增前先做功能清单与语义去重；为每个图标登记功能、图形、使用位置与标签的对应关系；把制作规则、命名审查与导出审查写入流程；在真实界面用例中检查识别与对比；对含义模糊处配文字或移除，在改图、加标签与新增图标之间另行决策，不能把规范自动当作新增图标的依据；独立有意义图标与纯装饰图标分开配置描述；制作审查与使用检查分列两道关口。</li><li>提醒各产品按自身平台、用户与误操作风险自定通过标准；在完成相应验证之前，不对外宣称图标已满足可理解性或无障碍合规要求。</li><li>“避免同义新增”不等于禁止一切新图标；“配文字或移除”也不自动等于新增图标的理由【综合推导｜S01】【综合推导｜S02】。</li></ul>
+<p><strong>避免</strong>：把建议写成强制条款，或给出未经来源支持的具体数值。</p>
+<h3>第8节 结论</h3>
+<p><strong>目的</strong>：回应原问题，并明确结论的限度。</p>
+<p><strong>要点</strong>：</p>
+<ul><li>设计一套含义与画法一致的功能图标，可以落实为两条并行约束加一个待验证流程：含义线保持符号稳定、歧义显式处理、在用例中检查；画法线统一制作规则、语义去重、纳入审查。</li><li>明确不宣称：理解率提高、行业通行、合规达标、“含义与画法一致”已经实现。</li><li>结论句把“一致”从视觉口号改写为可逐项检查、可逐步补证的工程问题。</li></ul>
+<h2>四、证据原则</h2>
+<ol><li><strong>三类陈述严格分开</strong>：规范要求、综合推论、证据不足。现有两项记录属于规范与制作指导，不是用户实验研究，成稿不写“研究观察到用户如何如何”这类没有数据支撑的句子。</li><li><strong>直接归因的可用边界</strong>：只用于固定来源映射中的实读定位、短摘录、转述边界直接承载的要求；措辞用“要求”“规定”“提出”，不用“证明”“有效”“提高”。不得跨边界使用：一项来源不得补出另一项来源没有覆盖的内容，也不得把体系参数外推为通用参数。</li><li><strong>综合推导的可用边界</strong>：跨来源整合、流程组织、张力协调、落地建议一律标【综合推导｜…】；不得写成原文观点，不得把来源没有直接规定的内容标成直接归因；双重来源支撑的推论并列写出两个固定 ID。</li><li><strong>证据不足必须显式标注</strong>：04 列出的缺口，要么在对应章节标注“证据不足”，要么在第6节集中列出；不得省略，不得用常识或经验补全。</li><li><strong>未核实不升级</strong>：若某条来源在管理方可信记录中处于未获取原页正文或未复核状态，成稿必须保留该限制，不得标直接归因，不得改写成已复核；本步不替程序判断或声明任何来源的获取与复核状态，相关状态由程序按可信记录另行追加。</li><li><strong>不新增证据</strong>：不编造实验、样本量、通过率、用户画像数据、行业统计、年份、版本号或案例；不把 01 的工作性范围假设写成公认定义。</li><li><strong>冲突保留</strong>：第4节两处张力并列呈现，不评分、不排名、不加权、不选边。</li><li><strong>范围自守</strong>：只谈产品界面中的功能、操作与必要状态图标；被排除对象只作为范围边界提及，不借其结论支持本文。</li><li><strong>引用纪律</strong>：只使用固定 ID；正文只写业务内容与固定出处 ID，不列来源清单、出处表、作者、标题、定位或摘录清单；成稿中如需使用短摘录，应加引号并紧跟对应固定 ID。</li></ol>
+<h2>五、逐条写作约束</h2>
+<ol><li>只输出一份 Markdown 正文，不输出过程说明、元话语或与成稿无关的附注。</li><li>只使用固定 ID S01、S02；不得重编号、新增、删除、借号，不得虚构第三项来源。</li><li>引用只写【直接归因｜Sxx】或【综合推导｜Sxx】；由两个来源共同支撑的推论并列两个 ID；不得自创第三种标注名目。</li><li>禁止输出任何 URL、裸链接、Markdown 链接或图片、HTML 链接、自动链接、二维码或短链接。</li><li>禁止自建来源表、来源清单、参考文献表或伪表，包括改换表头、把固定 ID 与状态或地址拼成表格的做法；与来源登记无关的普通业务表格可以使用，但不得承载来源登记功能。</li><li>不得自行声明或复写获取状态、复核状态、访问状态、HTTP 状态码或访问日期；不得写个人取证或联网自述；不得复述任何被禁止的取证示例词句。</li><li>未核实来源不得升级为直接归因，不得改写为已复核；状态判断留给程序按可信记录处理。</li><li>不得把规范要求写成效果证明；避免“证明”“有效提高”“最佳”“行业通用”“唯一正确”“已经解决”等表述。</li><li>32px 与 2px 只能作为来源体系自身的参数出现，并紧跟不得外推的说明；不得把其他体系的参数当作来源内容写入。</li><li>不作合规判断，不提供商标、版权或授权结论；无障碍相关内容只写到来源记录覆盖的描述策略为止。</li><li>不编造图标个案、误认实例、审计样本、版本记录、用户实验或访谈材料。</li><li>不把 01 的五种“一致”全部写成已验证标准；只把有证据支撑的两条线写成约束，其余列为待证维度。</li><li>不对两项来源的优劣或两种“一致”的优先级作排序；不把第5节流程称为已验证、最优或完整流程。</li><li>不把“避免同义新增”读成禁止一切新图标；不把“配文字或移除”自动转化为新增图标的依据。</li><li>使用中文业务正文；必要术语首次出现时可附英文对照，但不得借此引入未经核实的文献或结论。</li><li>按第三节提纲顺序展开；每节先给判断，再给依据与边界；缺口集中且明确，不用脚注、附录或文末清单安放来源信息。</li><li>成稿不写读者自查项；自查项仅供执笔者与审稿人使用。</li></ol>
+<h2>六、读者自查约束</h2>
+<p><strong>请执笔者在交付前核对：</strong></p>
+<ul><li>请核对每一处【直接归因】是否只对应映射中的实读定位、短摘录或转述边界直接承载的要求，没有跨出适用边界。</li><li>请核对每一处【综合推导】是否至少由两个固定 ID 并列支撑，且没有写成原文直接陈述。</li><li>请核对所有证据不足处是否保留了原有限制，没有被改写成结论、建议或效果承诺。</li><li>请核对全文是否出现任何链接、来源表、访问状态、日期、状态块或个人取证自述。</li><li>请核对 32px 与 2px、合规、无障碍、理解率相关表述是否越出边界。</li><li>请核对是否把第5节流程明确标为未经验证的综合推论，且未称作唯一或最优顺序。</li></ul>
+<p><strong>完成后确认：</strong></p>
+<ul><li>完成后确认全文只引用 S01、S02，没有重编号、新增、删除或借号。</li><li>完成后确认两处表面张力并列保留，没有评分、排名、加权或选边。</li><li>完成后确认未把规范要求写成效果证明，也未宣称“含义与画法一致”已经达成。</li><li>完成后确认读者画像、问题界定与范围排除同 01、04 保持一致。</li><li>完成后确认正文只写业务内容与固定出处 ID，未附任何来源信息清单。</li></ul>
+<p><strong>请审稿人核对：</strong></p>
+<ul><li>请核对成稿每一节的要点是否都能在第三节提纲中找到对应，没有擅自扩张主题。</li><li>请核对任何数值、参数、比例与案例是否都能在固定来源映射中找到直接依据。</li><li>请核对“未核实不升级”规则是否得到执行，且成稿没有替程序声明任何来源状态。</li></ul>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

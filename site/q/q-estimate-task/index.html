@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>怎么给一项不熟悉的任务做工期估算？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="../../index.html">← 返回全部题目</a></p>
+<header class="page-head">
+  <p class="eyebrow">成稿指南 · AI 辅助整理</p>
+  <div class="page-title-row"><h1>怎么给一项不熟悉的任务做工期估算？</h1><span class="tag tag-done">成稿</span></div>
+  <p class="lead-note">三点估算、缓冲、参照</p>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link is-active" href="#step-06" aria-current="page"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown guide-body" id="step-06">
+<h1>怎么给一项不熟悉的任务做工期估算：一份可执行指南</h1>
+<h2>阅读前：核对声明、适用范围与假设</h2>
+<ul><li><strong>核对状态</strong>：撰写本稿时尝试打开 S01–S04 四个公开链接，均被权限拒绝。因此，<strong>没有任何一条来源在本次写作中经过实际打开核对</strong>；下文凡涉及来源内容，均转引上游 <code>03</code>、<code>05</code> 的阅读记录，并在句末或段末附原文链接、标注「未核实（转引 03 记录）」。来源汇总见附录。</li><li><strong>证据分级</strong>：上游 <code>01</code> 要求“面向用户的建议至少需 B 级证据”，但本环节无法把任何来源核实为 A/B 级。因此本稿<strong>不标任何“已核实证据”</strong>；所有“可操作建议”都是<strong>基于已记录做法的综合推论</strong>，并逐项给出适用条件、失效模式与证据缺口。</li><li><strong>截断说明</strong>：上游 <code>02</code>（选题卡）未提供；<code>01</code> 末尾 1997 字符、<code>03</code> 末尾 349 字符被截断；<code>05</code> 正文有 4645 字符因上下文限制未带入本环节。截断部分一律不作为事实来源，本稿不推测其内容。</li><li><strong>沿用上游收窄</strong>：<code>04</code> 已收窄 <code>03</code> 对 S03 的一处概括。本稿不称 S03 “明确要求记录实际结果以便校准”；据可见记录，S03 强调定义收敛与承诺时点（未核实（转引 03 记录），<a href="https://www.construx.com/books/the-cone-of-uncertainty/" rel="noopener noreferrer">https://www.construx.com/books/the-cone-of-uncertainty/</a> ）。</li><li><strong>工作假设（沿用 A1–A5）</strong>：A1 面向一般知识工作或项目任务，非特定行业；A2 “工期”以日历时间为主，同时关注投入工时；A3 允许推进中重估，而非一次报死；A4 目标是提高估计的可信度与可用性，而非追求单次“算准”；A5 回答需要可操作，但先经证据检验，不预设哪种方法胜出。</li><li><strong>情境改变时</strong>：若变成“对外固定总价、事后不可改”，问题转向风险定价与缓冲；若是“纯个人小任务”，组织行为类内容权重下降。这两种情形本稿不展开（见 §8）。</li></ul>
+<hr>
+<h2>0. 先确认你此刻在问哪一层</h2>
+<p>同一句“这活要多久”，其实混着三个层次的问题。每个主要建议后标注它服务的层次：</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">层次</th><th scope="col" class="align-left">你此刻在问</th><th scope="col" class="align-left">本稿对应章节</th></tr></thead><tbody><tr><td class="align-left">计算层</td><td class="align-left">有哪些可操作的做法、步骤和算法？</td><td class="align-left">§2、§3</td></tr><tr><td class="align-left">决策层</td><td class="align-left">我该报哪个数、按什么把握报、什么时候承诺、留多少余量？</td><td class="align-left">§4</td></tr><tr><td class="align-left">认识层</td><td class="align-left">这个估计有多可信、什么时候必须改、如何避免自欺？</td><td class="align-left">§6</td></tr></tbody></table></div>
+<p>本文采用的“不熟悉”包含四种来源：任务类型新、技术或工具新、领域或业务新、执行者新但组织不新；不确定的可能是<strong>需求</strong>、<strong>方法</strong>或<strong>依赖</strong>。这些是从工作假设出发的画像，不是对真实读者的观测。</p>
+<hr>
+<h2>1. 七个必须先分清的词（认识层基础）</h2>
+<p>以下区分是<strong>本文的工作定义与概念澄清</strong>，不是对某项来源的引用；不预设读者受过统计训练，每个词先用白话说明。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">区分</th><th scope="col" class="align-left">白话解释</th><th scope="col" class="align-left">为什么必须分开</th></tr></thead><tbody><tr><td class="align-left"><strong>投入（effort）/ 工期（duration）/ 交付周期（lead time）</strong></td><td class="align-left">投入是纯动手工作时间；工期是任务占用日历的时间；交付周期是从提出需求到交付的总时间</td><td class="align-left">不熟悉的任务常“想得少、等得多”。把投入当工期，会漏掉等待、评审、依赖和返工</td></tr><tr><td class="align-left"><strong>点估计 / 区间与分位数</strong></td><td class="align-left">点估计只给一个数；区间给一个范围；把可能结果从小到大排，“第 80 百分位（P80）”就是有 80% 把握不超过的那个值</td><td class="align-left">不熟悉时只给一个数会把不确定性藏起来；承诺通常对应尾部（P80/P90），不是中位数</td></tr><tr><td class="align-left"><strong>估算 / 承诺 / 目标</strong></td><td class="align-left">估算是对现实的预测；承诺是对外履约保证；目标用于激励</td><td class="align-left">混同后估算会变成谈判数字，校准失去意义（详见 §4.1）</td></tr><tr><td class="align-left"><strong>准确度 / 校准</strong></td><td class="align-left">准确度是单次估得准不准；校准是多次预测中，你声称的把握与实际命中频率是否一致</td><td class="align-left">单次“估准”可能是运气；校准只能用多次预测检查</td></tr><tr><td class="align-left"><strong>认知不确定性 / 随机不确定性</strong></td><td class="align-left">认知不确定性因为不懂而不知道，原则上可通过学习与拆解减少；随机不确定性即使懂了也存在固有波动</td><td class="align-left">“不熟悉”的核心是认知不确定性；把可学习的东西当成纯粹运气，会放弃拆解，把要拆解的不确定性当成运气则容易过度自信</td></tr><tr><td class="align-left"><strong>偏差 / 波动</strong></td><td class="align-left">偏差是平均偏高或偏低；波动是结果分散程度</td><td class="align-left">纠偏与降方差不是一回事：乐观偏差要用外部数据纠偏，波动需要拆解和缓冲</td></tr><tr><td class="align-left"><strong>均值 / 尾部</strong></td><td class="align-left">均值或中位数描述典型情况；尾部描述较少发生但代价大的延期</td><td class="align-left">对外承诺通常应盯住尾部，而不是中位数</td></tr></tbody></table></div>
+<hr>
+<h2>2. 不熟悉任务的第一问：你手上有没有“结果分布”？</h2>
+<p>【计算层·方向选择】据 <code>03</code> 记录，四个来源分别来自大型交通基础设施、软件团队排期、软件项目不确定性框架、一般专家判断；<strong>没有一条来源直接研究“个人第一次做不熟悉的知识任务”的工期</strong>（未核实（转引 05/03 记录），<a href="https://arxiv.org/abs/1302.3642" rel="noopener noreferrer">https://arxiv.org/abs/1302.3642</a> 、<a href="https://www.joelonsoftware.com/2007/10/26/evidence-based-scheduling/" rel="noopener noreferrer">https://www.joelonsoftware.com/2007/10/26/evidence-based-scheduling/</a> 、<a href="https://www.construx.com/books/the-cone-of-uncertainty/" rel="noopener noreferrer">https://www.construx.com/books/the-cone-of-uncertainty/</a> 、<a href="https://hubbardresearch.com/the-role-of-calibration-in-risk-analysis/" rel="noopener noreferrer">https://hubbardresearch.com/the-role-of-calibration-in-risk-analysis/</a> ）。</p>
+<p><strong>综合推论 I1（本文推论，非来源结论）</strong>：对不熟悉任务，先判断“有什么可用的结果分布”，而不是先选公式。可用的证据来源有三类：</p>
+<ol><li><strong>外部同类已完成项目的实际结果</strong> → 对应做法 A（参考类预测）。</li><li><strong>自己或团队可比小块任务的实际速度</strong> → 对应做法 B（证据驱动排期）。</li><li><strong>领域专家经过校准的判断</strong> → 对应做法 D（校准与专家聚合）。</li></ol>
+<p><strong>边界</strong>：这三类来源并列，现有材料<strong>没有给出选择顺序，也没有比较过它们在同一工期任务上的准确度或执行成本</strong>；因此不能写成“第一步用 X，第二步用 Y”的固定阶梯，也不能给方法排名（未核实（转引 05/03 记录），<a href="https://arxiv.org/abs/1302.3642" rel="noopener noreferrer">https://arxiv.org/abs/1302.3642</a> ）。若三类都没有，直接跳到 §5——那是证据不足的区域。</p>
+<hr>
+<h2>3. 四种候选做法：做什么、凭什么、何时失效</h2>
+<p>每种做法按同一结构展开：<strong>做什么 / 证据来自哪里 / 适用条件 / 失效模式 / 证据缺口</strong>。其中“做什么”是面向读者的操作化和综合推论，“证据来自哪里”只陈述记录中的来源内容并标未核实。</p>
+<h3>3.1 做法 A：参考类预测——用外部同类项目的实际结果</h3>
+<p><strong>做什么（【计算层】，操作化为本文推论）</strong></p>
+<ol><li><strong>识别参考类</strong>：找到一批和你当前任务“同类型、已完成、结果有记录”的项目或任务。来源强调参考类要“宽到有统计意义、窄到真正可比”（未核实（转引 03 记录），<a href="https://arxiv.org/abs/1302.3642" rel="noopener noreferrer">https://arxiv.org/abs/1302.3642</a> ）。</li><li><strong>建立结果分布</strong>：收集足够数量可信同类项目的实际结果，看它们相对最初估算或基准的偏离。</li><li><strong>放入当前任务并按风险选分位数</strong>：根据你能接受的超支/超期风险水平，选对应分位数，而不是用平均值。</li><li><strong>单任务的最小落地动作（推论）</strong>：列出 3–5 个（越多越好）真正可比的已完成任务，记下它们的实际耗时；若还有当时的初始估算，就计算“实际 ÷ 初始估算”的比值并排序，选一个与你可接受风险相称的分位数，乘到你这次的初始估算上。</li></ol>
+<p><strong>证据来自哪里（均未核实，转引 03 记录）</strong></p>
+<ul><li>Flyvbjerg 指出大型交通项目成本预测长期系统失准：跨度 7–70 年的数据显示平均成本预测误差为铁路 44.7%、桥隧 33.8%、道路 20.4%；失准来自<strong>乐观偏差</strong>（无意识自我欺骗）与<strong>战略误报</strong>（组织或政治压力下故意低估）。作者主张非例行项目改用基于同类项目实际结果的“外部视角”：识别参考类 → 用足够数量可信项目建立结果分布 → 把当前项目放进分布并按可接受超风险水平选分位数（<a href="https://arxiv.org/abs/1302.3642" rel="noopener noreferrer">https://arxiv.org/abs/1302.3642</a> ，<a href="https://arxiv.org/pdf/1302.3642" rel="noopener noreferrer">https://arxiv.org/pdf/1302.3642</a> ）。</li><li>英国交通部道路项目示例：172 个已完工可比项目中，40% 的最大成本超支不超过 10%，80% 不超过 32%；接受 50% 超支风险对应 15% uplift，只接受 10% 风险对应 45% uplift；铁路 80% 分位为 57%、50% 分位为 40%（<a href="https://arxiv.org/abs/1302.3642" rel="noopener noreferrer">https://arxiv.org/abs/1302.3642</a> ）。</li><li>同一来源称，50% 分位适合拥有项目组合、可用其他项目结余抵消超支的投资者；80%–90% 分位适合独立项目或要求高确信度场景。Edinburgh Tram Line 2 商业案例审查用该方法把 £255m 基础上限算成 80% 分位 £400m（×1.57）、50% 分位 £357m（×1.4），并指出项目仍处早期、实际风险可能更高（<a href="https://arxiv.org/abs/1302.3642" rel="noopener noreferrer">https://arxiv.org/abs/1302.3642</a> ）。</li><li>作者同时承认：真正使用全新技术、找不到先例时，参考类更难选，且未给操作细节；外部视角也可能预测不到超出全部历史先例的极端结果；战略误报场景下预测者可能没有改善准确度的动机，需要问责机制配合（<a href="https://arxiv.org/abs/1302.3642" rel="noopener noreferrer">https://arxiv.org/abs/1302.3642</a> ）。</li></ul>
+<p><strong>适用条件</strong></p>
+<ul><li>你能找到数量足够、结果可信、与当前任务真正可比的已完成样本；当前任务不是“全新技术、没有先例”。</li><li>你所在的组织或岗位有收集并公开历史结果的意愿；否则外部视角的数据基础不存在。</li></ul>
+<p><strong>失效模式</strong></p>
+<ul><li><strong>参考类选错</strong>：过宽则混入不可比任务，过窄则样本太少、分位数不稳。</li><li><strong>极端新情况</strong>：首次出现的技术、依赖或约束可能落在全部历史先例之外，外部视角看不见。</li><li><strong>战略误报</strong>：如果估算被当作争取资源或立项的数字，低估可能被系统性激励；单靠方法不能纠正。</li><li><strong>成本经验被误搬为工期</strong>：来源中的完整实证算例是<strong>成本超支 uplift</strong>，不是工期；把它直接当工期系数使用没有依据。</li></ul>
+<p><strong>证据缺口（证据不足）</strong></p>
+<ul><li>RCF 用于<strong>工期</strong>预测是否有效，未核实；来源只在政策引文中提到工期，完整算例是成本（未核实（转引 03 记录），<a href="https://arxiv.org/abs/1302.3642" rel="noopener noreferrer">https://arxiv.org/abs/1302.3642</a> ）。</li><li>对个人任务、知识工作、小团队是否有效，证据不足，本文不把它写成已验证做法。</li><li>§3.1“单任务最小落地动作”及把英国 uplift 数值移植到工期，均属作者类比推论，<strong>本文不引用 15%/45%/57%/40% 作为工期系数</strong>。</li></ul>
+<h3>3.2 做法 B：证据驱动排期——用自己和团队的历史速度</h3>
+<p><strong>做什么（【计算层】，按来源记录的操作化）</strong></p>
+<ol><li><strong>拆小任务</strong>：把工作拆成小块；记录中作者的做法是拆到不超过 16 小时，但这是作者团队实践，<strong>不是普适标准</strong>（未核实（转引 03 记录），<a href="https://www.joelonsoftware.com/2007/10/26/evidence-based-scheduling/" rel="noopener noreferrer">https://www.joelonsoftware.com/2007/10/26/evidence-based-scheduling/</a> ）。</li><li><strong>记录估算与实际</strong>：每个小块在完成时记下最初估算和实际耗时。</li><li><strong>计算 velocity（速度比）</strong>：对每个执行者，velocity = 估算 ÷ 实际；过旧记录（如超过六个月）丢弃；新估算者先给一个偏宽的“假历史”，直到累计完成约半打真实任务为止（同上，未核实（转引 03 记录））。</li><li><strong>蒙特卡洛模拟</strong>：每项任务的估算 ÷ 随机抽取的一条历史 velocity，得到该场景下的实际耗时；重复很多场景（记录中的例子是跑 100 个场景）。白话地说，就是把每个任务的可能耗时随机组合很多遍，看有多少遍能在某个日期前全部完成（同上，未核实（转引 03 记录））。</li><li><strong>换算日历</strong>：按工作日历、假期、休假设定把工作量换算成日期；团队完成日取最后一个完成者的日期（同上，未核实（转引 03 记录））。</li><li><strong>主动管理</strong>：中断时计时继续；修 bug 的工时记回原任务；为新功能、竞争响应、集成、调试、可用性测试、Beta 测试留缓冲；每天保存分布快照，观察 5%、50%、95% 分位；若 95% 日期持续后移，说明新增工作快于完成（同上，未核实（转引 03 记录））。</li><li><strong>谁估算</strong>：只有实际做该任务的开发者才能估算；管理者不应强迫更短的估算（同上，未核实（转引 03 记录））。</li></ol>
+<p><strong>证据来自哪里</strong></p>
+<ul><li>Joel Spolsky，“Evidence-Based Scheduling”（2007-10-26）：单点“把估算加起来”的交付日期表面精确、实际“profoundly wrong”；更合理的输出是“在某日之前交付”的<strong>置信分布曲线</strong>，曲线越陡信心越足。以上步骤均出自该文（<a href="https://www.joelonsoftware.com/2007/10/26/evidence-based-scheduling/" rel="noopener noreferrer">https://www.joelonsoftware.com/2007/10/26/evidence-based-scheduling/</a> ，未核实（转引 03 记录））。</li></ul>
+<p><strong>适用条件</strong></p>
+<ul><li>已经有（或愿意从今天开始积累）<strong>同一执行者、同一类任务</strong>的“估算—实际”记录；任务能拆成小时级小块；工作节奏以工作日历为主。</li><li>记录中的做法面向软件团队；挪用到其他知识工作时属于类比，未经核实。</li></ul>
+<p><strong>失效模式</strong></p>
+<ul><li><strong>冷启动</strong>：第一次做某类任务时没有 velocity 可抽；“假历史”只是作者的启发式，不是经过验证的方案（见 §5）。</li><li><strong>记录失真</strong>：中断不计时、bug 工时记回原任务、范围变更不入账，都会让 velocity 看起来比真实情况乐观，蒙特卡洛只是在精确地放大错误输入。</li><li><strong>任务质地不匹配</strong>：硬件、创意、研究、行政等任务是否适用，来源未验证（未核实（转引 03 记录），<a href="https://www.joelonsoftware.com/2007/10/26/evidence-based-scheduling/" rel="noopener noreferrer">https://www.joelonsoftware.com/2007/10/26/evidence-based-scheduling/</a> ）。</li><li><strong>把作者自述当独立结论</strong>：文中“extremely reliable”是作者自述，没有样本量、准确率、回测误差或第三方复现。</li></ul>
+<p><strong>证据缺口（证据不足）</strong></p>
+<ul><li>EBS 的<strong>独立准确率</strong>证据不足：目前只有作者自述（同上，未核实（转引 03 记录））。</li><li>“16 小时”是否适用于软件以外任务是<strong>证据不足</strong>，本文不把它当标准，只把它当作“把任务拆到能逐项记录、逐项对照”的示例粒度。</li></ul>
+<h3>3.3 做法 C：区间表达与承诺时点——按定义收敛程度决定何时给准话</h3>
+<p><strong>做什么（【计算层】+【决策层】）</strong></p>
+<ol><li><strong>把估算写成区间</strong>，而不是单点；在任务定义还很粗时，区间应如实反映“现在只能给宽范围”。</li><li><strong>把“估算”与“承诺”分开时点</strong>：启动时给的是<strong>不用于承诺的区间估计</strong>；等关键定义（需求、接口、依赖）收敛到一定程度，再给有约束力的承诺（综合推论，依据下述 S03 记录）。</li><li><strong>先检查任务是否会收敛</strong>：若需求或范围在可见未来都没有收敛迹象，不要假装它会落进一个“锥形”；记录称之为延续到结束的“云”（未核实（转引 03 记录），<a href="https://www.construx.com/books/the-cone-of-uncertainty/" rel="noopener noreferrer">https://www.construx.com/books/the-cone-of-uncertainty/</a> ）。</li><li><strong>不要在启动会上把“初步估算区间”包装成承诺日期</strong>：这是本做法最直接的可执行含义。</li></ol>
+<p><strong>证据来自哪里（均未核实，转引 03 记录）</strong></p>
+<ul><li>Construx / Steve McConnell，“The Cone of Uncertainty”：估算准确度取决于项目定义的精化程度，而非“多想久一点”；不确定性锥代表有经验估算者在不同阶段可能达到的<strong>最好情况</strong>，控制差或不熟练只会更差；项目不收敛时，不确定性不是锥形，而是延续到结束的“云”（<a href="https://www.construx.com/books/the-cone-of-uncertainty/" rel="noopener noreferrer">https://www.construx.com/books/the-cone-of-uncertainty/</a> ）。</li><li>页面给出的数字：初始概念阶段估算可能高 4 倍或低到 0.25 倍（总范围 16 倍）；需求与界面设计完成后，短迭代路径可收窄到 1.6 倍，中间路径约 ±25%；显著收窄通常发生在项目日历时间前 20%–30%；在初始概念或产品定义阶段就承诺，误差可达 2–4 倍，有意义的承诺应等到项目约 30% 处；迭代项目每次迭代都经历小型锥，若需求在迭代开始时才定义，会牺牲后续长期可预测性。页面强调，无法靠“再给一周做估算”把不确定性收窄到项目本身不收敛的程度（<a href="https://www.construx.com/books/the-cone-of-uncertainty/" rel="noopener noreferrer">https://www.construx.com/books/the-cone-of-uncertainty/</a> ）。</li></ul>
+<p><strong>适用条件</strong></p>
+<ul><li>任务会随定义、设计和信息到位而逐步收敛，且你有权把承诺时点后移。</li><li>主要作为<strong>判断框架</strong>使用：来源页面本身不是完整估算流程，而是否定“多想久一点就能估准”的论证工具。</li></ul>
+<p><strong>失效模式</strong></p>
+<ul><li><strong>把“最好情况”当常态</strong>：锥是经验估算者能达到的最好情况；新手或控制差的项目只会更宽。</li><li><strong>在不收敛的任务上套锥</strong>：探索性研究、需求持续变动的任务不会按锥收敛，应改用“云”的预期。</li><li><strong>过早承诺</strong>：在概念或产品定义阶段就承诺，记录中的误差量级是 2–4 倍。</li><li><strong>把倍数当普适常数</strong>：这些倍数的原始研究依据未核实，且来源是软件项目；移植到其他领域风险高。</li></ul>
+<p><strong>证据缺口（缺证待补 / 证据不足）</strong></p>
+<ul><li>不确定性锥具体系数的<strong>原始研究依据未核实</strong>：页面只写“Research has found…”，无引文、样本或数据集（同上，未核实（转引 03 记录））。</li><li>是否适用于软件以外领域：未核实。</li><li>能否用“记录实际结果以便校准”来概括 S03：<strong>不能</strong>。据 <code>05</code> 收窄，可见原文强调定义收敛与承诺时点（未核实（转引 03 记录），<a href="https://www.construx.com/books/the-cone-of-uncertainty/" rel="noopener noreferrer">https://www.construx.com/books/the-cone-of-uncertainty/</a> ）。</li><li>因此，<strong>具体收窄倍数（4 倍 / 0.25 倍 / 1.6 倍 / ±25%）和“30% 处承诺”只能作为未核实的判断参考，不宜当精确换算系数使用</strong>；本文不给出“按此倍数修正”的算式。</li></ul>
+<h3>3.4 做法 D：校准与反馈——让判断者知道自己有多准，并把信息花在关键未知上</h3>
+<p><strong>做什么（【认识层】+【决策层】）</strong></p>
+<ol><li><strong>数据易得时先用经验数据</strong>；数据有缺口或早期项目收集数据不现实时，再用<strong>校准过的领域专家判断</strong>（未核实（转引 03 记录），<a href="https://hubbardresearch.com/the-role-of-calibration-in-risk-analysis/" rel="noopener noreferrer">https://hubbardresearch.com/the-role-of-calibration-in-risk-analysis/</a> ）。</li><li><strong>校准练习与反馈</strong>：反复做区间或概率估计，每次对照真值，检查自己声称的把握是否与实际命中频率一致。校准的白话定义是：在多次估计中，你声称 90% 置信的区间约有 90% 的次数包含真值（同上，未核实（转引 03 记录））。</li><li><strong>专家聚合按过去校准表现加权</strong>：不要简单平均，按每位专家过去的实际校准表现调整权重（同上，未核实（转引 03 记录））。</li><li><strong>信息价值（VOI）流程</strong>：先定义要做的决策 → 用现有数据加校准估计建模 → 计算额外信息的价值 → 把测量资源投向真正影响决策的变量。对单次工期估算的可执行版本（推论）：列出所有未知，只优先搞清楚“一旦不同就会改变日期决策”的那一两个，而不是把时间平均花在所有未知上（同上，未核实（转引 03 记录））。</li></ol>
+<p><strong>证据来自哪里（均未核实，转引 03 记录）</strong></p>
+<ul><li>Hubbard Decision Research，“The Role of Calibration in Risk Analysis”：未校准前，人在 90% 置信区间与二元事件概率上系统性过度自信；即使校准后，二元事件声称 50% 时仍轻微过度自信，接近 100% 时也有残余过度自信（<a href="https://hubbardresearch.com/the-role-of-calibration-in-risk-analysis/" rel="noopener noreferrer">https://hubbardresearch.com/the-role-of-calibration-in-risk-analysis/</a> ）。</li><li>同文示例：某设施升级资本项目早期数据不完整，建模显示少数长交期部件驱动大部分风险，因此全面收集所有工作包数据不会改变结论（同上）。</li><li>页面自称在咨询项目与独立培训中训练了 3000 多人（同上）。</li></ul>
+<p><strong>适用条件</strong></p>
+<ul><li>存在具有相关领域经验、且<strong>愿意接受反馈并长期被评分</strong>的专家；组织愿意按校准记录而非职级分配权重。</li><li>数据缺口明显，但决策又必须在数据补齐前做出——此时校准判断是过渡手段，不是经验数据的替代品。</li></ul>
+<p><strong>失效模式</strong></p>
+<ul><li><strong>只有一次估计</strong>：校准只能通过“多次估计”检查，单次任务无法证明自己校准良好。</li><li><strong>校准判断不等同工期预测</strong>：<code>03</code> 记录的告警是，校准训练本身不产出工期，必须再把校准后的区间/概率映射到任务分解、依赖与资源约束，而该文未给完整步骤（未核实（转引 03 记录），<a href="https://hubbardresearch.com/the-role-of-calibration-in-risk-analysis/" rel="noopener noreferrer">https://hubbardresearch.com/the-role-of-calibration-in-risk-analysis/</a> ）。</li><li><strong>利益相关与自述</strong>：来源是机构博客，非同行评议，存在培训/咨询利益相关；其效果和示例细节不能当作独立证据。</li><li><strong>残余过度自信</strong>：即使受过校准，在 50% 二元判断与接近 100% 的判断上仍有残余偏差，不能认为训练后一劳永逸。</li></ul>
+<p><strong>证据缺口（证据不足）</strong></p>
+<ul><li>校准训练的<strong>效果量未核实</strong>：无研究设计、样本、对照、显著性或效果量记录，且为机构自述（同上，未核实（转引 03 记录））。</li><li>校准判断如何具体转成任务工期区间，来源未给出完整步骤；本文不补写“标准换算流程”。</li><li>VOI 示例是否有客户数据或真实预测结果：未核实。</li></ul>
+<hr>
+<h2>4. 决策层：报哪个数、什么时候承诺</h2>
+<h3>4.1 估算、承诺、目标必须分开</h3>
+<p>【决策层·概念区分，本文工作定义】估算是对现实的预测；承诺（commitment）是对外履约保证；目标是用于激励或争取资源的愿望值。三者一旦混同，对外报出的“估算”就会变成谈判数字，后续记录与实际对照也失去校准意义。可执行做法（推论）是：在排期或汇报材料里分开写三列：</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">列</th><th scope="col" class="align-left">写什么</th><th scope="col" class="align-left">是否承担后果</th></tr></thead><tbody><tr><td class="align-left">我的估算</td><td class="align-left">区间/分位 + 依据来源 + 计划何时更新</td><td class="align-left">否，用于学习与校准</td></tr><tr><td class="align-left">我能承诺的</td><td class="align-left">若必须承诺：按哪个分位、在哪个时点承诺、前提条件是什么</td><td class="align-left">是</td></tr><tr><td class="align-left">目标</td><td class="align-left">希望达到的日期或资源</td><td class="align-left">否，不能当预测用</td></tr></tbody></table></div>
+<h3>4.2 按分位承诺，而不是按中位数承诺</h3>
+<p>【决策层】把结果分布中对应你可接受风险的分位数作为承诺依据，是来源记录中反复出现的思路，但需分开成本与工期证据：</p>
+<ul><li><strong>成本场景（未核实记录）</strong>：S01 记录称，50% 分位适合拥有项目组合、可用其他项目结余抵消超支的投资者；80%–90% 分位适合独立项目或要求高确信度场景（<a href="https://arxiv.org/abs/1302.3642" rel="noopener noreferrer">https://arxiv.org/abs/1302.3642</a> ，未核实（转引 03 记录））。</li><li><strong>工期场景（推论，证据不足）</strong>：把“50% 对组合、80%–90% 对独立项目”搬到工期，属于类比推论，未经来源验证。实际可执行的是程序而非数值：先和要接受风险的人确认“你能接受多大的延期风险”，再从你自己的工期分布里取对应分位；如果你还没有任何分布（来自做法 A 或 B），就没有资格取分位数，只能说“目前只有宽区间，无法给出分位承诺”（推论）。</li></ul>
+<h3>4.3 承诺时点：等定义收敛，别在概念阶段报死期</h3>
+<p>【决策层】据 <code>03</code> 记录，在初始概念或产品定义阶段就承诺，误差可达 2–4 倍；有意义的承诺应等到项目约 30% 处（软件迭代项目语境，未核实（转引 03 记录），<a href="https://www.construx.com/books/the-cone-of-uncertainty/" rel="noopener noreferrer">https://www.construx.com/books/the-cone-of-uncertainty/</a> ）。可执行含义（推论）：</p>
+<ul><li>项目启动时交付“初步估算区间”，并同时写出<strong>承诺前需要满足的定义条件</strong>（例如关键需求已确认、主要依赖已落实）。</li><li>只有到定义收敛点或约定的重估点，才把区间转成承诺日期；若任务不收敛，就不要设“自动转承诺”的时点。</li><li>上述 30% 和 2–4 倍均未核实来源原始研究，且来自软件项目；不要把它们写成跨行业硬规则。</li></ul>
+<h3>4.4 当“报数”遇到组织压力</h3>
+<p>【决策层】来源记录中有两条与激励相关的观察：</p>
+<ul><li>S01 认为大型项目失准既有无意识的乐观偏差，也有组织/政治压力下故意的战略误报；在战略误报场景中，预测者可能缺乏改善准确度的动机，因此需要问责机制配合（<a href="https://arxiv.org/abs/1302.3642" rel="noopener noreferrer">https://arxiv.org/abs/1302.3642</a> ，未核实（转引 03 记录））。</li><li>S02 的作者做法是：只有实际做该任务的开发者才能估算，管理者不应强迫更短的估算（<a href="https://www.joelonsoftware.com/2007/10/26/evidence-based-scheduling/" rel="noopener noreferrer">https://www.joelonsoftware.com/2007/10/26/evidence-based-scheduling/</a> ，未核实（转引 03 记录））。</li></ul>
+<p>面向管理者的写法：估算失真不只是诚信问题，也可能是结构性压力造成的；要让估算可校准，需要把“记录预测”与“承诺压力”分开，并让做任务的人参与估算。此处不展开激励制度设计（范围外）。</p>
+<hr>
+<h2>5. 既没有参考类也没有历史数据时：证据不足，本文不展开</h2>
+<p><strong>综合推论 I2（本文推论，非来源结论）</strong>：既无参考类又无历史数据时，四个来源都没有经过验证的答案。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">来源</th><th scope="col" class="align-left">在“零基础”情形下能提供什么</th><th scope="col" class="align-left">缺什么（均未核实，转引 03 记录）</th></tr></thead><tbody><tr><td class="align-left">S01 Flyvbjerg</td><td class="align-left">承认真正用全新技术、找不到先例时参考类更难选</td><td class="align-left">未给操作细节；外部视角可能测不到超出全部历史先例的极端结果（<a href="https://arxiv.org/abs/1302.3642" rel="noopener noreferrer">https://arxiv.org/abs/1302.3642</a> ）</td></tr><tr><td class="align-left">S02 Spolsky</td><td class="align-left">新估算者先给偏宽的“假历史”，直到完成约半打真实任务</td><td class="align-left">这是启发式，未经独立验证；没有真实数据前无法计算 velocity（<a href="https://www.joelonsoftware.com/2007/10/26/evidence-based-scheduling/" rel="noopener noreferrer">https://www.joelonsoftware.com/2007/10/26/evidence-based-scheduling/</a> ）</td></tr><tr><td class="align-left">S03 McConnell</td><td class="align-left">锥形框架可用于说明早期区间很宽、承诺应等定义收敛</td><td class="align-left">它是判断框架而非完整估算流程；且以项目会收敛、估算者有经验为前提（<a href="https://www.construx.com/books/the-cone-of-uncertainty/" rel="noopener noreferrer">https://www.construx.com/books/the-cone-of-uncertainty/</a> ）</td></tr><tr><td class="align-left">S04 Hubbard</td><td class="align-left">数据缺口时可用校准专家判断；VOI 可帮助决定先测什么</td><td class="align-left">校准训练本身不产出工期，映射到任务分解/依赖/资源约束的步骤未给（<a href="https://hubbardresearch.com/the-role-of-calibration-in-risk-analysis/" rel="noopener noreferrer">https://hubbardresearch.com/the-role-of-calibration-in-risk-analysis/</a> ）</td></tr></tbody></table></div>
+<p>因此，本环节的诚实结论是：<strong>“完全没有参考类、没有历史记录、也没有可用的 calibrated 专家”时，没有任何经过验证的工期估算方法——证据不足，本文不展开虚构的“零基础公式”。</strong></p>
+<p>最符合证据边界的输出（I2）是：给一个<strong>宽区间、低置信、标明可复审</strong>的暂定值，并明确它不是承诺。具体写法（推论）：</p>
+<ul><li>写成“目前估计约 X 到 Y（宽区间，置信度低；依据：任务拆解 + 已知依赖，无同类历史数据）”，而不是“需要 10 天”。</li><li>同时写出<strong>触发重估的条件</strong>（如完成第一个可比较的小块、关键依赖确认或变化、拿到第一份同类外部数据）。</li><li>一旦有第一块真实记录，就转入做法 B 的“小样本记录”模式；具体多少块算够，来源只说“约半打”是作者启发式，<strong>证据不足</strong>，本文不给数字门槛。</li></ul>
+<hr>
+<h2>6. 认识层：怎么判断估得靠不靠谱、什么时候重估</h2>
+<h3>6.1 用自己的记录检查校准</h3>
+<p>【认识层】据 <code>04</code> 转引 S04 记录，校准的白话检查是：回看你多次给出的 90% 区间，实际真值落进去的比例是否接近 90%；若远低于 90%，说明你系统性过度自信（<a href="https://hubbardresearch.com/the-role-of-calibration-in-risk-analysis/" rel="noopener noreferrer">https://hubbardresearch.com/the-role-of-calibration-in-risk-analysis/</a> ，未核实（转引 03 记录））。对个人的可执行含义（推论）：</p>
+<ul><li>每次工期估算都写下区间和明确把握（如“90% 把握在 5–12 天之间”），事后记录实际所用的日历时间。</li><li>攒够多次后统计命中率；这是一项<strong>需要重复才能做的检查</strong>，单次估算无法判断校准。</li><li>注意区分<strong>准确度</strong>与<strong>校准</strong>：一次猜中不代表校准好；连续声称 90% 却只命中一半，哪怕某次猜得很准，也说明校准差。</li></ul>
+<h3>6.2 用“分位漂移”做早期预警</h3>
+<p>【认识层】S02 记录的做法：每天保存分布快照，观察 5%、50%、95% 分位；如果 95% 日期持续后移，说明新增工作快于完成（<a href="https://www.joelonsoftware.com/2007/10/26/evidence-based-scheduling/" rel="noopener noreferrer">https://www.joelonsoftware.com/2007/10/26/evidence-based-scheduling/</a> ，未核实（转引 03 记录））。这是作者团队实践，独立有效性未核实，但作为预警信号逻辑清晰且成本低。可执行版本（推论）：每周记录一次你的 P95（或“最坏合理情况”）日期；它连续后移时，停下来查新增范围、返工或低估，而不是继续把原日期往后微调。</p>
+<h3>6.3 重估触发条件清单（综合推论）</h3>
+<p>出现以下任一情况，应重估并更新区间，而不是维持旧数：</p>
+<ul><li><strong>定义显著变化或收敛</strong>：需求、接口、依赖明确后，按 §3.3 应重估并可能从区间转为承诺。</li><li><strong>分位漂移</strong>：P95 日期持续后移（§6.2）。</li><li><strong>实际速度与历史不符</strong>：新记录显示 velocity 明显偏离旧样本，旧记录可能过时。</li><li><strong>校准记录暴露偏差</strong>：多次对照显示你系统性乐观或悲观。</li><li><strong>出现外部新数据</strong>：找到新的可比项目结果或依赖方给出新交期。</li></ul>
+<h3>6.4 认识层的证据缺口</h3>
+<ul><li>校准训练效果量、训练后能否迁移到工期预测：<strong>证据不足</strong>（§3.4）。</li><li>个人用少量估算就能建立可靠校准记录？来源未给样本量要求；<strong>证据不足</strong>，本文不编造门槛。</li><li>没有来源研究“单次估算在事前如何自我验证可信度”；只能靠事前写清依据与区间、事后用记录检验。</li></ul>
+<hr>
+<h2>7. 综合推论与边界（这些是推论，不是来源结论）</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">推论</th><th scope="col" class="align-left">依据（做法层）</th><th scope="col" class="align-left">禁止外推</th></tr></thead><tbody><tr><td class="align-left">I1</td><td class="align-left">对不熟悉任务，先判断“有什么可用的结果分布”，而不是先选公式。可用来源有三类：外部同类完成项目实际结果、自己或团队可比小块实际速度、领域专家校准后判断</td><td class="align-left">A、B、D</td><td class="align-left">三类并列，材料未给选择顺序；不得写成固定阶梯</td></tr><tr><td class="align-left">I2</td><td class="align-left">既无参考类又无历史数据时，四源都没有经过验证的答案；最符合证据边界的输出是宽区间、低置信、可复审的暂定值，不宜当作硬承诺</td><td class="align-left">A、B、C、D 的非适用范围</td><td class="align-left">不得包装成“零基础估算法”</td></tr><tr><td class="align-left">P1（本文补充推论）</td><td class="align-left">估算、承诺、目标分列书写，是同时保住“可校准”和“可履约”的最低成本做法</td><td class="align-left">§1、§4.1 概念区分 + S01/S02 激励观察</td><td class="align-left">不构成组织制度建议；不保证减少延期</td></tr><tr><td class="align-left">P2（本文补充推论）</td><td class="align-left">在没有自己的分布之前，只能报区间与依据，不能报分位数承诺</td><td class="align-left">A、B 需要数据/记录；D 校准需多次</td><td class="align-left">不是对任何来源结论的转述</td></tr><tr><td class="align-left">P3（本文补充推论）</td><td class="align-left">任何外来系数（成本 uplift、锥倍数、16 小时、30% 时点）都不能跨来源、跨领域直接当工期系数用</td><td class="align-left">§3 各证据缺口</td><td class="align-left">也不表示这些系数在原领域无效，只是本环节未核实</td></tr></tbody></table></div>
+<p><strong>不做什么</strong>：现有材料没有把 RCF、EBS、不确定性锥、校准训练放在同一工期任务上做过比较，因此本稿<strong>不排名、不推荐“最佳方法”</strong>，也不声称“按此流程一定更准”（未核实（转引 05/03 记录），<a href="https://arxiv.org/abs/1302.3642" rel="noopener noreferrer">https://arxiv.org/abs/1302.3642</a> ）。</p>
+<hr>
+<h2>8. 证据缺口与失效边界</h2>
+<h3>8.1 必须随稿继承的证据缺口</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">缺口</th><th scope="col" class="align-left">说明</th><th scope="col" class="align-left">标记</th></tr></thead><tbody><tr><td class="align-left">直接针对“个人第一次做某知识任务”的工期证据</td><td class="align-left">四源分别为大型交通项目、软件团队、软件项目、一般专家判断</td><td class="align-left">缺证待补</td></tr><tr><td class="align-left">RCF 用于工期的 uplift</td><td class="align-left">完整实证算例是成本；工期只在政策引文中出现</td><td class="align-left">缺证待补</td></tr><tr><td class="align-left">EBS 独立准确率</td><td class="align-left">仅作者自述</td><td class="align-left">证据不足</td></tr><tr><td class="align-left">不确定性锥系数原始研究</td><td class="align-left">无引文、样本、数据</td><td class="align-left">缺证待补</td></tr><tr><td class="align-left">校准训练效果量与操作流程</td><td class="align-left">机构自述；未说明如何转成工期区间</td><td class="align-left">证据不足</td></tr><tr><td class="align-left">方法之间准确度与执行成本比较</td><td class="align-left">无头对头比较，不能排名</td><td class="align-left">缺证待补</td></tr><tr><td class="align-left">无参考类、无历史数据时的经过验证路径</td><td class="align-left">S01 承认更难无方案；S02“假历史”是启发式；S03/S04 非为此设计</td><td class="align-left">缺证待补</td></tr><tr><td class="align-left">现行版本与最新实践</td><td class="align-left">主要来源为 2006、2007 年；英国现行指南、Fog Creek 当前做法未核实</td><td class="align-left">未核实</td></tr><tr><td class="align-left">上游截断</td><td class="align-left"><code>01</code> 遗漏 1997 字符、<code>03</code> 遗漏 349 字符、<code>05</code> 遗漏 4645 字符；<code>02</code> 未提供</td><td class="align-left">未用于成稿</td></tr></tbody></table></div>
+<h3>8.2 本稿明确不展开（Out of Scope）</h3>
+<ul><li>行业专用定额与计价标准（建筑定额、软件功能点计价标准等）。</li><li>具体合同条款、报价、绩效承诺建议（涉及法律、财务、组织情境）。</li><li>资源调配、优先级排序、砍需求、采购谈判（仅在影响“可承诺工期”时点名）。</li><li>心理偏差完整学术综述；预测市场、群体智慧、AI 辅助估算的深入评估。</li><li>组织激励制度设计、团队管理通识。</li><li>“哪种方法最有效”的实证排名；本环节证据不支持任何排名。</li><li>企业内部私有数据、真实项目实验。</li></ul>
+<h3>8.3 不适用或需要换题的情形</h3>
+<ul><li><strong>对外固定总价、事后不可改</strong>：问题转向风险定价与缓冲设计，本稿未覆盖；此时 §4.2 的“按分位承诺”只是起点，具体定价证据不足，本文不展开。</li><li><strong>纯个人小任务</strong>：§4.4 的组织行为与激励内容权重下降，§3.2、§3.3 的记录价值更高，但仍未在个人任务上验证。</li><li><strong>全新技术、无任何先例</strong>：直接落入 §5，证据不足，本文不展开。</li><li><strong>硬件、创意、研究类任务</strong>：四个来源均未针对这些任务验证，做法 B、C 尤其可能失效。</li></ul>
+<hr>
+<h2>9. 一页清单（照着做，但别把它当成已验证的顺序）</h2>
+<p>以下顺序是把信息组织起来的顺序，<strong>不是被证明最优的执行顺序</strong>；现有材料没有比较过任何执行顺序的优劣（综合推论）。</p>
+<p><strong>开工前（认识层）</strong></p>
+<ol><li>写下“不熟悉”具体在哪：任务类型 / 技术工具 / 领域业务 / 执行者新；不确定的是需求、方法还是依赖。</li><li>把问题拆成三个数：估算（区间）、可能承诺的分位与时点、目标；分列记录，不混写。</li><li>检查手上有哪类结果分布：外部同类结果？自己/团队历史记录？可校准专家？（I1；三类并列，无优劣证据）</li></ol>
+<p><strong>估算中（计算层）</strong></p>
+<ol><li>有外部同类结果 → 用做法 A：列可比样本、看实际偏离分布、按可接受风险选分位；<strong>不搬用成本 uplift 当工期系数</strong>。</li><li>有自身记录 → 用做法 B：小块记录估算与实际、算 velocity、用蒙特卡洛按日历换算、留出中断与返工缓冲；冷启动时不用“假历史”当已验证方案。</li><li>都没有 → 走 §5：给宽区间、低置信、可复审的暂定值，写明重估触发条件。</li><li>需要专家判断 → 用做法 D：只认真实校准记录、按过去校准表现加权、优先测“影响决策”的未知。</li><li>估算写法：给区间与依据来源，必要时带分位数；没有分布就不报分位承诺（P2）。</li></ol>
+<p><strong>承诺与汇报时（决策层）</strong></p>
+<ol><li>把“我的估算 / 我承诺的 / 目标”分三列呈现给相关方。</li><li>启动阶段只报初步区间与承诺条件；等定义收敛点（记录中的软件经验约 30%，未核实）再承诺；任务不收敛就不设自动转承诺时点。</li><li>需要承诺时，先让接受风险的人确认可接受延期风险，再从自己的分布取对应分位（成本记录中 50% 对组合、80%–90% 对独立项目，未核实；工期移植是推论）。</li><li>让实际执行任务的人估算；管理者不强迫更短估算（S02 做法，未核实）。</li></ol>
+<p><strong>事后（认识层）</strong></p>
+<ol><li>每次记录区间把握与实际结果，累计后检查 90% 区间命中率是否接近 90%（S04 校准定义，未核实）。</li><li>定期看 P95 日期是否持续后移；是则查新增工作或低估，而不是继续微调原日期。</li><li>触发条件命中（定义变化、分位漂移、速度不符、校准偏差、新外部数据）就重估并留下版本记录。</li></ol>
+<hr>
+<h2>附录：来源与核对状态</h2>
+<p>&gt; 本环节尝试打开 S01–S04（以及同一来源的 S05、S06 所属页面）时，工具均以权限原因拒绝；因此下表所有“未核实”含义相同：<strong>本次未实际打开核对，内容转引上游 <code>03</code> 阅读记录</strong>。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">来源与原文链接</th><th scope="col" class="align-left">来源类型（据 <code>03</code> 记录）</th><th scope="col" class="align-left">对应做法</th><th scope="col" class="align-left">本环节核对状态</th></tr></thead><tbody><tr><td class="align-left">S01</td><td class="align-left">Bent Flyvbjerg，“From Nobel Prize to Project Management: Getting Risks Right”，*Project Management Journal* 37(3), 2006, pp.5–15；arXiv:1302.3642 摘要页：<a href="https://arxiv.org/abs/1302.3642" rel="noopener noreferrer">https://arxiv.org/abs/1302.3642</a></td><td class="align-left">同行评议期刊论文（归档于 arXiv）；大型交通基础设施成本/需求预测</td><td class="align-left">参考类预测（RCF）</td><td class="align-left"><strong>未核实</strong>（本环节请求被拒；转引 <code>03</code>/<code>05</code>）</td></tr><tr><td class="align-left">S02</td><td class="align-left">Joel Spolsky，“Evidence-Based Scheduling”，2007-10-26：<a href="https://www.joelonsoftware.com/2007/10/26/evidence-based-scheduling/" rel="noopener noreferrer">https://www.joelonsoftware.com/2007/10/26/evidence-based-scheduling/</a></td><td class="align-left">从业者经验文章；Fog Creek 软件团队</td><td class="align-left">证据驱动排期（EBS）</td><td class="align-left"><strong>未核实</strong>（同上）</td></tr><tr><td class="align-left">S03</td><td class="align-left">Construx / Steve McConnell，“The Cone of Uncertainty”（页面元数据 2016-09-17 发布，2020-11-24 修改）：<a href="https://www.construx.com/books/the-cone-of-uncertainty/" rel="noopener noreferrer">https://www.construx.com/books/the-cone-of-uncertainty/</a></td><td class="align-left">书摘（机构页面）；软件项目</td><td class="align-left">不确定性锥：早期区间宽度、定义收敛、承诺时点</td><td class="align-left"><strong>未核实</strong>（同上）</td></tr><tr><td class="align-left">S04</td><td class="align-left">Hubbard Decision Research，“The Role of Calibration in Risk Analysis”，2026-02-19，Peter Mallik、Kathleen Schmidt：<a href="https://hubbardresearch.com/the-role-of-calibration-in-risk-analysis/" rel="noopener noreferrer">https://hubbardresearch.com/the-role-of-calibration-in-risk-analysis/</a></td><td class="align-left">机构博客（非同行评议，存在培训/咨询利益相关）；一般专家判断与风险分析</td><td class="align-left">校准训练与反馈、专家聚合、信息价值（VOI）</td><td class="align-left"><strong>未核实</strong>（同上）</td></tr><tr><td class="align-left">S05</td><td class="align-left">S01 的 PDF 版本：<a href="https://arxiv.org/pdf/1302.3642" rel="noopener noreferrer">https://arxiv.org/pdf/1302.3642</a></td><td class="align-left">同 S01</td><td class="align-left">同 S01</td><td class="align-left"><strong>未核实</strong>（<code>03</code> 记录经文本镜像读取，有少量字符丢失）</td></tr><tr><td class="align-left">S06</td><td class="align-left">Construx，Steve McConnell 作者页：<a href="https://www.construx.com/about-us/our-team/steve-mcconnell/" rel="noopener noreferrer">https://www.construx.com/about-us/our-team/steve-mcconnell/</a></td><td class="align-left">机构作者页（佐证作者身份）</td><td class="align-left">不独立支撑做法</td><td class="align-left"><strong>未核实</strong>（同上）</td></tr></tbody></table></div>
+<p><strong>引用规则执行说明</strong>：本稿未引入上表以外的任何来源；所有提到“某来源提出/记录/包含……”的句子均视为对 <code>03</code> 阅读记录的转引，而非本环节已核对原文的断言。若后续步骤能够实际打开原文，应优先复核：RCF 是否有工期算例、EBS 是否有第三方复现或误差数据、不确定性锥页面是否补出研究引文、校准文章是否给出把区间映射到任务工期的步骤，并据复核结果改写 §3 与 §8.1。</p>
+</article>
+<section class="sources" aria-labelledby="sources-title">
+<h2 id="sources-title">公开来源</h2>
+<p class="notice warn">来源材料不完整：仅有 URL 列表，缺少明确来源 ID，未建立 ID 映射；以下仅按原样列出 URL，未作独立核实。</p>
+<ul class="source-urls">
+<li><a href="https://arxiv.org/abs/1302.3642" rel="noopener noreferrer">https://arxiv.org/abs/1302.3642</a></li>
+<li><a href="https://www.joelonsoftware.com/2007/10/26/evidence-based-scheduling/" rel="noopener noreferrer">https://www.joelonsoftware.com/2007/10/26/evidence-based-scheduling/</a></li>
+<li><a href="https://www.construx.com/books/the-cone-of-uncertainty/" rel="noopener noreferrer">https://www.construx.com/books/the-cone-of-uncertainty/</a></li>
+<li><a href="https://hubbardresearch.com/the-role-of-calibration-in-risk-analysis/" rel="noopener noreferrer">https://hubbardresearch.com/the-role-of-calibration-in-risk-analysis/</a></li>
+<li><a href="https://arxiv.org/pdf/1302.3642" rel="noopener noreferrer">https://arxiv.org/pdf/1302.3642</a></li>
+<li><a href="https://www.construx.com/about-us/our-team/steve-mcconnell/" rel="noopener noreferrer">https://www.construx.com/about-us/our-team/steve-mcconnell/</a></li>
+</ul>
+</section>
+<p class="back-link bottom"><a href="../../index.html">← 返回全部题目</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

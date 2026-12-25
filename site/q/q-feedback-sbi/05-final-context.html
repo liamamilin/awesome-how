@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么用 SBI 模型给出不伤人的批评性反馈？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么用 SBI 模型给出不伤人的批评性反馈？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：SBI 与“不伤人”的批评性反馈</h1>
+<p>&gt; 用途：交给“成稿”步骤的写作上下文，不是面向读者的成稿。
+&gt;
+&gt; <strong>核对状态：</strong> 本步尝试打开公开网页作独立复核时被权限机制拒绝，未成功打开任何新页面，也未新增原文核对。下列链接、来源性质与内容均转录自上游记录（01、03、04）；其中 03 正文自 S09 条目中段起被截断，S10 以后多为总览或综合摘要，细目缺失。<strong>因此，本文件涉及具体机构、作者、做法与数据的表述，在本步均属“未核实”；链接只作为成稿步骤的复核入口。成稿步骤若仍无法打开，应删除确定性归属，或明示“未核实”。</strong></p>
+<hr>
+<h2>一、读者画像</h2>
+<p>以下是基于问题与默认场景作出的<strong>写作假设</strong>，不是用户调研数据；成稿时不要写成“多数人都如何”。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">维度</th><th scope="col" class="align-left">写作假设</th><th scope="col" class="align-left">对成稿的含义</th></tr></thead><tbody><tr><td class="align-left">主读者</td><td class="align-left">中文职场中需要给同事、下属或合作方提改进意见的人，尤其是有一线管理职责的项目负责人、主管、带教者，也包括需要给平级反馈的普通职场人。未必受过系统反馈训练，但听过“对事不对人”“三明治反馈”“SBI 公式”。</td><td class="align-left">不默认读者是高管或 HR；话术要能同时覆盖“向下”和“平级”，并提醒“向上反馈”需要额外考虑安全性。</td></tr><tr><td class="align-left">阅读动机</td><td class="align-left">想要一套能开口、又不至于把关系弄僵的说法；希望批评仍然清楚有效，而不是靠模糊、讨好或回避来避免冲突。</td><td class="align-left">先给结论和可操作步骤，再解释原因；不能只讲概念。</td></tr><tr><td class="align-left">核心恐惧</td><td class="align-left">怕对方哭、发怒、沉默、记仇；也怕自己显得苛刻、不近人情；有时“怕伤人”也包含“怕冲突、想躲开”。</td><td class="align-left">温和区分“尊重对方”和“回避必要问题”；不把逃避包装成体贴。</td></tr><tr><td class="align-left">常见误解</td><td class="align-left">“不伤人”等于“不让对方难受”；SBI 等于三句万能模板；I 就是“我觉得你……”；问过意图对方就必须接受解释；话术对，对方就必须听进去。</td><td class="align-left">在正文中逐项澄清，尤其是“不伤人≠弱化批评”“问了意图≠必须同意解释”。</td></tr><tr><td class="align-left">已有知识</td><td class="align-left">可能能背出三个英文词，但不知道 S、B、I 各自要具体到什么程度，也不知道反馈前、中、后还要做什么。</td><td class="align-left">用“弱版本→改写版本→对话延续”的对比，而不是再背一遍定义。</td></tr><tr><td class="align-left">阅读状态</td><td class="align-left">多半在手机上或工作间隙快速扫读，耐心有限。</td><td class="align-left">短段、小标题、清单、例子；先结论后展开；证据说明压缩到必要范围。</td></tr><tr><td class="align-left">不想要的内容</td><td class="align-left">学术综述、模型源流考据、模型排名、空泛的“高情商话术”。</td><td class="align-left">来源争议只用一小节说明；不做文献综述。</td></tr><tr><td class="align-left">次要读者</td><td class="align-left">培训者、HR、需要接收反馈的人、想向上反馈的员工。</td><td class="align-left">不把权力关系写死为“上级对下级”；提醒公开场合与权力差会改变风险。</td></tr></tbody></table></div>
+<p><strong>写作立场：</strong> 对读者保持同行式、务实的态度，不训诫、不嘲讽“不会说话”，也不许诺“照做就不伤人”。读者需要的是判断条件和可改写的表达，而不是一套吓人的术语。</p>
+<hr>
+<h2>二、问题界定</h2>
+<h3>1. 核心问题</h3>
+<p><strong>SBI 在什么条件下、以什么方式使用，才能既保留批评性，又尽量不贬损对方尊严、减少不必要的防御，并让对方有机会理解和回应；它在哪些情况下不够用或不适用？</strong></p>
+<p>这个问题包含三层相互牵连的要求：</p>
+<ol><li><strong>方法层</strong>：如何理解并使用 SBI 这一反馈结构。</li><li><strong>效果层</strong>：如何把问题、影响和改进要求说清楚，而不是通过模糊、回避或一味表扬来“避免冲突”。</li><li><strong>关系与感受层</strong>：如何降低人格贬损、羞辱感与无谓的防御，尽量维护对方的尊严、动力和双方关系。</li></ol>
+<h3>2. 术语口径</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">术语</th><th scope="col" class="align-left">本上下文采用的口径</th><th scope="col" class="align-left">限制</th></tr></thead><tbody><tr><td class="align-left">SBI</td><td class="align-left">反馈语境中的 <strong>Situation–Behavior–Impact（情境—行为—影响）</strong>。S 是具体情境；B 是可观察的行为；I 是行为造成的结果或影响。</td><td class="align-left">本步未独立核对；按上游记录使用。开头应限定“本文指反馈语境中的 SBI”，因为 SBI 也可能是其他缩写。</td></tr><tr><td class="align-left">SBII</td><td class="align-left">在 SBI 的“影响”之后增加 <strong>Intent</strong>，询问对方当时的意图或考虑，并倾听。</td><td class="align-left">是对经典 SBI 的扩展，必须与三步本身区分开；不能写成“SBI 的第四步本来就是”。</td></tr><tr><td class="align-left">不伤人</td><td class="align-left">不进行人格贬损、不羞辱、不贴标签、不否定对方整体价值，尽量减少不必要的威胁感；<strong>不等于</strong>让对方完全没有不适。</td><td class="align-left">不能用“对方没难受”作为唯一成功标准；也不承诺任何技术能保证绝对不伤人。</td></tr><tr><td class="align-left">批评性反馈</td><td class="align-left">指出对方表现、行为或结果中需要改进之处，并希望其调整的反馈。</td><td class="align-left">不包括纯表扬、绩效评级制度设计或纪律处分决定。</td></tr></tbody></table></div>
+<h3>3. 默认范围与假设</h3>
+<p>若用户不另行指定，成稿按以下口径推进，并在文中简要说明：</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">待确认项</th><th scope="col" class="align-left">默认假设</th></tr></thead><tbody><tr><td class="align-left">使用场景</td><td class="align-left">职场中的一对一反馈，如上级对下级、同事之间。</td></tr><tr><td class="align-left">反馈渠道</td><td class="align-left">以当面口头反馈为主，兼顾书面消息。</td></tr><tr><td class="align-left">文化语境</td><td class="align-left">中文语境，默认存在一定的层级与“面子”考量。<strong>这是情境假设，不是研究结论。</strong></td></tr><tr><td class="align-left">反馈对象</td><td class="align-left">成年人、具备正常工作能力者，不涉及危机干预。</td></tr><tr><td class="align-left">问题严重程度</td><td class="align-left">日常性、可改进的行为问题；不含违纪违法或安全红线事件。</td></tr><tr><td class="align-left">是否严格限定 SBI</td><td class="align-left">以经典 SBI 为主，允许讨论必要变体，但必须标明与原版的区别。</td></tr><tr><td class="align-left">“不伤人”的判定</td><td class="align-left">以尊重感、防御程度、理解准确性、改进意愿、关系维护等可观察维度衡量，而非只凭表达者自我感觉；这些是操作维度，不是已验证量表。</td></tr><tr><td class="align-left">输出形式</td><td class="align-left">概念解释、操作要点、示例话术、常见误用、适用边界与证据说明。</td></tr></tbody></table></div>
+<p><strong>不覆盖：</strong> SBI 之外所有反馈模型的系统综述；组织绩效管理制度、薪酬晋升设计；法律、劳动人事、合规或心理咨询意见；对具体真实冲突的裁决；对任何对象、任何场合“绝对不伤人”的承诺；对 SBI 有效性的夸大结论。</p>
+<h3>4. 成稿应达到的效果</h3>
+<p>读者读完应能够：</p>
+<ul><li>用一句话说清 SBI 能做什么、不能做什么；</li><li>区分经典 SBI 与 SBII 扩展；</li><li>按“反馈前—对话中—收尾”准备一次批评性反馈；</li><li>识别至少四类常见误用；</li><li>判断三类左右“不宜单独使用 SBI”的情形；</li><li>说清现有证据支持什么、不支持什么，不把机构主张当研究结论。</li></ul>
+<hr>
+<h2>三、可用证据清单（带链接）</h2>
+<p>为避免上游 03 与 04 两套编号冲突，本文件重新使用 <strong>E01–E17</strong>；成稿时请以“来源名称＋链接”为准，不要沿用上游的 S 编号。<strong>以下每一条在本步均为“未核实”；“上游记录”仅说明上游曾如何描述其核对程度。</strong></p>
+<h3>（一）机构、出版与实践核心来源</h3>
+<ul><li><strong>E01｜Center for Creative Leadership（CCL）：SBI 官方说明</strong></li></ul>
+<p><a href="https://www.ccl.org/articles/leading-effectively-articles/sbi-feedback-model-a-quick-win-to-improve-talent-conversations-development/" rel="noopener noreferrer">链接</a>
+<strong>上游记录：</strong> 全文已读，机构文章。
+<strong>可用于：</strong> 说明 CCL 如何教授 SBI 三步、正向与负向反馈，以及把反馈嵌入持续人才对话的六步：澄清目标→探讨议题→识别选项→设定期望→激励→明确计划；也可支撑“反馈不是对某人做，而是与某人一起做”的规范立场。
+<strong>不可用于：</strong> 证明“SBI 降低防御或焦虑”。上游记录称，页面没有给出可核研究名称、样本、量表或统计结果，也没有直接效果证据。<strong>本步未核实。</strong></p>
+<ul><li><strong>E02｜CCL：SBI 与 SBII</strong></li></ul>
+<p><a href="https://www.ccl.org/articles/leading-effectively-articles/closing-the-gap-between-intent-vs-impact-sbii/" rel="noopener noreferrer">链接</a>
+<strong>上游记录：</strong> 全文已读，机构文章。
+<strong>可用于：</strong> 说明 SBII 扩展：在影响之后询问意图并倾听；示例包括“今天上午 11 点的团队会议”“你在我讲月度预算时打断我”，以及询问“你当时希望达成什么？”或“当时你那边发生了什么？”。
+<strong>不可用于：</strong> 证明 SBII 优于 SBI，或证明“问意图就能降低防御”。上游记录称，页面声称“我们的反馈研究显示 SBI 降低给反馈时的焦虑以及接收者的防御”，但没有给出研究出处、样本或测量；只能记为 <strong>CCL 的机构主张</strong>。<strong>本步未核实。</strong></p>
+<ul><li><strong>E03｜CCL：RPM International 客户案例</strong></li></ul>
+<p><a href="https://www.ccl.org/client-successes/case-studies/rpm-international-builds-a-culture-of-feedback/" rel="noopener noreferrer">链接</a>
+<strong>上游记录：</strong> 全文已读，供应商撰写的客户案例。
+<strong>可用于：</strong> 说明 SBI 可以被放进工作坊、教练、同伴练习和真实议题中，而不是只讲一次句式；上游记录提到 BCE 项目、1,267 人受训，以及 98%、98%、97%、99% 等自评数据。
+<strong>不可用于：</strong> 证明 SBI 单独的降防御效果，或“不伤人”。SBI 只是 BCE 使用的工具之一；无基线、无对照、无 SBI 单独指标，也没有“受伤感”或关系质量数据；统计时点未标明。若成稿使用这些数字，必须紧贴说明“供应商项目自评、非 SBI 单独效果”。<strong>本步未核实。</strong></p>
+<ul><li><strong>E04｜CCL 商店：《Feedback That Works》商品页</strong></li></ul>
+<p><a href="https://shop.ccl.org/usa/feedback-that-works-how-to-build-and-deliver-your-message.html" rel="noopener noreferrer">链接</a>
+<strong>上游记录：</strong> 商品页已读，书正文未开放。
+<strong>可用于：</strong> 核对书名、机构署名、系列、版本更新说明与内容范围。
+<strong>不可用于：</strong> 引用 SBI 章节正文；“数以万计的客户”是商业表述，不是效果数据；个人作者姓名与准确出版年份在此页不清楚。<strong>本步未核实。</strong></p>
+<ul><li><strong>E05｜CCL：《Feedback That Works》第二版推广摘录 PDF</strong></li></ul>
+<p><a href="https://www.ccl.org/wp-content/uploads/2019/06/Feedback-That-Works-2E-Promo-Package.pdf" rel="noopener noreferrer">链接</a>
+<strong>上游记录：</strong> 11 页全文已读，无截断；含版权页、目录、导论节选和参考资料，不含 SBI 方法正文。
+<strong>可用于：</strong> 核对第一版 2000 年、第二版 2019 年、ISBN、目录主题；导论把反馈定义为针对观察到的他人行为所给出的信息，并指出笼统评价没有描述可重复或可避免的具体行为。
+<strong>不可用于：</strong> 引用 SBI 操作步骤或具体案例；个人作者未在该文件显示；“SBI 章节第 13 页及以后”不在摘录内，不能编造。<strong>本步未核实。</strong></p>
+<ul><li><strong>E06｜Radical Candor / Russ Laraway：Give Feedback Playbook</strong></li></ul>
+<p><a href="https://www.radicalcandor.com/blog/give-feedback-playbook" rel="noopener noreferrer">链接</a>
+<strong>上游记录：</strong> 全文与文中示例图已读；作者实践文章，无结果数据。
+<strong>可用于：</strong> 说明“不伤人”不只是换句式，还包括反馈前写下来、与同伴或 HRBP 演练；使用 HHIIPP 约束（helpful、humble、immediate、in person、公开表扬/私下批评、不对人格）；先谈行为影响；评估对方情绪；若对方愤怒、哭泣或防御，先问感受、给水、休息 15 分钟或改到第二天；事后检查是否真正接收到，并理解对方视角；作者也明确说没有“话说得对就一定被听进去”的银弹。
+<strong>不可用于：</strong> 证明这些做法有效；把 SWI 说成独立验证的模型（“我们发明并采用”只是作者自述）；把文中示例图当作规范 SBI 范例——上游记录指出，该图 S 缺少具体时间/场合，B 带有概括和判断，I 含第三方归因和“This cannot persist”。<strong>本步未核实。</strong></p>
+<ul><li><strong>E07｜Rick Bommelje：“The Listening Circle”（ERIC 记录）</strong></li></ul>
+<p><a href="https://eric.ed.gov/?id=EJ968658" rel="noopener noreferrer">链接</a>
+<strong>上游记录：</strong> ERIC 记录全文、作者托管 5 页 PDF 已读；同行评议期刊中的描述性实践报告，不是效果实验。
+<strong>可用于：</strong> 说明课堂中如何用 SBI 做观察与反馈：内外圈、8 分钟对话、4 分钟 SBI 反馈、3 分钟总结，教师担任教练并区分正向与非正向反馈。
+<strong>不可用于：</strong> 证明参与者因此更少受伤或关系更好；没有效果测量。上游详细笔记在非正向示例处被截断，具体例子不要补写。<strong>本步未核实。</strong></p>
+<ul><li><strong>E08｜PMC 论文：928 条反馈的 SBIA 内容分析</strong></li></ul>
+<p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8238687/" rel="noopener noreferrer">链接</a>
+<strong>上游记录：</strong> PMC 直开遇验证码，经只读文本代理取得全文；另有同一研究的期刊排版 PDF，但上游所附期刊 PDF 链接不完整，不建议引用该不完整链接。
+<strong>可用于：</strong> 说明 SBI/SBIA 可以被用于编码和分析反馈文本，属于对反馈内容的分析。
+<strong>不可用于：</strong> 证明接受者没受伤、防御下降或关系改善；研究不测量这些结果。<strong>本步未核实。</strong></p>
+<ul><li><strong>E09｜Rowan 2026 研究日海报：SBI 工作坊</strong></li></ul>
+<p><a href="https://rdw.rowan.edu/stratford_research_day/2026/may6and7/15/" rel="noopener noreferrer">落地页</a>｜<a href="https://rdw.rowan.edu/cgi/viewcontent.cgi?article=2058&amp;context=stratford_research_day" rel="noopener noreferrer">PDF</a>
+<strong>上游记录：</strong> 落地页与 2 页 PDF 已读；1 小时 SBI 工作坊、75 条小组反馈、前后测与评分；单中心单队列。
+<strong>可用于：</strong> 说明存在小规模教学评估，且描述其实施形式。
+<strong>不可用于：</strong> 证明长期迁移、真实反馈场景中的伤害下降或“有效”。本上下文可见记录未载明完整结果方向与效应量，结果细节<strong>证据不足</strong>。<strong>本步未核实。</strong></p>
+<ul><li><strong>E10｜Rowan 2025 教学研讨会海报：同一教学项目早期报告</strong></li></ul>
+<p><a href="https://rdw.rowan.edu/somfac_tnl/2025/june11/3/" rel="noopener noreferrer">落地页</a>｜<a href="https://rdw.rowan.edu/cgi/viewcontent.cgi?article=1000&amp;context=somfac_tnl" rel="noopener noreferrer">PDF</a>｜<a href="https://doi.org/10.31986/issn.2689-0690_rdw.somfac_tnl.3_2025" rel="noopener noreferrer">DOI</a>
+<strong>上游记录：</strong> 已读；同一教学项目的早期报告，部分表格提取失真。
+<strong>可用于：</strong> 说明项目沿革时，与 E09 作为同一项目处理。
+<strong>不可用于：</strong> 当作第二项独立研究；不能引用失真的表格细节。<strong>本步未核实。</strong></p>
+<ul><li><strong>E11｜AACOM 项目摘要</strong></li></ul>
+<p><a href="https://www.aacom.org/detail-pages/research/teaching-students-to-provide-effective-feedback-with-the-situation-behavior-impact-sbi-framework" rel="noopener noreferrer">链接</a>
+<strong>上游记录：</strong> 全文已读；由 AACOM 自行生成，作者未参与，内容重复 Rowan 2025 摘要。
+<strong>可用于：</strong> 说明该项目的摘要曾被转载。
+<strong>不可用于：</strong> 作为第三项独立证据，或作为 AACOM 独立验证。<strong>本步未核实。</strong></p>
+<ul><li><strong>E12｜Endurance Learning：反馈教案博客</strong></li></ul>
+<p><a href="https://endurancelearning.com/blog/feedback-lesson-plan/" rel="noopener noreferrer">链接</a>
+<strong>上游记录：</strong> 页面全文已读；完整教案附件未取得。
+<strong>可用于：</strong> 作为培训活动与“如何接收反馈”话术的实践描述。
+<strong>不可用于：</strong> 核实完整流程或效果；教案未取得。<strong>本步未核实。</strong></p>
+<h3>（二）边界、二手与商业线索</h3>
+<ul><li><strong>E13｜Forbes Councils 专栏：未设期望的反馈不公平</strong></li></ul>
+<p><a href="https://www.forbes.com/sites/forbescoachescouncil/2018/04/03/its-not-really-feedback-if-you-never-set-expectations/" rel="noopener noreferrer">链接</a>
+<strong>上游记录：</strong> 全文已读；专栏观点，不是实践案例或实证研究。
+<strong>可用于：</strong> 支撑一个规范性提醒：如果事先没有说清期望，事后批评会让人不服；应先补期望。
+<strong>不可用于：</strong> 证明“设定期望一定让反馈被接受”。<strong>本步未核实。</strong></p>
+<ul><li><strong>E14｜LeadTogether：SBI 介绍文</strong></li></ul>
+<p><a href="https://leadtogether.org/feedback-works-2/" rel="noopener noreferrer">链接</a>
+<strong>上游记录：</strong> 全文已读；二手复述 Weitzel/CCL；无作者、无数据出处。
+<strong>可用于：</strong> 仅可说明该说法在网络上如何流传。
+<strong>不可用于：</strong> 支撑“Weitzel 是提出者”的归属，或作为 CCL 做法的原始证据。<strong>本步未核实。</strong></p>
+<ul><li><strong>E15｜UAB 单页 PDF：SBI 讲义</strong></li></ul>
+<p><a href="https://www.uab.edu/humanresources/home/images/LearnDev/PerformanceMgmt/_Tools.Learning.STAFF/Feedback_Model_SBI.pdf" rel="noopener noreferrer">链接</a>
+<strong>上游记录：</strong> 1 页全文已读；CCL 文本的高度复述式校内讲义；无署名、无日期、无引用。
+<strong>可用于：</strong> 仅说明该模型在培训材料中被复述。
+<strong>不可用于：</strong> 作为独立证据或原始出处。<strong>本步未核实。</strong></p>
+<ul><li><strong>E16｜Workhuman：SBI 商业博客</strong></li></ul>
+<p><a href="https://www.workhuman.com/blog/sbi-feedback-model/" rel="noopener noreferrer">链接</a>
+<strong>上游记录：</strong> 全文已读；商业博客，清单、例子、误区较细，但效果与统计主张多无可核原文。
+<strong>可用于：</strong> 作为常见误用与操作清单的线索，成稿仍须用更稳来源或标为实践总结。
+<strong>不可用于：</strong> 引用其中统计数字证明 SBI 效果。<strong>本步未核实。</strong></p>
+<ul><li><strong>E17｜Careerminds：SBI 商业博客</strong></li></ul>
+<p><a href="https://careerminds.com/blog/sbi-model-situation-behavior-impact" rel="noopener noreferrer">链接</a>
+<strong>上游记录：</strong> 全文已读；商业博客，非一手实践，数据无引用；对适用边界与停用条件讲得最清楚。
+<strong>可用于：</strong> 作为“哪些情况不宜用”“何时转介”的实践线索。
+<strong>不可用于：</strong> 作为效果证据或唯一依据。<strong>本步未核实。</strong></p>
+<h3>（三）仅作背景或不宜使用的材料</h3>
+<ul><li><strong>Russ Laraway 作者页与播客页</strong>：仅用于核验作者背景；播客页正文未讨论 SBI，折叠文字稿未展开，不构成 SBI 证据。<a href="https://www.whentheywinyouwin.com/about-the-author" rel="noopener noreferrer">作者页</a>｜<a href="https://www.radicalcandor.com/podcast/russ-laraway-8-31" rel="noopener noreferrer">播客页</a></li><li><strong>Marcy Schwab 作者页</strong>：仅作者资历，未谈 SBI，不构成证据。<a href="https://www.inspiredexecs.com/about" rel="noopener noreferrer">链接</a></li><li><strong>《Feedback That Works》SBI 正文</strong>：书正文未开放；不能引用未读章节。</li><li><strong>期刊排版 PDF</strong>：上游所附链接不完整，<strong>证据不足</strong>；如需引用该研究，用 E08 的 PMC 链接。</li><li><strong>中文方法论 Wiki</strong>：上游索引中链接缺失；无作者、日期、编辑说明及具体引用，<strong>证据不足</strong>，不建议进入正文引用。</li><li><strong>“Sloan Weitzel 提出了 SBI”</strong>：CCL 可见页面未点名 Weitzel，书摘未显示个人作者；LeadTogether 只是二手复述。<strong>未核实</strong>，成稿不要写成确定事实。</li></ul>
+<hr>
+<h2>四、可引用的推论及其边界</h2>
+<p>以下“依据”均来自上游记录，<strong>本步未核实</strong>；成稿步骤只有在打开原链接核对后，才能把相应内容写成确定性归属。若无法复核，应弱化为“实践材料中常见”或直接删去。</p>
+<h3>推论 1：SBI 的首要价值，是把“对人的评价”改成“对具体情境中可观察行为及其后果的描述”</h3>
+<ul><li><strong>证据强度：</strong> 规范层面的多来源汇聚，不是效果验证。</li><li><strong>依据：</strong> E01、E02、E05 的机构文本；E06 采用 CCL 的 SBI；E07 课堂使用 SBI；E15 等二手材料复述。</li><li><strong>成稿可写：</strong> “多个机构与培训材料都把 SBI 的核心要求表述为：情境具体、行为可观察、影响具体；它提供的是一个去人格化的表达骨架。”</li><li><strong>不要写成：</strong> “研究证明 SBI 能减少伤害/防御”；“只要按 SBI 说，就不会伤人”。</li><li><strong>边界：</strong> 来源之间的“一致”主要是教学文本与实践材料的汇聚，不是独立实验的重复验证；实际范例常混入概括、判断和第三方归因，成稿示例必须比这些范例更严格。</li></ul>
+<h3>推论 2：在 SBI 后询问意图并倾听，有助于把“行为造成的影响”与“对动机的猜测”分开</h3>
+<ul><li><strong>证据强度：</strong> 有明确机构来源的扩展做法，但无比较效果证据。</li><li><strong>依据：</strong> E02 的 SBII；E01 的“与某人一起做”；E06 的情绪询问与检查接收；E12 的接收反馈话术。</li><li><strong>成稿可写：</strong> “一个常见扩展是 SBII：在说明影响后，问对方当时希望达成什么、当时发生了什么，然后认真听。它把单向宣告变成双向核对。”</li><li><strong>不要写成：</strong> “SBII 已被证明优于 SBI”；“问一句意图，对方就会放下防御”。</li><li><strong>边界：</strong> 提问必须配真诚倾听；否则会像审讯或套路。现有材料没有比较研究证明 SBII 优于 SBI，也没有证据证明“问意图”必然降低防御。</li></ul>
+<h3>推论 3：“不伤人”是反馈前—中—后的系统工程，不只是换句式</h3>
+<ul><li><strong>证据强度：</strong> 合理的综合推论；依据多为机构文本、实践文章与观点，不是验证过的固定方案。</li><li><strong>依据：</strong> E01 的持续反馈对话；E03 的练习、教练与真实议题；E06 的准备、隐私、情绪调节与检查接收；E13 的事先设定期望；E17 的适用边界与停用条件。</li><li><strong>成稿可写：</strong> “更稳妥的做法，是把 SBI 放进一套条件里：事先说清期望，选合适时机与私下场合，注意对方情绪状态，说明具体行为和影响，问意图，检查理解，再共同定下一步。”</li><li><strong>不要写成：</strong> “有一套固定顺序，照做就能保证不伤人。”</li><li><strong>边界：</strong> 这是综合推论，不是已验证的标准化套餐；来源没有给出“先做什么后做什么”的统一最优顺序，也没有证据判定哪套组合最有效。</li></ul>
+<h3>推论 4：SBI 主要适合日常、可改进、行为层面的问题；有些情形单独使用不够，甚至不应使用</h3>
+<ul><li><strong>证据强度：</strong> 规范性边界判断，部分来自实践文章与专栏，不是实证阈值。</li><li><strong>依据：</strong> E13 的“事先期望”提醒；E06 的“对方强烈情绪时不是可教时刻”；E17 的适用边界与停用条件；以及本问题的范围设定。</li><li><strong>成稿可写：</strong> “如果此前没有说清标准，先补期望；如果对方处于强烈情绪，先处理状态；如果涉及安全、骚扰、歧视、严重违纪、心理危机或正式处分，SBI 不是处置方案，应走相应组织或专业程序。”</li><li><strong>不要写成：</strong> “任何场合都能用 SBI”；“对方生气时也必须当场说完”。</li><li><strong>边界：</strong> 没有“愤怒到什么程度必须暂停”的硬性规则；文化、层级、“面子”的调整是情境假设，不是本研究得出的结论。</li></ul>
+<h3>推论 5：“不伤人”不等于弱化批评；清晰的问题、影响与改进要求必须保留</h3>
+<ul><li><strong>证据强度：</strong> 规范性操作原则，部分有来源支持，部分为定义推导。</li><li><strong>依据：</strong> 本问题的定义；E01/E05 的不责备、不评判但保持清晰；E06 的“不对人格”；E13 的期望清晰。</li><li><strong>成稿可写：</strong> “一段合格的批评性反馈，听完后对方应知道：发生了什么、造成了什么影响、接下来需要怎样调整；同时不感到被整体否定。”</li><li><strong>不要写成：</strong> “为了不伤人，可以只讲感受、不讲要求”；“批评越直接越好，方式无所谓”。</li><li><strong>边界：</strong> 现有来源没有直接比较“保留要求”与“弱化要求”的伤害差异；也不要把“对方没有不舒服”当作唯一成功标准。</li></ul>
+<h3>推论 6：现有材料不足以证明 SBI 能因果性地降低“受伤感、羞耻感或防御”，也不足以证明它优于其他模型</h3>
+<ul><li><strong>证据强度：</strong> 证据缺口判断。</li><li><strong>依据：</strong> E02、E03 的降防御主张同属 CCL 且无研究出处；E03 是供应商项目自评；E07 是描述性报告；E08 是反馈文本内容分析；E09–E11 是同一教学项目的初步报告；E16、E17 是商业博客；E14、E15 是二手复述。</li><li><strong>成稿可写：</strong> “现有材料更多说明 SBI 如何被教授、如何操作，以及为什么它可能减少人格化批评；对接受者受伤感和防御的直接因果证据不足。”</li><li><strong>不要写成：</strong> “研究证明 SBI 有效/最有效/比别的模型更好。”</li><li><strong>边界：</strong> <strong>证据不足不等于无效</strong>；准确说法是“目前不能下确定性结论”。</li></ul>
+<h3>推论 7：SBI 与 CCL 的出版和培训体系紧密相关，但“某个人是唯一提出者”未核实</h3>
+<ul><li><strong>证据强度：</strong> 书目与机构归属可部分核对；个人源流未核实。</li><li><strong>依据：</strong> E01 的机构说明；E04、E05 的机构署名与版权页；E14 的二手归属；E15 的无署名复述。</li><li><strong>成稿可写：</strong> “SBI 常与 Center for Creative Leadership（CCL）的反馈培训联系在一起。”<strong>前提是成稿步骤已打开并核对 E01、E04 或 E05。</strong></li><li><strong>不要写成：</strong> “Sloan Weitzel 提出了 SBI”；“某某唯一发明了 SBI”。</li><li><strong>边界：</strong> CCL 页面未点名 Weitzel，书摘未显示个人作者；二手材料不足以支持个人发明权归属。</li></ul>
+<h3>需要并列呈现的张力，不要强行裁决</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">张力</th><th scope="col" class="align-left">一侧</th><th scope="col" class="align-left">另一侧</th><th scope="col" class="align-left">成稿处理</th></tr></thead><tbody><tr><td class="align-left">快速工具 vs 系统工程</td><td class="align-left">SBI 常作为“三步句式”单独教授。</td><td class="align-left">CCL 强调持续对话；RPM 案例把它放进工作坊、教练与练习。</td><td class="align-left">写成“句式有用，但只是入口”；不把两者说成互斥。</td></tr><tr><td class="align-left">尽快说 vs 情绪唤起时先暂停</td><td class="align-left">困难问题不宜无限回避，E06 列出“及时”等约束。</td><td class="align-left">同一来源又说对方愤怒、哭泣或防御时不是可教时刻，可暂停或改期。</td><td class="align-left">说明“及时”与“对方可接收”存在真实张力；给判断线索，不给硬性阈值。</td></tr><tr><td class="align-left">B 是观察 vs 范例仍含判断</td><td class="align-left">规范要求 B 聚焦可观察行为。</td><td class="align-left">实际范例常含概括、判断或第三方归因。</td><td class="align-left">成稿示例采用更严格标准；不要把有瑕疵的范例直接当模板。</td></tr><tr><td class="align-left">说清楚 vs 不伤人</td><td class="align-left">批评必须保留问题与要求。</td><td class="align-left">“不伤人”要求避免贬损和羞辱。</td><td class="align-left">作为两个同时成立的目标，不靠模糊或讨好取舍。</td></tr></tbody></table></div>
+<hr>
+<h2>五、逐条写作约束</h2>
+<h3>A. 内容与论断</h3>
+<ol><li>开篇 150–250 字内给出结论：<strong>SBI 能提供一套“具体、少评人”的表达骨架；但“不伤人”取决于期望、时机、场合、情绪、倾听和后续，不是三句公式的保证。</strong></li><li>明确写出“不伤人”的定义：不是让对方完全没有不适，而是不人格贬损、不羞辱、不贴标签、不否定整体价值；不能把“对方没难受”当作唯一目标。</li><li>保留批评性：反馈中必须有可观察行为、具体影响和清楚的改进期待/下一步，不能只剩感受或暗示。</li><li>区分经典 SBI 与 SBII；SBII 出现时标明“这是扩展，不是经典三步本身”。</li><li>机制解释用“可能有助于/更容易/更稳妥”，不用“研究证明”“科学有效”“必然降低防御”。</li><li>如需提及 CCL 关于“降低给反馈者焦虑与接收者防御”的说法，必须紧贴说明：这是 CCL 的机构主张，上游页面未见研究出处、样本或测量；成稿步骤若不能复核原文，建议直接不写这句主张，只写“现有证据不足”。</li><li>如需使用 RPM 的 1,267 人或 98%/97%/99% 数据，必须标明“供应商项目自评、BCE 项目整体、SBI 只是工具之一、无基线/对照/SBI 单独指标”；<strong>最稳妥是正文不用这些数字证明 SBI 效果</strong>。</li><li>不做模型排名：不写“SBI 是最好的/唯一科学/全面优于其他反馈模型”。</li><li>区分“证据不足”与“无效”：写“目前不能确定”，不要写“SBI 没用”或“SBI 已被推翻”。</li><li>源流只简单交代：SBI 与 CCL 的反馈培训体系相关；<strong>不要写“Weitzel 提出 SBI”</strong>，除非成稿步骤打开一手来源确认。开头一句话限定“本文的 SBI 指反馈语境中的 Situation–Behavior–Impact”。</li></ol>
+<h3>B. 结构与形式</h3>
+<ol><li>建议结构：<strong>结论 → 定义与范围 → 如何用（反馈前/对话中/收尾）→ 中文职场示例 → 常见误用 → 不适用与转介 → 证据说明与速查清单</strong>。可小幅调整，但顺序应让读者先拿到答案。</li><li>建议正文 2,500–4,000 个中文字符（不含参考文献），除非用户另有格式要求；短段、小标题、项目符号，表格不超过 2–3 个。</li><li>至少给一个可直接使用的<strong>反馈前—中—后检查清单</strong>，例如：期望是否说清、S 是否具体、B 是否可观察、I 是否具体、场合是否私下、对方情绪是否可接收、是否准备问意图、下一步是否明确。</li><li>不写文献综述、源流考据或模型全景；证据说明压缩到文末一节或必要的脚注，不要占用正文主体。</li><li>面向读者行文，不出现“上游”“01/03/04/05”“本步”等内部流程用语；用“证据说明”“现有材料”等读者可理解的说法。</li></ol>
+<h3>C. 来源与引用</h3>
+<ol><li>每个具体归属都要有可点击来源（正文内链或编号加文末链接）；<strong>成稿步骤必须自己打开核对</strong>。打不开就删除归属，或明确写“未核实/未能核实原文”，不能把本文件的“上游记录”当作自己已核对。</li><li>不把二手当一手：不要用 LeadTogether 或 UAB 讲义证明 CCL 的观点；如引用 CCL 做法，应打开 CCL 原文。UAB/LeadTogether 只能说明“该说法被复述”。</li><li>不把同一来源家族算成多项独立证据：CCL 的 E01–E05 是一家机构；Radical Candor 的 E06 与作者页/播客是同一生态；Rowan 2025、Rowan 2026、AACOM 摘要是同一教学项目；PMC 的 E08 与其期刊排版版是同一研究。不要写“多项研究一致证明”。</li><li>不引用无法取得或不完整的材料：书的 SBI 正文、未读到页码的章节、上游所附不完整期刊 PDF、无链接的中文方法论 Wiki；不编造页码、样本量、量表、效应量或原话。</li><li>引用实证来源时，在同段或紧邻脚注交代设计边界：E08 是内容分析，不测受伤感；E07 是描述性报告；E09–E11 是单中心单队列/初步教学报告；E03 是供应商案例。不要只在文末列一堆看似权威的链接。</li><li>文末参考文献只列成稿步骤实际打开并核对过的链接；统一格式（建议：编号、标题、机构/作者、链接、核对日期）。宁可少列，不列死链或未读材料。</li></ol>
+<h3>D. 示例、话术与语气</h3>
+<ol><li>使用一个<strong>原创合成的中文职场情境</strong>，并在示例旁标明“合成示例”；不要写成真实公司、真实人物或“某大厂真实案例”。可覆盖“同事反复迟到导致交接遗漏”或“会议上被打断”一类日常可改进行为，不要用严重违纪或创伤事件做练习。</li><li>S 必须具体：时间、地点、会议/任务、涉及谁、发生了什么；避免“最近”“总是”“经常”“每次都”“大家反映”。</li><li>B 必须可观察、可核对，最好能通过“录像/记录测试”：如果回放录像，对方和其他人能否看到同一行为？避免“态度差、不负责、情商低、不合作、不尊重人”等人格标签，也避免“你故意”“你不重视”“你就是不想干”的读心。</li><li>I 必须具体：对任务、进度、返工、信息传递、客户或其他协作造成的可说明后果；可加一句真实而克制的感受，但不要用“让团队失望”“很不专业”“你这个人……”做整体否定。避免把第三方评价当事实：“同事都觉得你很难合作”，除非有具体行为与具体来源，且有必要说明。</li><li>给出询问意图与倾听的示范：如“当时你是怎么考虑的？”“你希望达成什么？”；随后要有复述/核对，而不是追问到对方认错。明确：问意图不是给对方设套，也不代表必须接受其解释。</li><li>包含下一步与跟进：如“接下来我们可以怎么调整？”“你希望我提供什么支持？”“我们什么时候再看一下？”；不要把“下一步”写成单方面命令，也不要假设一次对话就解决。</li><li>至少展示一组“常见说法（不推荐）→ SBI 改写 → 对话延续”；同时指出改写后仍可能遭遇防御，不能保证对方立刻接受。不要编造“对方听完很感动并立刻改正”的成功结局。</li><li>在示例或清单中体现：私下场合、合适时机、强烈情绪时暂停、事后检查理解；不要把“当场必须说完”写成规则。</li><li>语气平实、直接、尊重，不写成“高情商话术”“拿捏人性”“驯服下属”“一招制敌”；不训诫读者，也不嘲讽反馈接收者。可以承认：给批评的人也会紧张，想避免冲突是正常的，但回避不等于尊重。</li><li>中文表达自然，少用翻译腔；可用“我注意到……”“在……这件事上……”“结果是……”“当时你是怎么考虑的？”“接下来我们可以怎么调整？”。不要通篇堆“我感受到”；“面子”只作为情境提醒，不要写成对中国人或所有层级文化的刻板断言。</li></ol>
+<h3>E. 必须写到的边界与禁止清单</h3>
+<ol><li>必须写明不适用或需转介的情形：严重违纪、安全红线、骚扰、歧视、霸凌、心理危机、正式处分、法律/合规问题——SBI 不能替代相应程序，应转组织/专业渠道。</li><li>必须写明前置条件或停用条件：未设期望先补期望；对方强烈情绪先暂停或改期；问题反复出现可能需要进入绩效管理/正式流程；公开场合改为私下；权力不对等、跨文化或向上反馈时需额外调整，但不能借“文化”弱化问题。</li><li>至少列出四类误用，可从下列选取五类：①借 SBI 包装人格评价；②把“影响”写成主观定性或动机归因；③只谈感受、不提要求；④公开批评；⑤问意图却不听，或把提问当审讯；⑥把 SBI 当一次性万能公式，平时不设期望、不反馈；⑦以“不伤人”为名长期回避必要反馈。</li><li>不得写“保证/绝不/一定/任何情况下都不伤人”；改用“更可能降低不必要的威胁感”“在……条件下更稳妥”“目前证据不足以承诺……”。</li><li>不得把“对方难受”直接等同于“你说错了”，也不得把对方防御归咎为“玻璃心/不成熟”；同时也不要把“不伤人”当成回避问题的借口。</li><li>不做心理诊断或人格评判：不使用“对方是 NPD/低自尊/玻璃心/巨婴”等标签；不提供心理治疗、法律或劳动人事专业意见。</li><li>不把实践汇聚写成科学共识：可写“多个机构与实践材料共同建议”“现有材料中反复出现”，不要写“科学界一致认为”“研究已经证实”。</li><li>结尾收束为一句话：<strong>SBI 能帮你把话说具体、少评人；真正让反馈不那么伤人的，是事先的期望、合适的场合与时机、对意图的询问与倾听、对情绪的承接，以及清楚的下一步——不是三句公式本身。</strong></li><li>成稿完成前做一次“来源与边界复查”：每个确定性归属是否有已打开链接？每个效果句是否超出证据？每个示例的 B 是否可观察、I 是否具体？是否明确说了 SBI 不适用什么情形？四项都通过再交付。</li></ol>
+<hr>
+<h2>六、可直接改写的核心句（非成稿段落）</h2>
+<ul><li>“SBI 是一副表达骨架，不是防伤人保证。”</li><li>“它把‘你这个人不行’改成‘在某个具体情境里，你做了可观察的某件事，带来了某个具体影响’。”</li><li>“但要让对方接得住，还需要事前说清期望、私下及时、情绪可承受、问意图、查理解、共同定下一步。”</li><li>“现有材料能说明 SBI 如何操作，却不足以证明它单独就能降低受伤感或防御；把 SBI 说成万能公式，反而会误导人。”</li><li>“如果涉及安全、严重违纪、骚扰、歧视或心理危机，不要用 SBI 独自处理。”</li></ul>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

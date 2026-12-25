@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>怎么制作一本个人迷你杂志 zine？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="../../index.html">← 返回全部题目</a></p>
+<header class="page-head">
+  <p class="eyebrow">成稿指南 · AI 辅助整理</p>
+  <div class="page-title-row"><h1>怎么制作一本个人迷你杂志 zine？</h1><span class="tag tag-done">成稿</span></div>
+  <p class="lead-note">主题、拼贴、印刷、装订</p>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link is-active" href="#step-06" aria-current="page"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown guide-body" id="step-06">
+<h1>从一张纸到一本小志：零基础个人迷你 zine 制作指南</h1>
+<p><strong>默认条件</strong>：中文语境、单人或极小协作、纸质、A5 或更小开本、16 页以内、黑白或少量彩色、低预算、主要用途是自留和送人。正式出版、书号、商业发行、盈利模式、精装工艺和法律意见不在本文范围内。</p>
+<p>&gt; <strong>证据状态（请先读）</strong>
+&gt;
+&gt; 本步（2026-12-22）尝试以公开只读方式打开下列来源，访问请求被运行环境拒绝，<strong>成功打开并核对 0 条</strong>。因此，本文没有“本步已核实”的来源。
+&gt;
+&gt; 下文所有来源信息都来自上游 03、04、05 的取证与综合记录，统一标为 <strong>“上游记录，本步未核实”</strong>。链接是供你自行核对的检索线索，不是本步已经读过的证明。上游记录存在截断，缺失部分本文不采用；只有 URL 索引、没有来源笔记的 NPR 页面不用于任何判断。
+&gt;
+&gt; 凡写 <strong>“证据不足，本文不展开”</strong> 的地方，请不要用猜测补全。凡写“建议”“可先这样选”，属于基于上游记录的编辑综合，不是来源原话，也不是实测结论。</p>
+<h2>来源与用法</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">来源</th><th scope="col" class="align-left">本步核实状态</th><th scope="col" class="align-left">本文只用于</th></tr></thead><tbody><tr><td class="align-left"><a href="https://thecreativeindependent.com/guides/how-to-make-a-zine/" rel="noopener noreferrer">The Creative Independent：How to make a zine</a></td><td class="align-left">未打开；上游记录为已读，本步未复核</td><td class="align-left">选题与素材、合作与权利提醒、制作概览、黑白与印量对成本的方向、分发</td></tr><tr><td class="align-left"><a href="https://austinkleon.com/2020/03/04/how-to-make-a-zine-from-a-single-sheet-of-paper/" rel="noopener noreferrer">Austin Kleon：How to make a zine from a single sheet of paper</a></td><td class="align-left">未打开；上游记录为已读，本步未复核</td><td class="align-left">证明“一张纸即可开始”；不复原其折叠、裁切和页码步骤</td></tr><tr><td class="align-left"><a href="https://calliegarp.wordpress.com/2013/05/28/how-to-bind-a-zine-a-tutorial/" rel="noopener noreferrer">Callie Garp：How To Bind A Zine</a></td><td class="align-left">未打开；上游记录为已读，本步未复核</td><td class="align-left">三孔线装是订书钉之外的替代方案；不复原孔位、线长和走线</td></tr><tr><td class="align-left"><a href="https://twentytwozines.com/zinemaking" rel="noopener noreferrer">Twenty Two Zines：Zinemaking for Greenhorns</a></td><td class="align-left">未打开；上游记录为已读，本步未复核</td><td class="align-left">印制先行的规划逻辑、页数倍数、先做母版再拼版、试印、纸张与装订工具的方向；不采用其具体价格和经验数字</td></tr><tr><td class="align-left"><a href="https://guides.douglascollege.ca/zines/print" rel="noopener noreferrer">Douglas College Library：How to print or make a zine</a></td><td class="align-left">未打开；上游记录为已读，本步未复核</td><td class="align-left">先试印、单页与已拼版两种 PDF 流程、一家校园打印店的规格示例</td></tr><tr><td class="align-left"><a href="https://twentytwozines.com/about" rel="noopener noreferrer">Twenty Two Zines：About</a>、<a href="https://twentytwozines.com/" rel="noopener noreferrer">首页</a></td><td class="align-left">未打开；本步未复核</td><td class="align-left">仅核对站点身份与更新记录；与 Zinemaking 同源，<strong>不算第二来源</strong></td></tr><tr><td class="align-left"><a href="https://www.npr.org/2020/05/28/863068957/how-to-make-a-mini-zine-about-life-during-the-pandemic" rel="noopener noreferrer">NPR：How to make a mini zine about life during the pandemic</a></td><td class="align-left">只有 URL 索引，没有来源笔记</td><td class="align-left"><strong>不用于任何判断</strong></td></tr></tbody></table></div>
+<h2>1. 先选路线：今晚试水，还是做一本 8–16 页小册？</h2>
+<p>先不要买工具，也不要先学专业排版软件。先按目标选路线。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">你的优先目标</th><th scope="col" class="align-left">先选</th><th scope="col" class="align-left">为什么</th><th scope="col" class="align-left">现在做什么</th></tr></thead><tbody><tr><td class="align-left">想最快做一本送人、先试试水</td><td class="align-left"><strong>单张纸迷你 zine</strong></td><td class="align-left">上游记录表明一张纸即可开始；适合低成本赠送</td><td class="align-left">打开 Austin Kleon 原文及其图示或视频照着折。精确折法见第 9 节，本文不凭文字复原</td></tr><tr><td class="align-left">想做一本 8–16 页、拿在手里像小册子的 zine</td><td class="align-left"><strong>A5 对折小册</strong></td><td class="align-left">页数和制作量可控，普通 A4 纸就能开始</td><td class="align-left">用 12 页或 16 页的页面清单，先做白样</td></tr><tr><td class="align-left">想做彩色、数量明显更多，或需要折页装订帮忙</td><td class="align-left"><strong>A5 对折小册 + 复印店或送印</strong></td><td class="align-left">把折页、装订等工序交给有设备的店家</td><td class="align-left">带白样去问规格和总价，先打样</td></tr></tbody></table></div>
+<p>据上游记录，Austin Kleon 的页面证明“一张纸即可开始”的路径存在（<strong>本步未核实</strong>）；Twenty Two Zines 记录了对折小册的页数倍数规则（<strong>本步未核实</strong>）。但没有证据支持把某一种单张纸折法直接套到所有纸张上。</p>
+<p><strong>给大多数人的默认建议</strong></p>
+<p>第一本先做 <strong>A5 对折、12 页、黑白、中缝两钉</strong> 的小册：3 张 A4 对折套装，内容压力比 16 页小，页数符合常见的 4 倍数规则，装订也容易请店家处理。如果你连 12 页内容都还没想好，先用单张纸迷你 zine 热身，再回来做小册。</p>
+<h2>2. 定规格：开本、页数、颜色、装订要一起定</h2>
+<p>据上游对 Twenty Two Zines 和 Douglas College 指南的记录，对折小册的页数必须按开本取 4 或 8 的倍数（<strong>本步未核实</strong>）。下面只处理最常见的 <strong>A4 对折成 A5</strong> 的普通小册，按 4 的倍数规划：8、12、16 页。其他折法或店家拼版，以店家的具体规格为准。</p>
+<h3>2.1 先把“张”和“页”分开</h3>
+<ul><li>一张 A4 双面印完再对折，形成 <strong>4 个 A5 页面</strong>。</li><li>把这些纸一张套一张，<strong>总页数 = 纸张数 × 4</strong>。</li><li>所以：8 页 = 2 张 A4，12 页 = 3 张 A4，16 页 = 4 张 A4。</li><li><strong>空白页也算页数。</strong> 如果你只有 10 页内容，要么删到 8 页，要么做到 12 页，把多出的页面安排成空白、笔记、致谢或备用页。</li></ul>
+<h3>2.2 16 页的页面配对关系</h3>
+<p>下面按“A4 对折、套装、中缝装订”的阅读顺序列出，用来配合白样核对，<strong>不是打印机进纸设置</strong>。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">由外到内</th><th scope="col" class="align-right">外侧左</th><th scope="col" class="align-right">外侧右</th><th scope="col" class="align-right">内侧左</th><th scope="col" class="align-right">内侧右</th></tr></thead><tbody><tr><td class="align-left">第 1 张（最外层）</td><td class="align-right">16</td><td class="align-right">1</td><td class="align-right">2</td><td class="align-right">15</td></tr><tr><td class="align-left">第 2 张</td><td class="align-right">14</td><td class="align-right">3</td><td class="align-right">4</td><td class="align-right">13</td></tr><tr><td class="align-left">第 3 张</td><td class="align-right">12</td><td class="align-right">5</td><td class="align-right">6</td><td class="align-right">11</td></tr><tr><td class="align-left">第 4 张（最内层）</td><td class="align-right">10</td><td class="align-right">7</td><td class="align-right">8</td><td class="align-right">9</td></tr></tbody></table></div>
+<p>核对方法：合上小册，最上面是第 1 页；翻开封面，左边第 2 页、右边第 3 页；最中间翻开是第 8、9 页；最后一页是第 16 页。</p>
+<p>12 页小册按同样规律改为：12｜1、2｜11；10｜3、4｜9；8｜5、6｜7。</p>
+<h3>2.3 填一张规格卡</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">项目</th><th scope="col" class="align-left">建议起点</th><th scope="col" class="align-left">说明</th></tr></thead><tbody><tr><td class="align-left">开本</td><td class="align-left">A5（A4 对折）</td><td class="align-left">若想更小，先确认折法和装订方式，不要直接照搬 A4 对折</td></tr><tr><td class="align-left">总页数</td><td class="align-left">12 或 16 页</td><td class="align-left">A4 对折 A5 时按 4 的倍数；封面、封底、空白页都算在内</td></tr><tr><td class="align-left">颜色</td><td class="align-left">黑白为主，彩色只留给少数页或封面</td><td class="align-left">上游记录的方向是黑白或少量彩色通常更省（本步未核实）；具体贵多少必须本地询价</td></tr><tr><td class="align-left">印量</td><td class="align-left">1 本白样，再做你确定送得出去的少量</td><td class="align-left">不要一次印很多本再找收件人</td></tr><tr><td class="align-left">文件</td><td class="align-left">单页母版 PDF；需要时再做拼版 PDF</td><td class="align-left">两种文件的交付要求不同，交印前问清楚</td></tr><tr><td class="align-left">预算</td><td class="align-left">先按公式估算，再拿本地报价替换</td><td class="align-left">见第 4 节，不使用任何未经核实的标价</td></tr></tbody></table></div>
+<p><strong>彩色封面的连带关系</strong>：最外层那张纸同时承载第 1、2、15、16 页。如果封面走彩色，这张纸的另一面通常也会一起走彩色工艺。询价时按“整张最外层纸双面彩色”问，不要只问“印一张封面多少钱”。</p>
+<h3>2.4 装订怎么选</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">方式</th><th scope="col" class="align-left">适合</th><th scope="col" class="align-left">需要什么</th><th scope="col" class="align-left">提醒</th></tr></thead><tbody><tr><td class="align-left">只折叠、不装订</td><td class="align-left">单张纸迷你 zine；极薄的本子</td><td class="align-left">不需要装订工具</td><td class="align-left">容易散开；单张纸的具体折法见第 9 节</td></tr><tr><td class="align-left">中缝骑马钉</td><td class="align-left">8–16 页对折小册</td><td class="align-left">长臂订书机、骑马钉装订器，或复印店代订</td><td class="align-left">在折缝上订两枚；先确认订得透、位置正</td></tr><tr><td class="align-left">普通订书机</td><td class="align-left">很薄的小册</td><td class="align-left">普通订书机</td><td class="align-left">上游记录把“普通订书机摊平”列为选项之一（本步未核实）；受厚度和臂长限制，先拿废纸试</td></tr><tr><td class="align-left">三孔线装</td><td class="align-left">想手工缝、不想用金属钉</td><td class="align-left">针、线等手工材料</td><td class="align-left">上游记录称 Callie Garp 的教程包含孔位、线长和走线，但配图与细节本步未核实，本文不复原；<strong>不等于更耐用</strong></td></tr><tr><td class="align-left">毛线绕脊、扣件等</td><td class="align-left">想试不同手感</td><td class="align-left">相应材料</td><td class="align-left">上游记录只把它们列为装订选项；没有牢度或成本比较</td></tr></tbody></table></div>
+<p>上游记录明确提醒：不要因为“线装看起来更手工”就认定它一定比订书钉耐用；Callie Garp 原文中的耐久性说法只是个人判断，没有对照测试（<strong>本步未核实</strong>）。反过来，也不要说订书钉“一定不能用”。</p>
+<p><strong>纸张</strong>：先用普通复印纸做白样。是否升级封面纸、内页纸、克重多少、是否适合双面打印，现有证据不足，本文不给通用参数；带白样和试印页去问打印店。</p>
+<h2>3. 内容：把想法拆成 8、12 或 16 个页面</h2>
+<h3>3.1 选题：从你愿意连续讲很久的东西开始</h3>
+<p>上游对 The Creative Independent 和 Twenty Two Zines 的记录都把选题、素材和页面顺序视为制作的一部分（<strong>本步未核实</strong>）。一个可执行的起点是：</p>
+<ol><li>选一个你熟悉、愿意连续讲很久的话题。</li><li>写一句话：<strong>“这本小志给谁看，看完后希望他记住什么？”</strong></li><li>把你已有的素材列出来：几段文字、照片、手绘、拼贴、清单、对话、漫画、诗歌都可以。上游记录把文字、图像、漫画、拼贴、诗歌等都列为 zine 可容纳的形式（<strong>本步未核实</strong>）。</li></ol>
+<h3>3.2 列一张页面清单</h3>
+<p>不要一开始就在排版软件里拖页面。先用表格把每个页面要放什么写清楚。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">页码</th><th scope="col" class="align-left">放什么</th><th scope="col" class="align-left">说明</th></tr></thead><tbody><tr><td class="align-left">1</td><td class="align-left">封面：标题、期号、作者名、一个主要画面</td><td class="align-left">先让人知道这是什么</td></tr><tr><td class="align-left">2</td><td class="align-left">开场：为什么做这个，或简短目录</td><td class="align-left">也可以放一句引子</td></tr><tr><td class="align-left">3–14</td><td class="align-left">正文：分成 3–4 个小段，每段 3–4 页</td><td class="align-left">每页尽量只讲一个小点</td></tr><tr><td class="align-left">15</td><td class="align-left">版权说明、致谢、联系方式、下期预告</td><td class="align-left">联系方式可不放；致谢写清帮忙的人</td></tr><tr><td class="align-left">16</td><td class="align-left">封底：收尾图、短句或留白</td><td class="align-left">和封面呼应即可</td></tr></tbody></table></div>
+<ul><li><strong>12 页版本</strong>：正文放第 3–10 页，第 11 页放版权与致谢，第 12 页封底。</li><li><strong>8 页版本</strong>：正文放第 3–6 页，第 7 页放版权与致谢，第 8 页封底。</li><li>内容只有 13 页时，做 16 页，把另外 3 页明确安排成空白、笔记或致谢，不要“先印出来再说”。</li></ul>
+<h3>3.3 先折一个白样，再动排版软件</h3>
+<p>拿 3 张或 4 张 A4 纸，每张对折，套装起来，按页面清单在每页写上页码。然后：</p>
+<ul><li>合上，确认封面是第 1 页；</li><li>翻开封面，确认左边第 2 页、右边第 3 页；</li><li>翻到最中间，确认 16 页本是第 8、9 页相对；</li><li>翻到最后一页，确认是封底。</li></ul>
+<p>这一步不写内容，只检查页序、方向和“哪张纸承载哪几页”。如果白样已经错了，正式印刷一定错。</p>
+<h3>3.4 先做母版，再做拼版</h3>
+<p>上游对 Twenty Two Zines 的记录建议：先逐页做母版，等页数确定后再拼版；Douglas College 指南则记录了“已拼版半尺寸 PDF”和“未拼版单页 PDF”两种打印流程（<strong>均本步未核实</strong>）。</p>
+<p>对新手，先分清这两个文件：</p>
+<ul><li><strong>单页母版</strong>：一个 PDF 里有 16 个页面，第 1 页就是封面，第 2 页就是第 2 页。适合交给会拼版的店家，或交给排版软件的“小册子”功能处理。</li><li><strong>拼版文件</strong>：已经按折叠关系把两页并排放在一张 A4 横向页面上。适合直接打印，但页序、旋转和翻面方向都必须正确。</li></ul>
+<p><strong>建议</strong>：第一次不要手工拼 16 页。先做单页母版，再让软件或店家拼版；如果你自己拼了版，必须用白样逐页核对，并明确告诉店家这是预拼版文件还是单页母版。</p>
+<p>排版工具方面，能导出 PDF 的文字处理或排版工具都可以作为起点。The Creative Independent 原文提到过 2018 年前后的工具、模板和服务，但本步未核实这些内容在 2026 年是否仍可用，本文不照搬具体服务名单。</p>
+<h2>4. 印制路线：家用、复印店，还是送印？</h2>
+<p>上游对 Twenty Two Zines 的记录把复印、影印视为个人 zine 常见的低成本路径，并强调先确定生产路线，再倒推开本、页数、颜色和文件要求（<strong>本步未核实</strong>）。这不意味着每个人都必须去复印店，也不意味着家用打印永远更便宜。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">路线</th><th scope="col" class="align-left">更适合</th><th scope="col" class="align-left">先问或先查什么</th><th scope="col" class="align-left">主要风险</th></tr></thead><tbody><tr><td class="align-left"><strong>家用打印机</strong></td><td class="align-left">1 本白样；少量黑白；你能接受手动翻面和偶尔卡纸</td><td class="align-left">能否自动双面；实际可打印边距；有没有小册子或多页拼版功能；墨水或碳粉是否够</td><td class="align-left">正反面方向错、卡纸、墨水成本被低估、边距被裁掉</td></tr><tr><td class="align-left"><strong>本地复印店</strong></td><td class="align-left">少量成品；需要彩色；需要折页、订书或裁切</td><td class="align-left">收单页 PDF 还是拼版 PDF；最少起印多少；能否先打样；折页、装订、裁切是否另收费；黑白与彩色怎么计价</td><td class="align-left">店家规格和沟通误差；不同店报价差异大</td></tr><tr><td class="align-left"><strong>在线打印或商业送印</strong></td><td class="align-left">数量明显多于家用能稳定完成的数量；需要稳定彩色；本地店不能做的装订</td><td class="align-left">文件格式、纸张、出血、边距、色彩模式、最少起印量、打样、运费、装订是否包含</td><td class="align-left">上游记录中，Twenty Two Zines 的作者没有实际使用全服务商业印刷商；Douglas College 的规格只是一家校园打印店的示例，不能当成通用标准</td></tr></tbody></table></div>
+<h3>4.1 去问价时，照着这段说</h3>
+<p>&gt; 你好，我要做一本 A5 对折、骑马钉的小册，共 16 页（含封面），黑白／彩色，预计 X 本。我有单页 PDF／已拼版 PDF。请帮我确认：
+&gt;
+&gt; 1. 你们收单页文件还是拼版文件？纸张尺寸、边距、出血、色彩模式有什么要求？
+&gt; 2. 总价包含印刷、折页、装订、裁切吗？打样和运费另算多少？
+&gt; 3. 最少起印多少？多久能取？
+&gt;
+&gt; 如果我的文件不符合要求，请告诉我具体要改什么，不要只告诉我“印不了”。</p>
+<h3>4.2 成本只算你能问到的数</h3>
+<p>&gt; <strong>单本估算 =（打样费 + 纸张与印刷费 + 装订与裁切费 + 交通或运费）÷ 成品本数</strong></p>
+<ul><li>家用打印也要把墨水或碳粉、打废的纸、往返买耗材的时间算进去。</li><li>先问“总价包含哪些工序”，不要只比较“每张纸多少钱”。</li><li>上游记录里出现的美国价格、彩色成本倍数、印量阈值、ppi、纸张克重和装订工具价格，本步都未核实，本文不把它们写成规则。2026 年中国大陆的纸价、复印价、打印店报价和运费，证据不足，必须本地询价。</li></ul>
+<p><strong>省钱的顺序</strong>：先把内容做成黑白，彩色只留给少数页或封面；先用普通纸打样，确认无误后再决定是否升级纸张。上游对 The Creative Independent 和 Twenty Two Zines 的记录只支持“黑白通常更省、彩色要控制页数”这个方向，不支持任何精确倍数（<strong>本步未核实</strong>）。</p>
+<h2>5. 试印与质检：正式印前不能省的一步</h2>
+<p>上游对 Twenty Two Zines 和 Douglas College 指南的记录都强调了正式印制前先试印（<strong>本步未核实</strong>）。试印不是“在屏幕上看一眼”，而是打印、折叠、装订、翻开检查。</p>
+<h3>5.1 文件检查</h3>
+<ul><li>[ ] 页数是 8、12 或 16，符合所选折法的倍数规则。</li><li>[ ] 第 1 页是封面，最后一页是封底，没有缺页或重复页。</li><li>[ ] 清楚自己交的是单页母版还是拼版文件。</li><li>[ ] 文字和重要图片离页边、折缝有足够距离；具体安全边距问店家，不照搬其他店铺的数字。</li><li>[ ] 空白页是故意留的。</li></ul>
+<h3>5.2 实物试印检查</h3>
+<ul><li>[ ] 用白纸折一本，或打印一本试印本，逐页核对页序。</li><li>[ ] 双面打印后，正反面方向正确，没有上下颠倒或前后页错配。</li><li>[ ] 字号能轻松阅读，图片没有明显发糊，折缝附近没有压住关键内容。</li><li>[ ] 订书钉或线订位置在折缝上，翻页时不掉页，合上后边角不过分翘起。</li><li>[ ] 彩色页正是你打算彩印的那几页，没有多出的彩色页。</li><li>[ ] 试印本用的文件，就是之后批量印刷的同一个版本。</li></ul>
+<h3>5.3 特别注意“翻转方向”</h3>
+<p>Douglas College 指南中提到的“横向 + 短边翻转”，只针对它所说的<strong>已拼版半尺寸 PDF</strong>（<strong>本步未核实</strong>）。它不是所有双面打印的通用设置：</p>
+<ul><li>如果你交的是单页母版，不要直接照抄这个设置；</li><li>如果你用的是家用打印机，先拿一两张废纸试；</li><li>如果交给店家，直接问：“我这个文件应该怎么翻面？请先打一本给我看。”</li></ul>
+<p><strong>任何一项不过：先改文件，再重打样，不要直接批量印。</strong> 试印不能保证“一次就永远不出错”，但能把最贵的返工挡在批量印刷之前。</p>
+<h2>6. 权利与合作：把“想当然”改成“先确认”</h2>
+<p>上游对 The Creative Independent 的记录同时涉及个人发布门槛和合作前的权利提醒（<strong>本步未核实</strong>）。可以这样理解：<strong>做 zine 不需要先向某个机构申请出版许可，不等于可以未经允许使用别人的图片、照片、文章、手绘或字体。</strong> 这是编辑综合，不是法律意见。</p>
+<p>使用前至少问自己五句话：</p>
+<ol><li><strong>这张图、这段话是谁的？</strong> 自己拍的、自己写的，最省事；他人的作品，有没有明确的许可？</li><li><strong>许可范围够不够？</strong> 是否允许印刷、修改、署名方式是什么、允许印多少、是否包含售卖？如果只是网上看到或“个人使用”，不要自动当成可以印进 zine 去发或卖。</li><li><strong>字体和模板能用吗？</strong> 确认其来源说明是否允许这种印刷和分发；不确定就换一个授权清楚的。</li><li><strong>合作者之间说清楚了吗？</strong> 至少书面确认：谁做什么、署名顺序或笔名、是否付酬、版权归属、能否转载或再版、送几本样刊、截稿时间、有人退出怎么处理。上游记录把“署名、是否付酬、权利归属”列为合作前要约定的事项（<strong>本步未核实</strong>）。</li><li><strong>被拍或被采访的人同意了吗？</strong> 可辨认的他人、私人信息和访谈内容，先征得同意；引语是否要给本人确认，也提前说好。</li></ol>
+<p>本文不提供法律意见。涉及具体侵权判断、肖像、商标、字体授权或商业销售，请咨询专业人士或做进一步核查；这部分证据不足，本文不展开。</p>
+<h2>7. 做出来之后：轻量分发就够了</h2>
+<p>上游对 The Creative Independent 的记录把分发列为 zine 制作的一部分（<strong>本步未核实</strong>）。第一本不需要先想“怎么卖”，按下面的顺序即可：</p>
+<ol><li><strong>先给投稿人和帮忙的人</strong>：写进致谢，每人一本。</li><li><strong>送朋友、小范围交换</strong>：先送给你确定会看的人。</li><li><strong>若有人提出寄卖</strong>：再问是否接受、怎么分成、何时结算、未售出能否退回、代卖多久；谈不拢就只送不卖。</li><li><strong>自己留两本</strong>：一本拆开或做标记，一本原样存档。</li></ol>
+<p>市集运营、定价策略、盈利模型和商业发行不在本文范围；现有证据也不足以给出通用定价或寄卖条款。</p>
+<h2>8. 常见错误与修正</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">常见做法</th><th scope="col" class="align-left">问题</th><th scope="col" class="align-left">改成</th></tr></thead><tbody><tr><td class="align-left">有 10 页内容，就硬做 10 页</td><td class="align-left">A4 对折小册通常要按 4 的倍数</td><td class="align-left">做到 12 页，安排 2 页空白、笔记或致谢</td></tr><tr><td class="align-left">把“张”当“页”</td><td class="align-left">16 页其实是 4 张 A4 对折套装，不是 16 张纸</td><td class="align-left">用“页数 = 纸张数 × 4”核对</td></tr><tr><td class="align-left">只设计封面</td><td class="align-left">最外层纸还承载第 2、15、16 页</td><td class="align-left">把外层的四面一起看，再决定彩色和留白</td></tr><tr><td class="align-left">把单页 PDF 当成拼版文件，或反过来</td><td class="align-left">店家无法按预期印刷</td><td class="align-left">交文件前明确问：“你要单页还是拼版？”</td></tr><tr><td class="align-left">不试印，直接印一批</td><td class="align-left">页序、翻面、边距错误会整批报废</td><td class="align-left">至少打印并装订 1 本试印本</td></tr><tr><td class="align-left">以为线装一定比订书钉耐用</td><td class="align-left">没有对照测试，证据不足</td><td class="align-left">按页数、工具和手感选，不排名耐久性</td></tr><tr><td class="align-left">网上找的图片直接印</td><td class="align-left">可能侵犯他人权利</td><td class="align-left">用自己拥有权利或已获明确许可的素材</td></tr><tr><td class="align-left">照搬美国价格或某家店规格</td><td class="align-left">地区、年份、店铺都不同</td><td class="align-left">本地询价，以店家当前书面规格为准</td></tr><tr><td class="align-left">一次印很多本</td><td class="align-left">送不出去就是浪费</td><td class="align-left">先做白样，再做少量成品</td></tr></tbody></table></div>
+<h2>9. 证据不足，本文不展开</h2>
+<p>以下内容在上游记录中明确属于“未核实”或“缺失”，本指南不写成操作步骤或定论：</p>
+<ul><li><strong>单张纸迷你 zine 的精确折法</strong>：折向、切口位置与长度、纸张尺寸、成品页数、页码位置，以及“12 页变体”，证据不足。本文只确认“一张纸可以开始”的路径存在，具体请自行核对 Austin Kleon 原文中的图示或视频。</li><li><strong>三孔线装的精确步骤</strong>：孔位、线长、走线顺序、配图、较大 zine 是否分段打孔、所引澳大利亚国家图书馆文章，均未核实；本文不复原，也不判断它是否更耐用。</li><li><strong>所有精确成本数字</strong>：如“彩色贵 3–10 倍”“超过约 5 本考虑外面打印”、具体 ppi、纸张克重、装订工具价格，都是上游单源经验或未核实数值；2026 年中国大陆的纸价、复印价、打印店报价和运费也全部证据不足。</li><li><strong>具体印刷规格</strong>：如出血 0.125 英寸、边距 0.25 英寸、CMYK、“理想 32 页”，只属于 Douglas College 打印店的示例，不是通用标准。你的文件要求以店家当前规定为准。</li><li><strong>装订耐久性比较</strong>：没有任何对照测试支持“线装一定更耐用”或“订书钉一定不能用”。</li><li><strong>法律结论</strong>：本文只给风险提醒，不判断具体个案是否侵权。</li><li><strong>上游截断部分</strong>：03、04、05 文档存在未显示的内容，包括 Twenty Two Zines 末尾的分发与资源细目等，本文不推测、不引用。</li><li><strong>2018 年工具与服务现状</strong>：The Creative Independent 原文提到的工具、模板、Blurb、Lulu、Creative Commons 等线索，本步未核实其在 2026 年是否可用。</li></ul>
+<h2>10. 今晚就能开始的最小行动</h2>
+<ol><li>写下一句话：这本小志给谁看，看完记住什么。</li><li>决定先做 <strong>A5 对折、12 页、黑白</strong> 的小册：需要 3 张 A4。</li><li>列 12 行页面清单：封面、开场、8 页正文、版权与致谢、封底。</li><li>折 3 张 A4 套装，写上页码，核对第 2、3 页和中间跨页。</li><li>做一个单页母版 PDF；先只排 2 页，确认页面尺寸和导出正常。</li><li>用普通纸打印 1 本试印本，折叠、订好、从头翻到尾。</li><li>带上试印本，问一家本地复印店：“单页还是拼版？16 页黑白 X 本总价多少？能否先打样？”</li><li>改正问题，再印你确定送得出去的少量；先送投稿人和朋友，自己留两本。</li></ol>
+<hr>
+<h3>来源链接与核实状态</h3>
+<ul><li><a href="https://thecreativeindependent.com/guides/how-to-make-a-zine/" rel="noopener noreferrer">The Creative Independent：How to make a zine</a> —— 上游记录为已读；本步未打开，<strong>未核实</strong>。</li><li><a href="https://austinkleon.com/2020/03/04/how-to-make-a-zine-from-a-single-sheet-of-paper/" rel="noopener noreferrer">Austin Kleon：How to make a zine from a single sheet of paper</a> —— 上游记录为已读；本步未打开，<strong>未核实</strong>。</li><li><a href="https://calliegarp.wordpress.com/2013/05/28/how-to-bind-a-zine-a-tutorial/" rel="noopener noreferrer">Callie Garp：How To Bind A Zine: A Tutorial</a> —— 上游记录为已读；本步未打开，<strong>未核实</strong>。</li><li><a href="https://twentytwozines.com/zinemaking" rel="noopener noreferrer">Twenty Two Zines：Zinemaking for Greenhorns</a> —— 上游记录为已读；本步未打开，<strong>未核实</strong>。</li><li><a href="https://twentytwozines.com/about" rel="noopener noreferrer">Twenty Two Zines：About</a> —— 与上条同源，仅用于身份核对；本步未打开，<strong>未核实</strong>。</li><li><a href="https://twentytwozines.com/" rel="noopener noreferrer">Twenty Two Zines：首页</a> —— 与上条同源，仅用于身份核对；本步未打开，<strong>未核实</strong>。</li><li><a href="https://guides.douglascollege.ca/zines/print" rel="noopener noreferrer">Douglas College Library：How to print or make a zine</a> —— 上游记录为已读；本步未打开，<strong>未核实</strong>。</li><li><a href="https://www.npr.org/2020/05/28/863068957/how-to-make-a-mini-zine-about-life-during-the-pandemic" rel="noopener noreferrer">NPR：How to make a mini zine about life during the pandemic</a> —— 只有 URL 索引，没有来源笔记，<strong>未采用</strong>。</li></ul>
+</article>
+<section class="sources" aria-labelledby="sources-title">
+<h2 id="sources-title">公开来源</h2>
+<p class="notice warn">来源材料不完整：仅有 URL 列表，缺少明确来源 ID，未建立 ID 映射；以下仅按原样列出 URL，未作独立核实。</p>
+<ul class="source-urls">
+<li><a href="https://thecreativeindependent.com/guides/how-to-make-a-zine/" rel="noopener noreferrer">https://thecreativeindependent.com/guides/how-to-make-a-zine/</a></li>
+<li><a href="https://austinkleon.com/2020/03/04/how-to-make-a-zine-from-a-single-sheet-of-paper/" rel="noopener noreferrer">https://austinkleon.com/2020/03/04/how-to-make-a-zine-from-a-single-sheet-of-paper/</a></li>
+<li><a href="https://calliegarp.wordpress.com/2013/05/28/how-to-bind-a-zine-a-tutorial/" rel="noopener noreferrer">https://calliegarp.wordpress.com/2013/05/28/how-to-bind-a-zine-a-tutorial/</a></li>
+<li><a href="https://twentytwozines.com/zinemaking" rel="noopener noreferrer">https://twentytwozines.com/zinemaking</a></li>
+<li><a href="https://twentytwozines.com/about" rel="noopener noreferrer">https://twentytwozines.com/about</a></li>
+<li><a href="https://twentytwozines.com/" rel="noopener noreferrer">https://twentytwozines.com/</a></li>
+<li><a href="https://guides.douglascollege.ca/zines/print" rel="noopener noreferrer">https://guides.douglascollege.ca/zines/print</a></li>
+<li><a href="https://www.npr.org/2020/05/28/863068957/how-to-make-a-mini-zine-about-life-during-the-pandemic" rel="noopener noreferrer">https://www.npr.org/2020/05/28/863068957/how-to-make-a-mini-zine-about-life-during-the-pandemic</a></li>
+</ul>
+</section>
+<p class="back-link bottom"><a href="../../index.html">← 返回全部题目</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么建立一份生日与纪念日提醒清单？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么建立一份生日与纪念日提醒清单？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：交给成稿步骤</h1>
+<p><strong>成稿任务</strong>：撰写一篇面向普通读者的实操指南《怎么建立一份生日与纪念日提醒清单》。</p>
+<p><strong>证据状态</strong>：本步未重新打开任何外部链接；上游 <code>03-research.md</code>、<code>04-synthesis.md</code> 的可见正文均有截断，本步不补写缺失部分。以下来源事实均属<strong>未核实（转引上游 2026-12-24 查阅记录）</strong>，只能用于说明“作者自述这样做”或“代码字面这样写”，不能写成“本文实测”“研究证明”或“做法有效”。本步提出的字段、步骤与测试项，除特别说明外均为综合建议 <code>[I]</code>。</p>
+<hr>
+<h2>一、读者画像</h2>
+<p><strong>核心读者</strong></p>
+<ul><li>需要为自己或家庭维护生日、纪念日的普通成年人；可能是家庭中“负责记日子”的人。</li><li>已有基本工具能力：会用手机日历或通讯录、会打印或手写表格；<strong>不假设会编程</strong>，也不假设已有云端账号、共享日历或 Linux 服务器。</li><li>核心诉求是把日子“记下来、算对、届时被提醒、以后好改”。常见困难包括：农历生日不会换算、闰月 unsure、只知道月日不知道年份、提醒设了却没响、换手机或关系变化后旧条目不知如何处理。</li><li>阅读期待：今天就能照做的步骤、可照抄的字段表、能逐项验证的测试清单；不希望先读一堆工具评测或历法史。</li><li>读完后应能产出四样东西：一份登记表、一个触发提醒的渠道、一份验收测试清单、一条维护与退出约定。</li></ul>
+<p><strong>次要读者与分支</strong></p>
+<ul><li>需要记录农历生日或农历纪念日的人：提供“手动年历核对”与“日历生成器需先验证”两条路径，不默认推荐写代码。</li><li>需要家庭共享、跨设备或跨时区的人：单列隐私、可见范围、同步和时区检查。</li><li>愿意用脚本或服务器的人：把农历 ICS 生成器、Linux 邮件脚本放在进阶分支，不作为主线前提。</li></ul>
+<p><strong>不得预设</strong></p>
+<p>读者的所在地区、使用的历法、记录对象的范围、是否共享、需要记录多少人、对隐私的敏感程度、是否愿意使用第三方在线工具。成稿应以“如果你……则……”分支，而不是替读者选定唯一答案。</p>
+<hr>
+<h2>二、问题界定</h2>
+<h3>2.1 核心问题</h3>
+<p>本问题不是“找一张更漂亮的清单模板”，而是：</p>
+<p>&gt; 为个人或小范围关系场景，建立一套可记录、可计算、可提醒、可验证、可维护、可退出的纪念日提醒闭环。</p>
+<p>它至少包括五层：</p>
+<ol><li><strong>记录</strong>：记谁、记哪类日期、用哪些最小字段。</li><li><strong>计算</strong>：公历与农历、闰月、2 月 29 日、年份未知、周年数如何表示。</li><li><strong>提醒</strong>：靠什么触发、提前多久、重复提醒、错过或权限关闭怎么办。</li><li><strong>验证</strong>：如何确认日期算对、提醒真的会到达，而不是“导入成功就算完成”。</li><li><strong>维护与退出</strong>：年度核对、更新、备份、关系变化、对方要求停止提醒、删除旧数据或旧链接。</li></ol>
+<h3>2.2 范围外</h3>
+<p>不把以下内容作为正文主体：</p>
+<ol><li>礼物挑选、祝福文案、自动发消息或代发祝福；</li><li>商业客户、会员营销、CRM 群发；</li><li>医疗、法律、财务或数据合规的正式意见；</li><li>忌日、分手纪念日等敏感纪念日的礼仪规范；</li><li>对具体 App、云服务或系统的安全审计与背书；</li><li>未经同意的批量信息采集。</li></ol>
+<h3>2.3 中心判断</h3>
+<p><strong>先保证字段与日期规则正确，再选择可靠的触发渠道，最后用边界测试与退出机制兜底。工具可以换，闭环不能缺。</strong> <code>[I]</code></p>
+<hr>
+<h2>三、可用证据清单（带链接）</h2>
+<p>&gt; 按 01 的 A/B/C/D 分级，以下六组均不属于 A 级标准或政府文件，也不属于 B 级产品官方帮助；其主体是个人博客、个人项目与教程，只能按 <strong>D 级线索</strong>使用。源码可作为“代码字面如何实现”的一手材料，但仍不能证明做法有效、长期可用或结果正确。
+&gt;
+&gt; 以下所有链接均取自上游已打开记录的来源索引；<strong>本步未重新打开，全部为未核实（转引上游）</strong>。</p>
+<h3>A1. Margo（Joyful Homemaking）：月历式纸本清单</h3>
+<ul><li>链接：<a href="https://joyfulhomemaking.com/keeping-track-of-birthdays-and-anniversaries/" rel="noopener noreferrer">原文</a>｜<a href="https://joyfulhomemaking.com/wp-content/uploads/Birthdays-and-Anniversaries.pdf" rel="noopener noreferrer">可打印 PDF</a>｜<a href="https://joyfulhomemaking.com/about-2/" rel="noopener noreferrer">About</a></li><li>上游核对到的事实（未核实，转引）：<ul><li>个人博客案例，作者自述偏好低技术做法；目标是在需要时一眼看到当月日期，便于给家人买贺卡和礼物。</li><li>PDF 为单页、January 至 December 共 12 个纵列，每列约 10 行空白横格；没有预印日期数字，也没有出生年份、年龄、农历或“生日／纪念日”分类栏。可贴冰箱，或打孔放进活页夹。</li><li>没有定时推送，依靠日常可见性提醒。2013 年发布，长期是否持续使用未说明。</li></ul></li><li>不能证明：纸本更有效；模板已实际支持纪念日分类；更新、移除、备份、隐私或停用方式。</li><li>证据限制：PDF 仅以页面渲染截图核对版式，未提取文本层；字段判断基于可见版式。</li></ul>
+<h3>A2. Rachel（Adventures of a DIY Mom）：生日活页夹与贺卡库存</h3>
+<ul><li>链接：<a href="https://www.adventuresofadiymom.com/2019/01/birthday-binder-card-organization.html" rel="noopener noreferrer">原文</a>｜<a href="https://www.adventuresofadiymom.com/p/about-me.html" rel="noopener noreferrer">About Me</a></li><li>上游核对到的事实（未核实，转引）：<ul><li>家庭手工案例：用 Google Docs 或文字处理软件制作“每月生日追踪表”，纸页列月份、日期、姓名，姓名可手写或打印。</li><li>左侧为月度追踪表，右侧用保护袋改成的口袋放当月要寄的贺卡；以翻夹和按月准备贺卡触发行动。</li><li>只述生日；2019 年发布，长期使用未说明。</li></ul></li><li>不能证明：是否记录出生年份、年龄、农历或纪念日；是否有定时提醒、重复条目、跨年切换、移除、备份或隐私处理。</li></ul>
+<h3>B1. Tim Hårek：联系人 vCard 与 iOS 系统日历</h3>
+<ul><li>链接：<a href="https://timharek.no/blog/how-i-remember-birthdays/" rel="noopener noreferrer">原文</a>｜<a href="https://timharek.no/about/" rel="noopener noreferrer">About</a>｜<a href="https://timharek.no/blog/how-i-remember-birthdays/iphone.mp4" rel="noopener noreferrer">内嵌视频</a></li><li>上游核对到的事实（未核实，转引）：<ul><li>作者自述为挪威软件工程师；停用社交媒体后，被问如何记住亲友生日。答案是只记近亲和密友，把生日保存在联系人 vCard 中，在 iOS 上由系统日历显示。</li><li>原文称“完整做法基本就是这样”；Android 只给出官方帮助链接，作者明确说没有测试。</li><li>视频约 31 秒；上游仅加载元数据，未逐帧核对演示内容。</li></ul></li><li>不能证明：提醒是否已正确配置、提前几天、Android 是否可用；也不含纪念日、农历、2 月 29 日、未知年份、多设备同步、备份、删除联系人后的处理。</li></ul>
+<h3>C1. lixingcong：农历生日导出为 50 年 ICS</h3>
+<ul><li>链接：<a href="https://github.com/lixingcong/lunar-birthday-to-ics" rel="noopener noreferrer">仓库与 README</a>｜<a href="https://github.com/lixingcong/lunar-birthday-to-ics/blob/master/config-example.json" rel="noopener noreferrer">示例配置</a>｜<a href="https://github.com/lixingcong/lunar-birthday-to-ics/blob/master/main.py" rel="noopener noreferrer">main.py</a>｜<a href="https://github.com/lixingcong/lunar-birthday-to-ics/commits/master/" rel="noopener noreferrer">提交记录</a></li><li>上游核对到的事实（未核实，转引）：<ul><li>README 建议先建独立日历（如“我的农历生日”），设置“活动通知／全天活动通知”默认提醒，导入后检查通知是否生效；操作失误可直接删除该日历。</li><li>配置含 <code>persons</code> 数组：<code>name</code>、<code>birthday</code>（<code>yyyy-mm-dd</code>）、可选 <code>&quot;lunar&quot;: true</code>。默认把输入按公历转农历；<code>lunar: true</code> 则直接把输入当农历。<strong>两条路径最终都按农历月日复现</strong>。</li><li>Python 生成 ICS；<code>-c</code> 默认 50 年，<code>-m</code> 默认最大年龄 100；事件为全天事件；脚本本身不发通知。最新提交记录为 2026-08-03。</li><li>代码字面：循环从运行时的公历年份数起算 50 个农历年，并把该公历年份直接作为农历年份传入；未保存“出生是否在闰月”的字段，只要目标农历年存在同名闰月，就追加一个带“(闰)”的事件。</li></ul></li><li>不能证明：闰月处理符合预期、农历新年前后边界正确、跨时区可用、重复导入不会产生重复事件；也未见长期自用记录。出生年份未知时无法生成，且没有单独的“公历生日每年重复”模式。</li></ul>
+<h3>C2. Baran Wang：农历纪念日 ICS 订阅生成器</h3>
+<ul><li>链接：<a href="https://github.com/baranwang/lunar-calendar-anniversary-ics" rel="noopener noreferrer">仓库</a>｜<a href="https://github.com/baranwang/lunar-calendar-anniversary-ics/blob/main/README.md" rel="noopener noreferrer">README</a>｜<a href="https://lunar-calendar-anniversary-ics.vercel.app/" rel="noopener noreferrer">在线工具</a>｜<a href="https://github.com/baranwang/lunar-calendar-anniversary-ics/commits/main/" rel="noopener noreferrer">提交记录</a></li><li>源码链接：<a href="https://raw.githubusercontent.com/baranwang/lunar-calendar-anniversary-ics/main/src/lib/days.ts" rel="noopener noreferrer">days.ts</a>｜<a href="https://raw.githubusercontent.com/baranwang/lunar-calendar-anniversary-ics/main/src/lib/compress.ts" rel="noopener noreferrer">compress.ts</a>｜<a href="https://raw.githubusercontent.com/baranwang/lunar-calendar-anniversary-ics/main/src/app/ics/%5Bparams%5D/route.ts" rel="noopener noreferrer">ICS 路由</a>｜<a href="https://raw.githubusercontent.com/baranwang/lunar-calendar-anniversary-ics/main/src/app/components/subscription/subscription.tsx" rel="noopener noreferrer">订阅组件</a></li><li>上游核对到的事实（未核实，转引）：<ul><li>免登录网页工具，起始日期限 1901–2100 年（公历），可添加多条纪念日并填写事件模板，默认模板为“<code>{{years}} 周年纪念日</code>”。</li><li>代码字面：起始日期先转为农历年，再生成<strong>从下一个农历年起至 2100 年、不含起始日当年</strong>的事件；<code>{{years}}</code> 取目标日期与起始日期的农历年差；时区固定为 <code>Asia/Shanghai</code>；每项为持续 1 天的全天事件。</li><li>订阅组件把表单数据序列化为 <code>[日期, 模板]</code> 数组，经 zlib 压缩后转 Base64，拼入 <code>/ics/&lt;数据&gt;</code> 路径；即<strong>订阅地址本身携带日期和模板文本，只是压缩编码，不是加密</strong>。源码中未见账号、服务端清单存储、撤销或密钥轮换机制；删除编辑页条目后，旧链接仍自带原数据，在服务未改版前可能继续可读。</li><li>README 只有工具名称和在线地址；没有独立提醒配置文档，提醒依赖日历默认设置。最新提交上游记为 2025-01-23（上一步记为 2025-01-24，可能为时区差异）。</li></ul></li><li>不能证明：闰月、2 月 29 日、起始日当年、跨时区部署或依赖库实际结果；页面没有直接输入农历月日和“出生是否闰月”的字段；长期自用未说明。</li></ul>
+<h3>D1. Fritz Crusius（classFactory）：CSV＋Perl＋cron 的邮件提醒</h3>
+<ul><li>链接：<a href="https://classfactory.com/mail-server/birthday-reminders-from-your-linux-server/" rel="noopener noreferrer">原文</a>｜<a href="https://classfactory.com/content/archives/birthdays.tgz" rel="noopener noreferrer">完整源码压缩包</a></li><li>上游核对到的事实（未核实，转引）：<ul><li>教程针对“忘记重要人物生日”，使用已有 Linux 服务器、<code>sendmail</code>、CSV 和 <code>cron.daily</code> 每日发送提醒邮件。</li><li><code>bday.csv</code> 每行是“姓名,日期”；日期可写完整出生日期 <code>dd-mon-yyyy</code>，也可只写 <code>dd-mon</code>。<code>reminder.pl</code> 读取 CSV，输出邮件主题与正文，发给脚本中配置的单一收件地址；作者建议加入测试生日行并手动执行脚本验证。</li><li>正文口径：完整日期者提前一周；所有人提前一天和当天；只有 <code>dd-mon</code> 的熟人条目不计算年龄。</li><li>代码字面：<code>TODAY</code>、<code>TOMORROW</code>、<code>next week</code> 三个分支只比较日期差，<strong><code>$AWEEK</code> 分支未检查 <code>$year</code> 是否存在</strong>；短日期条目也会生成“… next week”主题，只是年龄为空。本次未运行脚本，不能判定实际输出。</li><li>脚本用 <code>gmtime</code> 取当前日期；<code>cron.daily</code> 本地执行时间与 UTC 日界、2 月 29 日、<code>29-feb</code> 在非闰年的解析、跨年解析均未讨论或测试。</li><li>压缩包仅经同页 HEAD 确认可访问（状态 200、<code>application/x-gzip</code>、1690 字节），未下载、解压或与内联脚本比对。</li></ul></li><li>不能证明：作者本人长期使用、脚本运行结果正确、多收件人或共享可用、隐私与退出可靠；仅覆盖生日、非农历，不含纪念日。</li></ul>
+<hr>
+<h2>四、可引用推论及其边界</h2>
+<p>&gt; 以下均为跨来源综合推论 <code>[I]</code>，不是任何来源的原话。写进成稿时必须保留右栏边界。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">可写入成稿的推论</th><th scope="col" class="align-left">依据</th><th scope="col" class="align-left">必须同时写明的边界</th></tr></thead><tbody><tr><td class="align-left">P1</td><td class="align-left">可执行的提醒清单由“底层登记物＋触发渠道”两部分构成。</td><td class="align-left">A1/A2 为纸本登记；B1/C1/C2 把日期放进日历；D1 是 CSV 加邮件。</td><td class="align-left">只能证明这种结构存在；不能证明哪种更不容易忘，也没有效果比较或漏提醒统计。</td></tr><tr><td class="align-left">P2</td><td class="align-left">回答“怎么建立”可以还原为六步：定范围→建最小登记表→选载体→设触发→先测试→维护退出。</td><td class="align-left">由 03/04 的来源覆盖与缺口综合而成。</td><td class="align-left">这是操作框架 <code>[I]</code>，没有来源完整规定六步；不要写成“标准流程”。</td></tr><tr><td class="align-left">P3</td><td class="align-left">一份推荐字段表应包含：称呼、日期类型、历法、月、日、年（可未知）、闰月标记（农历适用）、提醒偏好、状态或退出标记。</td><td class="align-left">结合 01 的歧义、03 的字段缺口与各来源做法归纳。</td><td class="align-left">属建议模板 <code>[I]</code>，不是官方标准；能少收就少收，备注不写无关敏感信息。</td></tr><tr><td class="align-left">P4</td><td class="align-left">日历是常见汇总界面，但“进入日历”不等于“提醒已生效”。</td><td class="align-left">B1 由系统日历显示；C1/C2 走 ICS；C1、C2 本身不发通知，C1 明确要求导入后检查。</td><td class="align-left">没有来源测试真实送达、权限、省电策略或默认提醒；必须实际配置并测试。</td></tr><tr><td class="align-left">P5</td><td class="align-left">农历自动化是“有公开代码、但正确性尚未被验证”的部分。</td><td class="align-left">C1、C2 均有公开源码，但年数起点、闰月处理不同，均未运行验证。</td><td class="align-left">不能据此判定某个农历日期一定会算错；不能把任一工具当通用农历标准答案。</td></tr><tr><td class="align-left">P6</td><td class="align-left">日历订阅链接可能不是秘密，不应把“能打开链接”当成授权保护。</td><td class="align-left">C2 源码：地址携带压缩编码的数据、非加密；未见撤销或密钥轮换；删条目后旧链接仍可能可读。</td><td class="align-left">只基于 C2 源码字面，未实际解码或测试；不能推广为所有 ICS 订阅都同样泄露。</td></tr><tr><td class="align-left">P7</td><td class="align-left">年份未知不必成为记录障碍，但“无年份支持”不能从空白模板想当然。</td><td class="align-left">D1 明确支持 <code>dd-mon</code>；A1 的 PDF 无年份栏；A2 只述月、日、姓名。</td><td class="align-left">只有 D1 明确解释了无年份条目；不能说 A1/A2 或所有日历都支持未知年份。</td></tr><tr><td class="align-left">P8</td><td class="align-left">提醒提前量没有统一标准，应让读者自定并测试。</td><td class="align-left">只有 D1 明确写了提前 7／1／0 天，且正文与代码存在口径差异。</td><td class="align-left">不能把 7／1／0 写成通用最佳实践；不能断言 D1 实际运行会怎样提醒。</td></tr><tr><td class="align-left">P9</td><td class="align-left">“正式依赖前先小范围测试”有弱共识。</td><td class="align-left">C1 建议导入后检查通知；D1 建议加测试行并手动执行。</td><td class="align-left">没有证据证明测试能消除所有漏提醒；这是风险控制建议 <code>[I]</code>。</td></tr><tr><td class="align-left">P10</td><td class="align-left">维护、备份、移除、停止提醒和撤销，是现有来源的最大缺口，应作为清单式建议写入。</td><td class="align-left">六组来源均未完整覆盖这些流程；C1 仅提到删除独立日历，C2 删除条目不能使旧链接失效，D1 为单一收件地址。</td><td class="align-left">必须标为“建议清单” <code>[I]</code>，不能说成经过验证的最佳实践。</td></tr></tbody></table></div>
+<h3>4.1 必须并列呈现、不能替来源选边的差异</h3>
+<ol><li><strong>D1 正文与代码</strong>：正文容易被读成“短日期不提前一周”，代码字面却会让短日期也产生“next week”主题。未运行验证，不能判定实际输出或作者本意。</li><li><strong>C1 与 C2 的年数起点</strong>：C1 从运行时公历年份数起算 50 个农历年；C2 从下一个农历年起至 2100 年、不含起始当年。两者设计不同，均未验证。</li><li><strong>闰月处理</strong>：C1 不保存出生是否闰月，目标年存在同名闰月时追加事件；C2 没有直接农历月日或闰月输入，依赖第三方库。不能互证正确性。</li><li><strong>A1 的主题与模板</strong>：文章主题包含生日与纪念日，但 PDF 没有分类栏。不能写成“模板已支持纪念日区分”。</li></ol>
+<hr>
+<h2>五、建议成稿骨架与可直接使用的素材</h2>
+<h3>5.1 建议正文顺序</h3>
+<ol><li><strong>导语</strong>：点明“清单不是一张纸，而是登记、触发、验证、维护的闭环”；不写工具史。</li><li><strong>第 1 步：定范围</strong>：记谁、记哪些日期类型、公历还是农历、仅自己还是共享、希望提前多久。明确“没有统一名单标准”。</li><li><strong>第 2 步：做一张最小登记表</strong>：给出字段模板，说明年份未知、闰月不确定怎么标；提醒读者可先纸后工具。</li><li><strong>第 3 步：选载体</strong><ul><li><strong>纸本／活页夹</strong>：A1、A2；优点是一眼可见、低技术；没有自动通知，需要固定查看习惯。</li><li><strong>联系人＋系统日历</strong>：B1；适合手机原生用户；来源只覆盖近亲和密友的生日，提醒设置要另查。</li><li><strong>文档表格＋打印</strong>：A2 用文档做月度追踪表；可作登记底表，但来源并未证明同步或其他自动化能力。</li><li><strong>农历 ICS 生成器</strong>：C1、C2 作为进阶选项；写清前提、限制与验证步骤，不作为默认推荐。</li><li><strong>Linux 邮件脚本</strong>：D1 作为“有服务器且愿意维护”的技术附录，不写成一键方案。</li></ul></li><li><strong>第 4 步：设提醒并做验收测试</strong>：说明纸本靠可见性、日历靠默认提醒；提醒提前量是选择项，不是标准；给出测试清单。</li><li><strong>第 5 步：维护、退出与隐私</strong>：年度核对、更新移除、备份导出、重复导入检查、共享可见范围、停止提醒、删除与撤销。</li><li><strong>收尾</strong>：先选最低成本可行路径：低技术选纸本；手机原生选联系人／日历；涉及农历、多周年或共享时再逐步升级，并先小范围验证。</li></ol>
+<h3>5.2 建议字段模板（<code>[I]</code>，非官方标准）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">字段</th><th scope="col" class="align-left">是否必填</th><th scope="col" class="align-left">说明</th></tr></thead><tbody><tr><td class="align-left">称呼／代称</td><td class="align-left">是</td><td class="align-left">可用代称；共享时只保留必要识别信息。</td></tr><tr><td class="align-left">日期类型</td><td class="align-left">是</td><td class="align-left">生日／结婚纪念日／相识纪念日／其他；类型决定年度复现规则。</td></tr><tr><td class="align-left">历法</td><td class="align-left">是</td><td class="align-left">公历／农历／其他；不确定时先核实，不要猜。</td></tr><tr><td class="align-left">月、日</td><td class="align-left">是</td><td class="align-left">按所选历法填写。</td></tr><tr><td class="align-left">年</td><td class="align-left">否</td><td class="align-left">未知就写“未知”，不据此虚构年龄或周年数。</td></tr><tr><td class="align-left">是否闰月</td><td class="align-left">农历适用</td><td class="align-left">填“是／否／不确定”；不支持的载体要注明需人工核对。</td></tr><tr><td class="align-left">提醒偏好</td><td class="align-left">否</td><td class="align-left">提前量、方式、收件人；没有统一标准，按条件填写。</td></tr><tr><td class="align-left">状态／备注</td><td class="align-left">否</td><td class="align-left">在用／暂停／不再提醒；备注只记必要信息。</td></tr></tbody></table></div>
+<h3>5.3 验收测试清单（建议写入成稿）</h3>
+<ul><li><strong>普通公历条目</strong>：建一个近期测试条目，确认通知在预期时点出现。</li><li><strong>2 月 29 日</strong>：分别检查闰年与非闰年的显示和处理规则。</li><li><strong>农历边界</strong>：检查农历岁末与正月初、农历新年前后是否换年正确。</li><li><strong>闰月</strong>：如果有闰月规则，检查是否重复生成事件，以及这是否符合自己的约定。</li><li><strong>年份未知</strong>：只写月日，确认不虚构年龄或周年数，且仍能提醒。</li><li><strong>跨年、跨时区、换设备</strong>：检查日期是否偏移、提醒是否仍到达。</li><li><strong>通知权限与离线</strong>：关闭权限或断网，确认失败表现与补救方式。</li><li><strong>更新、删除、重新导入</strong>：检查重复事件、旧提醒、旧订阅链接是否仍存在。</li><li><strong>纸本路径</strong>：检查“放在哪、何时看”，不要用“等通知”来验收。</li></ul>
+<hr>
+<h2>六、逐条写作约束</h2>
+<ol><li><strong>文体</strong>：写成面向普通读者的实操指南，不写成文献综述、代码审计或工具软文；每个小节尽量落到“怎么做、怎么检查”。</li><li><strong>主线</strong>：开篇给出闭环判断：登记＋日期规则＋触发＋验证＋维护退出；不要把“找模板”当成答案。</li><li><strong>证据口径</strong>：来源事实统一写明“转引上游，本次未复核”，或由成稿步骤重新打开核对后再写确定表述；不得写成“本文实测”或“研究证明”。</li><li><strong>引用格式</strong>：“某人说／作者这样做／某项目代码如此”必须紧跟来源链接；文末可附来源清单。无链接的经验不写，或明确标“未核实”。</li><li><strong>禁止效果承诺</strong>：不写“最有效、不会忘、保证提醒、经过验证、实验表明、万无一失”；没有对比试验、长期使用数据或漏提醒统计。</li><li><strong>禁止排名</strong>：不排“纸本、手机日历、专门 App、自建方案”的优劣；只写适用条件、前提和代价。</li><li><strong>模板定性</strong>：字段表、六步流程、测试清单必须标为“建议／综合整理 <code>[I]</code>”，不得称为“标准字段、权威方案、官方规范”。</li><li><strong>三处不得偷换</strong>：<ul><li>纸本／活页夹没有自动通知，不能写成“定时提醒”；</li><li>导入 ICS、保存联系人，不等于通知已配置，必须提醒设置并测试；</li><li>C1、C2 生成器本身不发通知，提醒依赖日历默认设置。</li></ul></li><li><strong>历法边界</strong>：不写未经核对的农历—公历换算；示例用占位符或明确标“示意”。对春节、闰月、2 月 29 日只给测试方法与决策规则，不假装有统一答案。</li><li><strong>未知年份</strong>：只把“年”设为可选，允许写“未知”；不虚构年龄或周年数。只有 D1 明确把无年份作为一类输入，不要把这一能力说成 A1、A2 或所有工具都支持。</li><li><strong>提醒提前量</strong>：不把“提前 7／1／0 天”写成通用标准；若提及，必须说明这只是 D1 的示例口径，且其正文与代码字面不一致、未运行验证。</li><li><strong>工具分支</strong>：纸本、联系人／日历、表格为主线和日常选项；农历脚本、ICS 订阅、Linux 邮件为进阶分支，不默认推荐，并写清前提与退出成本。</li><li><strong>C1 必带限制</strong>：若介绍 C1，要写“需已知出生年份、Python 与依赖、从运行时公历年份起算、闰月代码字面会追加事件且未验证、长期自用未说明”；不要写成通用农历生日标准答案。</li><li><strong>C2 必带限制</strong>：若介绍 C2，要写“起始 1901–2100、从下一个农历年起、固定 <code>Asia/Shanghai</code>、每项 1 天全天事件、无直接农历月日或闰月输入、依赖库未测试”；并提示订阅链接是压缩编码而<strong>不是加密</strong>，删除条目不等于旧链接失效（据上游代码核对）。不要包装成“安全云服务”。</li><li><strong>D1 必带限制</strong>：若介绍 D1，放在“有 Linux 服务器且愿意维护”的进阶方案；写清单收件地址、CSV 日期格式、<code>sendmail</code>／<code>cron</code> 前提、正文与代码在短日期一周提醒上的分歧、未运行验证、源码包未下载比对。不要用“照着一次就成”的口吻。</li><li><strong>B1 必带限制</strong>：写“作者自述只记近亲和密友、只覆盖生日、走 iOS 路径；Android 仅官方链接且未测试；提醒设置未说明”；不要写成跨平台完整方案。</li><li><strong>A1／A2 必带限制</strong>：写“个人自述与家庭手工模板，长期使用未说明，不含定时提醒；A1 的 PDF 不区分生日与纪念日，A2 只述生日”。不要把“没有年份栏”当成“支持未知年份”的证据。</li><li><strong>隐私与退出</strong>：必须有独立小节，写“只收集必要信息、获得同意、控制共享可见范围、可备份导出、可移除与停止提醒、旧订阅链接可能仍携带数据”；这些是设计建议 <code>[I]</code>，不要说是某产品已验证能力。</li><li><strong>维护清单</strong>：写“每年核对、更新或移除、检查重复导入、备份恢复、交接”；标为建议清单，不是来源证实的行业最佳实践。</li><li><strong>表达与格式</strong>：用“步骤＋一张字段表＋一张测试清单”组织；短段落、短句；首次出现 ICS、全天事件、农历、闰月时用白话解释；避免堆 API、Python 参数或函数名。</li><li><strong>独立成篇</strong>：成稿不出现“01／03／04、本步、上游、上下文”等项目管理用语；所有必要背景在正文交代。</li><li><strong>范围与例子</strong>：不写礼物、自动祝福、CRM 营销、法律／医疗／财务意见、敏感纪念日礼仪、具体产品安全审计或未经同意的批量采集；例子使用虚构姓名与占位日期。</li><li><strong>结尾</strong>：收束到“先选一条最低成本可行路径，做一张表、设一个已测试的提醒，再按需增加农历、共享或自动化”；不给出“万能工具”。</li></ol>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

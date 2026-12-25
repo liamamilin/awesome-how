@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>怎么在分享低风险普通工作表前检查数据与公式？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="../../index.html">← 返回全部题目</a></p>
+<header class="page-head">
+  <p class="eyebrow">成稿指南 · AI 辅助整理</p>
+  <div class="page-title-row"><h1>怎么在分享低风险普通工作表前检查数据与公式？</h1><span class="tag tag-done">成稿</span></div>
+  <p class="lead-note">自拟检查清单，核对数据、公式、合计与引用，用原创清单和活动物品统计做手算复算；只演练低风险普通工作表，区别于制作图表、正式审计、AI 初稿核验与权限管理</p>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link is-active" href="#step-06" aria-current="page"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown guide-body" id="step-06">
+<h1>分享低风险普通工作表前：数据和公式该检查到什么程度</h1>
+<p>如果这张表同时符合下面两项依据的适用范围，分享前可以并列做两层检查：一层按 Government Analysis Function 的《Tips for urgent quality assurance of ad-hoc statistical analysis》检查公式是否正确传递到输出并留下记录，另一层按 GOV.UK Data Standards Authority 的《Creating and sharing spreadsheets》在其限定场景内检查披露与结构问题【直接归因｜S01】【直接归因｜S02】。两层各自成立，不能合并成一套统一标准，也不能互相替代【综合推导｜S01】【综合推导｜S02】。</p>
+<p>但“低风险”和“普通工作表”都不能由文件类型、数据量或公式数量自证；分享方式、接收者范围和验收标准也没有被现有依据覆盖。前提不清时，即使做了检查，也不能据此宣布可以分享【综合推导｜S01】【综合推导｜S02】。</p>
+<p>本文只回答：在各自适用范围内能做什么、不能证明什么，以及哪些问题仍属证据不足；不给放行结论，也不提供平台权限、法律或合规意见。</p>
+<h2>一、先定位：这张表真的在可讨论范围吗</h2>
+<h3>1. 低风险由所有者或组织判断</h3>
+<p>低风险不能仅凭“只有一页”“数据不多”“公式简单”来证明。表的所有者或组织需要确认：数据是否含个人或敏感内容；出错会影响谁、影响到什么程度；接收者是谁、范围多大；用途是否重要。本文不提供评分卡、阈值或责任人；这些判断标准属于证据不足。</p>
+<p>分享方式也要一并确认：附件、只读查看、可下载副本、共同编辑、打印、截图；接收者在组织内还是组织外；使用桌面端、网页端还是移动端。这些差异会改变判断，但现有依据没有给出对应规则，本文不展开。</p>
+<h3>2. “普通工作表”不是默认事实</h3>
+<p>GOV.UK Data Standards Authority 的《Creating and sharing spreadsheets》在本问题中可用的依据只覆盖低风险普通活动物品统计、虚构小数据与原创手算检查清单，并要求使用副本；同时明确不读取或分享私人资料、不运行未知宏、不用于财务、医疗或监管用途【直接归因｜S02】。多表、筛选、批注、命名区域、外部连接等结构是否仍属“普通”，没有足够依据，本文不展开。</p>
+<p>因此，不能自行把“单表、无宏、无外部连接”写成普通工作表的定义。</p>
+<h3>3. 范围不清时，检查只能算记录</h3>
+<p>如果低风险判定、普通范围、接收者或分享方式中任一项不清楚，后面的检查只能说明“做过哪些动作”，不能作为“可以分享”的依据【综合推导｜S01】【综合推导｜S02】。这时可做的是把未确认项写下来，交给表的所有者或组织判断；判断标准不在本文证据范围内。</p>
+<p>假设示例（不归因于任何来源）：一张活动物品统计表准备发给外部合作者，表内还有名单、联系方式或宏。此时即使公式很简单，也不能直接套用 S02 的低风险场景；这些情形触及该依据的明确限制【直接归因｜S02】。如果分享方式也未确认，更不足以支持分享结论。</p>
+<h2>二、数据与披露：分享前先查“隐藏”和“容易被误解”的内容</h2>
+<p>这一层只在很窄的场景内成立：低风险普通活动物品统计、虚构小数据与原创手算检查清单；先在副本上操作【直接归因｜S02】。离开这些场景，本节不能自动推广。</p>
+<h3>可直接照做的检查</h3>
+<ol><li>使用副本作为检查对象【直接归因｜S02】。</li><li>查隐藏的工作表、列和行【直接归因｜S02】。不同软件中显示隐藏项的入口不同，本文不展开。</li><li>查自由文本与文件属性，确认其中是否有分享前需要处理的内容【直接归因｜S02】。</li><li>明确表头，让接收者能看懂每列或每项数据代表什么【直接归因｜S02】。</li><li>按用途选择动态计算或固定数据，并避免损坏公式【直接归因｜S02】。</li></ol>
+<p>其中“按用途选择动态计算或固定数据”是使用方式的选择，不等于已经验证公式计算正确；公式检查见下一节【综合推导｜S01】【综合推导｜S02】。</p>
+<p>编辑建议（非来源要求）：另留一份检查记录，逐项写清检查了什么、发现了什么、还有什么没有确认。具体记录格式因组织而异，本文不规定模板。</p>
+<h3>明确禁止项</h3>
+<p>在 S02 的场景内，不读取或分享私人资料，不运行未知宏，不用于财务、医疗或监管用途【直接归因｜S02】。这些是明确限制，不能靠后续检查抵消。</p>
+<h3>证据边界</h3>
+<p>隐藏工作表、列和行这一项，只有 S02 在其低风险场景内提供支持，不能写成所有工作表分享前都必须做的通用动作【直接归因｜S02】。完成本节检查也不能证明“不会泄露”或“隐藏内容已查尽”；未列条目、例外和检查深度不能自行补全，属于证据不足。</p>
+<p>假设示例（不归因于任何来源）：一张活动物品统计副本的可见工作表只有汇总数，隐藏工作表里还有未整理的草稿列。只查看可见区域不会知道草稿列的存在；反过来，即使查看了隐藏项，也不能据此断言其他地方没有遗漏。</p>
+<h2>三、公式与计算链：确认公式真的传递到输出</h2>
+<p>S01 的语境是临时统计分析的紧急质量保证，可依据的范围只到 Tips 1–5、7；它不是一份通用的“分享前检查清单”。其中明确要求：对于 Excel 数据，要检查公式是否正确传递到输出【直接归因｜S01】。</p>
+<h3>可直接照做的检查</h3>
+<ol><li>检查公式与输出的对应关系，确认公式是否正确传递到最终输出【直接归因｜S01】。</li><li>对照输入值和单位，确认计算时使用的口径一致【直接归因｜S01】。</li><li>估算结果的大致范围，观察输出是否明显偏离【直接归因｜S01】。</li><li>检查公式与输出；对关键结果用少量独立手算复核【直接归因｜S01】。</li><li>记录做了哪些检查、发现了什么【直接归因｜S01】。</li></ol>
+<p>普通表可按风险简化【直接归因｜S01】；但简化到什么程度、能否只抽查、哪些项目可以省略，现有依据没有给出，属于证据不足。</p>
+<p>假设示例（不归因于任何来源）：一张活动物品统计表显示合计 48 件，逐行手算为 36 件。此时先核对单位是“箱”还是“件”、公式引用了哪些单元格，再判断是输入错误、单位不一致，还是公式没有传递到输出。只把合计改成 36 而不查原因，不能证明计算链正确。</p>
+<h3>不能由 S01 推出的内容</h3>
+<p>S01 不提供低风险判定规则，不覆盖接收者、分享渠道、权限设置或隐藏数据暴露；对需要完整复核或高影响用途的分析，不能直接套用【直接归因｜S01】。因此，不能把“普通表可按风险简化”改写成“低风险表只需抽查”或“可以跳过检查”【直接归因｜S01】。</p>
+<p>它也不能替代 S02 的分享前隐藏项、自由文本、属性、表头与副本检查【综合推导｜S01】【综合推导｜S02】。</p>
+<h2>四、两层并列：能一起做什么，不能一起证明什么</h2>
+<p>只有具体任务同时落入两项依据的适用范围，才能并列使用它们。现有依据没有说明两者属于同一套标准、同一流程，或存在固定先后顺序【综合推导｜S01】【综合推导｜S02】。</p>
+<h3>一个保守的工作假设顺序</h3>
+<p>为便于执行，可以把下面的安排当作工作假设，而不是来源规定的流程，也不表示唯一正确顺序【综合推导｜S01】【综合推导｜S02】：</p>
+<ol><li>先做范围确认：由表的所有者或组织判断低风险与普通范围，确认接收者和分享方式；无法确认时，不以后续检查作为分享依据。这一项属于所有者或组织的判断，不是来源给出的规则。若触及 S02 明确限制的情形，不按该场景处理【直接归因｜S02】。</li><li>在 S01 适用范围内，检查公式到输出、输入与单位、结果范围，必要时用少量独立手算复核并记录【直接归因｜S01】。</li><li>在 S02 适用范围内，使用副本，检查隐藏工作表、列和行、自由文本、属性、表头，按用途选择动态计算或固定数据，并遵守禁止项【直接归因｜S02】。</li></ol>
+<p>这个顺序只是编排上的安排，不是来源要求；尤其不能反过来把它写成“通过这两层就能分享”。</p>
+<h3>为什么不能互相证明</h3>
+<p>S01 不能为隐藏页、列、行、自由文本、属性、表头、副本等检查作证；S02 不能为公式到输出的正确性、输入单位核对、结果范围估算、少量独立手算或检查记录作证。两项依据没有在同一具体检查动作上形成互证【综合推导｜S01】【综合推导｜S02】。</p>
+<p>两者只在两点上可以并列：在抽象层面，两者都指向“不能不加检查地直接使用相关数据或公式”；在限制层面，两者都指向“完成这些检查不能自动推出可以分享”。两者均未给出放行阈值、验收权或真实工作簿结论【综合推导｜S01】【综合推导｜S02】。</p>
+<p>私人资料、未知宏、财务、医疗或监管用途已触及 S02 的明确限制或排除【直接归因｜S02】；两项依据也都不能为超出各自适用范围的复杂工作簿或高影响用途提供分享依据【综合推导｜S01】【综合推导｜S02】。</p>
+<h2>五、还缺什么：通过标准、责任与平台差异</h2>
+<p>以下问题在现有依据中均属证据不足，本文不展开：</p>
+<ul><li>低风险与“普通工作表”的判定标准和责任人；</li><li>自查记录、独立复核、抽样验证、版本留存、接收者确认中，哪些足以支持放行；</li><li>谁有权验收、未通过时如何处理；</li><li>不同分享方式与平台之间的差异，包括组织内外、桌面端、网页端和移动端；</li><li>S01 所列 Tips 1–5、7 之外的内容；</li><li>具体案例，以及对任何真实工作簿的分享结论。</li></ul>
+<p>不能把检查数量当成分数：两项依据并列，不加权、不评分、不互相抵消，也不能用一方补齐另一方的缺口【综合推导｜S01】【综合推导｜S02】。</p>
+<p>可做的记录是：在各自适用范围内写明做了哪些检查，并列出仍存在的判定、责任与平台缺口。这只能支持“完成并记录了这些检查”，不能支持“绝对无错、无泄露或公式不会失效”【综合推导｜S01】【综合推导｜S02】。</p>
+<p>若组织另有风险接受规则或验收流程，那属于本文证据范围之外，不能由现有依据推出。</p>
+<h3>交付清单（编辑建议，不是来源规定的验收标准）</h3>
+<p>以下清单用于把检查整理成一份可供复核的交接记录，属于编辑建议，不是来源要求，也不能作为放行表：</p>
+<ul><li><strong>范围记录</strong>：待分享对象、接收者、分享方式、用途，以及低风险与普通范围的确认情况；未确认项单独列出。</li><li><strong>公式检查记录</strong>：输出与公式链、输入与单位、结果范围估算、公式与输出核对、少量独立手算及结果。</li><li><strong>分享前检查记录</strong>：使用副本；隐藏工作表、列和行；自由文本与属性；表头；动态计算或固定数据的选择理由；公式未被损坏；禁止项核对。</li><li><strong>问题与缺口清单</strong>：发现的问题、未决事项、证据不足项，以及需要所有者或组织判断的事项。</li><li><strong>结论表述</strong>：只写“完成了哪些检查并留下记录”，不写“可以分享”“不会出错”或“不会泄露”。</li></ul>
+<h3>完成检查：何时算做完，如何自查</h3>
+<p>作为一项工作交付，可以把“检查阶段做完”定义为：在 S01 适用范围内完成并记录公式与计算链检查；在 S02 适用范围内使用副本完成列明的分享前检查；把未确认的范围、责任和平台问题写清楚。这个“做完”只是编辑建议的交付口径，只支持“完成并记录了这些检查”，不支持“可以分享”【综合推导｜S01】【综合推导｜S02】。</p>
+<p>自查时逐项问：</p>
+<ol><li>我是否先确认了低风险、普通范围、接收者和分享方式？未确认时，是否避免了分享结论？</li><li>我是否把 S01 限定在紧急质量保证的公式检查，而没有写成分享前通用清单？</li><li>我是否把 S02 限定在低风险活动物品统计等列明场景，而没有推广到所有工作表？</li><li>我是否避免了把“按风险简化”写成“只需抽查”或“可以跳过”？</li><li>我是否避免了暗示 S01 与 S02 在同一检查动作上互相证明，或合并成统一流程？</li><li>我是否没有编造低风险阈值、验收责任人、放行标准、平台规则或具体案例？</li><li>我的表述是否停在“完成检查不等于安全结论”，而没有变成分享建议？</li></ol>
+<p>回到最初的问题：如果具体任务同时符合两项依据的适用范围，可以并列做两层——在 S01 范围内检查公式是否传递到输出并记录，在 S02 范围内使用副本检查隐藏工作表、列和行、自由文本、属性、表头，并按用途选择动态计算或固定数据【直接归因｜S01】【直接归因｜S02】。</p>
+<p>如果任务不在适用范围内，或者低风险判定、验收责任、分享方式仍未明确，现有依据不足以支持“可以分享”。</p>
+<p>因此，完成检查不等于安全结论。分享决定应停在有条件的两层检查与未决问题的记录上，而不是一句“检查过了，可以发”【综合推导｜S01】【综合推导｜S02】。</p>
+</article>
+<section class="sources" aria-labelledby="sources-title">
+<h2 id="sources-title">公开来源</h2>
+<div class="table-wrap"><table class="source-table"><thead><tr>
+<th scope="col">来源 ID</th><th scope="col">URL</th></tr></thead><tbody>
+<tr><td class="source-id">S01</td><td><a href="https://analysisfunction.civilservice.gov.uk/policy-store/top-tips-for-quality-assuring-urgent-pieces-of-ad-hoc-statistical-analysis/" rel="noopener noreferrer">https://analysisfunction.civilservice.gov.uk/policy-store/top-tips-for-quality-assuring-urgent-pieces-of-ad-hoc-statistical-analysis/</a></td></tr>
+<tr><td class="source-id">S02</td><td><a href="https://www.gov.uk/guidance/creating-and-sharing-spreadsheets" rel="noopener noreferrer">https://www.gov.uk/guidance/creating-and-sharing-spreadsheets</a></td></tr>
+</tbody></table></div>
+<p class="source-note">以上来源 ID 与 URL 按原材料列示，未作独立核实；列出链接不代表结论已获专业审核。</p>
+</section>
+<p class="back-link bottom"><a href="../../index.html">← 返回全部题目</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

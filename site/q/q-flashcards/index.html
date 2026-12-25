@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>怎么制作不靠死记的抽认卡？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="../../index.html">← 返回全部题目</a></p>
+<header class="page-head">
+  <p class="eyebrow">成稿指南 · AI 辅助整理</p>
+  <div class="page-title-row"><h1>怎么制作不靠死记的抽认卡？</h1><span class="tag tag-done">成稿</span></div>
+  <p class="lead-note">最小信息、问题化、双向卡、更新</p>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link is-active" href="#step-06" aria-current="page"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown guide-body" id="step-06">
+<h1>怎么制作不靠死记的抽认卡：从选材到迁移验收的完整流程</h1>
+<p>&gt; 本文按学习材料的不同类型分别处理：事实、概念、程序性知识各有写法；用纸卡还是软件，不影响下面流程。具体工具的评测不在本文范围内。</p>
+<p><strong>证据说明：</strong> 文中 [A]、[N]、[W] 是三篇实践者文章或个人规则，不是受控实验；[RK] 是一项同行评审实验的<strong>摘要级</strong>记录；Wikipedia 条目只作术语背景。三篇实践文本互相引用、同处一个实践传统，因此“三篇都这样说”只能算<strong>文本趋同</strong>，不能算三次独立验证。</p>
+<hr>
+<h2>先给结论</h2>
+<p>“不靠死记”的抽认卡，可以这样制作：</p>
+<ol><li><strong>先写清“掌握标准”，再读材料；</strong> 不懂的地方先回材料，不拿制卡代替第一遍理解。</li><li><strong>只把值得反复提取、并且能挂到关系或任务上的要点做成卡。</strong></li><li><strong>按知识类型起题：</strong> 概念题用属性、异同、部分与整体、因果、意义与推论等角度；程序题问条件、步骤和理由，并配合真实操作。</li><li><strong>第一遍只写一小批，</strong> 用误报、漏报、孤立三道检查改卡，再决定是否扩量。</li><li><strong>用延迟复述和新情境任务验收，</strong> 不把“看着熟、觉得有信心”当作已经掌握。</li></ol>
+<hr>
+<h2>一、先说明：什么算“不靠死记”</h2>
+<h3>1.1 暂定定义</h3>
+<p>&gt; “不靠死记”指：不把逐字复述、孤立重复或匹配题面句式当作掌握的证据；目标是让卡片帮助自己解释、联系、判断和迁移；同时承认必要的基础记忆和复习仍有位置。</p>
+<p>“不靠死记”可以包含至少五种不同诉求：</p>
+<ol><li>不逐字复述；</li><li>能用自己的话解释、举例；</li><li>能解新题、用到新情境；</li><li>过程不枯燥、少重复；</li><li>更省时间。</li></ol>
+<p>这几件事并不等价，有时还会冲突。本文以 <strong>1、2、3 作为主要质量目标</strong>，把 <strong>4、5 当作体验与成本约束</strong>。所以，“复习时觉得轻松”“有信心”“看起来更快”都不能直接当作学习效果。</p>
+<h3>1.2 不靠死记，不等于完全不记</h3>
+<ul><li>Nielsen 把记忆看作理解与创造性工作的基础，并不认为记忆和理解是敌人（[Nielsen][N]）。</li><li>Wozniak 的规则 1 要求先理解，再学习或记忆（[Wozniak][W]）。</li><li>Matuschak 把提取练习当作强化记忆和理解的工具，而不是反对记忆本身（[Matuschak][A]）。</li></ul>
+<p>这里要区分日常说的“死记”和必要的记忆。Wikipedia 的 Rote learning 条目把“死记”描述为以重复为基础的记忆技术；“死记”不等于抽认卡这种形式本身（[Rote learning][ROTE]）。Flashcard 条目只说明这是一种用于练习或辅助记忆的双面信息卡，可以是实体卡，也可以是虚拟卡（[Flashcard][FLASH]）。</p>
+<p>因此，纯事实、术语、符号约定并非不能做成抽认卡；A、N、W 都不反对必要的基础记忆。问题在于：<strong>只停在逐字复述和孤立重复，并把“背出来了”当作终点。</strong></p>
+<h3>1.3 必须先承认的证据边界</h3>
+<ul><li>直接比较“理解型抽认卡”和“死记型抽认卡”的卡片级对照实验、系统综述或元分析：<strong>未核实，按本文口径视为证据不足，本文不展开。</strong></li><li>“理解型抽认卡”只是本文的工作简称，不是已经确立的研究类别。</li><li>所以下文说“更合理”“更值得试”，依据是实践者经验和有限的相关实验线索，不是“研究已经证明”。</li></ul>
+<hr>
+<h2>二、从材料到卡片：七步流程</h2>
+<h3>第 1 步：先写“掌握标准”，再读材料</h3>
+<p>动笔做卡前，先写一句：</p>
+<p>&gt; 学完这一节，我应当能：解释＿＿；判断＿＿；或者在新情境中做＿＿。</p>
+<p>Matuschak 强调，先定义“掌握意味着什么”，再设计提示（[Matuschak][A]）。这一步可以把“我要背下来”改写成可检查的表现标准，例如：</p>
+<ul><li>能用自己的话解释一个概念；</li><li>能区分两个容易混淆的概念；</li><li>能在给定条件下选择合适的步骤；</li><li>能举出一个新例子，或指出一个例子为什么不符合。</li></ul>
+<p>读完一小节后，合上材料，用三栏写下：</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">核心主张或机制</th><th scope="col" class="align-left">依据、条件或边界</th><th scope="col" class="align-left">例子或用途</th></tr></thead><tbody><tr><td class="align-left">这一节最想让我接受什么？</td><td class="align-left">它在什么条件下成立？依赖什么证据？</td><td class="align-left">什么新例子能体现它？什么时候不适用？</td></tr></tbody></table></div>
+<p>这三栏是<strong>本文整理的操作模板</strong>，不是来源原文。它对应三篇实践文本的共同方向：Wozniak 主张先理解再记忆、先整体后细节（[Wozniak][W]）；Nielsen 认为制卡本身可以成为理解行为，但不能用卡片代替对材料的理解（[Nielsen][N]）；Matuschak 要求先定义掌握标准（[Matuschak][A]）。</p>
+<p>如果三栏填不出来，更该先回材料、找例子或补前置知识，而不是继续加卡。</p>
+<p>&gt; <strong>边界：</strong> 三篇来源没有逐字给出同一个“最低限度理解”的标准；本轮也没有核实到比较“先学后卡”和“边学边卡”的实验。因此，这是可执行的推荐顺序，不是唯一正确顺序。</p>
+<hr>
+<h3>第 2 步：选材——先决定“哪些不做卡”</h3>
+<p>抽认卡是反复提取的工具，不是摘抄本。开始写卡前，让每个候选点过三道门：</p>
+<ol><li><strong>重要性：</strong> 这个点是否直接服务于第 1 步写下的掌握标准？Wozniak 的实践规则把优先级、例子、联系、来源等列为制卡考虑因素（[Wozniak][W]）。</li><li><strong>可联系：</strong> 我能否把它挂到至少一条解释、比较、因果或应用联系上？Nielsen 提醒要防止“孤儿问题”；Matuschak 的概念透镜也要求从关系和用途发问（[Nielsen][N]；[Matuschak][A]）。</li><li><strong>可判定：</strong> 这张卡的答案能否写成明确标准，而不是“差不多就行”？这来自 Matuschak 对“答案一致、可判定”的要求（[Matuschak][A]）。</li></ol>
+<p>三问里如果“可联系”明显不过关，先别急着做成卡。可以把它暂时放进“待联系”清单，等学到能解释它“为什么重要、和什么相似或相反、什么时候用”时再回来。</p>
+<p><strong>一个点一张卡，但不要做成孤岛。</strong> Nielsen 既提倡原子问答，也强调高阶整合问题；他个人建议让问题与其他问题建立至少两三条联系，但这是他的单源经验，不是普遍阈值（[Nielsen][N]）。Wozniak 的最小信息原则则提醒：拆得太碎可能丢失关键语境（[Wozniak][W]）。</p>
+<p>一个可执行的处理办法是：</p>
+<ul><li>拆开后每一小点仍能独立成立、且能各自挂上联系：拆；</li><li>拆开后只剩零碎术语、失去条件或整体意义：保留为一个小组合，不要硬拆。</li></ul>
+<p>这是综合推论，不是三篇来源共同规定的粒度标准。</p>
+<hr>
+<h3>第 3 步：按知识类型起题</h3>
+<p>不同知识类型需要不同的题面。Matuschak 按事实、概念、程序三类讨论提示写法；Nielsen 和 Wozniak 也区分基础问题、整合问题和实际技能（[Matuschak][A]；[Nielsen][N]；[Wozniak][W]）。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">知识类型</th><th scope="col" class="align-left">写题重心</th><th scope="col" class="align-left">可用问法</th><th scope="col" class="align-left">注意</th></tr></thead><tbody><tr><td class="align-left"><strong>事实</strong></td><td class="align-left">准确提取，并尽量知道用途或来源</td><td class="align-left">“X 是什么？在哪个流程或判断中会用到它？”</td><td class="align-left">必要的事实可以直接问答；不要把所有事实都硬拔高成“为什么”。若只是孤立事实，先加一条来源或用途。</td></tr><tr><td class="align-left"><strong>概念</strong></td><td class="align-left">用自己的话解释、区分、举例、判断</td><td class="align-left">“X 与 Y 的关键差别是什么？请各举一例，并说明在 Z 情况下用哪一个。”</td><td class="align-left">不要只停留在背定义；题面要有可判定的合格答案。</td></tr><tr><td class="align-left"><strong>程序</strong></td><td class="align-left">知道步骤、条件和理由，并能实际执行</td><td class="align-left">“面对情境 S，你先做哪一步？如果条件 C 不成立，哪一步要改，为什么？”</td><td class="align-left">程序知识需要配合真实操作；只背步骤不等于会做（[Nielsen][N]；[Matuschak][A]）。</td></tr></tbody></table></div>
+<h4>概念题的五类“透镜”</h4>
+<p>Matuschak 给概念题列出了五类提问方向：属性与倾向、相似与差异、部分与整体、因果、意义与推论。下表是按中文语境改写的操作模板，不是作者原话；这是<strong>A 的单源框架</strong>，不是研究共识（[Matuschak][A]）。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">透镜</th><th scope="col" class="align-left">题干模板</th></tr></thead><tbody><tr><td class="align-left">属性与倾向</td><td class="align-left">“X 通常有哪些关键属性？什么条件下这些属性会改变？”</td></tr><tr><td class="align-left">相似与差异</td><td class="align-left">“X 与 Y 最关键的相同点和不同点是什么？”</td></tr><tr><td class="align-left">部分与整体</td><td class="align-left">“X 由哪些部分组成？缺少某一部分会怎样？”</td></tr><tr><td class="align-left">因果</td><td class="align-left">“为什么 X 会导致 Y？如果缺少某个中间条件，还成立吗？”</td></tr><tr><td class="align-left">意义与推论</td><td class="align-left">“如果 X 成立，对 Z 意味着什么？它的边界在哪里？”</td></tr></tbody></table></div>
+<p>读论文时，不必另造一套复杂分类：可以把核心主张做成概念卡或因果卡，把证据与条件做成带来源的卡，把替代解释做成比较卡。这是把上述透镜和 Nielsen 的论文阅读经验用于论文的操作化，<strong>不是新的研究结论</strong>（[Matuschak][A]；[Nielsen][N]）。</p>
+<h4>一个改写示例</h4>
+<p>下面例子仅示范题面形式，不是来源中的原例：</p>
+<ul><li><strong>原卡：</strong> “什么是机会成本？”</li><li><strong>改后卡 1：</strong> “不看笔记，用一句话说明机会成本，并各举一个符合和不符合的例子；说明你的例子为什么符合或不符合。”</li><li><strong>改后卡 2：</strong> “沉没成本与机会成本的关键区别是什么？为什么已经发生且无法收回的支出不应影响下一步选择？”</li></ul>
+<p>卡 1 的答案标准可以写成：</p>
+<ul><li>核心：机会成本是选择某一方案时，所放弃的最佳替代方案的价值；</li><li>例子：必须体现一个被放弃的、可比较的替代选项；</li><li>不合格：只写“花了多少钱”或“付出了代价”。</li></ul>
+<p>这里的重点一是把“背定义”改成“解释 + 举例 + 判断”，二是答案页不只是写“略”。</p>
+<hr>
+<h3>第 4 步：把题面写成“可判定”的</h3>
+<p>Matuschak 对好提示的实践要求包括：聚焦、精确、答案一致、可提取，并有适度努力；避免太宽、太碎、有歧义或者过于送分的题（[Matuschak][A]）。其中“需要适度努力”等完整表述主要来自 A，是单源规则，不是三源共识；“适度”也没有统一标准。Wikipedia 的 Desirable difficulty 条目只作术语背景：有些费力条件可能有利于长期表现，但并非所有困难都有益（[Desirable difficulty][DIFF]）。所以不是“越难越好”。</p>
+<p>一道题写完后，按下面四项检查：</p>
+<ol><li><strong>只考一个主要点。</strong> 不要把三个互不相关的考点塞进一张卡；若确实要关联，就让它们服务于同一个解释。</li><li><strong>题面精确。</strong> 换一个没学过本节的人读，能否知道题目在问什么、需要答到什么范围？</li><li><strong>答案可判定。</strong> 自己能否列出“合格答案必须包含什么、什么情况算不合格”？</li><li><strong>没有送分线索。</strong> 会不会因为“一看就像课文原句”而直接猜中？</li></ol>
+<h4>答案页的推荐模板</h4>
+<pre><code class="language-text">题面：……
+合格答案：
+1. 核心结论：……
+2. 解释 / 例子 / 反例：……
+3. 适用条件或边界：……
+4. 来源：……（作者、页码、链接；有争议或不确定处直接标出）</code></pre>
+<p>这个模板是<strong>本文的操作化建议</strong>：条款 1、3 来自 Matuschak 对答案一致性和适用边界的要求，条款 2、4 对应 Wozniak 看重的例子、联系和来源，以及 Nielsen 对来源限定的提醒（[Matuschak][A]；[Wozniak][W]；[Nielsen][N]）。它不是经过验证的唯一格式。</p>
+<h4>把是/否、二选一题改成开放题</h4>
+<p>Matuschak 和 Nielsen 都反对把是/否题作为主要形式；Matuschak 还提醒，二选一题可能靠排除法答对，却不代表真正掌握（[Matuschak][A]；[Nielsen][N]）。这是<strong>两源主张</strong>，不能写成“三人都反对”，因为 Wozniak 页面在本次核对范围内未见明确的是/否立场（[Wozniak][W]）。</p>
+<p>可把“X 是不是 Y？”改写成：</p>
+<ul><li>“X 在什么条件下表现为 Y？为什么？”</li><li>“X 如何影响 Z？”</li><li>“X 与 Y 有什么相似或不同？”</li><li>“如果条件变成 Z，结论会怎样变化？”</li></ul>
+<p>开放不等于没有标准。Matuschak 同时要求答案一致、可判定，不能改成“怎么说都行”（[Matuschak][A]）。</p>
+<h4>cloze 可以用，但不要当默认方案</h4>
+<p>三篇来源在 cloze 上并不一致：</p>
+<ul><li>Wozniak 的规则 5 把 cloze 评价为容易且有效（[Wozniak][W]）；</li><li>Matuschak 提醒，从原文复制改写的 cloze 容易让人靠固定搭配或句式猜中，滑向模式匹配（[Matuschak][A]）；</li><li>Nielsen 在部分场景使用 cloze，但没有把它抬成普遍规则（[Nielsen][N]）。</li></ul>
+<p>这一分歧本轮没有裁定，不能说“cloze 一定高效”，也不能说“cloze 一定有害”。下面只是<strong>综合推论</strong>：</p>
+<ul><li>如果你的目标本来就是逐字提取，比如引文、术语、固定写法，cloze 未必与目标冲突；答案页仍要写清判定标准。</li><li>如果你的目标是理解或迁移，而遮住的词能靠固定搭配、语法或上下文直接猜出，就改成解释、比较、因果或应用题，或者追问“为什么必须是这个词，而不是另一个”。</li><li>如果遮掉关键词会让题目出现多个合理答案，或失去必要语境，就补回语境或改题。</li></ul>
+<h4>把来源和不确定性写进答案页</h4>
+<p>Wozniak 看重来源、日期、例子和联系；Nielsen 关注问题的来源与适用界限（[Wozniak][W]；[Nielsen][N]）。因此，答案不确定时不要硬写成定论，可以写成：</p>
+<p>&gt; “目前看到的说法是……；依据是……；适用条件是……；仍有争议或未确定的是……。”</p>
+<p>这比单独写“据说”更有用：以后复习时，你会看到自己当初为什么这样判断，而不是记住一个没有出处的结论。</p>
+<hr>
+<h3>第 5 步：先写一小批，马上做三道改卡检查</h3>
+<p>Matuschak 的个人建议是第一遍只写 5–10 条提示，先使用、再修改，而不是一口气写完整个牌组（[Matuschak][A]）。这是单源经验值，不是实验得出的最佳数量。</p>
+<p>写完第一批后，不看答案，逐张做下面三查。它们是为了<strong>改卡和提出假设</strong>，不是学习效果的证明。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">检查</th><th scope="col" class="align-left">要问自己的问题</th><th scope="col" class="align-left">发现问题后怎么改</th></tr></thead><tbody><tr><td class="align-left"><strong>误报</strong></td><td class="align-left">我是不是靠句式、固定搭配或二选一排除法答对的？换一种问法、加一个条件，我还能解释吗？</td><td class="align-left">改写成开放解释题、比较题或应用题；要求说明理由、举反例或给条件。误报和漏报的区分来自 Matuschak（[Matuschak][A]）。</td></tr><tr><td class="align-left"><strong>漏报</strong></td><td class="align-left">我其实知道，但题目没说清语境、范围或想考哪个点，导致答偏？</td><td class="align-left">补语境和范围；在答案页列出“合格要点”，不要把某一种措辞当成唯一正确答案（[Matuschak][A]）。</td></tr><tr><td class="align-left"><strong>孤立</strong></td><td class="align-left">这张卡和别的卡、真实任务有什么联系？它在解释、区分或支撑什么？</td><td class="align-left">暂时不做或删掉；先补一条联系卡、例子或应用任务，再决定是否保留。孤立问题来自 Nielsen（[Nielsen][N]）。</td></tr></tbody></table></div>
+<p>再加一道<strong>粒度复核</strong>就够用了：</p>
+<ul><li>一张卡里是不是混了几个独立考点？拆开更好，还是拆完就会丢掉关键语境？能独立成立就拆；拆完失真，就保留成一个小组合（[Wozniak][W]；[Nielsen][N]；综合推论）。</li></ul>
+<p>三道检查加起来是本文合并出的修订流程，不是三篇来源共同验证过的工具。</p>
+<hr>
+<h3>第 6 步：用卡时，先提取，再对照，隔开时间再测</h3>
+<ol><li><strong>先不看答案，尝试说出来或写出来。</strong> 不要先“看一遍觉得熟”再翻面。Roediger 和 Karpicke 的实验摘要报告了提取测试相对于重复学习的延迟保持优势（[RK]）；Wikipedia 的 Testing effect 条目可作为提取练习的术语入口（[Testing effect][TEST]）。</li><li><strong>再对照答案标准。</strong> 看自己漏了哪个核心点、错了哪个条件、有没有例子支撑；不要只用“对了/错了”标记。</li><li><strong>把复习分散到不同时间。</strong> Wikipedia 的 Spacing effect 条目只说明“分散学习优于集中学习”的术语背景（[Spacing effect][SPACE]）。具体最佳间隔、软件调度算法，本轮未核实，证据不足，本文不展开。</li><li><strong>程序性内容要实际做一遍。</strong> 卡片只能提醒你“该问什么”，不能代替操作练习（[Nielsen][N]；[Matuschak][A]）。</li></ol>
+<p>关于反馈的具体类型和频率、交错安排等，本轮未打开专门来源核对，<strong>证据不足，本文不展开</strong>。</p>
+<p>&gt; <strong>一个特别值得记住的实验线索：</strong> Roediger 和 Karpicke 的摘要报告，重复学习提高了学习者的信心，却没有转化为延迟保持的优势（[RK]）。这说明“我感觉很熟”至少不是一个可靠的验收标准。该研究用的是散文段落和自由回忆，不是抽认卡，因此不能直接当作卡片设计或间隔方案的证据。</p>
+<hr>
+<h3>第 7 步：验收——看延迟保持，也看新情境任务</h3>
+<p>不要只问“这张卡我刚才会不会”。可以按下面做一次小验收。</p>
+<p><strong>时间点。</strong> 如果还没有自己的复习节奏，可以把制卡后<strong>第 2 天和第 7 天左右</strong>当作两个验收点。这两个时间点借自 Roediger 和 Karpicke 摘要中的延时测试（2 天、1 周），不是抽认卡的最佳间隔，也不保证适合所有材料（[RK]）。</p>
+<p><strong>任务一：延迟复述。</strong> 合上材料和卡片，用空白纸写出或口头讲出这一主题的核心概念、关系和条件，再对照答案标准。</p>
+<p><strong>任务二：迁移任务。</strong> 至少换一种，不只重复原题：</p>
+<ul><li>举一个材料里没有的新例子；</li><li>改变一个条件，问结论是否仍成立；</li><li>用另一种问法问同一个概念；</li><li>对程序性知识，在一个新任务里实际执行一遍。</li></ul>
+<p><strong>记录并归因。</strong> 每次只记四项：时间、任务、表现、下一步行动。失败时先判断原因，再决定改什么：</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">验收中看到的情况</th><th scope="col" class="align-left">优先处理</th></tr></thead><tbody><tr><td class="align-left">连概念都说不出来，说明当初没有理解</td><td class="align-left">回到材料，补前置知识；不要继续加卡。</td></tr><tr><td class="align-left">卡片能背，但换个例子或条件就不会用</td><td class="align-left">增加比较、因果、应用题，并做新情境练习；不要只重复原卡。</td></tr><tr><td class="align-left">换一种问法就答错，或靠句式才答对</td><td class="align-left">这是误报线索：改写题面，要求解释、举例或说明条件。</td></tr><tr><td class="align-left">答对了，但制卡和复习成本明显过高</td><td class="align-left">减少卡片，按掌握标准分优先级，允许查资料；不要默认为“卡越多越好”。</td></tr><tr><td class="align-left">感觉越来越熟，但延迟复述和新任务没有改善</td><td class="align-left">不把熟悉感当进步；回到“能解释、能应用”的标准检查。</td></tr></tbody></table></div>
+<p>同时记下制卡和复习各花了多少时间。不同做法的时间成本、迁移效果和长期收益，本轮<strong>缺证</strong>；因此本文不承诺“更省时间”，也不给未经核实的统一时间上限。</p>
+<hr>
+<h2>三、常见误读与明确不展开的部分</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">容易写错的说法</th><th scope="col" class="align-left">更准确的说法</th></tr></thead><tbody><tr><td class="align-left">“不靠死记就是不用背、不用重复。”</td><td class="align-left">不是。必要记忆仍有位置；要改的是只停在逐字复述、孤立重复和句式匹配。</td></tr><tr><td class="align-left">“研究证明理解型卡片优于死记型卡片。”</td><td class="align-left">本轮未核实到这种卡片级直接比较，证据不足，不能这样写；也不能反过来说“学界没有研究”。</td></tr><tr><td class="align-left">“闭眼觉得熟，就是掌握了。”</td><td class="align-left">R&amp;K 摘要中，重复学习提高了信心，却没有转化为延迟保持优势；这不是抽认卡研究，但足以提醒我们别把熟悉感当验收。</td></tr><tr><td class="align-left">“cloze 一定高效”或“cloze 一定有害”。</td><td class="align-left">W 与 A 的侧重点不同，N 只在部分场景使用；分歧未裁定。按目标选择，并检查会不会变成猜固定搭配。</td></tr><tr><td class="align-left">“每张卡都要尽量难、尽量深。”</td><td class="align-left">A 说的是适度努力，且没有统一标准；Desirable difficulty 也只表示“并非所有困难都有益”。必要的基础事实卡不需要硬拔高。</td></tr><tr><td class="align-left">“照着做就保证提分、保证迁移、保证省时。”</td><td class="align-left">没有核实到相应的效应量、跨学科适用性或时间成本证据。本文只提供可检查的做法与自测流程。</td></tr></tbody></table></div>
+<p><strong>证据不足、本文不展开的清单：</strong></p>
+<ul><li>卡片设计特征的效应量、长期保持、迁移效果、放弃率和时间成本；</li><li>最优卡片数量、粒度、整合题数量、是/否题适用条件、cloze 的普遍效率；</li><li>最佳间隔、交错安排、反馈的具体类型与频率；</li><li>不同学科、年龄、学习水平、语言和时间预算下的效果差异；</li><li>Anki、Quizlet、RemNote 等工具的功能、价格、数据政策或操作教程；</li><li>Matuschak 的交互练习及其所引论文、Nielsen 的 Part II 其余部分与附录、Wozniak 的若干规则细则：本次未复核，不展开；</li><li>中文语境下的实践与研究、医学教育抽认卡等专门文献：未核实。</li></ul>
+<hr>
+<h2>四、一页执行清单</h2>
+<p><strong>制卡前</strong></p>
+<ul><li>[ ] 用一句话写出“学完要能解释、判断或做什么”（[Matuschak][A]）。</li><li>[ ] 合上材料，能写出核心主张、依据或条件、一个例子或用途（[Wozniak][W]；[Nielsen][N]；综合操作化）。</li><li>[ ] 这张卡通过“重要、可联系、可判定”三问（[Matuschak][A]；[Nielsen][N]；[Wozniak][W]；综合）。</li></ul>
+<p><strong>写卡时</strong></p>
+<ul><li>[ ] 明确知识类型：事实、概念还是程序（[Matuschak][A]）。</li><li>[ ] 概念题用了至少一种透镜：属性、异同、部分整体、因果、意义推论（[Matuschak][A]）。</li><li>[ ] 题面聚焦、精确；答案有合格要点，不是“略”（[Matuschak][A]）。</li><li>[ ] 没有靠是/否或二选一送分的题；若用 cloze，检查是否靠固定搭配就能猜中（[Matuschak][A]；[Nielsen][N]；[Wozniak][W]；综合）。</li><li>[ ] 答案页写了例子、条件或边界、来源；不确定处标明（[Wozniak][W]；[Nielsen][N]；综合）。</li></ul>
+<p><strong>写完后</strong></p>
+<ul><li>[ ] 第一轮先写 5–10 张，试用后再扩量（[Matuschak][A]）。</li><li>[ ] 做误报、漏报、孤立三查，并复核粒度（[Matuschak][A]；[Nielsen][N]；[Wozniak][W]；综合）。</li></ul>
+<p><strong>使用与验收</strong></p>
+<ul><li>[ ] 先提取，再看答案（[Testing effect][TEST]；[RK]）。</li><li>[ ] 隔一段时间做延迟复述，不把“刚才很熟”当长期保持（[Spacing effect][SPACE]；[RK]）。</li><li>[ ] 用新例子、新条件或真实操作验一次迁移（[RK]；[Nielsen][N]；综合）。</li><li>[ ] 记录表现与耗时；无效就按“回材料、改题面、补联系、减量”处理（综合）。</li><li>[ ] 把“有信心、看着熟”与“能解释、能应用”分开看（[RK]）。</li></ul>
+<hr>
+<h2>来源与核对范围</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">代号</th><th scope="col" class="align-left">来源</th><th scope="col" class="align-left">性质与使用边界</th></tr></thead><tbody><tr><td class="align-left">[A]</td><td class="align-left">[Andy Matuschak, “How to write good prompts”][A]</td><td class="align-left">实践者文章；正文读到文末。用于好提示属性、掌握标准、知识类型与概念透镜、首批数量、误报和漏报检查、是/否题与 cloze 风险、迭代修订。交互练习未作答，所引论文未重开；不能证明效果。</td></tr><tr><td class="align-left">[N]</td><td class="align-left">[Michael Nielsen, “Augmenting Long-term Memory”][N]</td><td class="align-left">个人随笔；读到 Part I 主体、反模式与 Part II 开头。用于记忆与理解的关系、原子问答与整合问题、孤立问题、来源限定、避免是/否、自己制卡、cloze 的部分使用。Part II 其余与附录未逐字读，不引用。</td></tr><tr><td class="align-left">[W]</td><td class="align-left">[Piotr Wozniak, “Effective learning: Twenty rules of formulating knowledge”][W]</td><td class="align-left">实践规则；读到规则 1–5、12–14 细则及全部 20 条标题。用于先理解后记忆、先整体后细节、最小信息、例子与来源、优先级、cloze 的单源评价。其余细则未读；不是实验验证。</td></tr><tr><td class="align-left">[RK]</td><td class="align-left">[Roediger &amp; Karpicke (2006), Europe PMC 记录][RK]</td><td class="align-left">同行评审实验，<strong>摘要级</strong>；两项实验，散文段落、自由回忆，重复测试对比重复学习。仅用于延迟保持与“信心不等于保持”的线索；摘要未报告效应量和样本细节，不是抽认卡研究，不能比较“理解型卡片”和“死记型卡片”。</td></tr><tr><td class="align-left">术语</td><td class="align-left">[Rote learning][ROTE]、[Flashcard][FLASH]、[Testing effect][TEST]、[Elaborative interrogation][ELAB]、[Generation effect][GEN]、[Desirable difficulty][DIFF]、[Spacing effect][SPACE]</td><td class="align-left">均为 Wikipedia 摘要级阅读，只作术语与背景入口；不能用来证明卡片设计或具体操作的效果。</td></tr></tbody></table></div>
+<p><strong>核对说明：</strong> 上述外链及阅读范围沿用本轮上游已实际打开核对的公开页面；未读或未核实之处不引用、不补写。</p>
+<p>[A]: <a href="https://andymatuschak.org/prompts/" rel="noopener noreferrer">https://andymatuschak.org/prompts/</a>
+[N]: <a href="https://augmentingcognition.com/ltm.html" rel="noopener noreferrer">https://augmentingcognition.com/ltm.html</a>
+[W]: <a href="https://www.supermemo.com/en/blog/twenty-rules-of-formulating-knowledge" rel="noopener noreferrer">https://www.supermemo.com/en/blog/twenty-rules-of-formulating-knowledge</a>
+[RK]: <a href="https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:16507066&amp;resultType=core&amp;format=json" rel="noopener noreferrer">https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:16507066&amp;resultType=core&amp;format=json</a>
+[ROTE]: <a href="https://en.wikipedia.org/wiki/Rote_learning" rel="noopener noreferrer">https://en.wikipedia.org/wiki/Rote_learning</a>
+[FLASH]: <a href="https://en.wikipedia.org/wiki/Flashcard" rel="noopener noreferrer">https://en.wikipedia.org/wiki/Flashcard</a>
+[TEST]: <a href="https://en.wikipedia.org/wiki/Testing_effect" rel="noopener noreferrer">https://en.wikipedia.org/wiki/Testing_effect</a>
+[ELAB]: <a href="https://en.wikipedia.org/wiki/Elaborative_interrogation" rel="noopener noreferrer">https://en.wikipedia.org/wiki/Elaborative_interrogation</a>
+[GEN]: <a href="https://en.wikipedia.org/wiki/Generation_effect" rel="noopener noreferrer">https://en.wikipedia.org/wiki/Generation_effect</a>
+[DIFF]: <a href="https://en.wikipedia.org/wiki/Desirable_difficulty" rel="noopener noreferrer">https://en.wikipedia.org/wiki/Desirable_difficulty</a>
+[SPACE]: <a href="https://en.wikipedia.org/wiki/Spacing_effect" rel="noopener noreferrer">https://en.wikipedia.org/wiki/Spacing_effect</a></p>
+</article>
+<section class="sources" aria-labelledby="sources-title">
+<h2 id="sources-title">公开来源</h2>
+<p class="notice warn">来源材料不完整：仅有 URL 列表，缺少明确来源 ID，未建立 ID 映射；以下仅按原样列出 URL，未作独立核实。</p>
+<ul class="source-urls">
+<li><a href="https://andymatuschak.org/prompts/" rel="noopener noreferrer">https://andymatuschak.org/prompts/</a></li>
+<li><a href="https://augmentingcognition.com/ltm.html" rel="noopener noreferrer">https://augmentingcognition.com/ltm.html</a></li>
+<li><a href="https://www.supermemo.com/en/blog/twenty-rules-of-formulating-knowledge" rel="noopener noreferrer">https://www.supermemo.com/en/blog/twenty-rules-of-formulating-knowledge</a></li>
+</ul>
+</section>
+<p class="back-link bottom"><a href="../../index.html">← 返回全部题目</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

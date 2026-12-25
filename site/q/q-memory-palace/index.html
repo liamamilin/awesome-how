@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>怎么用记忆宫殿记住一组有序信息？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="../../index.html">← 返回全部题目</a></p>
+<header class="page-head">
+  <p class="eyebrow">成稿指南 · AI 辅助整理</p>
+  <div class="page-title-row"><h1>怎么用记忆宫殿记住一组有序信息？</h1><span class="tag tag-done">成稿</span></div>
+  <p class="lead-note">熟悉路线、夸张意象、主动提取</p>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link is-active" href="#step-06" aria-current="page"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown guide-body" id="step-06">
+<h1>怎么用记忆宫殿记住一组有序信息：一份面向 10–20 项清单的可执行指南</h1>
+<h2>先读：本指南的证据边界</h2>
+<ul><li><strong>本步没有打开并核对任何来源页面</strong>：本步尝试以只读方式访问核心来源，但访问被拒绝。下文所有来源内容都转引自上游查阅记录，<strong>均属“未核实”</strong>；链接按原样保留，供你自行核对。</li><li>现有可用材料只有<strong>实践者的公开教学页面</strong>，没有同行评议论文、系统综述、随机对照试验或元分析。因此，本文只回答“公开做法是什么形式、具体怎么做、怎么自查”，不回答“效果多大、是否最优、对所有人是否有效”。这些都属于<strong>证据不足</strong>。</li><li>上游只保留了编号和链接、没有正文的来源（S12–S21），本文<strong>不引用其任何内容</strong>；如果后续要用这些来源，必须先取得正文并核对，否则只能写“证据不足”。</li><li>文中标签含义：<ul><li><strong>三源互证</strong>：三组实践者页面都展示了这一做法描述。这只是实践描述一致，不等于实验证明。</li><li><strong>单源经验</strong>：只出自一位作者或一个页面。</li><li><strong>综合推论</strong>：把实践材料拼成更具体的操作配置；原文没有把它作为验证过的方案。</li><li><strong>证据不足</strong>：现有材料无法下结论，本文不展开。</li></ul></li></ul>
+<h2>一句话做法</h2>
+<p>把一条熟悉路线上的位置按固定方向编号，让第 *i* 个位置放第 *i* 项；把每个项目转成在该位置“发生”的具体图像；回忆时沿路线重走，逐位置取图并说出项目；再用正走、位置抽问和隔夜复测来检查，不只凭“我感觉记住了”。</p>
+<p>本稿把“记忆宫殿”和“位置法”当作<strong>同一类实践做法</strong>处理。工作定义是：把熟悉的路线和位置按固定方向排成序列，把待记项目转成图像并绑定到对应位置，回忆时沿路线依次提取。这个定义来自三组实践文本，<strong>不是已经核实的学术定义</strong>；术语源流和流派差异本轮未查证，不展开。</p>
+<hr>
+<h2>开始前：确认你的目标是否属于本指南</h2>
+<p>本指南的默认前提是：</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">维度</th><th scope="col" class="align-left">本指南默认</th></tr></thead><tbody><tr><td class="align-left">学习者</td><td class="align-left">普通成人新手，没有记忆竞技训练背景</td></tr><tr><td class="align-left">材料</td><td class="align-left">约 10–20 项离散项目组成的线性清单</td></tr><tr><td class="align-left">路线</td><td class="align-left">一条熟悉的室内路线</td></tr><tr><td class="align-left">回忆目标</td><td class="align-left">正序即时回忆；可加位置抽问</td></tr><tr><td class="align-left">保持观察</td><td class="align-left">隔夜再看一次，<strong>不承诺长期保持</strong></td></tr><tr><td class="align-left">时间预算</td><td class="align-left"><strong>证据不足，不设硬性指标</strong></td></tr></tbody></table></div>
+<p>“记住有序”并不只是“能说出有哪些项”，至少应同时满足以下几点：</p>
+<ol><li>按正序说出第 1 项到第 *n* 项；</li><li>知道第 *k* 个位置对应第 *k* 项；</li><li>能发现漏项、添项、顺序互换或位置错配；</li><li>条件允许时，观察隔夜后的保持情况。</li></ol>
+<p><strong>不要把其他任务直接当成同一问题</strong>：公式、数字串、人名、分层结构或循环结构、带编号步骤，都与“离散项目线性列表”不同；短列表的结果也不能直接外推到长列表。遇到这些任务，本文不承诺适用。</p>
+<hr>
+<h2>七步流程</h2>
+<h3>第 1 步：把清单和顺序固定下来</h3>
+<p>把要记的内容整理成<strong>带序号的最终清单</strong>，写在纸上或文档里。顺序一旦确定，编码期间不要改动。之后自测时，用同一份清单核对。</p>
+<p>同时建一张三列表：<strong>序号｜位置｜项目</strong>。这一步看似简单，却是后面所有自查的对照依据；没有固定清单，就无法判断是漏项还是换位。</p>
+<h3>第 2 步：选一条熟悉的路线，固定方向</h3>
+<p>三组实践者都展示过：在熟悉空间中沿固定路线排列位置，用位置的先后对应项目的先后（<a href="https://www.lynnekelly.com.au/?page_id=1582" rel="noopener noreferrer">S01</a>、<a href="https://mullenmemory.com/memory-palace-basics" rel="noopener noreferrer">S04</a>、<a href="https://anastasiawoolmer.com/how-to-make-and-use-memory-palaces/" rel="noopener noreferrer">S10</a>，均未核实）。</p>
+<p>可参考的实践做法：</p>
+<ul><li><strong>Lynne Kelly 的页面</strong>：从家门口开始编号为 0，门内依次是沙发、书柜、书桌等，走廊位置编号为 10；建议每个房间约用 5 个位置，而不是把 10 个位置塞满一间（<a href="https://www.lynnekelly.com.au/?page_id=1582" rel="noopener noreferrer">S01</a>，未核实）。</li><li><strong>Anastasia Woolmer 的页面</strong>：选择熟悉地点，边走边选位置，注意位置的高度和角度；位置可以紧凑，常见问题是“铺得太远”（<a href="https://anastasiawoolmer.com/how-to-make-and-use-memory-palaces/" rel="noopener noreferrer">S10</a>，未核实）。</li><li><strong>Mullen Memory 的页面</strong>：记忆宫殿可以是真实或想象的地点（<a href="https://mullenmemory.com/memory-palace-basics" rel="noopener noreferrer">S04</a>，未核实）。</li></ul>
+<p><strong>操作建议（综合推论）</strong>：先选一条你闭眼也能走完的室内路线，例如从入户门开始，依次经过客厅、走廊、厨房、卫生间、卧室；全程固定一个前进方向，不要在同一段路上反复折返。路线多长、室内还是室外、真实还是想象空间更优，<strong>没有比较证据，本文不展开</strong>。</p>
+<h3>第 3 步：按行走顺序编号，第 *i* 个位置放第 *i* 项</h3>
+<p>三组实践者都展示了“位置顺序承载列表顺序”这一做法；Woolmer 还给出了完整的 10 项位置—项目映射（<a href="https://anastasiawoolmer.com/how-to-make-and-use-memory-palaces/" rel="noopener noreferrer">S10</a>，未核实）。Kelly 把位置编号对应列表序号，并指出数据不必按顺序添加，因为路线本身就是稳定的顺序框架（<a href="https://www.lynnekelly.com.au/?page_id=1582" rel="noopener noreferrer">S01</a>，未核实）。</p>
+<p>操作上：</p>
+<ol><li>沿选定方向走一遍，把选中的位置按顺序写下来；</li><li>编号可以从 1 开始，也可以像 Kelly 那样从 0 开始，关键是<strong>全程统一</strong>；</li><li>第 *i* 个位置只对应第 *i* 项，把三列表填完。</li></ol>
+<p>这是三源共同展示的做法，但不是“唯一正确方法”，也不保证照做就全对。</p>
+<h3>第 4 步：把每个项目转成“会在这个位置发生的事”</h3>
+<p>三组实践者在方向上都一致：把项目变成具体图像，并让图像与位置发生联系。但具体标准并不统一：</p>
+<ul><li>Kelly 列举的联想方式包括概念、事件、双关、谐音、人物或物体；她称图像“越夸张越好”（<a href="https://www.lynnekelly.com.au/?page_id=1582" rel="noopener noreferrer">S01</a>，未核实）。<strong>注意</strong>：这是作者教学主张，“越夸张越牢”没有得到独立验证，本文不把它当规律。</li><li>Woolmer 建议图像与位置互动，加入动作、声音、气味、质地等（<a href="https://anastasiawoolmer.com/how-to-make-and-use-memory-palaces/" rel="noopener noreferrer">S10</a>，未核实）。<strong>注意</strong>：“多感官是必需条件”没有证据，只是可尝试的做法。</li><li>Mullen 建议图像与位置的具体特征绑定，并从多个角度想象同一位置（<a href="https://mullenmemory.com/memory-palace-step-up" rel="noopener noreferrer">S05</a>，未核实）。</li></ul>
+<p><strong>可执行做法（综合推论）</strong>：不要只在位置上“贴一张项目图片”。问自己三个问题：</p>
+<ol><li>这个图像在位置的哪个具体部位？</li><li>它在做什么动作？</li><li>它和这个位置的特征发生了什么关系？</li></ol>
+<p>抽象项目可以借谐音、双关、小故事或人物来转成图像（联想方式见 <a href="https://www.lynnekelly.com.au/?page_id=1582" rel="noopener noreferrer">S01</a>，未核实）；具体哪种转化最有效，<strong>证据不足，本文不展开</strong>。</p>
+<h3>第 5 步：一个位置先放一项；同一位置放多项时要额外处理</h3>
+<p><strong>对 10–20 项的低复杂度起点：一个位置放一项（综合推论）。</strong> 这样能绕开“同一位置里多幅图像谁先谁后”的问题。需要强调：三源并未一致规定如此。Kelly 建议每个房间约 5 个位置（<a href="https://www.lynnekelly.com.au/?page_id=1582" rel="noopener noreferrer">S01</a>，未核实）；Mullen 允许每个位置放 1–3 个图像，并认为“增加位置、减少每个位置的图像”比在少数位置塞很多更稳（<a href="https://mullenmemory.com/memory-palace-step-up" rel="noopener noreferrer">S05</a>，未核实）。这些都是经验参数，没有最优结论。</p>
+<p>如果某个位置确实要放多项，Mullen 介绍过两种固定先后顺序的办法（单源建议，<a href="https://mullenmemory.com/blog/2016/5/15/recalling-the-order-of-images-on-a-locus" rel="noopener noreferrer">S07</a>，未核实）：</p>
+<ul><li>让一幅图像<strong>作用于</strong>另一幅图像，形成有方向的先后，例如“迈克尔·乔丹用剪刀剪这个位置”与“剪刀剪向乔丹”代表相反的先后顺序；</li><li>用左到右、上到下等空间关系排序。</li></ul>
+<p>Mullen 本人也承认，自己仍会偶尔出现顺序互换（<a href="https://mullenmemory.com/blog/2016/5/15/recalling-the-order-of-images-on-a-locus" rel="noopener noreferrer">S07</a>，未核实）。错误率没有数据，因此<strong>不能写成“按此做就不会错”</strong>。</p>
+<h3>第 6 步：提取——从起点沿路线重走</h3>
+<p>三组实践者共同展示的回忆方式是：从起点出发，在脑中沿路线走一遍，让每个位置的图像依次带出项目（<a href="https://www.lynnekelly.com.au/?page_id=1582" rel="noopener noreferrer">S01</a>、<a href="https://mullenmemory.com/memory-palace-basics" rel="noopener noreferrer">S04</a>、<a href="https://anastasiawoolmer.com/how-to-make-and-use-memory-palaces/" rel="noopener noreferrer">S10</a>，均未核实）。</p>
+<p>一次完整的提取练习可以这样进行：</p>
+<ol><li>遮住清单，从起点出发；</li><li>到达一个位置时，先“看见”图像，再由图像说出项目——不要先在心里背文字清单；</li><li>某处空白时先标记，继续走完全程，避免回头找而打乱顺序；</li><li>走完后对照清单，记录漏项、添项、换位和位置错配。</li></ol>
+<p><strong>关于倒走和从任意位置开始</strong>：Kelly 自述能列出全部位置，并可从任意位置向前或向后回忆（<a href="https://www.lynnekelly.com.au/?page_id=5191" rel="noopener noreferrer">S02</a>，单源自述，未核实）。另两源没有给出同样明确的检验。因此倒走、抽问可以当作可选的加强自测，但<strong>不能当作普通新手的达标要求，也不是经实验验证的训练效果</strong>。</p>
+<h3>第 7 步：复习与维护</h3>
+<p>三组实践者都安排了某种复习或维护，但<strong>没有共同的间隔或次数标准</strong>（<a href="https://mullenmemory.com/memory-palace-step-up" rel="noopener noreferrer">S05</a>、<a href="https://mullenmemory.com/blog/2015/7/21/making-memory-palaces-keep-it-simple" rel="noopener noreferrer">S08</a>、<a href="https://anastasiawoolmer.com/how-to-make-and-use-memory-palaces/" rel="noopener noreferrer">S10</a>，未核实）：</p>
+<ul><li>Woolmer 自述的复习安排是第 2 天、第 4 天、第 1 个月、第 2 个月、第 8 个月、第 15 个月（单源自述，未核实）。这是她个人的安排，<strong>不是实验结论，不要当成标准时间表</strong>。</li><li>Mullen 使用 Anki 做间隔复习，称通常复习 2–3 次后图像会更稳（单源经验，未核实）。次数没有对照试验支持。</li><li>长期信息与短期信息：Mullen 与 Woolmer 倾向于为长期信息另建宫殿，短期内容可复用临时宫殿；Mullen 还提到复用时可改变观察高度或焦点，以减少旧图像干扰（<a href="https://mullenmemory.com/memory-palace-step-up" rel="noopener noreferrer">S05</a>、<a href="https://anastasiawoolmer.com/how-to-make-and-use-memory-palaces/" rel="noopener noreferrer">S10</a>，未核实）。</li><li>Kelly 则在旧位置继续叠加相关细节，自述拥有约 10 公里记忆宫殿、一条国家路线含 242 个位置（<a href="https://www.lynnekelly.com.au/?page_id=1582" rel="noopener noreferrer">S01</a>、<a href="https://www.lynnekelly.com.au/?page_id=5191" rel="noopener noreferrer">S02</a>，未核实）。她称记忆宫殿是“有史以来最有效的记忆方法”，但同页没有对照研究或系统综述，这一效果主张<strong>不采用</strong>。</li></ul>
+<p>“旧位置叠加”与“另建宫殿”没有实验比较，<strong>不判断优劣</strong>。对 10–20 项入门，可先只用一条专用路线，隔夜复测后再决定是否复用。</p>
+<hr>
+<h2>完整示例：Woolmer 的 10 项古埃及社会等级</h2>
+<p>这是本轮唯一完整的 10 项“位置—项目”映射，来自 Woolmer 的教学页面（<a href="https://anastasiawoolmer.com/how-to-make-and-use-memory-palaces/" rel="noopener noreferrer">S10</a>，本步未复核）。它用于教学演示；页面没有报告这个示例是否出现遗漏或顺序错误，它也不是普通成人新手的独立实验。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">顺序</th><th scope="col" class="align-left">位置</th><th scope="col" class="align-left">项目</th></tr></thead><tbody><tr><td class="align-left">1</td><td class="align-left">门口</td><td class="align-left">Pharaoh</td></tr><tr><td class="align-left">2</td><td class="align-left">门上方角落</td><td class="align-left">Viziers</td></tr><tr><td class="align-left">3</td><td class="align-left">沙发</td><td class="align-left">Nobles</td></tr><tr><td class="align-left">4</td><td class="align-left">咖啡桌</td><td class="align-left">Priests</td></tr><tr><td class="align-left">5</td><td class="align-left">柜子</td><td class="align-left">Soldiers</td></tr><tr><td class="align-left">6</td><td class="align-left">椅子下面</td><td class="align-left">Scribes</td></tr><tr><td class="align-left">7</td><td class="align-left">淋浴间</td><td class="align-left">Merchants</td></tr><tr><td class="align-left">8</td><td class="align-left">马桶</td><td class="align-left">Craftsmen</td></tr><tr><td class="align-left">9</td><td class="align-left">窗台</td><td class="align-left">Peasants</td></tr><tr><td class="align-left">10</td><td class="align-left">浴室门口</td><td class="align-left">Slaves</td></tr></tbody></table></div>
+<p><strong>怎么拿它练（操作说明，不是原文图像细节）</strong>：</p>
+<ol><li>先照表在家里走一遍，确认你能独立指认出这 10 个位置，并且顺序固定；</li><li>遮住“项目”列，从门口开始沿路线走，逐位置说出项目；</li><li>遮住“位置”列，只看项目，说出它对应的位置；</li><li>隔夜再做一次，记录错位和漏项。</li></ol>
+<p><strong>说明</strong>：Woolmer 页面还建议图像与位置互动，并加入动作、声音、气味、质地等（未核实）；但上游没有记录这 10 项各自的具体图像，因此本文不替它补写，这部分<strong>证据不足</strong>。</p>
+<hr>
+<h2>如果目标是 20 项</h2>
+<ul><li><strong>低复杂度扩展（综合推论）</strong>：为路线准备 20 个位置，仍然一个位置放一项。按 Kelly 每房间约 5 个位置估算（<a href="https://www.lynnekelly.com.au/?page_id=1582" rel="noopener noreferrer">S01</a>，未核实），大约需要 4 个房间或区域；同时参考 Woolmer 的提醒：位置别铺得太远，注意高低错落（<a href="https://anastasiawoolmer.com/how-to-make-and-use-memory-palaces/" rel="noopener noreferrer">S10</a>，未核实）。这是否最优，<strong>未核实</strong>。</li><li><strong>关于用时，来源说法冲突</strong>：同一网站 S04 称约 5 分钟后可正背和倒背 20 词（<a href="https://mullenmemory.com/memory-palace-basics" rel="noopener noreferrer">S04</a>，未核实）；S06 则描述用 7 分钟走完一个含 20 个位置的宫殿来记 20 个随机词（<a href="https://mullenmemory.com/blog/2016/2/6/the-20-word-challenge" rel="noopener noreferrer">S06</a>，未核实）。原文没有解释这一差异，也都没有独立评分。<strong>本文不设时间指标，不选其中一个作为基准。</strong></li><li>20 项不是简单把 10 项翻倍：列表更长时，位置混淆和换位可能累积。应通过记录表观察错在哪一段，而不是只记总数。</li></ul>
+<hr>
+<h2>常见失败与可试处理</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">现象</th><th scope="col" class="align-left">可能原因</th><th scope="col" class="align-left">可试处理</th><th scope="col" class="align-left">证据状态</th></tr></thead><tbody><tr><td class="align-left">漏项、走到位置却空白</td><td class="align-left">图像没有和位置绑定，或路线不熟</td><td class="align-left">缩小路线范围；让图像落在位置的具体特征上并发生动作（<a href="https://mullenmemory.com/memory-palace-step-up" rel="noopener noreferrer">S05</a>、<a href="https://anastasiawoolmer.com/how-to-make-and-use-memory-palaces/" rel="noopener noreferrer">S10</a>）</td><td class="align-left">实践建议，未核实</td></tr><tr><td class="align-left">顺序互换</td><td class="align-left">同一位置放了多幅图像</td><td class="align-left">改成一个位置一项；若共置，用方向性故事或左右、上下关系固定先后（<a href="https://mullenmemory.com/blog/2016/5/15/recalling-the-order-of-images-on-a-locus" rel="noopener noreferrer">S07</a>）</td><td class="align-left">单源建议；作者本人仍会偶尔出错，错误率未核实</td></tr><tr><td class="align-left">位置混淆</td><td class="align-left">位置彼此太相似，或路线铺得太远</td><td class="align-left">用高度、角度区分位置；位置紧凑，别铺太远（<a href="https://anastasiawoolmer.com/how-to-make-and-use-memory-palaces/" rel="noopener noreferrer">S10</a>）</td><td class="align-left">实践建议，未核实</td></tr><tr><td class="align-left">抽象项目难转成图</td><td class="align-left">项目本身不可感</td><td class="align-left">谐音、双关、小故事、人物或物体（<a href="https://www.lynnekelly.com.au/?page_id=1582" rel="noopener noreferrer">S01</a>）；加动作、声音、气味、质地（<a href="https://anastasiawoolmer.com/how-to-make-and-use-memory-palaces/" rel="noopener noreferrer">S10</a>）</td><td class="align-left">实践建议，效果未核实</td></tr><tr><td class="align-left">新信息与旧图像串味</td><td class="align-left">复用同一宫殿</td><td class="align-left">长期信息另建宫殿，或改变观察高度、焦点（<a href="https://mullenmemory.com/memory-palace-step-up" rel="noopener noreferrer">S05</a>、<a href="https://anastasiawoolmer.com/how-to-make-and-use-memory-palaces/" rel="noopener noreferrer">S10</a>）</td><td class="align-left">单源/来源做法差异，无实验比较</td></tr></tbody></table></div>
+<hr>
+<h2>自查：不要只凭“我感觉记住了”</h2>
+<p>以下检查方法用于代替主观感觉（综合推论；倒走部分有单源依据）：</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">轮次</th><th scope="col" class="align-left">任务</th><th scope="col" class="align-left">记录什么</th></tr></thead><tbody><tr><td class="align-left">编码后即时</td><td class="align-left">遮住清单，正走全程</td><td class="align-left">正确项数；漏项、添项、换位、位置错配各几处</td></tr><tr><td class="align-left">编码后即时</td><td class="align-left">位置抽问：随机说一个位置，问是哪一项；再说一项，问在第几个位置</td><td class="align-left">答对/答错；错在哪个位置段</td></tr><tr><td class="align-left">当天稍后</td><td class="align-left">再正走一遍</td><td class="align-left">与上一轮相比，哪些位置仍出错</td></tr><tr><td class="align-left">隔夜</td><td class="align-left">不先看清单，正走一遍</td><td class="align-left">是否保持；新增了哪些错误</td></tr><tr><td class="align-left">可选</td><td class="align-left">倒走或从中间位置开始</td><td class="align-left">只作挑战记录，不作为及格线</td></tr></tbody></table></div>
+<p>判读建议（自定标准，不是研究结论）：</p>
+<ul><li>正走时如果 <strong>n/n 且没有换位、错配</strong>，这一轮才算过；</li><li>隔夜轮次只记实际结果，不预设“应该对一个”之类的阈值；</li><li>如果错误总集中在某一段路线，先修那一段的位置或图像，而不是整条路线推倒重来；</li><li>如果隔夜后大面积空白，先检查是否只是编码时就没绑定好，再决定是否更换路线或增加复习。</li></ul>
+<hr>
+<h2>适用边界与“本文不展开”清单</h2>
+<p>以下内容因现有材料无法支撑，明确声明<strong>证据不足或本文不展开</strong>：</p>
+<ul><li><strong>效果比较</strong>：记忆宫殿是否优于普通复述、分组或联想记忆，效果大小多大。<strong>证据不足，本文不展开。</strong></li><li><strong>长期保持</strong>：超过隔夜的保持效果，以及“永久记忆”“过目不忘”一类承诺。<strong>证据不足，不承诺。</strong></li><li><strong>最佳参数</strong>：最佳路线长度、室内还是室外、真实还是想象空间、每个位置放几个图像、统一复习间隔或次数、编码需要多少时间。<strong>来源做法不一致或无比较实验，本文不展开。</strong></li><li><strong>倒走与任意位置提取的普适性</strong>：仅 Kelly 自述（<a href="https://www.lynnekelly.com.au/?page_id=5191" rel="noopener noreferrer">S02</a>，未核实），普通学习者能否做到、是否属于训练收益，<strong>未核实</strong>。</li><li><strong>同一位置多图排序的可靠性和错误率</strong>：只有单源建议，作者仍会偶尔互换（<a href="https://mullenmemory.com/blog/2016/5/15/recalling-the-order-of-images-on-a-locus" rel="noopener noreferrer">S07</a>，未核实），<strong>无错误率数据</strong>。</li><li><strong>非列表任务</strong>：公式、数字串、人名、分层或循环序列、带编号步骤，<strong>不直接外推</strong>。</li><li><strong>其他不覆盖</strong>：医学诊断、认知障碍干预、药物或器械建议；商业软件、课程或付费产品比较；记忆竞技训练细节；名人头衔或战绩作为有效性证据；考场违规用途。</li></ul>
+<p>关于作者身份：Lynne Kelly、Mullen Memory、Anastasia Woolmer 的页面均有作者身份或头衔自述（<a href="https://www.lynnekelly.com.au/?page_id=25" rel="noopener noreferrer">S03</a>、<a href="https://mullenmemory.com/about" rel="noopener noreferrer">S09</a>、<a href="https://anastasiawoolmer.com/" rel="noopener noreferrer">S11</a>）；这些只作背景，<strong>不用于效果论证</strong>，本步也未到任何官方榜单核验。</p>
+<hr>
+<h2>来源清单与核对状态</h2>
+<p>&gt; 以下链接均取自上游来源索引。<strong>本步尝试只读打开核心页面时均被拒绝，因此全部未在本步核对，状态均为“未核实”。</strong> 本文对页面内容的转述来自上游查阅记录，不代表本步重新读到了原文。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">来源</th><th scope="col" class="align-left">本步核对状态</th><th scope="col" class="align-left">本稿用途</th></tr></thead><tbody><tr><td class="align-left"><a href="https://www.lynnekelly.com.au/?page_id=1582" rel="noopener noreferrer">S01</a></td><td class="align-left">Lynne Kelly, *Your first memory palace*</td><td class="align-left">未核实（转引）</td><td class="align-left">路线编号、每房间约 5 个位置、图像联想方式</td></tr><tr><td class="align-left"><a href="https://www.lynnekelly.com.au/?page_id=5191" rel="noopener noreferrer">S02</a></td><td class="align-left">Lynne Kelly, *Memory Palaces*</td><td class="align-left">未核实（转引）</td><td class="align-left">仅用于倒走、任意位置自述；不采用效果主张</td></tr><tr><td class="align-left"><a href="https://www.lynnekelly.com.au/?page_id=25" rel="noopener noreferrer">S03</a></td><td class="align-left">Lynne Kelly, *About*</td><td class="align-left">未核实（转引）</td><td class="align-left">仅身份背景</td></tr><tr><td class="align-left"><a href="https://mullenmemory.com/memory-palace-basics" rel="noopener noreferrer">S04</a></td><td class="align-left">Mullen Memory, *The Basics*</td><td class="align-left">未核实（转引）</td><td class="align-left">基本做法描述；5 分钟说法与 S06 并列且不采信为标准</td></tr><tr><td class="align-left"><a href="https://mullenmemory.com/memory-palace-step-up" rel="noopener noreferrer">S05</a></td><td class="align-left">Mullen Memory, *Step Up*</td><td class="align-left">未核实（转引）</td><td class="align-left">每位置 1–3 图、图像与位置特征绑定、复用与另建、Anki 复习</td></tr><tr><td class="align-left"><a href="https://mullenmemory.com/blog/2016/2/6/the-20-word-challenge" rel="noopener noreferrer">S06</a></td><td class="align-left">Alex Mullen, *The 20 Word Challenge*（2016-02-06）</td><td class="align-left">未核实（转引）</td><td class="align-left">7 分钟 20 位置练习说明，不是实验报告</td></tr><tr><td class="align-left"><a href="https://mullenmemory.com/blog/2016/5/15/recalling-the-order-of-images-on-a-locus" rel="noopener noreferrer">S07</a></td><td class="align-left">Alex Mullen, *Recalling the Order of Images on a Locus*（2016-05-15）</td><td class="align-left">未核实（转引）</td><td class="align-left">同一位置多图排序的单源建议；作者自承仍会出错</td></tr><tr><td class="align-left"><a href="https://mullenmemory.com/blog/2015/7/21/making-memory-palaces-keep-it-simple" rel="noopener noreferrer">S08</a></td><td class="align-left">Alex Mullen, *Making Memory Palaces: Keep It Simple!*（2015-07-21）</td><td class="align-left">未核实（转引）</td><td class="align-left">宫殿纳入 Anki、<code>[locus] IMAGE</code> 笔记</td></tr><tr><td class="align-left"><a href="https://mullenmemory.com/about" rel="noopener noreferrer">S09</a></td><td class="align-left">Mullen Memory, *About*</td><td class="align-left">未核实（转引）</td><td class="align-left">仅身份背景，不用于效果论证</td></tr><tr><td class="align-left"><a href="https://anastasiawoolmer.com/how-to-make-and-use-memory-palaces/" rel="noopener noreferrer">S10</a></td><td class="align-left">Anastasia Woolmer, *How to make and use memory palaces*</td><td class="align-left">未核实（转引）</td><td class="align-left">位置选择、图像互动、10 项完整示例、复习自述</td></tr><tr><td class="align-left"><a href="https://anastasiawoolmer.com/" rel="noopener noreferrer">S11</a></td><td class="align-left">Anastasia Woolmer 个人首页</td><td class="align-left">未核实（转引）</td><td class="align-left">仅身份背景</td></tr></tbody></table></div>
+<p>以下来源在上游只剩编号与链接、没有正文要点，<strong>未纳入本稿证据，内容证据不足</strong>：S12 <code>https://www.nelsondellis.com/memorize-the-presidents</code>、S13 <code>https://www.katiekermode.com/</code>、S14 <code>https://www.memory-sports.com/</code>、S15 <code>https://www.artofmemory.com/blog/how-to-build-a-memory-palace/</code>、S16 <code>https://www.magneticmemorymethod.com/memory-palace/</code>、S17 <code>https://bigthink.com/neuropsych/memory-sports-loci/</code>、S18 <code>https://www.npr.org/2011/03/10/134405104/Book-Excerpt-Moonwalking-With-Einstein</code>、S19 <code>https://www.theguardian.com/science/2011/apr/10/moonwalking-einstein-joshua-foer-memory</code>、S20 <code>https://www.smithsonianmag.com/science-nature/how-to-build-a-memory-palace-180962119/</code>、S21 <code>https://www.dominicobrien.com/</code>。</p>
+<hr>
+<h2>一页版执行清单</h2>
+<ul><li>[ ] 写下最终有序清单，编号 1…*n*，编码期间不改顺序</li><li>[ ] 选一条闭眼能走完的熟悉路线，固定方向，列出 *n* 个位置</li><li>[ ] 建“序号｜位置｜项目”三列表</li><li>[ ] 每个项目转成具体图像，并让它与位置的具体特征发生动作或关系</li><li>[ ] 10–20 项先用“一个位置一项”；必须共置时加方向性顺序标记，并知道它仍可能出错</li><li>[ ] 遮住清单正走一遍，逐位置取图说项，记录漏项、添项、换位、错配</li><li>[ ] 做一次位置抽问（第 *k* 个位置是什么；某项在第几个）</li><li>[ ] 隔夜不先看清单再走一遍，记录真实结果</li><li>[ ] 错误集中在哪一段，就只修那一段</li><li>[ ] 记住：以上是公开实践做法与自查方案；效果大小、最佳参数、长期保持均<strong>证据不足</strong>，不要把自己的自测结果当成普遍结论</li></ul>
+</article>
+<section class="sources" aria-labelledby="sources-title">
+<h2 id="sources-title">公开来源</h2>
+<p class="notice warn">来源材料不完整：仅有 URL 列表，缺少明确来源 ID，未建立 ID 映射；以下仅按原样列出 URL，未作独立核实。</p>
+<ul class="source-urls">
+<li><a href="https://www.lynnekelly.com.au/?page_id=1582" rel="noopener noreferrer">https://www.lynnekelly.com.au/?page_id=1582</a></li>
+<li><a href="https://www.lynnekelly.com.au/?page_id=5191" rel="noopener noreferrer">https://www.lynnekelly.com.au/?page_id=5191</a></li>
+<li><a href="https://www.lynnekelly.com.au/?page_id=25" rel="noopener noreferrer">https://www.lynnekelly.com.au/?page_id=25</a></li>
+<li><a href="https://mullenmemory.com/memory-palace-basics" rel="noopener noreferrer">https://mullenmemory.com/memory-palace-basics</a></li>
+<li><a href="https://mullenmemory.com/memory-palace-step-up" rel="noopener noreferrer">https://mullenmemory.com/memory-palace-step-up</a></li>
+<li><a href="https://mullenmemory.com/blog/2016/2/6/the-20-word-challenge" rel="noopener noreferrer">https://mullenmemory.com/blog/2016/2/6/the-20-word-challenge</a></li>
+<li><a href="https://mullenmemory.com/blog/2016/5/15/recalling-the-order-of-images-on-a-locus" rel="noopener noreferrer">https://mullenmemory.com/blog/2016/5/15/recalling-the-order-of-images-on-a-locus</a></li>
+<li><a href="https://mullenmemory.com/blog/2015/7/21/making-memory-palaces-keep-it-simple" rel="noopener noreferrer">https://mullenmemory.com/blog/2015/7/21/making-memory-palaces-keep-it-simple</a></li>
+<li><a href="https://mullenmemory.com/about" rel="noopener noreferrer">https://mullenmemory.com/about</a></li>
+<li><a href="https://anastasiawoolmer.com/how-to-make-and-use-memory-palaces/" rel="noopener noreferrer">https://anastasiawoolmer.com/how-to-make-and-use-memory-palaces/</a></li>
+<li><a href="https://anastasiawoolmer.com/" rel="noopener noreferrer">https://anastasiawoolmer.com/</a></li>
+<li><a href="https://www.nelsondellis.com/memorize-the-presidents" rel="noopener noreferrer">https://www.nelsondellis.com/memorize-the-presidents</a></li>
+<li><a href="https://www.katiekermode.com/" rel="noopener noreferrer">https://www.katiekermode.com/</a></li>
+<li><a href="https://www.memory-sports.com/" rel="noopener noreferrer">https://www.memory-sports.com/</a></li>
+<li><a href="https://www.artofmemory.com/blog/how-to-build-a-memory-palace/" rel="noopener noreferrer">https://www.artofmemory.com/blog/how-to-build-a-memory-palace/</a></li>
+<li><a href="https://www.magneticmemorymethod.com/memory-palace/" rel="noopener noreferrer">https://www.magneticmemorymethod.com/memory-palace/</a></li>
+<li><a href="https://bigthink.com/neuropsych/memory-sports-loci/" rel="noopener noreferrer">https://bigthink.com/neuropsych/memory-sports-loci/</a></li>
+<li><a href="https://www.npr.org/2011/03/10/134405104/Book-Excerpt-Moonwalking-With-Einstein" rel="noopener noreferrer">https://www.npr.org/2011/03/10/134405104/Book-Excerpt-Moonwalking-With-Einstein</a></li>
+<li><a href="https://www.theguardian.com/science/2011/apr/10/moonwalking-einstein-joshua-foer-memory" rel="noopener noreferrer">https://www.theguardian.com/science/2011/apr/10/moonwalking-einstein-joshua-foer-memory</a></li>
+<li><a href="https://www.smithsonianmag.com/science-nature/how-to-build-a-memory-palace-180962119/" rel="noopener noreferrer">https://www.smithsonianmag.com/science-nature/how-to-build-a-memory-palace-180962119/</a></li>
+<li><a href="https://www.dominicobrien.com/" rel="noopener noreferrer">https://www.dominicobrien.com/</a></li>
+</ul>
+</section>
+<p class="back-link bottom"><a href="../../index.html">← 返回全部题目</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

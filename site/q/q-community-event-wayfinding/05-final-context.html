@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么为小型社区活动设计让新人独自找到目的地的场内引导标识？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么为小型社区活动设计让新人独自找到目的地的场内引导标识？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：小型社区活动场内引导标识</h1>
+<h2>一、问题</h2>
+<p><strong>读者画像</strong></p>
+<ul><li><strong>直接读者（成稿步骤）</strong>：需要把本上下文组织成可直接交付的中文说明。其职责是忠实转述与编排，不新增来源、不补充外部事实、不把工作假设写成结论。</li><li><strong>最终读者</strong>：小型社区活动的组织者、社区工作者或志愿者，通常没有寻路研究或专业设计背景，预算、人力和准备时间有限。他们关心“第一次来的人能否不问路就找到”，需要清楚知道哪些只是思考线索、哪些尚未被证明。</li><li><strong>写作口吻</strong>：平实中文，先界定“独自”“场内”“新人”，再陈述证据与限制；避免“最佳实践”“保证”“显著提升”等措辞。</li></ul>
+<p><strong>问题界定</strong></p>
+<p>要回答的问题是：</p>
+<p>&gt; 在单场地（或相邻场地）、短时、临时、预算与专职人力有限的小型社区活动中，首次到访者从到达点前往指定目的地时，场内实体引导标识的哪些设计属性会影响其无需向他人问路即可到达的表现？这些影响在什么条件下、对哪些人群成立，有哪些失败模式、成本与证据缺口？</p>
+<ul><li>“独自”取“不向工作人员、志愿者或其他参与者询问方向即可完成”为工作定义；是否结伴、跟随他人或使用手机地图，作为边界变量，不默认算作标识干预。</li><li>“场内引导标识”指活动场地内部临时设置的实体信息载体，承担方向、定位、识别或到达确认功能；纯装饰、纯品牌、场外交通、停车与入口外部引导不纳入默认范围，入口第一块标识是否算场内保留为待定项。</li><li>本步只固定问题、证据、可引用推论与写作约束；不提供尺寸、间距、字体、颜色、图形、材质、数量、点位图、预算、采购、安装或合规结论，也不预设“最优方案”。</li></ul>
+<h2>二、证据摘要</h2>
+<p>以下只使用固定来源映射中的内容，不另建来源表或证据表；实际链接、访问状态与来源表由程序按可信记录独立渲染。</p>
+<p><strong>1. 可用证据清单</strong></p>
+<ul><li><strong>[S01] Transport for London，Events Signage Standards</strong>。实读定位（按固定来源映射所载）：第36页 3.1 The last mile。短摘录：“Last Mile wayfinding signage should be used at locations where visitors are likely to face a decision point”。转述边界：在变向或需要作决定之处给方向；看不见下一标识时给确认；区分目的地信息与附加信息；不妨碍通行。伦敦交通经验，勿推广30米、图形、颜色、字体规范；场内路线草案、节点信息表、按首次到场视角走查是迁移推论。【综合推导｜S01】</li><li><strong>[S02] Active Travel England，Signage and wayfinding</strong>。实读定位（按固定来源映射所载）：About signage and wayfinding。短摘录：“be kept to the minimum to reduce street clutter and maintenance costs”。转述边界：决策点标识可见易读、尺寸随用途，借地标及路线命名定方向；仅迁移小活动普通场内导航，不涉及道路、人群控制、应急安全合规、危险安装；用自拟简单文字示例，不复刻规格。【综合推导｜S02】</li></ul>
+<p><strong>2. 两源之间能确认与不能确认的关系</strong></p>
+<ul><li>在“决策点”这一原则上存在交集：S01 把设置位置指向访客可能面临决策点之处。【综合推导｜S01】 S02 的转述边界也要求决策点标识可见易读。【综合推导｜S02】</li><li>这个交集只是原则层面的呼应，不是独立效果验证；固定来源映射没有提供到达率、耗时、错误转向、求助行为或到达确认数据，不能据此推出“这样设置就有效”。</li><li>存在明显张力：S01 要求在下一标识不可见时提供确认，指向路线连续性。【综合推导｜S01】 S02 要求标识保持最少，以降低杂乱与维护成本。【综合推导｜S02】 固定映射没有给出有限点位与预算下的取舍依据，只能并列保留，不能合成“在决策点少放标识即可”。</li></ul>
+<p><strong>3. 证据上限</strong></p>
+<ul><li>S01 的短摘录使用“should be used”，属于规范性表述，不构成效果测量结论；固定映射也未载明具体活动或场地案例、前后对照、实施结果或首次到访者独立寻路数据。【综合推导｜S01】</li><li>S02 只有“减少杂乱与维护成本”的目的性表述，固定映射未载明成本数据、效果测量、具体案例或可照搬规格。【综合推导｜S02】</li><li>因而两源只能作为“问题框架与待验证线索”，不能证明任何一套场内标识方案能让新人独立到达。</li></ul>
+<h2>三、可借鉴原则</h2>
+<p>以下“可借鉴”指可用于组织设计思考或试验，不等于已经验证有效，也不是可直接照做的规格。</p>
+<p><strong>A. 来源边界内的原则线索</strong></p>
+<ol><li><strong>以决策点为分析起点。</strong> 先问访客在哪些位置可能必须判断方向，而不是先从标识数量或外观出发。【综合推导｜S01】 决策点标识应可见、易读，这是 S02 可借用的原则线索。【综合推导｜S02】</li><li><strong>检查路径连续性。</strong> 沿预计路线追问“下一标识是否可见”；不可见时，考虑是否需要确认信息。【综合推导｜S01】 增加确认信息会与“标识最少化”发生张力，不能自行判定哪一方优先。【综合推导｜S02】</li><li><strong>把目的地信息与附加信息分开。</strong> 检查附加信息是否干扰主方向判断，这是信息分层问题，而非单纯增量问题。【综合推导｜S01】</li><li><strong>不妨碍通行。</strong> 标识设置不得妨碍通行；这是原则性提醒，不是无障碍、消防或安全合规结论。【综合推导｜S01】</li><li><strong>控制总量并计入维护。</strong> 把标识总量与杂乱、维护成本一起考虑，避免无必要堆叠。【综合推导｜S02】</li><li><strong>按用途决定尺寸，利用已有参照。</strong> 标识尺寸随用途确定；地标与路线命名可作为帮助定向的候选手段。【综合推导｜S02】</li></ol>
+<p><strong>B. 只能作为迁移推论或工作假设的内容</strong></p>
+<ol><li><strong>用“决策点”扫描场内路线。</strong> 先形成场内路线草案，标出新人可能选择方向的位置；这是把原则迁移到活动场内，不能据此确定点位数量或间距。【综合推导｜S01】</li><li><strong>用节点信息表分开两类信息。</strong> 把目的地信息与附加信息分列，检查主方向是否清楚；固定映射已把它列为迁移推论，不是来源给出的现成做法。【综合推导｜S01】</li><li><strong>按首次到场视角走查。</strong> 可以请未到过场地的人从入口走到目的地，记录是否犹豫、错误转向、求助、是否到达及耗时。该做法在固定映射中属于迁移推论，记录项属于为补效果缺口提出的验证设想；结果只用于本活动改进，不能反推普遍有效。【综合推导｜S01】</li><li><strong>把地标与路线命名列为待比较项。</strong> 可以比较它与实体标识各自的作用，但不能写成“可以替代标识”或“能降低制作、维护成本”。【综合推导｜S02】</li><li><strong>不得从两源合并推出</strong>“在决策点少放标识即可”“标识越少越好”或任何数量、间距、尺寸、颜色、字体、图形方案。</li></ol>
+<h2>四、适用边界</h2>
+<p><strong>1. 问题边界</strong></p>
+<ul><li>仅讨论单场地或相邻场地、短时、临时、预算与专职人力有限的小型社区活动；不覆盖大型节庆、多场地活动、永久场馆或商业空间。</li><li>仅讨论首次到访者从到达点到指定目的地的场内实体标识；不覆盖交通、停车、入口外部引导、票务注册、活动宣传、人流管制、安保、消防疏散、医疗应急、志愿者培训与调度。</li><li>“独自”不等于对所有人群的能力要求；无障碍支持是否纳入边界须明确，不能把“找不到”归咎于新人。</li><li>不评价具体品牌或活动，不排名，不声称存在普遍有效的最优方案。</li></ul>
+<p><strong>2. 证据边界</strong></p>
+<ul><li>两条来源在本步均只按固定来源映射使用，明确保留“未获取原页正文／未复核”的限制；不得改写为已核实状态，也不得添加访问状态、HTTP 状态码、访问日期或个人取证自述。</li><li>S01 的“The last mile”起终点未在固定映射中界定，不能确定它指入口之后的场内路线，还是仅指外部交通节点到活动入口的一段；也不能确定其是否覆盖小型社区活动或临时搭建。【综合推导｜S01】</li><li>S02 的迁移许可仅写“小活动普通场内导航”，其依据未载明；同时明确排除道路、人群控制、应急安全合规与危险安装，不能借用来填补 S01 的场景缺口。【综合推导｜S02】</li><li>效果缺口：S01 映射未载明首次到访者独立到达比例、到达时间、错误转向、求助行为或到达确认数据。【综合推导｜S01】 S02 映射同样未载明这些行为结果数据。【综合推导｜S02】 因此不能声称任何做法“能让新人独自找到”。</li><li>案例与成本缺口：S01 映射未载明可比案例或成本资料。【综合推导｜S01】 S02 没有制作、安装、天气损坏、更换与人力维护的可比数据，也不能从“减少维护成本”反推“标识越少越好”。【综合推导｜S02】</li><li>人群公平缺口：S01 映射未载明低视力、色觉异常、行动不便、认知差异、低读写能力、非本地语言、儿童与长者的适用性或测试结果。【综合推导｜S01】 S02 映射同样未载明这些人群的适用性、测试或无障碍要求。【综合推导｜S02】 不能把“未找到证据”写成“没有障碍”，也不能把“符合规范”当作“对新人可用”。</li><li>规格与规范属性缺口：S01 明确勿推广“30米”、图形、颜色、字体等伦敦交通经验，固定映射未载明版本、辖区与发布背景，不能作合规判断。【综合推导｜S01】 S02 要求自拟简单文字示例、不复刻规格，固定映射未区分强制要求、建议或示例，也未载明版本与辖区，不能作合规判断。【综合推导｜S02】</li><li>来源性质缺口：固定映射未载明 S01 的相关表述来自经验总结、咨询、标准要求还是现场研究，不能当作效果证据。【综合推导｜S01】</li></ul>
+<p><strong>3. 不可外推的结论</strong></p>
+<ul><li>不得声称提高独立到达率、缩短时间、减少错误转向或求助，也不得声称降低维护成本。</li><li>不得给出“在决策点放几块”“每隔多少米放一块”“用什么颜色、字体、图形、材质”的答案。</li><li>不得把地标与路线命名写成可替代实体标识，也不得把“最少化”与“连续确认”折中成未经验证的统一规则。</li></ul>
+<h2>五、成稿要求</h2>
+<ol><li><strong>交付形态</strong>：只输出一篇面向组织者的中文 Markdown 说明，不输出检索过程、个人取证叙述、来源表或附录清单。开头先复述问题与“独自”的工作定义；正文按“问题—证据—可借鉴原则—适用边界—待验证事项”组织，不以“证据不足”一句作结。</li><li><strong>给出可试用但未验证的路径</strong>：可把“识别决策点—检查下一标识可见性—信息分层—地标／路线命名比较—首次到场走查”写成建议尝试的分析顺序，但必须逐处标明这些是迁移推论或工作假设，不是两源已经证明的做法。</li><li><strong>三层分开写</strong>：第一层是固定映射转述边界内的原则线索；第二层是两条来源之间的张力与不可合并之处；第三层是本活动可做的验证设想与证据缺口。不得把第一层写成因果效果，不得把第三层写成来源结论。</li><li><strong>引用纪律</strong>：只使用 [S01] 与 [S02]；需要标注时每句只挂一个来源ID，写成【综合推导｜S01】或【综合推导｜S02】；跨来源内容拆成两句，不得把两个ID塞进同一句或同一标签。不得重编号、新增、删除、改号或借号；不得使用直接归因式标签。</li><li><strong>禁止链接与状态</strong>：正文不得出现任何 URL、裸链接、Markdown 链接或图片、HTML 链接、自动链接；不得自建来源表、来源清单、参考文献表或含固定ID与链接／状态的伪表；不得回填访问状态、HTTP 状态码或访问日期，不得写个人取证或核实叙述。实际链接、状态与来源表由程序按固定映射独立渲染，正文不复述。</li><li><strong>保留未复核限制</strong>：成稿必须保留“未获取原页正文／未复核”的说明，不能把两条来源写成已复核、已取得原页正文或已证实；如涉及状态归属，只能按程序渲染，不在正文自行声明。</li><li><strong>S01 专用约束</strong>：只能使用其四项原则线索、第36页 3.1 的定位与所给短摘录；不得推广“30米”、图形、颜色、字体等伦敦交通规格；不得把“场内路线草案、节点信息表、按首次到场视角走查”写成来源已给出的做法，必须标为迁移推论；不得断定“The last mile”包含入口后的场内路线。</li><li><strong>S02 专用约束</strong>：只能使用最少化、决策点可见易读、尺寸随用途、地标与路线命名四项；迁移范围仅限“小活动普通场内导航”，不得涉及道路、人群控制、应急安全合规或危险安装；如举例，只用自拟简单文字并注明是示例而非规格；不得声称其提供成本数据或效果证据。</li><li><strong>保留张力</strong>：S01 的“连续确认”与 S02 的“最少化”必须并列陈述，不评分、不加权，不折中成“在决策点少放几块即可”，并将“有限点位与预算下如何取舍”列为待补证问题。</li><li><strong>禁止具体化与越界</strong>：不写尺寸、间距、字号、颜色、字体、图形、材质、标识数量、点位图、预算数字、采购、安装或维护方案；不作法规、消防、安全、无障碍合规结论；不声称对低视力、色觉异常、行动不便、认知差异、低读写能力、非本地语言、儿童或长者适用；不使用“最佳实践”“最优方案”“保证到达”“显著提升”等措辞；不把找不到归因于新人。</li></ol>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

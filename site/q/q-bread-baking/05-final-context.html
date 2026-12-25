@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么在家烤出组织松软的基础吐司？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么在家烤出组织松软的基础吐司？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：在家烤出组织松软的基础吐司</h1>
+<p>&gt; <strong>交接对象</strong>：06 成稿步骤。<strong>整理日期</strong>：2026-12-22。
+&gt; <strong>本步边界</strong>：本步只整理 01、03、04 的可见内容，没有访问网页，没有实操，也没有读写任何本地文件。03、04 在本步输入中均有截断（见 §0.3）；截断处不作补写。文中页面事实均来自 03、04 的核对记录，<strong>不是 05 本步重新打开网页所得</strong>。</p>
+<h2>0. 给成稿步骤的先行结论</h2>
+<h3>0.1 这篇稿子能有的定位</h3>
+<p>成稿应写成<strong>以五个公开配方或技术页面为依据、明确限定条件的家庭白吐司实践参考</strong>，不能写成“经系统验证的万能方案”。它最多可以稳定交付以下内容：</p>
+<ul><li>两条来源路线：S05 的直接法三明治吐司；S01、S04 的汤种牛奶吐司；</li><li>S01、S04 的完整配方与工艺事实，以及 S05 的一部分事实；</li><li>S03 唯一一组同厨房 A/B/C 并列试烤；</li><li>S01 与 S05 在 9×5 英寸模具、350°F 条件下的烘烤终点同向参考；</li><li>作者对“柔软”“放几天仍软”的感官自述；</li><li>清楚列出的证据缺口、冲突和本轮未核实事项。</li></ul>
+<p>以下内容成稿<strong>不能</strong>交付：</p>
+<ul><li>同行评议论文或官方食品安全来源支撑的因果结论；</li><li>经测试的原料变量范围或原料贡献排序；</li><li>450 g 吐司盒的直接配方或少克数换算结论；</li><li>可靠的“症状—原因—调整”失败诊断表；</li><li>完全冷却后 24 小时的内部组织数据或仪器质构数据；</li><li>食品安全意义上的存放天数上限。</li></ul>
+<h3>0.2 成稿不得跨越的限制</h3>
+<ol><li>不能把汤种写成基础吐司的<strong>必要条件</strong>；</li><li>不能写“汤种一定比直接法软”或“直接法不可能松软”；</li><li>不能把 S03 的 75% 含水写成普适阈值；</li><li>不能把 9×5 英寸模具或 500 g 模具直接等同于 450 g 吐司盒；</li><li>不能把页面里的存放天数写成食品安全上限；</li><li>不能把 65°C 预糊化等机构解释写成已独立验证的科学结论；</li><li>不能编造失败诊断；本轮只有 S03 的 B 组一个相关记录；</li><li>不能补出 S05 被截断的配料，也不能把 S01 的“1 汤匙酵母、1 个全蛋”擅自换成克数后当作原文。</li></ol>
+<h3>0.3 上游输入限制</h3>
+<ul><li><strong>03-research.md</strong>：原文 12096 字符，本步只保留 8000 字符，缺失 4096 字符。S05 的逐条笔记在“作者说水多、只……”处截断，S05 的完整配料表、剩余备注和后续小节无法从本步输入恢复。</li><li><strong>04-synthesis.md</strong>：原文 8885 字符，本步保留 8000 字符，缺失 885 字符。结尾在“S4 只给‘roux 决定……”处截断，可能存在的补充缺口或未核实清单无法从本步输入恢复。</li><li><strong>01-clarify.md</strong>：本步所见内容完整；其“未取得外部证据”只适用于 01 当步。03、04 后来实际打开并核对了 S01–S05 五个页面。</li><li>凡本文件未列出的外部来源、配方细节或数据，一律视为<strong>本步证据不足</strong>，不得用常识补齐。</li></ul>
+<h2>1. 读者画像</h2>
+<p>&gt; 以下是基于 01 暂定口径构建的<strong>编辑假设</strong>，不是用户访谈或调研结果。成稿应在开头把这些条件说出来，让不适用的读者自行分支。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">维度</th><th scope="col" class="align-left">画像</th></tr></thead><tbody><tr><td class="align-left">场景</td><td class="align-left">中文家庭厨房，做日常白吐司或三明治吐司，不是开店或商用</td></tr><tr><td class="align-left">主目标</td><td class="align-left">完全冷却至室温后的内部组织松软；次目标为室温密封 24 小时后仍可接受</td></tr><tr><td class="align-left">设备</td><td class="align-left">普通可调温、上下加热的家用烤箱；450 g 规格吐司盒；手揉或厨师机；不要求发酵箱、蒸汽喷射或探针温度计</td></tr><tr><td class="align-left">原料</td><td class="align-left">常见小麦粉、水或奶、酵母、盐、糖、油或奶；原则上按重量计</td></tr><tr><td class="align-left">技能起点</td><td class="align-left">能完成称量、揉面、发酵、整形、烘烤；知道基础原料，但未必理解含水率口径、汤种、面粉蛋白或面团温度</td></tr><tr><td class="align-left">典型痛点</td><td class="align-left">照着配方做，仍可能组织密实、发干发硬、气孔粗大、底部胶黏、塌陷，想知道哪些变量真正重要、失败先查什么</td></tr><tr><td class="align-left">阅读期待</td><td class="align-left">一条能照着做的基线配方，加上关键判断信号和失败排查；不想先读长篇原理</td></tr><tr><td class="align-left">不覆盖</td><td class="align-left">无秤或无温度计的操作另立分支；全麦、无麸质、天然酵种、甜面包、夹馅或造型面包另立分支</td></tr></tbody></table></div>
+<h3>1.1 读者条件与证据之间的三处错位</h3>
+<ol><li><strong>450 g 吐司盒</strong>：01 将核心读者设定为使用 450 g 盒，但本轮五个来源没有 450 g 盒数据。S01、S05 使用 9×5 英寸模具，S04 使用 500 g（页面写作 1 lb）模具，S03 使用未加盖的 9 英寸 pain de mie 模。成稿必须明确这一错位，不能写“450 g 盒照此配方”。</li><li><strong>探针温度计</strong>：01 说核心读者不要求探针温度计，但 S01、S05 判断熟度都用了中心温度（分别至少 190°F、195–200°F）。本轮没有来源验证“敲底听声、竹签、看颜色”可以等效替代中心温度，因此不得编造替代阈值。</li><li><strong>24 小时终点与“组织”评价</strong>：01 把完全冷却后和 24 小时后设为两个终点，但五个来源都没有按这两个时点测量比容、气孔、硬度、弹性或标准感官评分，只用 soft、tender、moist、light、feathery、chewy 等词描述。成稿只能把它作为<strong>读者自测框架</strong>，并标明“本轮未实测”。</li></ol>
+<p>此外，01 要求“按重量计”，但 S01 的即时酵母只写“1 汤匙”、全蛋只写“1 个”，没有克数；S05 的完整配料本步无法恢复。成稿若给重量，必须区分“原文给的克数”和“本步无法换算的项”。</p>
+<h3>1.2 读者读完应能做什么</h3>
+<ul><li>说清自己走的是<strong>直接法</strong>还是<strong>汤种法</strong>路线，以及为什么；</li><li>按一份来源配方完整操作，并记录室温、面粉批次、模具、烤箱设定、冷却方式和 24 小时观察；</li><li>分辨“页面配方事实”“作者自述”“单次对照试烤”“跨页同向参考”和“证据缺口”；</li><li>不把来源中的单配方用量当通用范围，不把作者存放建议当安全上限。</li></ul>
+<h2>2. 问题界定</h2>
+<h3>2.1 核心问题</h3>
+<p>&gt; 在普通家庭厨房、普通可调温上下火烤箱、常见白小麦粉和常规配料条件下，哪些可控变量会影响白吐司<strong>完全冷却至室温后</strong>及<strong>室温密封 24 小时后</strong>的内部组织？怎样用可观察信号判断面团与成品状态，失败时又该按什么证据强弱排查？</p>
+<p>字面问题是“求一个配方”；成稿应回答的是<strong>条件化的配方选择 + 关键控制点 + 可观察信号 + 证据边界</strong>，而不是只丢一条配方。</p>
+<h3>2.2 口径表</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">关键词</th><th scope="col" class="align-left">成稿口径</th><th scope="col" class="align-left">另立分支</th></tr></thead><tbody><tr><td class="align-left">在家</td><td class="align-left">普通家用烤箱、450 g 盒（仅作为读者设定，证据无 450 g 数据）、常见小麦粉、水或奶、酵母、盐、糖、油或奶；手揉或厨师机；不要求发酵箱、蒸汽或探针温度计；配方原则上按重量</td><td class="align-left">小烤箱、蒸烤箱、空气炸锅、面包机一键程序；其他尺寸模具；无秤或无温度计的操作</td></tr><tr><td class="align-left">基础吐司</td><td class="align-left">白小麦粉为主、无馅无装饰、常规糖油奶盐的三明治或吐司；“基础”指原料和场景常见，不先验限定某一种发酵工艺</td><td class="align-left">全麦、黑麦、杂粮、无麸质、天然酵种、高糖高油甜面包、夹馅或造型面包</td></tr><tr><td class="align-left">组织松软</td><td class="align-left"><strong>主终点</strong>：完全冷却至室温后的内部组织；<strong>次终点</strong>：室温密封放置 24 小时后。观察高度或体积、气孔均匀度、按压回弹、撕开细腻度、咀嚼是否粘牙或干散</td><td class="align-left">只追求刚出炉热软；把湿黏或塌陷当软；追求商用货架期</td></tr><tr><td class="align-left">成功</td><td class="align-left">在明示条件下可重复达标，并能解释常见失败；不承诺零失败</td><td class="align-left">仅凭一次偶然成功；营养、减重或疾病饮食目标</td></tr></tbody></table></div>
+<h3>2.3 交付形态需要按证据下调</h3>
+<p>01 要求的完整回答形态是“一条基线配方 + 关键变量范围 + 家庭判断信号 + 失败诊断”。按本轮证据，成稿只能完成：</p>
+<ul><li><strong>可以给</strong>：候选基线配方（S01、S04 完整；S05 有配方事实但本步配料不全）、来源条件、有限的来源控制点、读者自测记录表；</li><li><strong>不能给</strong>：经验证的变量范围、失败诊断确定表、24 小时组织复测、食品安全上限、450 g 盒适配。</li></ul>
+<p>成稿应明确告诉读者：“这是一份带证据边界的候选方案和自测框架，不是已经通过本项目实测的通用配方。”如果必须保留“失败诊断”章节，只能把 S03 的 B 组写成确定记录，其余写成<strong>待核实假设，需试烤验证</strong>。</p>
+<h3>2.4 不覆盖</h3>
+<ul><li>其他品类：全麦、黑麦、杂粮、无麸质面包，天然酵种或酸面团，高糖高油甜面包，夹馅或造型面包，以及馒头、披萨等其他面食；</li><li>商用层炉、批量生产、预拌粉、商业面包改良剂、防腐剂、商业长货架期方案；</li><li>品牌、设备购买和价格推荐；</li><li>无糖、无油、低钠、无蛋奶、低 GI 等特殊配方评估；营养治疗、减重、过敏诊断或疾病饮食建议；</li><li>食品微生物学全套理论；食品安全只保留与烤熟、冷却、存放、复热直接相关的底线，且必须用官方来源核验，本轮该来源缺失。</li></ul>
+<h2>3. 可用证据清单</h2>
+<h3>3.1 核心来源表</h3>
+<p>&gt; <strong>访问状态</strong>：S01–S05 是 03 记录为实际打开、04 记录为重新打开核对的页面；上游记录访问日期均为 2026-12-22。05 本步没有再次访问网页，下表及事实卡是对 03、04 记录的二度整理。成稿引用时应保留这一证据状态，不得写成“05 本次打开核对”。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">页面与链接</th><th scope="col" class="align-left">作者、机构与日期</th><th scope="col" class="align-left">页面形态</th><th scope="col" class="align-left">本轮角色</th></tr></thead><tbody><tr><td class="align-left"><strong>S01</strong></td><td class="align-left"><a href="https://www.kingarthurbaking.com/recipes/japanese-milk-bread-recipe" rel="noopener noreferrer">King Arthur Baking：Japanese Milk Bread</a></td><td class="align-left">Charlotte Rutledge／King Arthur Baking；页面显示更新于 2025-06-04；元数据首次发布 2019-11-22、最后修改 2025-06-04</td><td class="align-left">配方页，含机构技术提示</td><td class="align-left">汤种日式牛奶吐司；9×5 英寸模具；含中心温度终点</td></tr><tr><td class="align-left"><strong>S02</strong></td><td class="align-left"><a href="https://www.kingarthurbaking.com/blog/2018/03/26/tangzhong" rel="noopener noreferrer">King Arthur Baking：Tangzhong, the secret to softer bread</a></td><td class="align-left">PJ Hamel／King Arthur Baking；页面署 2018-03-26；元数据最后修改 2026-05-12</td><td class="align-left">技术介绍，以十字餐包示范</td><td class="align-left">汤种机制解释与存放自述；不是对照试验</td></tr><tr><td class="align-left"><strong>S03</strong></td><td class="align-left"><a href="https://www.kingarthurbaking.com/blog/2018/07/23/how-to-convert-a-bread-recipe-to-tangzhong" rel="noopener noreferrer">King Arthur Baking：How to convert a bread recipe to tangzhong</a></td><td class="align-left">PJ Hamel／King Arthur Baking；页面署 2018-07-23；元数据最后修改 2021-02-08</td><td class="align-left">技术说明兼试烤记录</td><td class="align-left">本轮唯一 A/B/C 并列试烤；讨论汤种与补水换算</td></tr><tr><td class="align-left"><strong>S04</strong></td><td class="align-left"><a href="https://www.chainbaker.com/japanese-milk-bread-recipe-tangzhong-method/" rel="noopener noreferrer">ChainBaker：Japanese Milk Bread Recipe, Tangzhong Method</a></td><td class="align-left">ChainBaker；正文未显示日期；元数据首次发布 2021-02-05、最后修改 2021-10-03</td><td class="align-left">配方页，嵌入视频<strong>未观看</strong></td><td class="align-left">另一发布者的汤种牛奶吐司；500 g 模具；160°C 风扇</td></tr><tr><td class="align-left"><strong>S05</strong></td><td class="align-left"><a href="https://sallysbakingaddiction.com/sandwich-bread/" rel="noopener noreferrer">Sally&#x27;s Baking Addiction：Simply Sandwich Bread</a></td><td class="align-left">Sally McKenney／Sally&#x27;s Baking Addiction；页面显示更新于 07/14/2026；元数据首次发布 2019-11-26、最后修改 2026-07-14</td><td class="align-left">直接法配方页；与 Red Star Yeast 合作并含联盟链接</td><td class="align-left">直接法三明治吐司；9×5 英寸；中心温度；完整配料在本步输入中缺失</td></tr></tbody></table></div>
+<h3>3.2 已打开但不作为证据的链接</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">链接</th><th scope="col" class="align-left">03 记录状态</th><th scope="col" class="align-left">处理</th></tr></thead><tbody><tr><td class="align-left">S06</td><td class="align-left">https://www.seriouseats.com/soft-white-sandwich-bread-recipe-8406355</td><td class="align-left">打开后标题为 “Page Not Found”，无正文</td><td class="align-left">不作为证据</td></tr><tr><td class="align-left">S07</td><td class="align-left">https://www.chainbaker.com/soft-bread/</td><td class="align-left">打开后标题为 “Page not found”</td><td class="align-left">不作为证据</td></tr><tr><td class="align-left">S08</td><td class="align-left">https://www.chainbaker.com/japanese-milk-bread-tangzhong-method/</td><td class="align-left">错误路径，返回 404；正确页面为 S04</td><td class="align-left">该错误地址不作为来源</td></tr><tr><td class="align-left">S09</td><td class="align-left">https://www.chainbaker.com/crusty-white/</td><td class="align-left">页面可读，标题为 “How to Make a Super Soft &amp; Crusty White Bread”；带米糊脆皮顶、约 900 g 大吐司盒，属另一种产品</td><td class="align-left">已读但不纳入笔记，不作为证据</td></tr></tbody></table></div>
+<h3>3.3 逐页事实卡</h3>
+<h4>S01｜King Arthur Baking：Japanese Milk Bread</h4>
+<p><strong>页面事实（E1）</strong></p>
+<ul><li><strong>汤种</strong>：水 43 g、全脂牛奶 43 g、高筋面包粉 14 g。小火持续搅拌加热约 3–5 分钟，至浓稠、打蛋器能在锅底划出线条；放凉至微温。</li><li><strong>主面团</strong>：高筋面包粉 300 g、干奶粉 14 g、糖 50 g、食盐 6 g、即时酵母 1 汤匙、全脂牛奶 113 g、1 个全蛋、无盐黄油 57 g（融化）。</li><li><strong>混合</strong>：汤种与其余面团原料混合；用厨师机或面包机揉至 “smooth, elastic dough”，页面说厨师机可能需接近 15 分钟。<strong>页面没有手揉版本。</strong></li><li><strong>一次发酵</strong>：盖好，在轻抹油的盆中静置 1–1.5 小时，至 “puffy but not necessarily doubled in bulk”。</li><li><strong>整形</strong>：轻压排气，分成 4 等份，每份 170–175 g；把每份压成 5×8 英寸长方形，短边向中间折成信纸状，再压成约 3×6 英寸，从短边卷成约 4 英寸的卷；4 个卷并排、接缝朝下放入涂抹油脂的 9×5 英寸吐司盒。</li><li><strong>二次醒发</strong>：盖好静置 40–50 分钟，至 “puffy”。</li><li><strong>烘烤</strong>：烤箱预热 350°F；表面刷牛奶；烤 30–35 分钟，至顶部金黄褐，且插入中心的数字温度计达到至少 190°F。</li><li><strong>冷却与存放</strong>：先在盒中放到可以安全转移到烤架，再 “cool completely”；剩余面包 “well wrapped, at cool room temperature for 5 to 7 days”，更长期则冷冻。</li><li><strong>本步换算（不是原页数值）</strong>：总面粉 314 g；汤种粉 14 g，约占总粉 4.5%，汤种粉液比约 1:6.1；成形面团 4×170–175 g≈680–700 g；若只按 04 的口径计算可见水加奶与总粉，约 63%（不计蛋、黄油含水）。</li></ul>
+<p><strong>作者／机构声称（E2 与机制）</strong></p>
+<ul><li>“Tips from our Bakers”称把面粉和液体加热到 65°C（149°F）会使淀粉预糊化，从而更能持水，并 “enhancing the resulting bread&#x27;s softness and shelf life”。这是机构技术声称，本轮未用独立实验或同行评议文献验证。</li><li>页面称汤种让面包 “tender, moist, and stays fresh longer than loaves prepared the standard way”；又称汤种面包 “far and away superior” 于超市预切片面包。后者带明显宣传语气，比较对象不是直接法配方。</li></ul>
+<p><strong>局限与不能支持</strong></p>
+<ul><li>即时酵母只给“1 汤匙”，全蛋只给“1 个”，没有克数；未说明面粉蛋白含量、面团终温、室温或湿度、烤箱是否校准、烤架层位。</li><li>没有对照试验、重复样、失水率、质构数据或 24 小时复测；“更柔软、保鲜更久”没有说明对照、天数和环境。</li><li>5–7 天室温存放没有官方食品安全出处；“cool room temperature”未量化。</li><li>机构销售自有品牌面粉、奶粉、酵母和课程，存在商业利益，不能视为独立验证。</li></ul>
+<h4>S02｜King Arthur Baking：Tangzhong, the secret to softer bread</h4>
+<p><strong>页面内容</strong></p>
+<ul><li>作者把汤种称为通往 “softer, more tender dinner rolls, sandwich loaves, and cinnamon buns” 的 “quick and easy path”。</li><li>机制解释：加热后淀粉预糊化，能吸收更多水；作者原文称面粉会吸收 “twice as much hot water or milk” 于常温液体；由此推断面团自由水更少、较不黏手、较易揉，成品可能因内部蒸汽更多而升得更高，持水更多所以更湿润并 “stay soft and fresh longer”。本轮未用 A 级文献验证这些说法。</li><li>以 “Easy Hot Cross Buns” 配方做示范：从配方总面粉中取 3 汤匙面粉、从总牛奶中取 1/2 杯牛奶，中高火边搅边煮，约 1 分钟变成浓稠糊；移到碗中放至微温，再与剩余原料混合按原步骤操作。</li><li>自述：烤后把一枚餐包在台面 “well wrapped” 放 “a couple of days”，掰开仍湿润柔软；到烤后第 4 天开始略干，并对比说普通甜面包往往出炉数小时就变硬。这是单次观察，没有称量失水、比容、硬度，也没有记录环境温度、包装细节和切片方式。</li><li>文末还有读者评论说邮寄肉桂卷一周仍软，这是读者轶事，不是受控记录，本轮不作为数据。</li></ul>
+<p><strong>局限</strong></p>
+<ul><li>示范对象是十字餐包，不是 9×5 英寸白吐司；不能自动把餐包结果外推为吐司组织结果。</li><li>没有对照、重复、盲评或仪器测量；“两天/四天”没有环境条件。</li><li>机制语句未附实验或文献，只能作为机构解释引用。</li></ul>
+<h4>S03｜King Arthur Baking：How to convert a bread recipe to tangzhong</h4>
+<p><strong>页面内容（本轮唯一并列试烤，E3）</strong></p>
+<ul><li>核心主张：普通三明治吐司或餐包的面粉—主要液体含水常在 60%–65%，改用汤种时应把配方含水提高到约 75%；否则部分液体被汤种“锁住”，面团会像低含水一样偏硬偏干，抑制膨胀并使面包紧实。文末限定：蛋、黄油、蜂蜜等也带水，可另算，但多数同事只按主要液体与面粉计算。</li><li>原配方 “Our Favorite Sandwich Bread”：牛奶 227 g、黄油 28 g、即时酵母 2 茶匙、糖 25 g、盐 1.25 茶匙、中筋面粉 361 g；作者按牛奶与面粉算得原配方含水 63%。</li><li>汤种规格：粉液约 1:5，汤种面粉占配方总面粉 5%–10%；对 3–4 杯面粉的配方，作者常用 23 g 面粉加 1/2 杯（113 g）液体。正文随后写实际取 <strong>23 g 面粉加 115 g 牛奶</strong>（与前面的 113 g 有 2 g 出入，原文如此）。</li><li>三组：A 为原配方 63% 含水；B 加汤种但不补牛奶；C 加汤种并把牛奶从 227 g 增加到 271 g，即补 44 g 牛奶，使主要液体与面粉达到 75%。三组均整形后放入<strong>未加盖的 9 英寸 pain de mie 吐司盒</strong>烘烤。</li><li>结果自述：A 面团 “soft and smooth”；B “stiff and gnarly”；C 很像 A，可能略软。A 和 C “rise beautifully”，B 膨胀明显少；刚出炉时 C 比 A 略湿润、略嫩；“after a few days” C 仍新鲜，而 A 已明显老化。</li><li>作者结论：“75% hydration + tangzhong is a winner”；汤种适合本身柔软轻软的面包，不适合法棍、贝果这类追求脆硬或嚼劲的产品。</li></ul>
+<p><strong>局限</strong></p>
+<ul><li>三组各一条面包，未见重复、盲评、随机顺序、称重失水或质构指标；“after a few days”未说明具体天数、温度、包装和切片位置。</li><li>只在一个配方、一个品牌的中筋粉和一个厨房完成，不能证明 75% 是跨面粉、跨吐司盒的普适阈值。</li><li>原文 113 g 与 115 g 数字不一致；未给三组完整烘烤温度、时间和中心温度，也未给 24 小时内对比。</li><li>汤种仅用 23 g 面粉，占原配方 361 g 的约 6.4%，并非所有汤种配方都按此比例。</li></ul>
+<h4>S04｜ChainBaker：Japanese Milk Bread Recipe, Tangzhong Method</h4>
+<p><strong>页面事实（E1）</strong></p>
+<ul><li><strong>汤种</strong>：牛奶 90 g、面粉 20 g；小锅中小火边搅边煮约 5 分钟，至浓稠无结块；盖好完全冷却。</li><li><strong>主面团</strong>：高筋白面粉 200 g、干酵母 2 g（或 3 倍量鲜酵母）、盐 4 g、糖 20 g、软化黄油 30 g、牛奶 50 g。页面说厨房较热时用冷牛奶，否则用室温牛奶；没有给具体室温范围。</li><li><strong>混合与揉面</strong>：先把剩余牛奶、酵母、盐、糖、软黄油和汤种搅匀，再加面粉成团；揉 5–7 分钟；目标面团温度 24–25°C（75–77°F）。保留的摘要未注明揉面工具，嵌入视频未观看。</li><li><strong>一次发酵</strong>：盖好 1.5 小时，或至接近两倍大。</li><li><strong>整形</strong>：分成 2 等份，预整形，静置 20 分钟；整成紧实小丘形，放入 500 g（页面写作 1 lb）吐司盒。</li><li><strong>二次醒发</strong>：盖好 1 小时；醒发时预热烤箱至 160°C（320°F），<strong>开启风扇</strong>。</li><li><strong>表面与烘烤</strong>：蛋黄加 1 茶匙牛奶混匀，刷一次，干 5 分钟后再刷一次；烘烤 30–35 分钟。页面另说烤后可选择刷油或黄油。</li><li><strong>本步换算（不是原页数值）</strong>：总面粉 220 g，汤种面粉 20 g，约占 9.1%；直接相加牛奶 140 g÷220 g≈64%（未计黄油中少量水）；若按 S03 文末提到的黄油含水 16% 计入约 66%。面团按原料加总约 416 g（不含刷液）。</li></ul>
+<p><strong>作者自述</strong></p>
+<ul><li>作者称汤种是面粉与牛奶一起煮成的 “roux”，并说 “This is the thing that gives the bread its texture”；对成品自述 “The softness of this bread is unbelievable”。这些是作者一手感官判断，没有客观指标。</li></ul>
+<p><strong>局限</strong></p>
+<ul><li>500 g 模具与 450 g 盒不同；按原料加总面团约 416 g，与 S01 的 9×5 盒约 680–700 g 装量差异很大。</li><li>总面粉 220 g，汤种比例约 9.1%，与 S01 的约 4.5%、S03 的约 6.4% 不统一；按可见牛奶计算的 64% 与 S03 的 75% 不是同一配方口径。</li><li>只给带风扇 160°C，未给上下火无风扇对应值；没有中心温度、模具材质、烤架位置、室温或湿度、面粉蛋白含量。</li><li>没有并列对照、重复试验、24 小时存放观察或组织描述；视频未核对，不能为视频中的手法、状态或结果作证。</li><li>页面有推广位；作者为配方页作者，不是独立检测机构。</li></ul>
+<h4>S05｜Sally&#x27;s Baking Addiction：Simply Sandwich Bread</h4>
+<p><strong>页面事实与作者自述（E1/E2）</strong></p>
+<ul><li>直接法三明治吐司，页面称只需 7 种原料；不含汤种。作者 Sally McKenney；页面与 Red Star Yeast 有合作并含联盟链接。</li><li>使用 9×5 英寸模具；350°F 烤 32–36 分钟，中心达到 195–200°F（约 90–93°C）。</li><li>作者称成品 “soft and buttery” 并有 “chewy/crisp crust”；高筋面粉可带来 “super soft interior” 和更有嚼劲的壳；中筋粉也柔软，只是壳没那么嚼；作者强烈推荐面包粉，但备注又称两种粉都软。</li><li>存放建议：密封，室温 6 天，或冷藏至多 10 天；页面未提供食品安全出处。</li><li>04 按其页面克数计算：面团约 817–827 g；按水加奶与面粉粗略计算约 70%–71%。04 指出 S05 与 S01 同为 9×5 英寸模具，但装量差异很大。</li></ul>
+<p><strong>局限与证据缺口</strong></p>
+<ul><li><strong>03 在 S05 笔记中途被截断</strong>，本步输入没有 S05 的完整配料表；成稿不能凭本文件完整复现 S05 配方，也不能编造缺失原料或克数。</li><li>没有与汤种配方的同配方对照；不能证明直接法比汤种更软或更差，也不能证明汤种无效。</li><li>未给面粉蛋白含量；面包粉与中筋粉的比较只是作者说法，未被其他页面独立验证。</li><li>页面评论、星级、读者晒图不作为证据；与酵母品牌的合作关系使其不能视为独立验证。</li></ul>
+<h3>3.4 证据层级、独立性与总体质量</h3>
+<p><strong>证据层级（沿用 04）</strong></p>
+<ul><li><strong>E1 页面明载的配方或工艺事实</strong>：配料、步骤、温度、时间、模具等，可复核。</li><li><strong>E2 作者感官或经验自述</strong>：如“柔软”“湿润”“放几天仍新鲜”。</li><li><strong>E3 同厨房小样本并列试烤</strong>：仅 S03 的三条面包；有同时对照，但每条仅一条、非盲、无重复、无仪器测量。</li><li><strong>E4 不同发布者的同类实践报告</strong>：增加“这种做法确实存在并被这样描述”的互证，但不能单独证明因果。</li><li><strong>G 本轮未提供</strong>：受控重复实验、同行评议、仪器质构、标准感官评价、食品安全核验。</li></ul>
+<p><strong>独立性判断</strong></p>
+<ul><li>S01–S03 同属 King Arthur Baking，其中 S02、S03 同为 PJ Hamel，不能按三份独立证据计；</li><li>S04、S05 来自另外两个发布者，但都是个人或品牌的配方页面，且带商业利益，不是同行评议论文或检测报告；</li><li>五个页面没有一篇是 A 级同行评议综述或官方食品安全指南；本轮也没有 B 级以外的新实验数据。</li></ul>
+<p><strong>总体质量判断</strong></p>
+<p>本语料较扎实的互证只有三类：</p>
+<ol><li>汤种“预煮一部分面粉与液体成糊，再与主面团混合”的做法类别被 KAB 与 ChainBaker 两个发布者采用；</li><li>汤种面包被多位作者描述为柔软；</li><li>S01 与 S05 在 9×5 英寸、350°F 条件下形成“约 30–36 分钟、中心 190–200°F 附近”的实操同向参考。</li></ol>
+<p>机制、具体比例、保鲜天数和“汤种必然优于直接法”都没有形成跨机构、受控意义上的互证。</p>
+<h3>3.5 与 01 子问题的覆盖矩阵</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">子问题</th><th scope="col" class="align-left">本轮能支持到哪一步</th><th scope="col" class="align-left">成稿处理</th></tr></thead><tbody><tr><td class="align-left">Q1 验收标准</td><td class="align-left">五页只有 soft、tender、moist、light、feathery、chewy 等感官词；无比容、硬度、弹性、标准感官或 24 小时测量</td><td class="align-left">主次终点只能作为读者自测框架，标“本轮未实测”</td></tr><tr><td class="align-left">Q2 原料作用与配比</td><td class="align-left">有 S01、S04 完整配方和 S05 部分事实；无控制变量、蛋白含量或用量范围；无原料贡献排序</td><td class="align-left">只列来源用量与条件，不写“作用排序”或“建议范围”</td></tr><tr><td class="align-left">Q3 揉面</td><td class="align-left">S01 目标 “smooth, elastic dough”，厨师机可能近 15 分钟，无手揉版；S04 揉 5–7 分钟、目标面团温度 24–25°C；无膜测试、手套膜或过度揉面证据</td><td class="align-left">可写来源描述，不得把膜测试当已证标准，不得补手揉时间</td></tr><tr><td class="align-left">Q4 发酵</td><td class="align-left">S01 一次 1–1.5 小时至 puffy、二次 40–50 分钟；S04 一次 1.5 小时或近两倍、二次 1 小时；无室温/湿度条件、无过发或欠发信号、无冷藏隔夜；酵母换算仅见 S04 的“或 3 倍量鲜酵母”</td><td class="align-left">只能列为来源条件；不得给“两倍大必好”或“过发塌陷”等阈值</td></tr><tr><td class="align-left">Q5 整形、模具、加盖</td><td class="align-left">S01 分成 4 份 170–175 g 入 9×5 英寸；S04 分成 2 份入 500 g 模；S03 未加盖 9 英寸 pain de mie 模；无带盖与山形对照；无 450 g 数据</td><td class="align-left">只能描述来源做法，不写模具适配公式或加盖结论</td></tr><tr><td class="align-left">Q6 烤熟、烤匀</td><td class="align-left">S01 350°F、30–35 分钟、中心至少 190°F、顶部金黄褐；S05 350°F、32–36 分钟、中心 195–200°F；S04 160°C 风扇、30–35 分钟、无中心温度；无烤箱校准、层位、热风对照或胶线证据</td><td class="align-left">S01 与 S05 可作为同向参考；S04 不可直接换算；无温度计替代方案</td></tr><tr><td class="align-left">Q7 冷却、存放、复热</td><td class="align-left">S01 完全冷却，包好阴凉室温 5–7 天，更久冷冻；S05 密封室温 6 天或冷藏至多 10 天；S02 餐包个案；无官方食品安全来源；无 24 小时数据、无复热或冷冻组织证据</td><td class="align-left">只能写页面建议与作者观察；食品安全结论留白并标未核实</td></tr><tr><td class="align-left">Q8 失败诊断</td><td class="align-left">仅 S03 的 B 组：加汤种不补液，作者记录面团偏硬、膨胀明显少；无塌陷、胶底、粗大孔洞、皮厚等来源</td><td class="align-left">不得制作确定诊断表；只能写 B 组记录，其他标“待核实假设”</td></tr><tr><td class="align-left">Q9 环境调整</td><td class="align-left">S04 仅说厨房较热用冷牛奶、否则室温牛奶，未给范围；无高海拔、湿度、小烤箱或室温过低证据</td><td class="align-left">不能回答环境调整；标“未核实，只能试烤验证”</td></tr><tr><td class="align-left">Q10 合成与验证</td><td class="align-left">无本项目实测、无重复验证、无对照记录</td><td class="align-left">只能输出候选基线、来源冲突与读者自测记录表，标“未实测”</td></tr></tbody></table></div>
+<h2>4. 可引用推论及其边界</h2>
+<p>&gt; 以下“推论”是本步对 03、04 的归纳，<strong>不是原页面直接证明</strong>。成稿引用时须标明“综合推断”或“据……推断”。</p>
+<h3>推论 1：汤种是可选路径，不是基础吐司的必要条件</h3>
+<ul><li><strong>依据</strong>：S01–S04 展示汤种路线；S05 给出不加汤种的直接法三明治吐司，作者同样称柔软。</li><li><strong>可写成</strong>：本轮材料中既有汤种配方，也有直接法配方；没有同配方、同模具、同评估标准的对照，因此不能证明“要松软就必须汤种”，也不能判断两条路线谁更软。</li><li><strong>不可写成</strong>：汤种必需；汤种一定优于直接法；直接法做不软；两类配方可以拼成统一方案。</li></ul>
+<h3>推论 2：用汤种时需要重新平衡加水量，但 75% 不是普适阈值</h3>
+<ul><li><strong>依据</strong>：S03 的 A/B/C 中，B 组加汤种而不补牛奶，作者记录面团 “stiff and gnarly”、膨胀明显少；C 组补 44 g 牛奶把主要液体与面粉调到 75% 后接近 A 组，C 组刚出炉略湿、略嫩，“几天后”仍新鲜而 A 组已显老化。S01、S04 的汤种比例和目标含水与应用并不相同。</li><li><strong>可写成</strong>：S03 的单厨房试烤提示，加汤种后若不补液，面团可能偏硬、膨胀较少；补液后结果改善。75% 只是 S03 在其特定配方、特定中筋粉下的经验目标，不能当作所有汤种吐司的统一含水。</li><li><strong>不可写成</strong>：所有汤种面包都要 75%；汤种粉液比必须 1:5；B 组膨胀少只由“没补水”这一因素造成（来源没有控制其他变量到足以排除所有其他因素的程度）。</li></ul>
+<h3>推论 3：柔软度由多个因素共同作用，本轮无法拆出各自贡献</h3>
+<ul><li><strong>依据</strong>：S01、S03、S04、S05 在面粉筋力、含水量、汤种有无与比例、糖、黄油、蛋、奶、奶粉、揉面方式、发酵时间、模具装量、烘烤终点上全部不同；除 S03 的 A/B/C 外没有控制变量的设计。</li><li><strong>可写成</strong>：汤种、含水、乳脂或黄油、充分揉面、正常发酵、模具装量、烘烤终点等都可能相关，但这些页面不能给各因素排序。</li><li><strong>不可写成</strong>：汤种贡献最大；黄油越多越软；高筋粉一定更软；糖或奶粉是松软关键；某一原料是充分条件。</li></ul>
+<h3>推论 4：9×5 英寸、350°F、约 30–36 分钟、中心 190–200°F 是同向参考，不是固定公式</h3>
+<ul><li><strong>依据</strong>：S01 为 9×5 英寸、350°F、30–35 分钟、中心至少 190°F；S05 为 9×5 英寸、350°F、32–36 分钟、中心 195–200°F；S04 为 500 g 模、160°C 风扇、30–35 分钟、无中心温度。</li><li><strong>可写成</strong>：S01 与 S05 两个不同配方页在相同标称模具和 350°F 下给出了相近的烘烤时间与中心温度范围，可作为同类条件下的交叉核对；S04 的热风条件不能直接换算成 350°F，也不能把三页时间拼成统一公式。</li><li><strong>不可写成</strong>：任何 9×5 吐司都只需 30–36 分钟；中心到 190°F 就一定熟；160°C 风扇等于 350°F 上下火；S04 可套用 S01 或 S05 的中心温度。</li></ul>
+<h3>推论 5：模具标称相近，装量可以差很多；450 g 盒适配未核实</h3>
+<ul><li><strong>依据</strong>：S01 成形面团约 680–700 g（本步按 4×170–175 g 换算）；S05 按页面克数约 817–827 g（04 计算）；S04 用 500 g 模、面团约 416 g。三页模具标称不同或相近，但装量差异明显。</li><li><strong>可写成</strong>：同样写“9×5 英寸”不等于同样装量；模具大小、面团量和配方含水量必须一起看。本轮没有 450 g 盒数据，450 g 盒的适配和克数换算未核实。</li><li><strong>不可写成</strong>：9×5 英寸就是 450 g 盒；450 g 盒放 680 g 或 800 g 面团；按比例缩放就能安全复现来源结果（本轮没有缩放验证或模具容量比数据）。</li></ul>
+<h3>推论 6：存放建议不等于柔软保持天数，也不等于食品安全上限</h3>
+<ul><li><strong>依据</strong>：S01 建议包好、阴凉室温放 5–7 天，更久则冷冻；S05 称密封室温 6 天或冷藏至多 10 天；S02 是十字餐包个案：包好放台面两天仍湿润柔软，第 4 天开始略干；S03 称 C 组“几天后”仍新鲜、A 组已显老化。S01、S05 均未给官方食品安全出处，S02、S03 的对象、包装、温度和切片方式未统一。</li><li><strong>可写成</strong>：来源给出的存放建议有差异，且没有本轮核验过的官方食品安全依据；“几天后仍软”是作者观察，不是受控保鲜数据。食品安全上限本轮未核实。</li><li><strong>不可写成</strong>：室温放 5–7 天安全；室温 6 天或冷藏 10 天安全；24 小时后一定还软；第 4 天一定开始变干；餐包能放四天等于吐司也能放四天。</li></ul>
+<h3>推论 7：65°C 预糊化等机制只是 King Arthur 的机构解释，不是独立验证结论</h3>
+<ul><li><strong>依据</strong>：S01 的 “Tips from our Bakers” 给出 65°C（149°F）预糊化、持水增加、柔软和保鲜期提升；S02 进一步解释吸水量约两倍、内部蒸汽促进膨胀等。S03 把科学解释转指 S02；S04 只称汤种是 “roux”，说它给面包质地，未展开机制。本轮未读到这些页面引用的食品科学文献或测量数据。</li><li><strong>可写成</strong>：King Arthur 的页面将汤种效果解释为加热到 65°C 使淀粉预糊化、持水增加；这是机构技术说明，本轮未获得独立实验或同行评议来源，不能写成“科学证明”。</li><li><strong>不可写成</strong>：淀粉预糊化机制已被本轮证实；汤种让面团吸水量恰好翻倍；内部蒸汽一定让面包升得更高；汤种必然延长货架期。</li></ul>
+<h3>推论 8：面粉种类与柔软度的关系无法单独归因</h3>
+<ul><li><strong>依据</strong>：S05 作者称面包粉带来 “super soft interior” 和更有嚼劲的壳，中筋粉也柔软但壳没那么嚼；S03 用中筋粉完成 A/B/C；S01、S04 用高筋或面包粉。各页均未给面粉蛋白含量，也没有控制面粉变量的平行比较。</li><li><strong>可写成</strong>：S05 作者偏好面包粉，认为内部更软、壳更有嚼劲；S03 用中筋粉也完成了试烤。本轮没有控制面粉变量的对照，无法把柔软度单独归因于面粉种类或蛋白含量。</li><li><strong>不可写成</strong>：高筋粉一定更软；蛋白含量越高越松软；中筋粉做不出柔软吐司；可以给出蛋白含量百分比阈值。</li></ul>
+<h3>推论 9：各页原料用量是单配方组成，不是经过测试的变量范围</h3>
+<ul><li><strong>依据</strong>：S01、S04 给出各自完整配料，S05 给出一套直接法配方；没有来源测试过糖、油、奶、蛋、盐或酵母的增减范围，也没有互相对照原料贡献。</li><li><strong>可写成</strong>：以下克数来自 S01 或 S04 的特定配方；本轮没有变量范围测试，不能把这些克数改写成“建议区间”或“最佳比例”。</li><li><strong>不可写成</strong>：给出“糖 5%–10% 最适合”“黄油 8%–12% 最软”“盐 1.5%–2% 通用”等未经本轮来源支持的区间；也不能把不同配方的用量拼成“改良基线”。</li></ul>
+<h3>推论 10：“松软”与 24 小时组织没有量化，失败诊断除 S03 B 组外无来源</h3>
+<ul><li><strong>依据</strong>：五页没有给出细胞结构、比容、硬度、弹性、咀嚼性、失水率或标准感官评分；没有完全冷却后或 24 小时后的复测；失败相关只有 S03 的 B 组“加汤种不补液，面团偏硬、膨胀少”。</li><li><strong>可写成</strong>：本轮材料只能把完全冷却后和 24 小时后作为读者自测记录时点；关于内部组织的仪器或标准感官证据不足。失败诊断只能确认 S03 的 B 组记录，其他失败原因未核实。</li><li><strong>不可写成</strong>：塌陷等于发酵过度；底部胶黏等于没烤熟；组织粗大等于揉面不足；皮厚等于温度太高；24 小时后一定回生或一定仍软；给出没有来源的失败概率。</li></ul>
+<h2>5. 逐条写作约束</h2>
+<h3>5.1 来源、引用与事实边界</h3>
+<ol><li><strong>只用 S01–S05 作为本轮外部证据。</strong> S06–S09 不作为证据；不引用未打开的其他网页、搜索摘要、评论区、评分、S04 未观看的视频或 AI 摘要。若成稿补充本轮之外的内容，必须另做核验，不能写成已核实。</li><li><strong>每条具体事实都附来源链接和条件。</strong> 配方用量、温度、时间、模具、存放天数、作者判断，都要写成“据 <a href="https://www.kingarthurbaking.com/recipes/japanese-milk-bread-recipe" rel="noopener noreferrer">S01</a> 页面（03、04 于 2026-12-22 访问核对）……”并交代适用条件；不要只丢数字。</li><li><strong>如实说明本步未重新访问网页。</strong> 成稿沿用 03、04 的核对记录时，要保留“上游核对、访问日期 2026-12-22”的口径；不得写成“05 本步独立打开核对”。如果发布前需要独立复核，应另做一次打开核对，并更新访问日期。</li><li><strong>缺失不补。</strong> S01 的即时酵母“1 汤匙”、全蛋“1 个”没有克数；S05 的完整配料在 03 截断处，本步没有；S04 嵌入视频未看；04 结尾缺失。以上只能标注“原文未给”或“证据不足”，不得自行换算、补全或推测。</li><li><strong>证据分层表述。</strong> 区分 E1 页面明载配方或工艺、E2 作者感官自述、E3 S03 单厨房 A/B/C、E4 不同发布者同类实践、G 本轮未提供。用“页面记载”“作者自述”“单次试烤”“综合推断”等词；不用“研究证明”“实验表明”“多机构一致证实”。</li><li><strong>正确处理来源独立性。</strong> S01–S03 同属 King Arthur，S02、S03 同作者，不能按三份独立证据计；S04、S05 是不同发布者，但均为带商业利益的配方页（S05 与 Red Star Yeast 合作并含联盟链接；S04 有推广位）。不要用“多个网站都这么说”制造证据更充分的印象。</li><li><strong>冲突并列，不强行和解。</strong> 汤种粉液比、目标含水、模具装量、烘烤条件、存放建议均存在差异；写“来源之间有差异，不能直接互换”，不要折中成唯一数值。</li><li><strong>单位与换算规范。</strong> 中文成稿以公制为主，保留来源原单位；换算要标“换算值”，例如 350°F≈177°C、190°F≈88°C、195–200°F≈91–93°C、9×5 英寸≈23×13 cm。含水率必须写明计算口径（主要液体÷总粉，是否计蛋、黄油、奶中水），不得把 63%、64%、70%–71%、75% 当作同一指标比较。</li><li><strong>链接、日期、作者不得臆造。</strong> 使用本文件给出的正确链接；S08 错误路径不得作为来源；日期按本文件所列页面日期或元数据记录，不臆造更新日期。</li></ol>
+<h3>5.2 结论强度与关键边界</h3>
+<ol><li><strong>一律条件化表述。</strong> 使用“在……配方或模具或炉具条件下”“页面作者描述”“本轮材料不能证明”；禁用“一定、必然、保证、万能、零失败、唯一原因、放之四海而皆准”。</li><li><strong>先声明“基础吐司”落在哪条线。</strong> S05 是原料较少的直接法三明治吐司；S01、S04 是汤种牛奶吐司。不能不说明路线就混成“基础吐司通用配方”，也不能说某条线是唯一正解。</li><li><strong>基线配方不拼接。</strong> 若给“候选基线”，必须完整采用单一来源的配方、模具、炉温和步骤，并原样标注条件；不得把 S01 的汤种、S05 的炉温或存放、S04 的模具拼在一起；不得给出跨来源“改良版”却称已核实。</li><li><strong>450 g 盒必须显式标注错位。</strong> 01 设定 450 g 盒，本轮证据是 9×5 英寸（S01、S05）和 500 g 盒（S04）；不得写“450 g 盒用某配方或某克数”，只能写“来源模具与 450 g 不同，适配未核实，需另做换算或实测”。</li><li><strong>不得编造无温度计的熟度替代阈值。</strong> S01、S05 用中心温度，01 说核心读者不要求探针温度计；不能写“敲底听声、竹签插入、看颜色就等于中心温度达标”。没有温度计时，只能复述来源的视觉描述（如 S01 顶部金黄褐），并说明它只是作者判据之一，熟度判断证据不足。</li><li><strong>发酵与揉面只写来源给出的时间和状态。</strong> 例如 S01 一次 1–1.5 小时至 puffy、二次 40–50 分钟；S04 一次 1.5 小时或近两倍、二次 1 小时、目标面团温度 24–25°C（这是面团温度，不是室温）。不要补出“两倍大必发好”“手套膜是标准”“过发必塌陷”等未由本语料验证的阈值或故障律。</li><li><strong>失败诊断只能写 S03 B 组，或其他内容明确删去。</strong> 本轮没有塌陷、胶底、粗大孔洞、皮厚、底部沉积等来源。不得制作“症状→原因→调整”确定表。若必须保留，写成“待核实假设，需试烤验证”，与已核实事实分开。</li><li><strong>冷却、存放与食品安全不得越界。</strong> S01、S05 的保存天数是页面建议，S02、S03 的“仍软”是作者单次观察；本轮没有官方食品安全来源。不得写“室温放 5–7 天安全”“室温 6 天或冷藏 10 天安全”“24 小时后一定还软”。食品安全结论必须留白并标“未核实”；不要把餐包观察外推到吐司。</li><li><strong>机制与原料归因只能作为页面解释或作者偏好。</strong> 65°C 预糊化、持水增加、内部蒸汽促进膨胀、吸水量“约两倍”等仅为 KAB S01、S02 的机构解释，非独立实验；写成“King Arthur 页面解释为……”，而非“科学证明”。面粉种类或蛋白含量对柔软度的作用，只能写成 S05 作者的偏好，不能下结论。</li><li><strong>不得把单配方用量包装成变量范围。</strong> 各页的糖、油、奶、蛋、盐、酵母量都是单一配方用量，不是经过测试的“建议区间”或“最佳比例”；需要范围时写“本轮未提供”。</li><li><strong>范围与合规。</strong> 不写全麦、黑麦、杂粮、无麸质、天然酵种、高糖油甜面包、夹馅或造型面包、馒头、披萨；不写商用设备、预拌粉、改良剂、防腐剂、品牌、价格或购买推荐；不提供营养、减重、疾病或过敏建议。S01、S05 的商业关系须在来源表注明。</li></ol>
+<h3>5.3 结构与文风</h3>
+<ol><li><strong>建议结构</strong>：标题和导语 → 适用条件与不适用范围 → “组织松软”的主次终点 → 证据底座（五页来源、证据分层、排除链接） → 两条路线与候选基线 → 关键控制点（仅来源） → 交叉参考与冲突 → 可引用推论及边界 → 本轮无法回答的问题 → 读者自测记录表 → 来源、日期、访问记录、商业利益与未核实清单。</li><li><strong>语气与术语</strong>：平实中文，先定义汤种、直接法、含水率口径、中筋或高筋或面包粉、中心温度；证据限制写在对应结论旁边，不要只堆在附录；不要照搬英文宣传词或把 “unbelievable”“superior” 当作结论。</li><li><strong>文末必须给“三栏清单”</strong>：本轮能确认的实践事实、本轮不能确认或证据不足的事项、后续需要检索或实测的事项。这样读者能一眼看出哪些能照着做、哪些只是候选或未核实。</li></ol>
+<h3>5.4 表述替换表</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">场景</th><th scope="col" class="align-left">可以写</th><th scope="col" class="align-left">不要写</th></tr></thead><tbody><tr><td class="align-left">汤种机制</td><td class="align-left">“King Arthur 的页面将汤种效果解释为加热到 65°C 使淀粉预糊化、持水增加；本轮未获得独立验证。”</td><td class="align-left">“科学证明汤种能锁水、延缓老化。”</td></tr><tr><td class="align-left">汤种与直接法</td><td class="align-left">“本轮既有汤种配方，也有直接法配方；没有同配方对照，不能判断谁更软。”</td><td class="align-left">“汤种一定比直接法软，必须用汤种。”</td></tr><tr><td class="align-left">75% 含水</td><td class="align-left">“S03 在其特定配方中把主要液体与面粉调到 75% 后结果改善；这是该配方的经验目标。”</td><td class="align-left">“汤种面团都要做到 75% 含水。”</td></tr><tr><td class="align-left">模具</td><td class="align-left">“S01、S05 用 9×5 英寸，S04 用 500 g 模；450 g 盒适配本轮未核实。”</td><td class="align-left">“450 g 盒就放 680 g 面团。”</td></tr><tr><td class="align-left">存放</td><td class="align-left">“S01 建议包好阴凉室温 5–7 天；本轮没有官方食品安全核验，不能当作安全上限。”</td><td class="align-left">“室温放 5–7 天安全，24 小时后仍软。”</td></tr><tr><td class="align-left">失败诊断</td><td class="align-left">“本轮只有 S03 的 B 组记录：加汤种不补液，面团偏硬、膨胀较少；其他失败原因未核实。”</td><td class="align-left">“塌陷就是发酵过度，胶底就是没烤熟。”</td></tr></tbody></table></div>
+<h2>6. 成稿结构建议</h2>
+<ol><li><strong>标题与导语</strong>：说明这是基于五个公开配方或技术页的条件化实践参考，不是系统综述；给出访问日期与证据边界。</li><li><strong>适用条件与不适用范围</strong>：复述 01 的读者设定，同时指出 450 g 盒、探针温度计、24 小时终点与证据的错位。</li><li><strong>“松软”的验收口径</strong>：主终点完全冷却至室温后的内部组织；次终点室温密封 24 小时；说明五页没有量化这些终点。</li><li><strong>证据底座</strong>：S01–S05 来源表、作者与日期、证据层级、独立性、商业利益、S06–S09 排除记录，以及 03、04 截断造成的缺口。</li><li><strong>两条路线与候选基线</strong>：S05 直接法三明治吐司（配方细节本步不全，需注明）；S01 汤种牛奶吐司（完整配方与步骤）；S04 另一发布者的汤种牛奶吐司（500 g 模、风扇 160°C）。明确“候选”而非“已实测通用方案”。</li><li><strong>关键控制点（仅来源）</strong>：揉面状态、发酵时间与状态、整形与模具、烘烤温度与中心温度、冷却与存放；每条附来源和条件。</li><li><strong>交叉参考与冲突</strong>：9×5 英寸与 350°F 的时间或中心温度同向关系；汤种比例与目标含水差异；模具装量差异；存放建议差异。</li><li><strong>可引用推论</strong>：按 §4 的十条写，逐条标“综合推断”与边界。</li><li><strong>本轮无法回答</strong>：失败诊断表、450 g 盒适配、24 小时组织、仪器质构、官方食品安全、烤箱校准、环境调整、变量范围、直接法与汤种的优劣。</li><li><strong>读者自测记录表</strong>：室温、面粉批次与蛋白含量（若已知）、模具尺寸、烤箱设定与层位、是否用中心温度计、冷却方式、冷却后与 24 小时后的观察。说明这些只是记录项，不是来源提供的合格阈值。</li><li><strong>来源与更新记录</strong>：五个链接、作者、日期、访问日期 2026-12-22、商业利益、未观看的视频、截断情况、未核实清单。</li></ol>
+<h2>7. 交接检查清单</h2>
+<ul><li>[ ] 每个配方用量、温度、时间、模具和存放天数都有 Sxx 链接与条件；</li><li>[ ] 没有把 S05 被截断的配料补出来，没有把 S01 的 1 汤匙酵母或 1 个全蛋擅自换成克数；</li><li>[ ] 没有把 9×5 英寸或 500 g 模直接当 450 g 盒，也没有给 450 g 盒确定克数；</li><li>[ ] 没有直接法与汤种的优劣排名，没有把汤种写成必需；</li><li>[ ] 没有 75% 普适含水、统一 1:5 粉液比或统一发酵阈值；</li><li>[ ] 没有把 S01–S03 当成三份独立证据；</li><li>[ ] 65°C 预糊化等机制写成 King Arthur 页面解释，没有写成已证明事实；</li><li>[ ] 存放天数只写成页面建议，没有食品安全断言，没有 24 小时仍软断言；</li><li>[ ] 失败诊断只有 S03 的 B 组，或其余内容明确标为待核实假设；</li><li>[ ] 没有编造手揉时间、无温度计等效判据、揉面膜测试标准或过发故障律；</li><li>[ ] 没有营养、减重、疾病、过敏或品牌购买建议；</li><li>[ ] 文末列明证据不足、截断部分、S04 视频未看、S05 商业关系、03/04 截断与本步未重新打开网页的状态；</li><li>[ ] 语气始终条件化，没有“一定、必然、保证、万能、零失败”。</li></ul>
+<p>&gt; <strong>交接的一句话</strong>：把五页来源能支持的内容写成有条件的实践参考，把不能支持的内容明确留给后续核验；不要用常识补齐证据缺口。</p>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

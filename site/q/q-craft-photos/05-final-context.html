@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么给手工作品拍出有质感的照片？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么给手工作品拍出有质感的照片？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：手工作品“质感”摄影写作包</h1>
+<p>&gt; 给成稿步骤的使用说明：本文件不是成稿，而是成稿所需的读者假设、问题边界、证据底稿与写作红线。成稿只能在本文件标注的证据强度内展开；遇到未覆盖的品类、设备或平台时，必须保留条件分支，或明确写“证据不足”。</p>
+<h2>0. 核验状态与引用口径</h2>
+<ul><li><strong>上游 01</strong>：完成问题拆解；该步外部检索受限，未打开任何公开页面，因此 01 中的“质感三层含义”等属于分析框架，不是已核实的外部事实。</li><li><strong>上游 03</strong>：记录于 <strong>2026-12-22</strong> 以只读方式打开 S01–S08（5 篇方法原文与 3 个身份核验页）。但本步收到的 03 正文被截断，<strong>S04 的方法正文、S05 的全部正文不在可见范围</strong>。</li><li><strong>上游 04</strong>：尝试回查原文但未获执行；本步可见的 04 同样被截断，且 04 已明确 S04、S05 的方法正文证据不足。</li><li><strong>本步</strong>：为输出写作上下文，<strong>未重新打开任何外部页面</strong>。因此，下文对 S01–S08 的具体转述统一属于“据 03 记录（本步未复核）”，链接均照录 03 所载。这不等于本步已经重新核验。</li><li><strong>证据等级</strong>：本批全部为 <strong>B 级</strong>（有署名实践者、专业媒体或行业文章的经验内容），<strong>没有 A 级官方标准、平台硬规格或受控实验</strong>。S06–S08 是作者自述身份页，不是独立的第二来源。</li><li>“互证”在本写作包中只指：不同作者在各自条件下指向相近的可操作原则；<strong>不等于同一实验被重复验证</strong>。</li></ul>
+<hr>
+<h2>1. 读者画像</h2>
+<p>&gt; 以下是基于 01 的范围与任务写的“写作假设”，不是已完成的用户调研结论。</p>
+<h3>1.1 核心读者</h3>
+<ul><li><strong>独立手作人、小工作室主理人</strong>：自己制作、自己拍摄作品，通常没有专业影棚和灯光团队。</li><li><strong>设备以手机或入门相机为主</strong>：可能有简易灯具、反光板或三脚架，也可能只有窗边自然光和日常空间。</li><li><strong>用途多元</strong>：电商详情页、小红书/Instagram、作品集、市集或展览申请、发给客户确认等。</li><li><strong>次要读者</strong>：有器材但缺乏稳定流程的小团队，以及帮手作人做内容的设计/运营人员。</li><li><strong>非目标读者</strong>：追求器材选购评测的人、视频创作者、需要整站批量拍摄的团队、想靠后期合成或 AI 生成替代实拍的人、纯艺术摄影创作者。</li></ul>
+<h3>1.2 读者来时的问题与成稿后的变化</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">读者来时的状态</th><th scope="col" class="align-left">成稿后应能发生的变化</th></tr></thead><tbody><tr><td class="align-left">觉得照片“没有质感”，但说不清是纹理不清、颜色不准、背景杂乱还是光线太平</td><td class="align-left">能指出自己卡在哪一层：材质可辨、画面层次、商品信任感</td></tr><tr><td class="align-left">想直接要一组“万能参数”</td><td class="align-left">知道参数依赖材质、光源、设备与用途，能做一次单变量对照</td></tr><tr><td class="align-left">以为换相机或套滤镜就能解决</td><td class="align-left">知道设备是条件变量，光线与反射环境、背景边界、色彩参照同样关键</td></tr><tr><td class="align-left">担心手机拍不出效果，或反过来认为器材不重要</td><td class="align-left">能看到手机路线与相机路线并列存在，也知道各自证据缺口</td></tr><tr><td class="align-left">把“高级感”理解为暗调、白底或高反差</td><td class="align-left">能区分“还原真实”与“风格选择”，知道二者不是同一条验收线</td></tr></tbody></table></div>
+<h3>1.3 读者常见误区</h3>
+<ol><li><strong>把“有质感”等同于某一种风格</strong>：暗调复古、极简白底、自然窗光都可能是具体选择，但不能自动等于质感。</li><li><strong>把“清晰”理解为整张照片都锐或越亮越好</strong>：不同目标对景深、阴影和高光取舍不同。</li><li><strong>把单个人的经验当成硬规范</strong>：看到“f/16”“窗光”“黑白卡”就想照抄，忽略品类、年代和目标。</li><li><strong>把颜色好看当成颜色准确</strong>：还原真实与氛围调色是两条线，不能互相冒充。</li><li><strong>只关注拍摄，不考虑筛选、输出和系列一致</strong>：单张好看不等于一组图可用。</li></ol>
+<h3>1.4 决定答案走向、成稿不得默认的变量</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">变量</th><th scope="col" class="align-left">会改变什么</th></tr></thead><tbody><tr><td class="align-left">品类与材质</td><td class="align-left">陶艺、首饰、皮具、木作、织物、玻璃、树脂、蜡烛、纸艺等的难点不同</td></tr><tr><td class="align-left">用途与平台</td><td class="align-left">电商、社交媒体、作品集、市集或比赛投稿，决定比例、风格与图片数量</td></tr><tr><td class="align-left">首要目标</td><td class="align-left">还原材质细节、营造氛围、提高商品转化，或兼顾</td></tr><tr><td class="align-left">现有设备</td><td class="align-left">手机近摄能力、相机与镜头、三脚架、灯具</td></tr><tr><td class="align-left">场地与光线</td><td class="align-left">窗边朝向与时段、室内常亮灯、能否用闪光灯、空间大小</td></tr><tr><td class="align-left">后期意愿与能力</td><td class="align-left">原图直出、基础校正，还是使用修图软件</td></tr><tr><td class="align-left">风格偏好</td><td class="align-left">极简、自然、暗调、侘寂、鲜艳电商风等</td></tr><tr><td class="align-left">现实约束</td><td class="align-left">预算、时间、是否批量拍系列、是否允许使用道具</td></tr></tbody></table></div>
+<p>&gt; 若成稿没有收到这些信息，必须按情况分档回答或标注“待确认”，不能默认“电商白底”“必须买相机”或“自然光最好”。</p>
+<hr>
+<h2>2. 问题界定</h2>
+<h3>2.1 核心问题改写</h3>
+<p>&gt; 在给定手作品类、使用场景、设备与场地条件下，如何通过可复用的准备、用光、布景、构图、拍摄与输出方法，让手工作品的材质特征被<strong>真实、清晰、有吸引力</strong>地呈现出来。</p>
+<p>这个界定包含三个同时成立、但不同层的目标：<strong>真实</strong>（不误导观看者）、<strong>清晰</strong>（材质和工艺痕迹可辨）、<strong>有吸引力</strong>（画面有重点、有层次、符合用途与作品调性）。成稿不能只追求其中一项而忽略另外两项。</p>
+<h3>2.2 “质感”至少分成三层</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">层次</th><th scope="col" class="align-left">判断问题</th><th scope="col" class="align-left">不等同于</th></tr></thead><tbody><tr><td class="align-left"><strong>材质质感</strong></td><td class="align-left">纹理、肌理、光泽、颗粒、织纹、缝线、边缘等是否被真实看见</td><td class="align-left">不等于画面“高级”</td></tr><tr><td class="align-left"><strong>画面质感与高级感</strong></td><td class="align-left">光影是否有层次、色彩是否协调、画面是否干净、系列是否统一</td><td class="align-left">不等于实物颜色准确</td></tr><tr><td class="align-left"><strong>商品质感与信任感</strong></td><td class="align-left">是否让人感到做工好、值得购买或收藏</td><td class="align-left">不等于必须使用某种风格</td></tr></tbody></table></div>
+<p>三者可以重叠，但不能互相替代。文章每次使用“质感”一词，都应让读者知道当前在说哪一层。</p>
+<h3>2.3 覆盖与不覆盖</h3>
+<p><strong>覆盖</strong></p>
+<ul><li>单件或小批量手工作品的静态照片拍摄；</li><li>材质难点、光线与反射、背景与布景、构图与景别、设备能力边界；</li><li>色彩还原与白平衡的基本判断；</li><li>以还原真实为目标的轻度后期边界；</li><li>组图与系列一致性、自检与对照试验；</li><li>目标平台图片规格的核对方法（不直接给现行数值）。</li></ul>
+<p><strong>不覆盖</strong></p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">不覆盖内容</th><th scope="col" class="align-left">边界说明</th></tr></thead><tbody><tr><td class="align-left">视频、短视频、直播、GIF</td><td class="align-left">原问题明确说的是“照片”</td></tr><tr><td class="align-left">具体品牌型号的器材选购、评测、价格与购买渠道</td><td class="align-left">不属于“怎么拍”的方法问题，且易过时</td></tr><tr><td class="align-left">高级后期、合成、抠图换背景、AI 生成图像、3D 渲染</td><td class="align-left">与“拍出真实手工作品”的目标不同</td></tr><tr><td class="align-left">改变实物观感的美化（改色、伪造纹理、伪造手工痕迹、冒用他人作品）</td><td class="align-left">属于失真展示，不纳入方法范围</td></tr><tr><td class="align-left">平台运营（标题、标签、定价、投放、流量算法）与开店流程</td><td class="align-left">只把目标平台图片规格当作输出条件</td></tr><tr><td class="align-left">商业摄影委托、报价合同、版权、肖像权、场地许可等法律与商务事务</td><td class="align-left">应另行咨询专业人士</td></tr><tr><td class="align-left">大批量流水线拍摄、团队分工、自动化拍摄系统</td><td class="align-left">超出“单件或小批量”典型场景</td></tr><tr><td class="align-left">结果承诺（保证高级、保证爆款、保证高转化）</td><td class="align-left">“质感”含主观审美，无法承诺</td></tr><tr><td class="align-left">纯艺术摄影或观念摄影表达</td><td class="align-left">本问题聚焦“呈现作品”，不是以作品为媒介的艺术创作</td></tr><tr><td class="align-left">插画、效果图、老照片修复等非实拍图像</td><td class="align-left">与“拍摄”无关</td></tr></tbody></table></div>
+<h3>2.4 成稿的验收目标</h3>
+<p>成稿不必、也不能让读者“看完就保证拍出高级感”。更合理的验收目标是：</p>
+<ol><li>读者能识别自己作品的首要材质难点；</li><li>读者能根据设备、场地和用途选择一条可执行路径；</li><li>读者能说出至少一个优先调整的变量，并知道为什么；</li><li>读者能做一次单变量对照，用 checklist 判断，而不是只凭“感觉高级”；</li><li>读者能识别哪些说法有来源、哪些只是个体经验、哪些领域证据不足。</li></ol>
+<hr>
+<h2>3. 可用证据清单</h2>
+<h3>3.1 方法与实践来源（S01–S05）</h3>
+<p>&gt; 以下 S01–S05 均由 03 记录为 2026-12-22 打开；本步未重新打开，统一标注“未核实（本步）”。链接为公开原文链接。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">来源与链接</th><th scope="col" class="align-left">对象</th><th scope="col" class="align-left">据 03 记录到的可用内容</th><th scope="col" class="align-left">状态与边界</th></tr></thead><tbody><tr><td class="align-left"><strong>S01</strong></td><td class="align-left">Warren Frederick, *A Natural Light Studio Setup* — <a href="https://www.warrenfrederick.com/notes/pottery-workflow/photo-workflow.htm" rel="noopener noreferrer">原文</a></td><td class="align-left">陶艺，作者主拍非高反光作品</td><td class="align-left">03 记全文已读：南向大窗清晨自然光；中性渐变背景；反光板补暗侧；关闭工作室灯、用白纸隔离木材桌面以避免黄色反射；三脚架、快门线；光圈优先 f/16、ISO 200、RAW（2006 年工作流）；直方图控制高光与阴影；用灰卡或中性背景点做白平衡；以保真为目标的后期；明确“高光釉面是自然光棚的例外”，可能需要暗房间里的反弹/漫射人工光</td><td class="align-left">未核实（本步）。页面标注“2006 Workflow”，未纳入后续软件更新；网页图被作者压到约 8KB，不能据此评价成片；无对照数据；单人经验</td></tr><tr><td class="align-left"><strong>S02</strong></td><td class="align-left">Kevin Davison / Ceramic Arts Network, *A Guide to Pottery Photography That Will Make Your Work Pop* — <a href="https://ceramicartsnetwork.org/daily/article/A-Guide-to-Pottery-Photography-That-Will-Make-Your-Work-Pop" rel="noopener noreferrer">原文</a></td><td class="align-left">陶艺</td><td class="align-left">03 记全文已读：用背景虚化让陶器与背景分离；用光圈优先，把 f 值调低以开大光圈；让陶器与背景拉开距离、相机靠近陶器；用光圈/快门/ISO 平衡曝光；室内光线不足时可调整 ISO；文中示例出现 f/5、ISO 400</td><td class="align-left">未核实（本步）。页面显示 2026-03-06，注明首发 2017；入门摘录；无作者成片对比、EXIF 或同场景不同 f 值样张；不涉及用光、白平衡、背景材质、后期与输出；作者为媒体视频从业者，不能据此证明其长期陶艺静物摄影经验；f/5、ISO 400 不是固定推荐</td></tr><tr><td class="align-left"><strong>S03</strong></td><td class="align-left">Ivan Moshe, *Photographing Reflective Jewelry: How to Control Reflections* — <a href="https://courses.ivanmoshe.com/guides/controlling-reflections-jewelry-photography/" rel="noopener noreferrer">原文</a></td><td class="align-left">高抛光金属首饰</td><td class="align-left">03 记正文完整可读：抛光金属会显示环境中进入反射角族的东西，不是直接“把灯打向金属”；用柔光板、白卡、黑卡、旗板、填缝与封闭式布光管理反射；保留有意的渐变、暗边、台面倒影；用中性黑白包围帮助判断金属颜色；相机镜头暗点可移机、用带孔灰白卡遮挡或后期修掉；列出多种故障排查</td><td class="align-left">未核实（本步）。无发布日期，页脚 © 2026；免费页推广 49 节、12 章、99 美元付费课程；免费页无样片；镜像与铬球练习在付费课程内，未核实；方法明确针对高抛光金属；未给灯距、光比、焦距、曝光或色卡数值</td></tr><tr><td class="align-left"><strong>S04</strong></td><td class="align-left">Jon Wayne Brown, *How to Photograph Your Furniture* — <a href="https://www.finewoodworking.com/2025/10/07/how-to-photograph-your-furniture" rel="noopener noreferrer">原文</a></td><td class="align-left">家具</td><td class="align-left">03 来源档案：Fine Woodworking 第 319 期（2025 年 10/11 月）；作者在温哥华制作定制家具，成为全职家具制作人前是职业摄影师；据 03 档案，成片全部用 iPhone，仅做轻微色彩与亮度调整，没有深度 Photoshop；03 可见核心判断只到“没有影棚与昂贵器材也能记录……”的开头</td><td class="align-left">未核实（本步）。<strong>“5.2 核心判断”起的方法正文被截断，证据不足</strong>；图片未逐张评估；无具体曝光参数；不能据此写出其布光、取景或手机设置方法</td></tr><tr><td class="align-left"><strong>S05</strong></td><td class="align-left">Heidi Ingram, *Taking photos of textile art using a smartphone* — <a href="https://www.textileartist.org/how-to-photograph-textile-art/" rel="noopener noreferrer">原文</a></td><td class="align-left">织物艺术</td><td class="align-left">03 仅记录来源档案与标题：用智能手机拍摄织物艺术；身份见 S08</td><td class="align-left">未核实（本步）。<strong>正文全部被截断，证据不足</strong>；无布光图、EXIF、对照实验；示例图作者归属未明说；不能据此得出任何织物拍摄、纹理表现或手机设置结论</td></tr></tbody></table></div>
+<h3>3.2 身份核验页（S06–S08）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">页面与链接</th><th scope="col" class="align-left">03 记录内容</th><th scope="col" class="align-left">用途与限制</th></tr></thead><tbody><tr><td class="align-left"><strong>S06</strong></td><td class="align-left">Warren Frederick, *Biography* — <a href="https://www.warrenfrederick.com/bio/bio.htm" rel="noopener noreferrer">原文</a></td><td class="align-left">自述为全职陶艺家，1989 年起在弗吉尼亚州 Warrenton 设工作室，1984 年获陶艺 MFA；作品收藏包括 Renwick Gallery、Mint Museum of Craft + Design；与陶艺家 Catherine White 共用工作室</td><td class="align-left">仅用于理解 S01 作者背景；自述为主，展览清单未逐条读；与 S01 同一作者，<strong>不构成独立佐证</strong>；未核实（本步）</td></tr><tr><td class="align-left"><strong>S07</strong></td><td class="align-left">*About Ivan Moshe* — <a href="https://ivanmoshe.com/about/" rel="noopener noreferrer">原文</a></td><td class="align-left">自述为商业摄影师与高端修图师，在以色列从事广告与产品影像十五年以上；页面列出珠宝客户，并自述入选 Lürzer’s Archive；S03 免费页推广一次性付费 99 美元的课程</td><td class="align-left">仅用于理解 S03 作者背景；年限、客户与奖项均未独立核验；与 S03 同一作者，<strong>不构成独立佐证</strong>；存在商业利益关系；未核实（本步）</td></tr><tr><td class="align-left"><strong>S08</strong></td><td class="align-left">*About – Heidi Ingram* — <a href="https://www.heidiingram.co.uk/about/" rel="noopener noreferrer">原文</a></td><td class="align-left">03 记为作者自述简介</td><td class="align-left">仅用于理解 S05 作者背景；展览与会员身份未独立核验；与 S05 同一作者，<strong>不构成独立佐证</strong>；未核实（本步）</td></tr></tbody></table></div>
+<h3>3.3 证据缺口</h3>
+<ol><li><strong>等级缺口</strong>：全批没有 A 级官方标准、平台硬规格或受控实验；全是 B 级经验或作者自述。</li><li><strong>截断缺口</strong>：S04 方法正文、S05 全部正文不可见；任何具体做法都不能补写。</li><li><strong>结果证据缺口</strong>：S01 网页图被压到约 8KB；S02、S03 没有作者自己的成片对比或样片；S04 图片未逐评；S05 无布光图与 EXIF；没有来源报告“同一条件下”的对照结果。</li><li><strong>覆盖缺口</strong>：方法细节主要集中在非高反光陶艺（S01）、陶艺背景虚化（S02）、高抛光金属首饰（S03）。S04 只有档案级信息，S05 只有标题与对象。玻璃、树脂、皮革、蜡烛、纸艺、高光釉陶、哑光/氧化/锤纹金属、镶嵌宝石等没有专门证据。</li><li><strong>参数缺口</strong>：S01 有具体参数，但属于 2006 年单一作者工作流；S02 的 f/5、ISO 400 是示例；S03 不给曝光与灯距参数；S04、S05 无参数。<strong>不能由此推出通用光圈、ISO、灯距、灯数、焦距或色温。</strong></li><li><strong>概念缺口</strong>：各来源对“质感”的指向不同：S01 指向体积、阴影、纹理、高光与保真；S02 指向背景虚化与主体突出；S03 指向反射控制与有意的倒影、渐变、暗边；S04、S05 在可见材料中未给出定义。不能把三者当作同一个被测量的效果。</li><li><strong>时效缺口</strong>：S01 明确是 2006 年工作流；S02 实际更新情况不明；S03、S05 无发布日期；S04 最新但方法缺失。不能拿不同年代的器材差异当作相互反驳。</li><li><strong>平台规格缺口</strong>：没有任何现行平台官方帮助页被纳入本批证据；成稿不得给出具体像素、比例、数量、格式或压缩参数。</li></ol>
+<hr>
+<h2>4. 可引用的推论及其边界</h2>
+<p>&gt; 标记说明：<strong>【直接陈述】</strong>＝来源文本直接表达；<strong>【原则层综合】</strong>＝不同来源在原则上指向相近方向，但不是重复实验；<strong>【待验证假设】</strong>＝尚未被本批材料验证的延伸。所有引用均须保留“据 03 记录、本步未复核”的状态。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">可引用的推论</th><th scope="col" class="align-left">依据与性质</th><th scope="col" class="align-left">边界：不可写成</th></tr></thead><tbody><tr><td class="align-left"><strong>I1</strong></td><td class="align-left">“有质感”不是单一指标，至少包含材质可辨、画面层次/审美、商品信任三条不同验收线；文章必须先说明在谈哪一层</td><td class="align-left">01 的分析框架；04 指出各来源目标不同 —— <strong>框架/综合</strong></td><td class="align-left">不是外部研究共识；不能写成“研究证明质感由三要素构成”</td></tr><tr><td class="align-left"><strong>I2</strong></td><td class="align-left">材质呈现受光线与环境反射影响；应先把高光、反射、阴影、环境色当作可设计的变量，而不是只想着“把灯打亮”</td><td class="align-left">S01 的自然窗光、反光板、关室内灯；S03 的柔光板、黑白卡、旗板、封闭包围 —— <strong>原则层综合</strong>（据 03 记录）</td><td class="align-left">S01 主要针对非高反光陶艺，S03 限定高抛光金属；不能直接推广到所有手作品类；玻璃、高光釉陶等是待验证迁移</td></tr><tr><td class="align-left"><strong>I3</strong></td><td class="align-left">主体需要从背景与环境中“可读”：背景色调反差、背景虚化、反射暗边都是路径，但操作不同，不能拼成一套标准布光</td><td class="align-left">S01 的渐变背景与取景器判断；S02 的开大光圈与主体—背景距离；S03 的黑卡暗边与封缝 —— <strong>原则层综合</strong></td><td class="align-left">没有同一对象的路径对照；S02 是单源入门建议；不能写成“必须虚化背景”或“必须使用某一种背景”</td></tr><tr><td class="align-left"><strong>I4</strong></td><td class="align-left">体积感来自明暗梯度、高光与暗边的保留，而不是把表面照成一片平亮；必要时保留一点高光或暗反射</td><td class="align-left">S01 用反光板补暗侧、保留高光增加体积感；S03 用受光不均的柔光板形成渐变、黑卡制造边缘 —— <strong>原则层综合</strong></td><td class="align-left">S03 免费页无样片，且是单一来源；不能推出固定光比、灯距或“所有材质都要黑卡”；审美目标不同可接受不同明暗</td></tr><tr><td class="align-left"><strong>I5</strong></td><td class="align-left">颜色可信的前提是控制环境色与反射污染，再用中性参照判断；灰卡/中性点、白纸隔离、关闭混光、黑白中性包围都是来源记录的此类做法</td><td class="align-left">S01 的灰卡/中性背景点白平衡、白纸盖胶合板桌面、关闭工作室灯；S03 的中性包围与彩色环境反射 —— <strong>原则层综合</strong></td><td class="align-left">没有色度计或标准光源下的数值验证；不保证跨屏幕、印刷或平台压缩后的绝对一致；S04、S05 无色彩方法证据</td></tr><tr><td class="align-left"><strong>I6</strong></td><td class="align-left">景深是目标选择：S01 用小光圈追求器物整体清晰，S02 用开大光圈、拉远背景制造虚化；两者方向相反，但目标不同</td><td class="align-left">S01 的 f/16、三脚架、优先保证前口沿；S02 的低 f 值、主体远离背景、相机靠近 —— <strong>并列/目标差异</strong></td><td class="align-left">不得裁决谁更优，不得给出“拍手作应该用 f/16”或“应该开大光圈”；S02 未讨论器物自身只有局部清晰的取舍；无同场对照</td></tr><tr><td class="align-left"><strong>I7</strong></td><td class="align-left">设备是条件变量：S01 使用单反、三脚架、快门线与 RAW（2006 年语境）；S04 据档案全用 iPhone，S05 标题为手机拍织物艺术；器材路线并列存在</td><td class="align-left">S01 与 S04/S05 —— <strong>并列/条件差异</strong></td><td class="align-left">S04、S05 方法正文缺失；没有手机与相机的同场对照；不能写“必须买单反”“手机足够替代相机”或“器材不重要”；不推荐品牌型号</td></tr><tr><td class="align-left"><strong>I8</strong></td><td class="align-left">后期应以保真为边界进行克制调整；风格化调色可以存在，但必须标注为审美选择，不能冒充“还原真实”</td><td class="align-left">S01 的 RAW/白平衡/直方图/保真目标；S04 据档案“仅轻微色彩与亮度调整” —— <strong>部分呼应</strong></td><td class="align-left">S04 方法缺失，“轻微”没有量化标准；S03 只提到镜头暗点可后期修掉，不能扩展成后期规范；不能把“允许/不建议/禁止”清单写成已核实标准</td></tr><tr><td class="align-left"><strong>I9</strong></td><td class="align-left">自然窗光不是万能：S01 本人明确把高光釉面列为自然光棚的例外，可能需要暗房间里的反弹或漫射人工光</td><td class="align-left">S01 —— <strong>直接陈述</strong></td><td class="align-left">未给出替代布光的具体设置；不能据此说“人工光一定更好”，也不能把该例外直接套到玻璃、金属或其他材质</td></tr><tr><td class="align-left"><strong>I10</strong></td><td class="align-left">输出参数有年代和平台条件：S01 的网页约 500px 宽/300px 高、JPEG 45/100、胶印约 300dpi 是 2006 年的作者建议，不是现行平台规格</td><td class="align-left">S01 —— <strong>直接陈述（历史条件）</strong></td><td class="align-left">不得当作今天小红书、电商、印刷或作品集的规格；本批没有现行平台官方页面，任何具体尺寸/比例/格式都不得写成官方要求</td></tr><tr><td class="align-left"><strong>I11</strong></td><td class="align-left">本批证据只能支持“原则层互证”，不能支持“某种方法已被多人实验验证”；作者身份页也不能充当独立第三方验证</td><td class="align-left">03/04 的证据分级与独立性分析 —— <strong>证据状态判断</strong></td><td class="align-left">不得写“研究证明”“实验验证”“行业公认”；S01、S03、S05 各自的自述身份页不构成独立第二来源</td></tr><tr><td class="align-left"><strong>I12</strong></td><td class="align-left">可用“定义清单＋同场景单变量对照＋与实物比对＋跨设备/压缩后回看＋记录变量”作为自检方法</td><td class="align-left">01 的 T9 提议 —— <strong>待验证的操作建议</strong></td><td class="align-left">本批没有实际执行或验证该流程；只能写成“建议这样做来检查”，不能写成“经研究证实有效”</td></tr></tbody></table></div>
+<h3>可直接采用的三类表述</h3>
+<ol><li><strong>带来源与条件的归因</strong>：</li></ol>
+<p>&gt; 据 03 对 <a href="https://www.warrenfrederick.com/notes/pottery-workflow/photo-workflow.htm" rel="noopener noreferrer">Warren Frederick《A Natural Light Studio Setup》</a> 的记录（2006 年工作流；本步未复核），他使用南向窗清晨光、中性渐变背景与反光板来控制陶器的体积、阴影与高光，并明确把高光釉面排除在自然光棚的适用范围之外。</p>
+<ol><li><strong>原则层综合，不冒充重复实验</strong>：</li></ol>
+<p>&gt; 据 03 记录，<a href="https://www.warrenfrederick.com/notes/pottery-workflow/photo-workflow.htm" rel="noopener noreferrer">S01</a> 与 <a href="https://courses.ivanmoshe.com/guides/controlling-reflections-jewelry-photography/" rel="noopener noreferrer">S03</a> 在原则层面都指向“需要控制环境反射与颜色、保留主体的明暗边界”（本步未复核）；但一个是非高反光陶艺的自然窗光，一个是高抛光金属的封闭布光，不能当作同一方法被重复验证。</p>
+<ol><li><strong>并列冲突，不替读者裁决</strong>：</li></ol>
+<p>&gt; <a href="https://www.warrenfrederick.com/notes/pottery-workflow/photo-workflow.htm" rel="noopener noreferrer">S01</a> 用小光圈追求器物整体清晰，<a href="https://ceramicartsnetwork.org/daily/article/A-Guide-to-Pottery-Photography-That-Will-Make-Your-Work-Pop" rel="noopener noreferrer">S02</a> 用开大光圈、拉开主体与背景制造虚化；两者方向相反，但目标不同，现有材料没有同场对照。选择取决于你想让观看者先看清器物整体，还是先让主体从环境中分离出来。</p>
+<h3>禁止使用的表述</h3>
+<ul><li>“研究证明/科学表明/行业标准规定/官方指南要求……”（本批无 A 级来源）。</li><li>“拍手作必须用 f/16、ISO 200”“所有手作都适合窗光”“所有首饰都要黑白卡包围”。</li><li>“手机已经足够替代相机”“没有单反拍不出质感”。</li><li>“三招拍出高级感”“保证爆款/高转化/收藏级”。</li><li>“小红书/电商主图必须 1:1、800×800……”（无现行官方规格证据）。</li><li>“S04 用 iPhone 拍家具，所以手机拍手作要……”（S04 方法正文缺失，不能推导）。</li></ul>
+<hr>
+<h2>5. 逐条写作约束</h2>
+<h3>A. 证据与引用</h3>
+<ol><li><strong>默认状态必须写清</strong>：所有 S01–S08 的具体内容均按“据 03 记录（本步未复核）”处理；每个来源第一次出现时，给出标题、作者/机构、链接、年份或页面日期（有则写），并注明访问记录来自何处。</li><li><strong>不得把“03 记录已打开”写成“本步已核对”</strong>：如果成稿步骤没有实际打开页面，只能写“据 03 于 2026-12-22 的记录，本步未复核”；如果实际打开，记录新的访问日期并以实际页面为准，页面变化、登录墙或内容消失要说明。</li><li><strong>不得升级证据</strong>：不得使用“研究证明、科学依据、行业标准、官方指南、权威推荐、实验验证”等措辞为结论加持；本批全是 B 级经验或作者自述，没有 A 级规范。</li><li><strong>不伪造任何细节</strong>：不得编造人名、机构、引文、页码、数据、样片、EXIF、客户评价、课程内容或“原话”；找不到原文就标“未核实”。</li><li><strong>身份页不是方法证据</strong>：S06–S08 只用于理解作者背景；不得把 S06 当作 S01 的独立第二来源，不得把 S07 的客户/奖项当作 S03 方法已被验证，不得把 S08 当作 S05 的独立佐证。</li><li><strong>所有“某人说/某文建议”必须可追溯</strong>：附公开链接与适用条件；只能转引时标注“转引”；无法打开时保留链接仅作线索并明确标“未核实（未打开）”，不能写成已核对。</li><li><strong>分清“来源说”与“我们综合”</strong>：不得把 04 的综合推论写成某作者原话；引用原则层互证时，要说明这是“不同来源指向相近原则”，不是同一实验复现。</li></ol>
+<h3>B. 内容边界</h3>
+<ol><li><strong>只写静态手作照片</strong>：不写视频、短视频、直播、GIF；不写器材选购型号、价格、购买渠道；不写平台运营、开店流程、定价投放；不写商业合同、版权、肖像权、场地许可；不写批量流水线、团队分工、自动化系统；不写纯艺术观念摄影、插画、效果图、AI 生成或重度合成。</li><li><strong>先定义后展开</strong>：文章开头要说明“质感”的三层含义；正文每次使用“质感”时，读者应能判断当前在说材质可辨、画面层次还是商品信任感。不得用“暗调/白底/高反差”直接替代定义。</li><li><strong>不把审美偏好写成质量标准</strong>：极简白底、自然窗光、暗调复古、生活场景都可能成立，取决于作品调性与用途；风格选择必须标注为偏好，不得暗示某一种风格才是“高级”。</li><li><strong>不默认条件</strong>：品类、用途/平台、设备、场地、目标、后期能力、风格偏好、现实约束中任何一项未确定时，分档回答或标“待确认”；不得默认“电商白底”“自然窗光”“必须买相机”或“必须后期”。</li><li><strong>严格限定品类证据</strong>：陶艺只能主要依据 S01、S02；高抛光金属首饰只能依据 S03；家具只能写 S04 的档案级信息；织物只能写 S05 的标题与对象。玻璃、树脂、皮革、蜡烛、纸艺、高光釉陶、哑光/氧化/锤纹金属、镶嵌宝石等没有专门来源，必须写“证据不足”；最多给待验证假设与试验建议，不能给具体配方。</li><li><strong>S04、S05 不得补写</strong>：S04 只能写书目信息、作者身份与“据 03 档案全用 iPhone、仅轻微调整（方法正文缺失）”这一层；不能写他如何布光、如何取景、如何设置手机。S05 只能写标题、对象与身份，不能写任何织物拍摄技巧、布光、纹理表现或手机设置。</li><li><strong>光圈冲突并列呈现</strong>：S01 的小光圈整体清晰与 S02 的开大光圈背景虚化必须同时出现，说明目标不同、没有同场对照；不得裁决谁更优，不得折中成一个“通用光圈”，不得省略 S02“器物自身可能只有局部清晰”的取舍未被讨论这一缺口。</li><li><strong>器材路线并列呈现</strong>：S01 的单反/三脚架/快门线（2006 年语境）与 S04/S05 的手机路线并列；不得写“必须买相机”“手机足够”“器材不重要”；不得推荐具体品牌型号或给出价格判断。</li><li><strong>布光路线并列呈现</strong>：S01 的自然窗光/反光板路线（并自述高光釉面例外）与 S03 的人工柔光板/黑白卡/旗板/封闭包围路线（限高抛光金属）并列；不得写“自然光最好”“窗光适合所有手作”“所有反光材质都要封闭布光”。</li><li><strong>数字必须带来源、年代和条件</strong>：S01 的 f/16、ISO 200、1 秒以上长曝光、网页约 500px 宽/300px 高、JPEG 45/100、胶印约 300dpi 都是 2006 年作者工作流；S02 的 f/5、ISO 400 是文中示例，不是推荐。不得新增未在证据中出现的焦距、灯距、光比、色温、尺寸、比例、价格或课程断言。</li><li><strong>平台规格必须留白</strong>：本批没有现行平台官方帮助页；成稿如涉及导出或上传，只能写“需按目标平台现行官方帮助页核对”，不得给出具体像素、比例、数量、格式或压缩参数，不得称“官方要求”。</li><li><strong>后期边界不可扩张</strong>：只能写 S01 的 RAW/白平衡/直方图/灰卡/保真后期与 S04 的“轻微调整（方法缺失）”；S03 只提到镜头暗点可后期修掉，不能扩展成后期规范；不得把“允许、不建议、禁止”清单写成已核实标准，不得展开高级合成、AI、换背景或伪造纹理。</li><li><strong>高光釉陶与高抛光金属不得混同</strong>：两者都涉及反光，但来源条件不同；不得把 S03 的首饰包围法直接套到陶瓷、玻璃或皮革，也不得把 S01 的窗光直接套到高抛光金属或玻璃；跨材质迁移只能写“待验证”。</li><li><strong>自检方法只能是“建议试验”</strong>：可以把“定义清单＋同场景单变量对照＋与实物比对＋跨设备/压缩后回看＋记录变量”写成建议，但不得写成“研究已证明有效”，也不得承诺按此一定达标。</li><li><strong>不承诺结果</strong>：不得出现“保证高级感、保证爆款、保证高转化、必过审、收藏级、封神”等结果承诺；不得用“三步/五招/万能公式”包装成无条件的成功方法。</li><li><strong>不伪造视觉证据</strong>：不得伪造前后对比或样片；引用来源图片前确认可用性并注明“来源图，非本步实测”；自绘图必须标注“示意/作者自绘，非实拍证据”；不得用 AI 生成图冒充实拍证例。</li><li><strong>限制要贴着断言写</strong>：重要限制不能全部堆到文末“免责声明”；每节涉及具体来源或跨材质推论时，就近写清“这是谁的经验、在什么条件下、缺什么证据”，结尾再做汇总。</li></ol>
+<h3>C. 表达与可用性</h3>
+<ol><li><strong>面向手机阅读</strong>：短段落、表格、清单、条件前置；每类方法至少回答“适合谁/不适合谁/先调哪个变量/怎么判断有没有效”，不能只给“注意光线”“保持简洁”这类抽象原则。</li><li><strong>术语首次出现给白话解释</strong>：至少包括质感、还原真实、系列图、互证、景深、白平衡、直方图、反射、柔光/硬光（若使用）；避免未解释的专业术语堆叠，也不要用术语吓退初学者。</li><li><strong>建议结构</strong>：①先拆“质感”与条件 → ②按材质说难点（只展开有证据的陶艺、高抛光金属首饰；家具与织物标明档案级/标题级证据） → ③变量框架（光与反射、背景、构图与景深、色彩、后期与输出） → ④按条件给路径（自然光/人工光、手机/相机、整体清晰/背景虚化） → ⑤自检与对照试验 → ⑥证据局限与待确认变量。</li><li><strong>对读者隐藏内部编号</strong>：正文不要直接写“01/03/04 上游”，改用“据公开来源记录”“本文证据说明”等读者语言；但来源编号 S01–S08、标题与链接必须保留在脚注或文末来源表，方便核查。</li><li><strong>文末必须附来源与核验状态表</strong>：列出 S01–S08、标题/链接、记录来源与日期（03 于 2026-12-22 记录，本步未复核）、等级（均为 B 级或身份自述）、主要限制；并在交稿前确认全文没有无链接的“某人说”。</li></ol>
+<h3>交稿前红线自检</h3>
+<ul><li>[ ] 是否把本步未复核的来源写成“已核实/已打开”？</li><li>[ ] 是否出现没有链接、没有条件、或来自身份页的“某人说”？</li><li>[ ] 是否把单源经验写成“所有手作都适用”？</li><li>[ ] 是否把 S04、S05 的缺失方法补写成了具体技巧？</li><li>[ ] 是否把 2006 年参数或示例参数写成了今天的推荐？</li><li>[ ] 是否给出了没有官方来源的现行平台尺寸/比例/格式？</li><li>[ ] 是否出现“研究证明、保证高级感、保证爆款”等越界表述？</li><li>[ ] 是否在讲“质感”时明确区分了材质可辨、画面层次与商品信任感？</li></ul>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

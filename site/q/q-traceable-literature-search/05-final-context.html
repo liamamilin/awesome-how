@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么围绕一个课程研究问题做可追溯的文献检索并记录？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么围绕一个课程研究问题做可追溯的文献检索并记录？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：围绕课程研究问题做可追溯的文献检索与记录</h1>
+<p><strong>统一口径（成稿前先读）</strong></p>
+<ul><li>本上下文只依据管理方给出的有界来源包 S01–S03 及其转述，不引入其他来源；本步未调用工具、未打开网页，因此不将来源内容写成本步自行取得。</li><li>状态分两层：权威来源映射把 S01–S03 的<strong>取证状态</strong>都记为“已获取原页正文（verified）”，这是来源包保存的取证记录；本步的<strong>独立复核状态</strong>统一为“未获取原页正文／未复核”。成稿不得把来源包取证写成由本步独立核对，也不得把包内没有展开的内容当成已经确认。</li><li>来源性质分四类：S01、S03 为机构指南（方法和流程参考）；S02 为研究报告规范（要求）；个体或团队实践在来源包内没有来源；第五部分为我的应用建议，不属于来源证据。</li><li>关于状态写法的提醒：上游 03 统一标注为未复核，04 依据权威映射写出取证状态，两者存在差异；本稿沿用 04 的两层写法，不把两者合并。</li></ul>
+<h2>一、读者画像（成稿设定，并非来源事实）</h2>
+<ul><li><strong>首要读者</strong>：正在完成课程研究作业、需要围绕一个课程问题检索文献并留下过程记录的学生。默认读者不熟悉系统综述报告规范，也不一定熟悉布尔逻辑；术语首次出现时要解释。</li><li><strong>次要读者</strong>：查看其检索记录的同伴或评阅者。他们需要快速判断检索了什么、何时、在哪里、限制是什么、得到多少结果、如何整理，并不期待一份系统综述。</li><li><strong>写作含义</strong>：用“问题—做法—记录—边界”的主线；先回答怎么做，再说明依据；把“来源支持的做法”和“我建议的做法”分开标注；不堆医学内容、数据库界面细节或引文格式教程。</li></ul>
+<h2>二、问题界定与中心句</h2>
+<ul><li><strong>本稿回答</strong>：围绕一个课程研究问题，怎样把检索过程做得有条理、把关键信息留下来，使他人能判断检索了什么、何时、在哪个数据库或平台、用了什么查询式与限制、得到多少结果、如何整理。</li><li><strong>本稿不回答</strong>：不把课程作业升级为系统综述；不判断检索结果是否支持研究结论；不提供具体数据库界面操作、平台语法差异、文献质量评价或引文格式细节；不保证命中数量、查全率或研究结论。</li><li><strong>建议中心句（综合转述，非来源原文）</strong>：可追溯的检索与记录，是把课程问题、检索来源、查询式、日期、限制、结果数量和整理方式留下，使他人能辨认检索过程；机构指南与研究报告规范可提供局部参考，但课程作业不等同于系统综述，也不因此宣称符合 PRISMA。</li></ul>
+<h2>三、可用证据清单（稳定编号与同一 URL）</h2>
+<h3>3.1 证据清单</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号与原页 URL</th><th scope="col" class="align-left">来源身份、体裁与定位</th><th scope="col" class="align-left">状态（两层，逐源保留）</th><th scope="col" class="align-left">实际支持范围</th><th scope="col" class="align-left">不可外推处</th></tr></thead><tbody><tr><td class="align-left"><strong><a href="https://guides.library.cornell.edu/evidence-synthesis/search-strategy" rel="noopener noreferrer">S01</a></strong>&lt;br&gt;<a href="https://guides.library.cornell.edu/evidence-synthesis/search-strategy" rel="noopener noreferrer">https://guides.library.cornell.edu/evidence-synthesis/search-strategy</a></td><td class="align-left">Cornell University Library；《A Guide to Evidence Synthesis》，Writing a Search Strategy、Agriculture Example；机构指南，不是个体或团队实践</td><td class="align-left">取证：已获取原页正文（verified）（据权威来源映射）；独立复核：未获取原页正文／未复核</td><td class="align-left">布尔逻辑是检索策略写作的组成部分；来源包转述的组织做法包括：AND 连接概念、OR 连接同义词、慎用 NOT、括号组织集合、短语加引号；农业问题仅作示例。</td><td class="align-left">不证明真实课程检索或检索效果；农业示例不外推；完整示例、个人署名、更新日期及其他内容未提供，证据不足。</td></tr><tr><td class="align-left"><strong><a href="https://www.jmla.mlanet.org/ojs/jmla/article/download/962/1274#page=5" rel="noopener noreferrer">S02</a></strong>&lt;br&gt;<a href="https://www.jmla.mlanet.org/ojs/jmla/article/download/962/1274#page=5" rel="noopener noreferrer">https://www.jmla.mlanet.org/ojs/jmla/article/download/962/1274#page=5</a></td><td class="align-left">Rethlefsen 等，2021，PRISMA-S，DOI 10.5195/jmla.2021.962；PDF Table 1，项目 1、8–9、13、15–16；研究报告规范（系统综述检索报告），作者是规范作者团队</td><td class="align-left">取证：已获取原页正文（verified）（据权威来源映射）；独立复核：未获取原页正文／未复核</td><td class="align-left">报告检索策略时，按数据库与信息来源保留按实际执行版本原样记录的查询式；来源包转述的记录项包括数据库与平台、限制、日期、命中数、去重方法。</td><td class="align-left">规范对象是系统综述检索报告；本题只借可追溯部分，不把课程作业升级为系统综述，不称符合 PRISMA；Table 1 其他项目、项目号与要素的逐项对应、论文其他内容未提供；引用管理器与流程规划不归 S02。</td></tr><tr><td class="align-left"><strong><a href="https://guides.library.cornell.edu/public-health/searching-literature-for-evidence" rel="noopener noreferrer">S03</a></strong>&lt;br&gt;<a href="https://guides.library.cornell.edu/public-health/searching-literature-for-evidence" rel="noopener noreferrer">https://guides.library.cornell.edu/public-health/searching-literature-for-evidence</a></td><td class="align-left">Cornell University Library；《How to Search the Literature for Evidence》，Steps 1–4、Document your process；机构指南，不是个体或团队实践</td><td class="align-left">取证：已获取原页正文（verified）（据权威来源映射）；独立复核：未获取原页正文／未复核</td><td class="align-left">来源包转述的流程涉及：界定问题、规划数据库与筛选、记录日期/查询式/限制/结果数、把相关资源整理进引用管理器。</td><td class="align-left">只借检索过程，不涉及医学或临床内容；Steps 1–4 与 Document your process 的完整步骤、字段、示例、所用软件与引文格式未提供，证据不足；不扩展为特定软件教程或引文格式规范。</td></tr></tbody></table></div>
+<h3>3.2 唯一允许的原文短摘</h3>
+<p>以下就是来源包允许的全部原文；成稿可以全部转为转述；如果引用，每源最多一次、逐字使用，不得增加其他英文原句、拼接或改写引号内文字。</p>
+<p><strong>S01</strong></p>
+<p>&gt; Using Boolean logic is an important component of writing a search strategy.</p>
+<p><strong>S02</strong></p>
+<p>&gt; Include the search strategies for each database and information source, copied and pasted exactly as run.</p>
+<p><strong>S03</strong></p>
+<p>&gt; Gather and manage relevant resources found into a citation manager.</p>
+<h3>3.3 明确的信息缺口（证据不足）</h3>
+<ul><li><strong>个体或团队实践</strong>：没有可用来源；S02 的作者是规范作者团队，不是实践记录。</li><li><strong>课程要求</strong>：没有课程名称、教师指令、评分标准或时间安排；不能把机构指南或报告规范写成课程硬性要求。</li><li><strong>S01 细节</strong>：农业示例的完整问题、完整查询式、来源背景、个人署名与更新日期未提供。</li><li><strong>S02 细节</strong>：Table 1 其他项目、项目号与记录要素的逐项对应、论文方法及其他章节未提供。</li><li><strong>S03 细节</strong>：Steps 1–4 与 Document your process 的完整步骤、记录字段、示例及具体引用管理器名称未提供。</li><li><strong>效果与可行性</strong>：没有查全率、漏检率、学习效果、实施成本等经验证据。</li></ul>
+<h2>四、可引用的推论、证据层级与边界</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">可写入的表述（转述或综合）</th><th scope="col" class="align-left">依据与层级</th><th scope="col" class="align-left">写作边界</th></tr></thead><tbody><tr><td class="align-left">布尔逻辑是检索策略写作的组成部分；机构指南列出了 AND、OR、NOT、括号与引号等组织做法。</td><td class="align-left">S01；证据级（机构方法）</td><td class="align-left">只属于 S01；不写成课程要求或三源共识；农业示例不构成效果保证。</td></tr><tr><td class="align-left">报告检索时，可按数据库与信息来源保留按实际执行版本原样记录的查询式；来源包转述的记录项还包括数据库与平台、限制、日期、命中数与去重方法。</td><td class="align-left">S02 指定项目；证据级（规范局部）</td><td class="align-left">规范对象是系统综述检索报告；不要求课程作业做系统综述，不称符合 PRISMA；其他项目与逐项对应未提供；引用管理器不归 S02。</td></tr><tr><td class="align-left">检索流程可包括界定问题、规划数据库与筛选、记录日期/查询式/限制/结果数，并把相关资源整理进引用管理器。</td><td class="align-left">S03；证据级（机构流程）</td><td class="align-left">只借流程，不涉及医学内容；不归给 S02；完整步骤和字段未提供。</td></tr><tr><td class="align-left">日期、查询式、限制、结果数是 S02 与 S03 共同覆盖的记录要素，可作为课程检索日志的基础列。</td><td class="align-left">S02+S03；综合推论（交集）</td><td class="align-left">字段名、表格与合并形式是应用设计；两源粒度不同，不是同一字段表；去重仅 S02，引用管理器仅 S03。</td></tr><tr><td class="align-left">一种可行的课程顺序是：界定问题与范围→规划来源与筛选→构造/调整查询式→逐次留痕→整理结果。</td><td class="align-left">S03 流程 + S01 构造 + S02 记录粒度；我的应用建议</td><td class="align-left">来源没有给出把三个来源合成一套流程；它不是唯一或强制的流程；课程适用性未核实，应以课程说明为准。</td></tr><tr><td class="align-left">三源可以互补使用：S01 负责查询式的构造，S03 负责流程与整理，S02 用来校准记录粒度。</td><td class="align-left">三源；综合推论</td><td class="align-left">不能说三源一致；S01/S03 同机构，不构成跨机构独立印证；S02 也不为 S01 的构造方法提供支持。</td></tr></tbody></table></div>
+<p><strong>高风险表述（不得作为事实出现）：</strong></p>
+<ul><li>“三源一致要求课程检索必须……”（无依据；S01/S03 同机构，S02 体裁不同）</li><li>“符合 PRISMA／达到 PRISMA-S 标准／已完成系统综述”（越界）</li><li>“某团队、某教师或某课程就是这样做的／这样要求的”（无来源）</li><li>“按此检索能保证查全、减少漏检、提高成绩或保证可复现”（无效果证据）</li><li>“S03 要求去重／S02 要求使用引用管理器／S01 与 S03 是独立互证”（归属错误）</li></ul>
+<h2>五、我的应用建议（非来源原文、非机构规范、非课程要求）</h2>
+<p>以下均为应用设计，可用“建议／可采用”语气，不用“必须／标准规定”。</p>
+<ol><li><strong>先写问题单</strong>：用几句话写下课程研究问题、范围、拟用数据库或信息源、筛选口径，再开始检索。依据 S03 的流程视角；问题单的格式是我拟定的。</li><li><strong>按概念块构造查询式</strong>：列出核心概念及同义词，参考 S01 的机构方法说明，用 AND、OR、括号和引号组织，慎用 NOT；每次修改另起一轮记录，不把农业示例当作自己的课程问题，也不把它当作效果依据。</li><li><strong>逐次填写检索日志</strong>：可采用下表字段；表中已标明来源依据与自拟部分。</li></ol>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">建议字段</th><th scope="col" class="align-left">依据与性质</th></tr></thead><tbody><tr><td class="align-left">日期、查询式、限制、命中数</td><td class="align-left">S02 与 S03 转述的交集；作为基础列是综合建议。其中“按实际执行版本原样留存查询式”是 S02 的细化；字段名、表格形式与“每次修改另起一行”是我的建议。</td></tr><tr><td class="align-left">数据库与平台</td><td class="align-left">S02 明确列出的记录项；单独设列是应用整理（S03 的转述只涉及数据库规划）。</td></tr><tr><td class="align-left">去重方法</td><td class="align-left">仅 S02；若增加“去重后数量”，属于我的可选细化，来源未明列。</td></tr><tr><td class="align-left">引用管理器及存放位置</td><td class="align-left">引用管理器据 S03；“具体位置”是我的细化。</td></tr><tr><td class="align-left">轮次、对应概念、筛选决定与理由、备注</td><td class="align-left">我的应用建议，无直接来源；可按课程需要增删。</td></tr></tbody></table></div>
+<ol><li><strong>同步整理并写明边界</strong>：将相关资源及时收入引用管理器（S03），去重说明按 S02 保留；筛选决定与理由作为日志补充（我的建议）。具体软件、字段与引文格式另按课程要求确认，不写成来源规定。</li><li><strong>归因句式</strong>：可写成“检索流程与查询式构造参考 Cornell University Library 的机构指南；记录要素局部借鉴 PRISMA-S 的可追溯项目。本课程作业不是系统综述，不宣称符合 PRISMA。”若需附链接，只用上表 S01–S03 的原页 URL；不把上述来源写成教师要求或团队经验。</li><li><strong>课程适配</strong>：若课程有指定数据库、字段、格式或截止时间，以课程说明为准；来源包未提供这些信息，需另行确认。</li></ol>
+<h2>六、逐条写作约束</h2>
+<ol><li><strong>来源封闭</strong>：只使用 S01–S03 及来源包转述；不引入包外来源、常识补全或个人经验作为证据；应用建议只放在建议部分并明确标注。</li><li><strong>编号与 URL 固定</strong>：原样使用 S01、S02、S03 及上表 URL；不重编号、不换链接、不制造新编号；每个编号只对应一个来源。</li><li><strong>身份与范围同现</strong>：每次提到来源时，都要能看出它属于“Cornell University Library 机构指南”（S01、S03）还是“Rethlefsen 等 2021 年 PRISMA-S 的系统综述检索报告规范局部”（S02）；不能只写“研究显示”或“机构规定”。</li><li><strong>两层状态逐源保留</strong>：证据清单中每个来源都要写全“取证：已获取原页正文（verified）（据权威来源映射）；独立复核：未获取原页正文／未复核”。正文首次出现每个来源时，至少要重申“本步独立复核：未获取原页正文／未复核”；后文不得省略这一限制，也不得把独立复核状态改写成“已复核”或写成已由本步确认全文。</li><li><strong>原文引用上限</strong>：只使用 3.2 的三句短摘，每源最多一次且逐字一致；不增加其他英文原句，不拼接、不改写引号内文字；即使不用短摘，也不得用引号伪装原文。</li><li><strong>来源性质分开</strong>：机构指南（S01、S03）、研究报告规范（S02）、个体或团队实践（包内无来源）、我的应用建议（第五部分）不得混写；S02 的作者团队不等于实践团队。</li><li><strong>不改变研究设计定位</strong>：不写“系统综述”“符合 PRISMA/PRISMA-S”“达到 PRISMA-S 标准”；只写“局部借鉴可追溯记录要素”；不把课程作业说成必须遵循该规范。</li><li><strong>不把来源的适用范围扩大</strong>：查询式构造只归 S01；去重方法只归 S02；引用管理器只归 S03；流程规划归 S03。同时提到 S02 与 S03 时，只限定在日期、查询式、限制、结果数等共同覆盖的内容上，并注明两者详细程度不同。</li><li><strong>不编造效果、实践或教师要求</strong>：不写“保证查全”“减少漏检”“提高成绩”“某团队这样做”“教师要求必须”；如确需提及，只能写“来源包未提供／证据不足”。</li><li><strong>明确写出缺口</strong>：S01 农业案例细节、S02 其他 Table 1 项目及逐项对应、S03 完整步骤／字段／软件、个人署名与更新日期、课程要求，均不得补全；应写“未提供／证据不足／未核实”。</li><li><strong>不把同一机构说成独立互证</strong>：S01 与 S03 可并列为同一机构的两份指南，但不得称“两个独立机构一致验证”；三源也不得写成“共识要求”。</li><li><strong>建议语气</strong>：用“可、建议、一种做法”，不用“必须、标准规定、唯一正确”；不暗示建议已获课程教师认可。</li><li><strong>读者友好</strong>：先界定“可追溯”的操作含义，再给做法；首次出现的术语要释义；不堆医学内容、数据库界面细节或引文格式教程。</li><li><strong>结尾边界</strong>：成稿应说明“来源包不支持‘检索可追溯就必然得到正确或完整结果’的推论，课程适用性需按课程说明确认”；不把来源包未提供的信息写成已知。</li></ol>
+<p><strong>给成稿步骤的落笔顺序建议</strong>：先界定问题与“可追溯”的操作含义，再展示来源身份、状态与证据范围，随后给出分步做法和日志字段建议，最后写边界、缺口与不宣称的事项。</p>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么用一分钟给当下的情绪起个名字？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么用一分钟给当下的情绪起个名字？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：怎么用一分钟给当下的情绪起个名字</h1>
+<p>&gt; <strong>给成稿步骤的一句话</strong>：请写出一套读者可以立刻试的“60 秒起名流程”，但必须把它定位为“基于公开做法部件整合的尝试版”——目前没有任何已核对来源证明它能在 60 秒内稳定完成，也没有证明它能调节情绪。
+&gt;
+&gt; <strong>本步核查声明</strong>：本步尝试只读打开公开网页时，访问请求被运行环境拒绝，因此未打开任何网页，本步也没有新增 A 级证据。下文所有来源信息都转述自 01、03、04 的上游核对记录，标注为“上游记录，本步未复核”。<strong>带链接不等于本次已核对</strong>；成稿如需把某人、某机构的具体做法写成事实，必须自己实际打开原页确认，否则只能标“未核实”或删除。</p>
+<h2>1. 读者画像</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">维度</th><th scope="col" class="align-left">画像</th></tr></thead><tbody><tr><td class="align-left"><strong>主要读者</strong></td><td class="align-left">18 岁以上普通成年人，非心理学专业。在日常生活里正被一个具体情绪困住，想马上试一个办法，不想先听理论。</td></tr><tr><td class="align-left"><strong>阅读状态</strong></td><td class="align-left">可能正难受，注意力有限；多用手机阅读，不想读长文、做测试、填量表，也不想被评判。</td></tr><tr><td class="align-left"><strong>核心诉求</strong></td><td class="align-left">“别讲大道理，告诉我这 60 秒做什么；帮我找一个比‘烦、累、难受’更贴切的词。”</td></tr><tr><td class="align-left"><strong>已有经验</strong></td><td class="align-left">可能听过正念、情绪管理、非暴力沟通等，但不熟术语；对“一分钟”有期待，也容易怀疑“这真的有用吗”。</td></tr><tr><td class="align-left"><strong>信任什么</strong></td><td class="align-left">具体、可照做、说人话、不夸大；承认“不一定一次就找到最准的词”。</td></tr><tr><td class="align-left"><strong>反感什么</strong></td><td class="align-left">被诊断、被说教、被要求“往好处想”、被塞一大张词表、被承诺“马上平静”。</td></tr><tr><td class="align-left"><strong>排除对象</strong></td><td class="align-left">儿童或亲子教学场景、危机状态者、想寻求治疗或诊断的人、专业培训者、产品评估需求。</td></tr></tbody></table></div>
+<p><strong>写法默认</strong>：用“你”称呼读者，语气像在旁边递一张小纸条，不像站在讲台上讲课；不把读者当成“患者”或“来访者”。</p>
+<h2>2. 问题界定</h2>
+<h3>2.1 本答案要交付什么</h3>
+<p>一套普通成年人在日常、独自、非医疗场景下，<strong>60 秒内可以尝试</strong>的情绪命名流程：帮助读者对自己此刻的情绪给出一个自己认可、比笼统词更有区分度的名称，可以是词，也可以是一句短句；并说明怎么找词、怎么判断贴不贴合、卡住怎么办、什么算完成、什么不在范围内。</p>
+<h3>2.2 必须锁定的口径</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">口径</th><th scope="col" class="align-left">本文件采用的定义</th><th scope="col" class="align-left">成稿必须体现</th></tr></thead><tbody><tr><td class="align-left"><strong>一分钟</strong></td><td class="align-left">60 秒是<strong>上限或目标</strong>，不是任何来源保证的完成时间；从读者开始做算起，不含读文章的时间。</td><td class="align-left">步骤带时间盒；到点允许收尾；开头或步骤处说明“不保证一定找到最准的词”。</td></tr><tr><td class="align-left"><strong>起名</strong></td><td class="align-left">用一个词或一句短句，比“不舒服、烦、累”更具体一点；以本人觉得贴合为准，不追求“唯一正确”。</td><td class="align-left">示例展示“从笼统到具体”；贴合由读者自己判断；允许“暂时说不清”。</td></tr><tr><td class="align-left"><strong>当下的情绪</strong></td><td class="align-left">此刻正在身上发生的情绪状态，不是人格评价、不是童年史，也不是长期心情的全部解释。</td><td class="align-left">全程用现在时；不追溯童年、不分析他人；最多留意此刻身体感受。</td></tr><tr><td class="align-left"><strong>给谁用</strong></td><td class="align-left">普通成年人，独自自我使用，非医疗场景。</td><td class="align-left">用“你”；不针对儿童或来访者；不出现诊断语言。</td></tr><tr><td class="align-left"><strong>用什么</strong></td><td class="align-left">现场不需要工具、材料、App、词表或量表。</td><td class="align-left">默念即可；手机计时可选；写下来可选，但不能成为完成条件。</td></tr><tr><td class="align-left"><strong>怎么算完成</strong></td><td class="align-left">目标：选定一个自己认可、相对更贴的词或短句。若到 60 秒仍没有，诚实说“我现在说不清，但大概是某个方向”，并按规则停下。</td><td class="align-left">写清完成标准；把“说不清”当作合法收尾，不当作人格失败。</td></tr><tr><td class="align-left"><strong>不追求</strong></td><td class="align-left">不是情绪调节、不是治疗、不是长期训练；不要求情绪变好或消失。</td><td class="align-left">明确“起名不等于好起来”；结尾不承诺效果。</td></tr></tbody></table></div>
+<h3>2.3 本答案不覆盖什么</h3>
+<p>以下七类内容不得进入正文，除非用户明确追加要求：</p>
+<ol><li><strong>不教情绪调节</strong>：不写起名后怎么呼吸、认知重评、行为激活、写日记、运动或正向思考。</li><li><strong>不诊断、不治疗</strong>：不评估、不筛查、不暗示任何心理诊断，不替代专业帮助。</li><li><strong>不做危机干预</strong>：不处理自伤、伤人、解离等风险，只保留“寻求真人专业帮助”的边界提示。</li><li><strong>不承诺长期效果</strong>：不写提高情绪粒度、情商、心理韧性、心理健康或改变性格。</li><li><strong>不做跨语言、词源、文化比较</strong>：不讨论“中文里有没有某个情绪词”之类的问题。</li><li><strong>不评估工具与产品</strong>：不评价 App、卡片、量表、AI 对话产品的效果。</li><li><strong>不裁决情绪理论流派</strong>：基本情绪论与情绪构造论之争不站队、不展开。</li></ol>
+<h3>2.4 答案必须回答的五个问题</h3>
+<ul><li>这 60 秒分几步？每步做什么、各占多久？</li><li>候选词从哪里来、怎么找？</li><li>怎么知道某个词贴不贴合？</li><li>完全想不出词、词太泛、越选越乱时怎么办？到点仍没找到怎么办？</li><li>什么不在范围内？什么情况下应该找专业帮助？</li></ul>
+<h2>3. 可用证据清单</h2>
+<p>&gt; <strong>使用前必读</strong>：下列链接均来自 03 的公开来源索引；状态描述是 03 会话的记录，<strong>不是本步新核对的结果</strong>。E1–E6 属于“上游记录可用”，不等于“本步已直读”。</p>
+<h3>3.1 核心可用来源</h3>
+<h4>E1｜Greater Good in Action（GGIA）《Naming Your Emotions》</h4>
+<ul><li><strong>链接</strong>：<a href="https://ggia.berkeley.edu/practice/naming_your_emotions" rel="noopener noreferrer">https://ggia.berkeley.edu/practice/naming_your_emotions</a></li><li><strong>上游记录（本步未复核）</strong>：03 记为直接打开、全文可读。页面自标 <strong>“Duration: Variable”</strong>，并写明头脑风暴感受词 <strong>“can take a few seconds or even several minutes”</strong>。它是 03 见到的唯一有完整四步的命名流程，但属二手汇编；四步的具体内容在 03、04 可见范围中被截断。</li><li><strong>成稿可用</strong>：只用来支持一句限定提醒——公开命名练习的时长是“可变”的，60 秒是本文设定的上限，不是公开程序保证的完成时间。</li><li><strong>禁写</strong>：不得把 GGIA 写成研究证据；不得替它补全“四步”；不得引用用户评论。</li><li><strong>来源地位裁定</strong>：03 把它同时列入“明确排除或暂不列入”并用作关键证据；本文件裁定为：<strong>只作二手时间提示，不作一手依据</strong>。如成稿不愿处理这一争议，可完全不提 GGIA，只写“现有公开来源没有给出 60 秒保证，本文也不作此保证”。</li></ul>
+<h4>E2｜International Focusing Institute《The Classic Six Steps》</h4>
+<ul><li><strong>链接</strong>：<ul><li><a href="https://focusing.org/sixsteps" rel="noopener noreferrer">https://focusing.org/sixsteps</a></li><li><a href="https://web.archive.org/web/20261207020623/https://focusing.org/sixsteps" rel="noopener noreferrer">https://web.archive.org/web/20261207020623/https://focusing.org/sixsteps</a></li><li><a href="https://focusing.org/sites/default/files/upload/2021-04/02%20The%20Six%20Steps_Chinese.pdf" rel="noopener noreferrer">https://focusing.org/sites/default/files/upload/2021-04/02%20The%20Six%20Steps_Chinese.pdf</a></li></ul></li><li><strong>上游记录（本步未复核）</strong>：S10 直读成功并经 2026-12-07 快照复核，六步与前后说明完整；中文 PDF 共 4 页，OCR 仅覆盖前 3 页。03 的结论是：在已见来源中，Focusing 的 <strong>Handle 与 Resonating</strong> 是唯一明确写出“选词是否贴合”核对标准的一手程序；但它<strong>不是专门的情绪词练习，也没有时限</strong>。Handle、Resonating 的原文措辞与六步逐条内容在可见范围中被截断。</li><li><strong>成稿可用</strong>：支持“选词之后要有一个‘是否贴合’的核对点”；支持“贴合判断应是程序的一部分”。</li><li><strong>禁写</strong>：不得写“Focusing 也认为一分钟可以”；不得给 Handle、Resonating 编原文或编步骤；不得把叹气、松开等身体反应写成其原话；不得写成“Focusing 情绪词六步法”。</li></ul>
+<h4>E3｜耶鲁大学医学院情绪智力中心（YCEI）、RULER、Mood Meter</h4>
+<ul><li><strong>链接</strong>：<ul><li>RULER 页：<a href="https://medicine.yale.edu/childstudy/services/community-and-schools-programs/center-for-emotional-intelligence/ruler/" rel="noopener noreferrer">https://medicine.yale.edu/childstudy/services/community-and-schools-programs/center-for-emotional-intelligence/ruler/</a></li><li>Mood Meter 概览 PDF：<a href="https://rulerapproach.org/wp-content/uploads/2020/07/MoodMeter_FC.pdf" rel="noopener noreferrer">https://rulerapproach.org/wp-content/uploads/2020/07/MoodMeter_FC.pdf</a></li><li>家庭资源页：<a href="https://rulerapproach.org/ruler-resources-for-families/" rel="noopener noreferrer">https://rulerapproach.org/ruler-resources-for-families/</a></li><li>YCEI 主页：<a href="https://medicine.yale.edu/childstudy/services/community-and-schools-programs/center-for-emotional-intelligence/" rel="noopener noreferrer">https://medicine.yale.edu/childstudy/services/community-and-schools-programs/center-for-emotional-intelligence/</a></li></ul></li><li><strong>上游记录（本步未复核）</strong>：RULER 页、Mood Meter 概览 PDF、家庭资源页均记为直读成功。03 记录中可读到的要点：<ul><li>RULER 五项技能之一是 <strong>“Labeling emotions with a nuanced vocabulary”</strong>；五项技能依赖四项工具：Charter、Mood Meter、Meta-Moment、Blueprint。</li><li>Mood Meter 概览称：<strong>“Emotions can be understood as the degrees of pleasantness we’re experiencing, combined with the level of energy we have.”</strong> 并称 <strong>“all emotions are okay”</strong>。</li><li>概览只给出两轴（愉悦度与身体能量）、四象限配色和示例词；<strong>没有</strong>从两轴到选词的步骤、时限或贴合标准。</li><li>家庭资源页面向 <strong>“parents and families…supporting your children”</strong>，提供 Simple、Advanced 空白表，并说 Advanced 网格 <strong>“generally used with adults and students of higher developmental levels”</strong>；完整词表与 Advanced 附件未核对。</li><li>“evidence-based”是机构自述；RULER 为 CASEL SELect 项目属项目认定。原始对照研究未独立核验。</li></ul></li><li><strong>成稿可用</strong>：作为“两轴定位”“情绪词可以更细”的公开做法依据；也可支持“所有情绪都可以被命名”的态度。</li><li><strong>禁写</strong>：不得写“耶鲁有一套一分钟成人自助流程”；不得写“耶鲁证明 RULER 有效”；不得写“两轴覆盖所有情绪或它是唯一科学模型”；不得把 Advanced 表说成“成人专用”；不得声称其完整词表已核对。</li></ul>
+<h4>E4｜Karla McLaren《Emotional Vocabulary List》</h4>
+<ul><li><strong>链接</strong>：<ul><li><a href="https://karlamclaren.com/emotional-vocabulary-page/" rel="noopener noreferrer">https://karlamclaren.com/emotional-vocabulary-page/</a></li><li><a href="https://karlamclaren.com/wp-content/uploads/2023/07/Emotional-Vocabulary-List.pdf" rel="noopener noreferrer">https://karlamclaren.com/wp-content/uploads/2023/07/Emotional-Vocabulary-List.pdf</a></li></ul></li><li><strong>上游记录（本步未复核）</strong>：页面直读成功，6 页 PDF 直连并解码；部分句子因字体问题呈乱码；未见再分发许可。PDF 由社群多年众包，按情绪和强度排列；三级结构可读，但层级名称与示例在上游截断区。</li><li><strong>成稿可用</strong>：只作“公开情绪词表存在，且可以按强度扩展”的例证；最多一句话带过。</li><li><strong>禁写</strong>：不复制词表；不写“最全、最科学”；不写三级的具体名称；不假定可自由转载；不写具体词数。</li></ul>
+<h4>E5｜CNVC／Marshall B. Rosenberg《Feelings and Needs Inventory》</h4>
+<ul><li><strong>链接</strong>：<a href="https://www.cnvc.org/images/pdf/Feelings-Needs-CNVC.pdf" rel="noopener noreferrer">https://www.cnvc.org/images/pdf/Feelings-Needs-CNVC.pdf</a></li><li><strong>上游记录（本步未复核）</strong>：4 页文本全部读完，未见缺页；PDF 内有授权声明。词表的组织方式、是否区分感受与评判、强度分级等细节在截断区。</li><li><strong>成稿可用</strong>：只作“存在公开的感受与需要词表”的例证，说明词表不是唯一选词来源。</li><li><strong>禁写</strong>：不复制词表；不替它补分类；不把授权声明说成“可以随便用”，因为具体条款未保留；不把非暴力沟通写成已证实疗法。</li></ul>
+<h4>E6｜Gloria Willcox《The Feeling Wheel》（1982）</h4>
+<ul><li><strong>链接</strong>：<ul><li>扫描 PDF：<a href="https://thefeelingswheel.com/wp-content/uploads/2024/09/willcox1982_feelingswheel.pdf" rel="noopener noreferrer">https://thefeelingswheel.com/wp-content/uploads/2024/09/willcox1982_feelingswheel.pdf</a></li><li>说明页：<a href="https://thefeelingswheel.com/original-fw/" rel="noopener noreferrer">https://thefeelingswheel.com/original-fw/</a></li><li>Crossref 元数据：<a href="https://api.crossref.org/works/10.1177/036215378201200411" rel="noopener noreferrer">https://api.crossref.org/works/10.1177/036215378201200411</a></li></ul></li><li><strong>上游记录（本步未复核）</strong>：1982 年文章为 3 页扫描 PDF、无文本层，OCR 3/3 页成功；托管在第三方站点，无授权说明；出版方 DOI 页 403，Crossref 元数据完整；说明页给出 p.275 引文。上游只把它标为“词表线索”，轮盘的具体维度、层级与原文词在截断区。</li><li><strong>成稿可用</strong>：至多作为“公开情绪轮、词表有历史来源”的背景；对本答案不是必需。</li><li><strong>禁写</strong>：不描述轮盘的具体结构；不说它和 Yale 使用相同的两轴；不复制词；不称“免费可商用”；不写“1982 年研究证明情绪轮有效”。</li></ul>
+<h3>3.2 不能当证据的线索</h3>
+<ul><li><strong>Psychology Today《The 60-Second Approach to Managing Emotions》</strong>：<a href="https://www.psychologytoday.com/us/blog/sweet-emotion/202003/the-60-second-approach-to-managing-emotions" rel="noopener noreferrer">https://www.psychologytoday.com/us/blog/sweet-emotion/202003/the-60-second-approach-to-managing-emotions</a></li></ul>
+<p>上游记录称正文经 Reader 读到，但细节被截断；标题指向 <strong>managing emotions</strong>（管理情绪），不等于给情绪命名。<strong>不得作为“一分钟命名可行”的证据</strong>。</p>
+<ul><li><strong>Six Seconds《Name It to Tame It》</strong>：<a href="https://www.6seconds.org/2021/01/08/naming-emotions-affect-labeling-emotional-intelligence/" rel="noopener noreferrer">https://www.6seconds.org/2021/01/08/naming-emotions-affect-labeling-emotional-intelligence/</a></li></ul>
+<p>上游记录称页面全文可读，但具体做法被截断，页面内未见研究脚注。只可当传播线索，不得当研究依据。</p>
+<ul><li><strong>Dan Siegel &amp; Tina Payne Bryson 讲义页</strong>：<a href="https://drdansiegel.com/whole-brain-child-handouts/" rel="noopener noreferrer">https://drdansiegel.com/whole-brain-child-handouts/</a></li></ul>
+<p>免费讲义需提交邮箱，上游未取得讲义正文。<strong>证据不足，不进入成稿。</strong></p>
+<ul><li><strong>themoodmeter.com 的 Mood Meter 页面</strong>：<a href="https://www.themoodmeter.com/understanding-the-yale-center-for-emotional-intelligence-the-mood-meter/" rel="noopener noreferrer">https://www.themoodmeter.com/understanding-the-yale-center-for-emotional-intelligence-the-mood-meter/</a></li></ul>
+<p>上游记录明确说它是独立商店，不是 Yale 官方页面。不得当作耶鲁一手来源。</p>
+<h3>3.3 上游记录中的三个陷阱</h3>
+<ol><li><strong>“60-Second”标题陷阱</strong>：标题含“60-Second”的通俗文章讲的是管理情绪，内容未核实，不能拿来证明命名可在 60 秒内完成。</li><li><strong>“完整流程”与“一手来源”错位</strong>：完整四步来自二手汇编，且自标时长可变；一手来源只提供部件。不得把两者拼成“某机构的一分钟课程”。</li><li><strong>“evidence-based”自述陷阱</strong>：机构自述、项目认定、二手汇编、未核研究不是同一证据等级，不能并列写成“研究证明”。</li></ol>
+<h2>4. 可引用的推论及边界</h2>
+<p>&gt; 下表的“可写”是成稿可以直接使用或改写的判断；“依据”只作内部理解，不必全部写进正文。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">成稿可写的推论</th><th scope="col" class="align-left">依据</th><th scope="col" class="align-left">边界：不得写成</th></tr></thead><tbody><tr><td class="align-left"><strong>I1</strong></td><td class="align-left">在本次可核对来源中，没有一套一手公开程序明确写出“普通成年人独自在 60 秒内完成情绪命名”；能找到的是定位维度、公开词表、贴合核对等部件。</td><td class="align-left">03 结论；E1–E3</td><td class="align-left">不说“全世界都没有”；不说“研究证明一分钟不可能”；限定为“可核对来源中未见”。</td></tr><tr><td class="align-left"><strong>I2</strong></td><td class="align-left">一分钟是本文设定的上限或目标，不是任何来源保证的完成时间。公开命名练习把时长标为“可变”，可能几秒，也可能需要几分钟。</td><td class="align-left">E1；01、02 口径</td><td class="align-left">不写“一分钟一定够”“人人都能”；不把 GGIA 写成研究；成稿未打开原页时，不把英文引文放进正文。</td></tr><tr><td class="align-left"><strong>I3</strong></td><td class="align-left">这套流程是把“定位—找词—核对贴合”三块拼起来的综合设计、尝试版，不是某家机构的现成课程。</td><td class="align-left">E2、E3；综合推论</td><td class="align-left">不说“经研究验证”；不说“某某疗法”；开头不能省略“尝试版、不保证”的定位。</td></tr><tr><td class="align-left"><strong>I4</strong></td><td class="align-left">不知道从哪找词时，可以先分两个方向：此刻偏舒服还是偏不舒服；身上更有劲还是更没劲、更沉。</td><td class="align-left">E3（Mood Meter 两轴）</td><td class="align-left">不说四象限是唯一、最科学的分类；不说可以据此诊断；不要求读者判断得非常准。</td></tr><tr><td class="align-left"><strong>I5</strong></td><td class="align-left">名字可以是一个词或一句短句；选词后要核对它是否贴合此刻感受，贴合由读者自己判断，不追求唯一正确答案。</td><td class="align-left">E2 的核对思路；01 默认口径</td><td class="align-left">不把“身体松了”写成 Focusing 原话或必要标准；不暗示词越文艺越准；不要求解释原因。</td></tr><tr><td class="align-left"><strong>I6</strong></td><td class="align-left">公开情绪词表确实存在，组织方式不同；它们说明情绪词可以更具体，但不适合在 60 秒内边查边做，也不宜在成稿中大段复制。</td><td class="align-left">E3–E6</td><td class="align-left">不写具体词数；不称某一份最全、最权威；不合并各表冒充一套体系；不假定许可允许转载。</td></tr><tr><td class="align-left"><strong>I7</strong></td><td class="align-left">起名只是把当下状态说清楚一点；它不是情绪调节，不承诺让情绪消失、平静或变好，也不承诺提高情商、情绪粒度或心理健康。</td><td class="align-left">01 范围；E1–E3 未提供调节效果核验</td><td class="align-left">不写“命名能降焦虑、改善情绪、让大脑理性回归”；不写“坚持练会……”。</td></tr><tr><td class="align-left"><strong>I8</strong></td><td class="align-left">这是非临床的自我尝试，不诊断、不治疗；若涉及自伤、伤人、解离风险，或长期困扰影响生活，应找真人专业帮助。</td><td class="align-left">01 范围与安全边界</td><td class="align-left">不贴诊断标签；不列未核实的地区热线；不说“做完还难受就是你有问题”。</td></tr><tr><td class="align-left"><strong>I9</strong></td><td class="align-left">名字没有标准答案，贴合比“准确”更重要；到 60 秒仍找不到，可以诚实说“我现在说不清，但大概是偏不舒服或偏没劲”，然后停下。</td><td class="align-left">01 默认口径；E2 的贴合原则；综合设计</td><td class="align-left">不把“说不清”变成不尝试的借口；不强迫身体必须有反应；不把笼统词伪装成完成细分，但允许它作为暂时收尾。</td></tr></tbody></table></div>
+<h2>5. 推荐成稿骨架</h2>
+<p>&gt; 以下是建议，不是唯一写法；可以调整措辞和时间分配，但证据口径与第 6 节约束不能破。</p>
+<h3>5.1 标题</h3>
+<p><strong>怎么用一分钟，给当下的情绪起个名字</strong></p>
+<p>不加夸张副标题；如要加副标题，可用“一个 60 秒的尝试版”。</p>
+<h3>5.2 开头（约 100–150 字）</h3>
+<p>&gt; 如果你现在心里有点乱，先不用分析原因，也不用急着让自己好起来。下面是一个 60 秒内可以试的起名流程：先找到大致方向，再找两三个候选词，最后选一个最贴的。它不是某个现成课程，也不保证你一分钟内一定找到最准的词；到时间没找到，也有收尾办法。</p>
+<h3>5.3 四个步骤（总计 60 秒）</h3>
+<p><strong>1. 0–10 秒：先定两个方向，不找词。</strong>
+问自己：此刻偏舒服，还是偏不舒服？身上更有劲，还是更没劲、更沉？不用解释原因，也不用现在就想出词。可以顺带留意这种感觉在身体哪个位置最明显；不留心也没关系。</p>
+<p><strong>2. 10–35 秒：找 2–3 个候选词，先不评判。</strong>
+用“我有点……”“像是……”开头，给自己两三个比“烦、累、难受”多一点信息的词或短句。例如：不只是“烦”，可能是“被打断后的焦躁，还带一点委屈”；不只是“累”，可能是“撑了很久之后的发空”。想到什么先放着，不删。</p>
+<p><strong>3. 35–50 秒：逐个默念，核对哪个更贴。</strong>
+把候选词一个个在心里念一遍：“我现在是……”看哪个让你觉得“对，更像这样”。如果某个词让你身体稍微松一点、没那么拧，可以作为参考；没有身体反应也正常。不贴就换下一个，或者退回更笼统的词，不用解释。</p>
+<p><strong>4. 50–60 秒：定一个名字，到点就停。</strong>
+选一个相对最贴的，在心里说一句：“我现在是……”然后停。如果到 60 秒还是找不到，就说：“我现在说不清准确的名字，但我知道自己偏不舒服、偏没劲，先到这儿。”这不是失败，是如实收尾。</p>
+<h3>5.4 卡住时（放在步骤后）</h3>
+<ul><li><strong>一个词也想不出</strong>：只回答两个方向，先说“我现在偏不舒服、偏没劲”，不硬找词。</li><li><strong>词太泛</strong>：在“烦、累、难受”后面加半句“像是……”，一句就够，不展开故事。</li><li><strong>越选越乱或开始自责</strong>：只留最早的两个候选，或者用“我现在说不清”收尾，不继续分析。</li></ul>
+<h3>5.5 结尾（约 80 字）</h3>
+<p>&gt; 起名不是给自己下结论，也不是马上把自己弄好受。它只是把此刻的状态说清楚一点。名字没有标准答案，你觉得贴，才算。到点就停。如果你正有伤害自己或别人的念头，或情绪强烈到无法安全地待着，或长期被情绪困扰到影响生活，请找真人专业帮助。</p>
+<h3>5.6 依据说明（文末可选）</h3>
+<p>如果成稿步骤能亲自打开并核对来源，可在文末加 2–3 句：</p>
+<p>&gt; 说明：这套流程把公开情绪命名练习中的三个部件——两轴定位、公开词表所提示的“词可以更具体”、Focusing 的“核对是否贴合”——整合成一次 60 秒尝试。它是一个综合设计，不是某家机构的现成课程，也没有对照研究证明这套组合能在 60 秒内稳定完成；不构成心理治疗或诊断。</p>
+<p><strong>如果打不开原页</strong>：删去机构名“Focusing”，只保留“这套流程是一个综合设计，不是某家机构的现成课程，也没有对照研究证明这套组合能在 60 秒内稳定完成；不构成心理治疗或诊断。”不要凭记忆补来源或链接。</p>
+<h2>6. 逐条写作约束</h2>
+<h3>A. 定位与证据</h3>
+<ol><li><strong>首屏 150 字内进入“怎么做”</strong>：先给流程，后给依据；不要用大段情绪理论开头。</li><li><strong>首次出现“一分钟”时，必须同时给出限定</strong>：写成“上限、目标、尝试、不保证一定找到最准的词”，不得写成“保证完成”。</li><li><strong>正文只回答“怎么起名”</strong>：任何“起名后怎么调节”的内容，如呼吸、重评、写日记、运动、正向思考，全部删除；如要划界，用一句“调节是另一个问题”带过。</li><li><strong>不出现任何未核对的研究断言</strong>：禁用“研究表明、心理学证明、科学发现、实验证明、数据显示”；本文件没有可用于成稿的已核对原始研究。</li><li><strong>不点名任何机构或作者为“推荐、验证了本流程”</strong>：Yale、Focusing、McLaren、CNVC、Willcox 均不能写成“共同支持这套一分钟流程”。如要提某来源，成稿必须先实际打开对应链接核对原文，且只写它确实支持的部件。</li><li><strong>无法亲自打开来源时，正文不点名、不引英文原句</strong>：只能在文末说明里写“据前期检索记录，未在成稿时复核”，或者直接删去。</li><li><strong>不补全上游截断内容</strong>：不写 GGIA 的四步细节、Focusing 六步逐条、Handle、Resonating 的原话、McLaren 三级名称、CNVC 分类、Willcox 轮盘层级。</li><li><strong>不编造或引用未核数字</strong>：词表词数、被试数、效应量、百分比、实验数据一律不写；时间盒只能写成“建议分配”。</li><li><strong>不写效果与长期收益</strong>：不写“命名能平静、降焦虑、让情绪消失、提升情商、提高情绪粒度、改善心理健康、改变性格”；也不写“坚持练会……”。</li><li><strong>不把“evidence-based”或项目认定写成独立研究证据</strong>：最好完全不提；提则必须说明是机构自述或项目认定，未独立核验。</li><li><strong>不挂研究术语</strong>：不把“affect labeling”“name it to tame it”“情绪粒度”等当作已证实结论；用普通说法“给情绪贴标签”可以，但不加“研究发现”。</li><li><strong>不把相关性写成因果</strong>：不写“词更细的人更……，所以你也……”。</li><li><strong>正文不出现内部流程词</strong>：不写“A级、B级”“上游、本步、截断、本文件”；把局限翻译成自然中文。</li></ol>
+<h3>B. 流程与可执行性</h3>
+<ol><li><strong>步骤为 3–4 个，编号清楚，每步带时间盒</strong>：时间盒相加不超过 60 秒；到点必须停；每一步都要写“做什么”，不能只写“觉察一下”。</li><li><strong>固定核心顺序</strong>：定位 → 找候选词 → 核对贴合 → 定名或收尾；不要让读者先分析原因、先回溯童年、先评判自己。</li><li><strong>完成标准写清楚</strong>：自己认可、比笼统词更具体一点即可；不要求唯一正确、不要求一个词、不要求情绪变好、不要求解释原因；允许一句短句。</li><li><strong>必须有“到点仍说不清”的收尾句</strong>：例如“我现在说不清，但我知道自己偏不舒服或偏没劲，先到这儿。”不能把读者逼到“必须想出一个词”。</li><li><strong>必须有至少三种卡点处理</strong>：想不出词、词太泛、越选越乱或自责；对应处理写清楚，且不超过 60 秒。</li><li><strong>不依赖任何工具或材料</strong>：不要求 App、卡片、量表、打印词表、香薰、计时器；手机计时可选；写下来可选；60 秒流程里不能要求“打开词表找一个词”。</li><li><strong>示例只展示“从笼统到具体”</strong>：1–2 个即可；不暗示标准答案；不堆文艺词；不把隐喻写成唯一正确形式。</li><li><strong>不要求身体必须有反应</strong>：如写“身体松一点”，必须加“可选参考，没有也正常”，且不能归为 Focusing 原话。</li><li><strong>不要求读者找出原因或责任人</strong>：起名的对象是当下的情绪，不是对事件下结论。</li></ol>
+<h3>C. 范围、安全与语言</h3>
+<ol><li><strong>范围与安全必须落地</strong>：结尾一小段说明“非治疗、非诊断、不替代专业帮助”；若涉及伤害自己或别人的念头、强烈到无法安全待着、或长期困扰影响生活，应找真人专业帮助；不列未核实热线。</li><li><strong>不引导创伤深挖</strong>：不写“想想童年、谁伤害过你、把你的故事讲出来”；保持此刻、短、小；情绪强烈到无法完成时允许停下，不强迫起名。</li><li><strong>不诊断、不贴人格或病理标签</strong>：禁用“你就是高敏感、讨好型、焦虑症、童年创伤、潜意识在……”。</li><li><strong>语言与长度</strong>：手机单栏，短段落；建议全文 1200–1800 字，可短至 900 字；步骤每步 2–3 行；正文不用大表格；用“你”，不用“患者、来访者”；语气平静、直接、不玄学、不哄小孩、不说教。</li><li><strong>标题不夸张</strong>：直接对应问题；禁用“彻底、终于、一秒、立刻、最准、治愈、停止内耗、情绪自由”；推荐“怎么用一分钟，给当下的情绪起个名字”。</li><li><strong>结尾不推销</strong>：不导流课程、咨询或 App；给一个清楚动作或一句可用的话后收住。</li><li><strong>如保留“依据说明”</strong>：只写“综合设计、尝试版、未找到证明该组合 60 秒完成的对照研究、不构成治疗”；不列未核链接；不要把本文件的链接直接复制成“参考资料”假装已核对。</li></ol>
+<h2>7. 交稿前自查</h2>
+<ul><li>[ ] 开头 150 字内进入步骤，并说明“尝试版、不保证”。</li><li>[ ] 3–4 个步骤，时间盒相加不超过 60 秒。</li><li>[ ] 不依赖工具、材料或词表。</li><li>[ ] 包含两轴定位、2–3 个候选词、贴合核对、到点停下。</li><li>[ ] 贴合标准是读者自己认可；不要求身体必须有反应。</li><li>[ ] 写出三种卡点处理，以及“到点仍说不清”的收尾句。</li><li>[ ] 没有任何效果、长期收益或研究定论式断言。</li><li>[ ] 没有进入调节、治疗、诊断、危机干预、长期训练、文化词源、App 评估或理论站队。</li><li>[ ] 安全边界已写；没有未核实热线或诊断标签。</li><li>[ ] 标题、语气、长度适合手机阅读；正文没有“A/B级、上游、本步”等内部词。</li><li>[ ] 所有来源名与英文引文都已在成稿步骤亲自打开核对；没核对过的已删除或标“未核实”。</li></ul>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

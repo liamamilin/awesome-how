@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么把一页堆满文字的幻灯片改得清晰有力？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么把一页堆满文字的幻灯片改得清晰有力？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文｜交给成稿步骤</h1>
+<p><strong>核对说明</strong>：本步围绕公开来源做了只读复核，访问日期为 2026-12-23。下文所有“某人说”“某研究显示”“某标准规定”均对应第三节中实际打开的链接；图片、PDF 查表页和原始论文未打开的部分，均标为“未核实”或“证据不足”。本步不新增本地材料，也不假设具体幻灯片、受众或修改权限。</p>
+<hr>
+<h2>一、给成稿步骤的中心论点</h2>
+<p>建议成稿围绕这一句展开：</p>
+<p>&gt; <strong>多数“字太多”的幻灯片，问题不只是字数，而是这一页同时充当了讲稿、证据、讲义和提词器。改法是：先判用途，再让这一页只完成一个沟通任务；把主张写成一句清楚的话，把讲者提词移走，用真实关系的视觉证据支撑，按现场条件验收可读性，最后让目标读者复述、查找和判断，而不是凭“看起来高级”定稿。</strong></p>
+<p>这是【综合推论】，不是任何单一来源或实验验证过的“打包流程”。成稿可以把它当作文章骨架，但必须保留第三节、第四节和第六节的边界说明。</p>
+<p>推荐标题方向：</p>
+<ul><li>《一页幻灯片字太多：先别换字体，先让它只完成一个任务》</li><li>《把满页文字改得清晰有力：先删任务，再删字》</li><li>《别再缩小字号了：一页幻灯片的六步改法》</li></ul>
+<hr>
+<h2>二、读者画像</h2>
+<h3>1. 主读者</h3>
+<p>需要在<strong>一两天内</strong>改好一页现有幻灯片的职场人、教师、研究者或管理者。页面已经被填满，马上要用于汇报、提案、培训、课堂或项目评审。</p>
+<h3>2. 典型处境</h3>
+<ul><li>会做 PowerPoint，但没有受过设计训练。</li><li>知道“字太多不好”，但不敢删，因为担心漏信息、被质疑或无法留档。</li><li>页面里混着主张、数据、解释、引用、背景和讲者自己的提醒。</li><li>时间有限，不想读一篇设计理论，只想知道：<strong>先改哪里、哪些能删、哪些必须留、怎么判断改好了。</strong></li><li>可能还要回答领导或同事的追问：“删了这些信息，出了问题谁负责？”</li></ul>
+<h3>3. 已有知识</h3>
+<ul><li>能理解“标题、正文、图表、备注、对比度、字号”等基础概念。</li><li>不一定知道 CTML、WCAG、Assertion-Evidence 等术语；如使用，必须先用白话解释。</li><li>对“少即是多”“一页一个点”“用图代替字”已有模糊印象，甚至有些反感，因为听起来像空泛审美建议。</li></ul>
+<h3>4. 深层顾虑</h3>
+<ul><li>删减会不会改变原意、丢掉关键限定或证据？</li><li>改成图会不会把本来复杂的关系画错？</li><li>没有设计能力，是否必须重做模板或请设计师？</li><li>字号到底多大？有没有可以照着做的数字？</li><li>这些方法有没有证据，还是只是“设计圈的经验”？</li></ul>
+<h3>5. 读完希望获得</h3>
+<ol><li>判断这一页到底属于哪种“堆满文字”；</li><li>一套能当场上手的改稿顺序；</li><li>在“不能删”“不能拆页”“只能改样式”等约束下的替代方案；</li><li>可以拿去和同事解释的取舍依据；</li><li>一张改稿前、改稿后的验收清单。</li></ol>
+<hr>
+<h2>三、问题界定与边界</h2>
+<h3>1. 默认范围</h3>
+<p>成稿默认讨论：</p>
+<p>&gt; <strong>有讲者在场、用于投影或大屏展示的现有单页幻灯片。</strong></p>
+<p>不是独立阅读文档，不是会后讲义，也不是整份演示文稿的叙事改版。若用户没有讲者、页面必须独立承担全部信息，应先说明规则不同：不要套用“只留关键词”的投影页标准，而应考虑做成讲义、Slidedoc 或补充文档。</p>
+<h3>2. 三种问题版本</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">版本</th><th scope="col" class="align-left">要解决的事</th><th scope="col" class="align-left">成稿处理方式</th></tr></thead><tbody><tr><td class="align-left">A. 只改外观</td><td class="align-left">内容一字不动，只改版式、字号、对比、间距</td><td class="align-left">可作为“不能删内容”的分支，但要说明仅靠外观未必解决“有力”问题</td></tr><tr><td class="align-left">B. 重做这一页</td><td class="align-left">允许删改、重组、改图，必要时拆页</td><td class="align-left"><strong>成稿默认版本</strong></td></tr><tr><td class="align-left">C. 提升现场表达</td><td class="align-left">讲者表达、互动、控场、说服</td><td class="align-left">超出范围，最多提及“页面与口头讲述要分工”，不展开</td></tr></tbody></table></div>
+<h3>3. “清晰有力”要看什么</h3>
+<ul><li><strong>看得清</strong>：目标距离和屏幕上能否轻松辨认；对比、字号、行距、色彩使用是否支持阅读。</li><li><strong>看得懂</strong>：能否快速找到主主张、关键证据和它们之间的关系；阅读顺序是否明确。</li><li><strong>记得住、被推动</strong>：能否复述核心主张、形成判断或行动意向；说服是否建立在真实完整信息上，而非视觉冲击。</li></ul>
+<p>“有力”不等于“好看”“少字”“有冲击力”。成稿应坚持：<strong>不误导、不删掉关键限定，是底线；清晰和理解优先于视觉炫技；有力来自可站得住的主张和证据。</strong></p>
+<h3>4. 成功标准要可观察</h3>
+<p>成稿不要用“看起来更清爽”“更高级”当唯一验收标准。至少应能检查：</p>
+<ul><li>目标读者能否在没有讲稿的情况下说出这一页的主主张；</li><li>能否指出支持主主张的证据或数据；</li><li>能否正确解释关键关系，而不是只记住几个词；</li><li>如果这页用于说服，读者是否理解事实前提、是否保留自由判断空间；</li><li>在原页与改稿之间做同题比较时，哪些项改善、哪些项变差或没有变化。</li></ul>
+<p>这属于【综合推论与写作判断】，不是某份来源提供的已验证量表。</p>
+<hr>
+<h2>四、可用证据清单（带链接）</h2>
+<p>&gt; 说明：以下链接均为本次实际打开并读取正文的公开页面。原始论文、PDF 查表、图片内容未打开的部分，不当作已核对证据。</p>
+<h3>S1. Michael Alley / Penn State｜Assertion-Evidence</h3>
+<ul><li><strong>S1a 首页</strong>：<a href="https://www.assertion-evidence.com/" rel="noopener noreferrer">https://www.assertion-evidence.com/</a></li></ul>
+<p>已读内容：批评“短语标题 + 项目符号列表”的 PowerPoint 默认做法，认为短语标题不传达 takeaway，列表让页面文字过多、观众不知道看哪里；主张用简洁的完整断言作标题，用 visual evidence 而非 bulleted list 支撑。
+性质：实践者方法说明；不是实验报告。</p>
+<ul><li><strong>S1b 教程</strong>：<a href="https://www.craftscicom.org/ae_tutorial.html" rel="noopener noreferrer">https://www.craftscicom.org/ae_tutorial.html</a></li></ul>
+<p>已读内容：每条信息做一页 sentence headline；次要细节放 notes pages；不要照读 bullet，而是解释视觉证据；教程称 bullet list 实际是“给讲者的备注”。
+性质：实践者教学页面。</p>
+<ul><li><strong>S1c 研究页</strong>：<a href="https://www.assertion-evidence.com/research-papers.html" rel="noopener noreferrer">https://www.assertion-evidence.com/research-papers.html</a></li></ul>
+<p>页面自述：Garner、Alley、Wolfe 与 Sawarynski（2013）称 assertion-evidence 组在理解与记忆上更好，差异达到 p &lt; .01；Garner、Alley 与 Aippersbach（2016）称用该方法准备幻灯片的学生讲者对内容理解更深；Wolfe 等（2023）的 pilot study 摘要提到，为“视觉趣味”加入的 SmartArt 等视觉组织图可能因暗示不精确关系而适得其反。
+<strong>边界</strong>：以上是研究页自己的摘要，三篇原始论文均未打开；样本、效应量、统计细节、是否有相反结果均未核实。研究页由方法提出者维护，存在利益相关。</p>
+<h3>S2. Dave Paradi｜Think Outside The Slide</h3>
+<ul><li><strong>S2a 五种文字转换</strong>：<a href="https://www.thinkoutsidetheslide.com/five-ways-to-transform-your-overloaded-text-slides/" rel="noopener noreferrer">https://www.thinkoutsidetheslide.com/five-ways-to-transform-your-overloaded-text-slides/</a></li></ul>
+<p>已读内容：数字表可改成图并保留一句关键结论；关系可改成关系图；步骤可改成顺序图，循环可改成循环图；地点或人物描述可改成图片加说明；段落可缩成只留关键词的短要点。页面还提出“6×6”自查，并提醒编号、表格、SmartArt 可能暗示原文没有的顺序、比较或关系。
+<strong>边界</strong>：“6×6”没有给研究出处；五类转换是实践建议，不是对照实验。</p>
+<ul><li><strong>S2b 2019 年调查</strong>：<a href="https://www.thinkoutsidetheslide.com/free-resources/latest-annoying-powerpoint-survey-results/" rel="noopener noreferrer">https://www.thinkoutsidetheslide.com/free-resources/latest-annoying-powerpoint-survey-results/</a></li></ul>
+<p>已读内容：236 名受访者；前三烦依次是“讲者照读幻灯片”“字太小读不清”“用完整句子代替要点”；超过四分之一提到演示没有清晰目的或思路。
+<strong>边界</strong>：自愿参与样本，不是随机抽样；不能代表所有听众或行业。另需注意：调查中的“完整句子”与 Alley 的“完整断言句标题”是否同一对象，页面没有给出问卷示例，不能直接用来支持或反驳 Alley。</p>
+<ul><li><strong>S2c 字号选择</strong>：<a href="https://www.thinkoutsidetheslide.com/selecting-the-correct-font-size/" rel="noopener noreferrer">https://www.thinkoutsidetheslide.com/selecting-the-correct-font-size/</a></li></ul>
+<p>已读内容：字号取决于屏幕尺寸、最远观众距离和视力假设；页面说明了基于视觉灵敏度、路牌标准、20/40 视力假设与 Arial 投影字高比例制作查表 PDF 的思路。
+<strong>边界</strong>：查表 PDF 本次未打开，具体字号数值未核实；这是几何推算与实践方法，不是投影实验。</p>
+<h3>S3. BrightCarbon｜Olivia Kippax Jones</h3>
+<ul><li>链接：<a href="https://www.brightcarbon.com/blog/how-to-reduce-text-on-your-presentation-slides/" rel="noopener noreferrer">https://www.brightcarbon.com/blog/how-to-reduce-text-on-your-presentation-slides/</a></li></ul>
+<p>已读内容：把“This graph shows…”等解释性句子移入 speaker notes；保留对观众有用的标签、统计数字；强调“text is there for the audience, not the presenter”；按内容关系重新布局，用图标、过程图、时间线等；提出“2-for-1”拆页并逐段呈现。
+<strong>边界</strong>：商业设计公司博客，无客户样本、测量指标或对照结果；before/after 图片未查看。开篇“人不可能边读边听”没有给引用，是过强表述，不能当作已核实科学结论。</p>
+<h3>S4. Duarte</h3>
+<ul><li><strong>S4a 投影稿与 Slidedoc</strong>：<a href="https://www.duarte.com/blog/the-slides-you-deliver-versus-the-slidedoc-you-leave-behind/" rel="noopener noreferrer">https://www.duarte.com/blog/the-slides-you-deliver-versus-the-slidedoc-you-leave-behind/</a></li></ul>
+<p>已读内容：先问“要投影，还是要留作 leave behind”；两者都要就做两份；文字很多的 deck 不适合当投影稿；可用 Notes View 加文字，做成不需要讲者的 Slidedoc。</p>
+<ul><li><strong>S4b Glance Test 与一页一个 idea</strong>：<a href="https://www.duarte.com/blog/perfect-your-slide-design/" rel="noopener noreferrer">https://www.duarte.com/blog/perfect-your-slide-design/</a></li></ul>
+<p>已读内容：Good slides 应像 billboard，观众在三秒或更短时间内抓住意思；一页只放一个 idea，复杂多部分概念拆页；删除不服务 Big Idea 的内容。Glance Test 是与 KLA Tencor 的 Glenn Hughes 共同开发的工具。
+<strong>边界</strong>：页面没有报告信度、效度、评分者一致性或“三秒”阈值的验证数据；“一页一个 idea”被 S6 文章明确归入“更像意见而非一手研究”的做法；只能当检查启发。</p>
+<ul><li><strong>S4c 说服的边界</strong>：<a href="https://www.duarte.com/blog/persuasive-communication/" rel="noopener noreferrer">https://www.duarte.com/blog/persuasive-communication/</a></li></ul>
+<p>已读内容：说服被定义为“在自由选择的气氛中”改变态度或行为的象征过程；明确说“persuasion is not about altering facts”。
+<strong>边界</strong>：规范性主张，不是实验发现；本批材料没有找到“透明、真实的故事化表达能提升单页幻灯片说服力”的直接实验。</p>
+<h3>S5. W3C｜WCAG 2.2（官方规范）</h3>
+<ul><li>链接：<a href="https://www.w3.org/TR/WCAG22/" rel="noopener noreferrer">https://www.w3.org/TR/WCAG22/</a></li></ul>
+<p>版本：W3C Recommendation，2024-12-12。
+已核对条款：</p>
+<ul><li><strong>1.4.1 Use of Color（A 级）</strong>：颜色不得作为传达信息、提示动作、要求响应或区分视觉元素的唯一视觉手段。</li><li><strong>1.4.3 Contrast (Minimum)（AA 级）</strong>：文本与文本图像对比度至少 4.5:1；大字号文本至少 3:1；纯装饰、不可见文本、标志文字等有例外。</li><li><strong>1.4.4 Resize Text（AA 级）</strong>：除字幕和文本图像外，文本可放大至 200% 而不丢失内容或功能。</li><li><strong>1.4.11 Non-text Contrast（AA 级）</strong>：为理解内容所需的图形对象、界面组件与相邻颜色至少 3:1。</li><li><strong>1.4.12 Text Spacing（AA 级）</strong>：在支持相关文本样式属性的标记语言内容中，用户调整行高、段后距、字母间距、词间距时，不得丢失内容或功能。</li></ul>
+<p><strong>边界</strong>：WCAG 是网页内容无障碍标准，不是幻灯片或投影标准。不能把 4.5:1、3:1 写成“所有幻灯片必须”；1.4.12 也不等于“幻灯片正文必须 1.5 倍行距”。合规只代表达到无障碍最低线，不代表更清晰、更有说服力或更容易被记住。</p>
+<h3>S6. Le Blanc &amp; Cooper（2026）｜CTML 课堂观察研究</h3>
+<ul><li>全文读取入口（Europe PMC XML）：<a href="https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12691884/fullTextXML" rel="noopener noreferrer">https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12691884/fullTextXML</a></li></ul>
+<p>正式信息：Rajin Le Blanc、Nicola Cooper，*The Clinical Teacher* 2026;23(1):e70315，DOI: 10.1111/tct.70315。
+已读内容：</p>
+<ul><li>在英国一所医学院观察低年级医学课程讲座；共评审 52 场，其中 6 场现场、46 场录像；2 场因大部分时间符合 CTML 原则被排除，最终分析 50 场。</li><li>学生暴露于“文字过密页”（超过 10 个词）的时间为 <strong>84.4%</strong>；含图像的幻灯片时间为 59.9%。</li><li>每页平均约 38 个词；摘要与正文的均值数字有 38.3/38.2 的细微差异，成稿宜写“约 38 词”。</li><li>40% 的讲座开头使用大纲；56% 的讲座含有无关图像；空间接近性在 98% 的讲座中满足，时间接近性在 100% 的讲座中满足。</li><li>文章结论：幻灯片设计持续违反 CTML 原则，建议培训。</li></ul>
+<p><strong>边界</strong>：单一英国医学院、低年级医学讲座、观察性设计，没有干预，也没有测量学生成绩或学习效果；不能据此证明“改少字就一定提高学习”。文中也明确指出，“一页一个 idea”等做法更像意见而非一手研究。</p>
+<hr>
+<h2>五、可引用的推论及其边界</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">可写入成稿的推论</th><th scope="col" class="align-left">依据</th><th scope="col" class="align-left">引用边界</th></tr></thead><tbody><tr><td class="align-left">I1</td><td class="align-left">改一页之前，先判断它是投影页、独立阅读材料，还是两者都要；两者都要时，优先拆成投影稿和讲义/Slidedoc</td><td class="align-left">S4a；S1b、S2a、S3 的备注/文档分流做法</td><td class="align-left">【综合推论】多来源实践一致，但没有“拆开后效果提升多少”的直接对照测试</td></tr><tr><td class="align-left">I2</td><td class="align-left">把主主张写成一句完整、可核验的结论，比只写主题词更能让人知道这页要说什么</td><td class="align-left">S1a、S1b；S1c 研究页自述</td><td class="align-left">【单源实践 + 待核研究】主要来自 Alley 体系；原始论文未读；不能写成跨来源共识，也不能把 p &lt; .01 当作已独立复核</td></tr><tr><td class="align-left">I3</td><td class="align-left">投影页上只留观众需要的标签、关键数字和必要短文字；解释性句子、引用细节、逐条讲稿移入备注</td><td class="align-left">S1b、S2a、S3、S4a；S6 对 minimal text/coherence 的综述可相容</td><td class="align-left">【实践强共识 + 理论相容】没有直接实验证明“移入备注本身”能提高理解或决策</td></tr><tr><td class="align-left">I4</td><td class="align-left">按真实内容关系选择视觉形态：数字表可改图，步骤可改顺序图，关系可改关系图，描述可改图片；不确定关系时宁可保留文字或表格</td><td class="align-left">S2a、S3；S1a 的 visual evidence；S6 对 spatial/temporal contiguity 的综述</td><td class="align-left">【条件性】图示若暗示错误关系会反效果；S1c 仅转述 Wolfe 等 2023 摘要，原文未读，具体边界未核实</td></tr><tr><td class="align-left">I5</td><td class="align-left">一页只承担一个主意思；多个并列主题可拆页或分段呈现</td><td class="align-left">S1a、S2a、S3、S4b</td><td class="align-left">【实践启发】S6 明确指出“一页一个 idea”更像意见而非一手研究；不能写成已证实规律</td></tr><tr><td class="align-left">I6</td><td class="align-left">可读性验收应结合屏幕尺寸、最远观看距离、对比度和非颜色线索；WCAG 数字可作为保守参考线</td><td class="align-left">S2c、S5；S2a 对颜色/图标的提醒</td><td class="align-left">【方法与标准】WCAG 不是幻灯片专用标准；Paradi 查表 PDF 未打开；具体字号没有统一答案</td></tr><tr><td class="align-left">I7</td><td class="align-left">说服不能靠改动事实或删除关键限定；要保留受众自由判断空间</td><td class="align-left">S4c</td><td class="align-left">【规范声明】没有直接实验证明透明表达能提升单页说服力</td></tr><tr><td class="align-left">I8</td><td class="align-left">改稿后应让目标读者做小测：复述主张、找到证据、解释关系、说明下一步或决策意向；前后对比应同题</td><td class="align-left">无单一来源直接提供量表；由本步综合提出</td><td class="align-left">【综合推论】不是已验证的测量工具；不能把偏好评分当作效果证明</td></tr><tr><td class="align-left">I9</td><td class="align-left">现实中的幻灯片确实普遍文字过密，且大量信息并未按多媒体学习原则组织</td><td class="align-left">S6 的课堂观察数据</td><td class="align-left">【同行评议观察研究】只能说明该样本中的现状，不能证明改版与学习提升的因果关系</td></tr></tbody></table></div>
+<p><strong>可以放心写的强共识</strong>：I1 的“先分用途”、I3 的“观众看的和讲者看的要分开”、I4 的“图要服务真实关系、图旁文字要靠近对应内容”。这些有多来源实践一致或标准/理论相容。</p>
+<p><strong>必须降级为实践规则或待验证假设的</strong>：I2 的“完整句标题”、I5 的“一页一个 idea”、Paradi 的“6×6”、Duarte 的“三秒看懂”。</p>
+<p><strong>没有证据或证据不足的</strong>：把上述做法打包后“保证更清晰更有力”；“透明故事化提升单页说服力”；“移入备注后理解显著提升”；“拆页一定比动画分段更有效”。</p>
+<hr>
+<h2>六、逐条写作约束</h2>
+<ol><li><strong>开头先限定场景。</strong> 明确成稿默认讨论“有讲者、要投影的一页”；独立阅读、会后讲义、整份 deck 叙事、讲者台风另论。不要用“所有幻灯片都适用”的口吻。</li></ol>
+<ol><li><strong>先回答“这一页到底要干什么”，再谈排版。</strong> 不要开篇就给“字号 28pt、每页 6 行、三秒看完”之类看似万能的口诀。</li></ol>
+<ol><li><strong>把证据标签写进叙述。</strong> 至少区分：<ul><li>【来源陈述】实践者或机构明确这样建议；</li><li>【官方标准】WCAG 条款；</li><li>【观察研究】S6 的样本数据；</li><li>【综合推论】本步把多来源合并出的判断；</li><li>【证据不足/未核实】原文未读、数据缺失或没有直接研究。</li></ul></li></ol>
+<p>不要让读者以为所有建议都有同等证据强度。</p>
+<ol><li><strong>所有具名来源必须带链接，且只能使用第四节的链接。</strong> 文中可用 [S1a]、[S2b] 等编号，文末列完整 URL；不得写“某研究显示”“某专家认为”而不给来源，也不得引用未实际打开的论文。</li></ol>
+<ol><li><strong>禁止效果保证。</strong> 使用“更可能”“可以减少”“可作为检查线”“基于现有证据的候选方案”等表述；不要写“保证理解率提升”“一定更有说服力”“三秒必懂”。</li></ol>
+<ol><li><strong>不要把实践规则写成科学规律。</strong> “6×6”没有研究出处；“一页一个 idea”更像意见；“三秒 Glance Test”没有信效度数据；“完整句标题”主要来自单源体系。出现时必须明确其身份。</li></ol>
+<ol><li><strong>WCAG 数字必须带适用条件。</strong> 4.5:1、3:1、200% 放大、非文本对比 3:1 可以作为“保守检查线”，但必须说明 WCAG 是网页标准，不是幻灯片或投影标准；不要把 1.5 倍行距写成幻灯片强制要求。</li></ol>
+<ol><li><strong>“有力”不能靠牺牲事实。</strong> 不得建议删除关键限定、反例、不确定性、数据口径或引用条件来制造“冲击力”。图示必须服务真实关系；关系判断不清时保留文字或表格，不强行画图。</li></ol>
+<ol><li><strong>必须给“不能删”的分支。</strong> 至少覆盖：不能删文字时，用备注分流、关键词高亮、分段呈现、拆页或增加补充文档；不能拆页时，优先做层级与证据可视化；不能换模板时，仍可改标题、分组、对比和信息顺序。</li></ol>
+<ol><li><strong>每个主要建议都配“怎么验收”。</strong> 例如：说明主主张是否能在短时间扫读中抓住；证据是否一眼能找到；关键关系是否画对；投影/大屏上是否读得清；目标读者能否复述。不要只写“这样会更清晰”。</li></ol>
+<ol><li><strong>不要使用被来源污染或夸大的说法。</strong> 不写“人不可能边读边听”，不写“同样的内容分到多页，观众会觉得更短”作为事实，不写“SmartArt 一定误导”。如提及，必须标明这是来源中的经验性/过强表述，或仅有摘要支持。</li></ol>
+<ol><li><strong>冲突要并列，不替读者裁决。</strong> “完整断言句标题”与 Paradi 调查里的“完整句子代替要点”可能是不同对象，问卷示例未见；成稿不能简单写成“调查证明标题应写完整句”或“调查反对完整句标题”。“短关键词要点”与“取消项目符号”也应按场景并列。</li></ol>
+<ol><li><strong>不编造案例和数据。</strong> 如需示例，用明确标注的假设页面，例如“假设这是一页项目进展汇报，原页有 6 段文字、1 张表、3 个数字”，不要伪装成真实客户 before/after，也不要虚构百分比结果。</li></ol>
+<ol><li><strong>超出范围的内容不展开。</strong> 不写整份演示的叙事结构、开场收尾、讲者声音与肢体语言、软件操作教程、模板推荐、品牌重设计、原始数据真假核查、培训或销售转化率预测。</li></ol>
+<ol><li><strong>语言要像给忙人写的操作指南。</strong> 先结论后解释；多用“如果……就……”决策句、清单和对照表；少用设计术语；必须使用 CTML、WCAG、Glance Test 等词时，先用白话解释。避免“高级感”“降维打击”“一眼封神”等空泛词。</li></ol>
+<ol><li><strong>文末给出可复用的检查清单。</strong> 建议包含：用途、主主张、备注分流、证据形态、关系准确性、一页一意思、字号/距离、对比与非颜色线索、真实读者小测、未解决项。让读者能直接拿去改下一頁。</li></ol>
+<hr>
+<h2>七、建议的成稿结构</h2>
+<ol><li><strong>导语：打破“字多＝缩小字号”的直觉。</strong></li></ol>
+<p>用中心论点开篇，说明默认场景和文章能解决/不能解决什么。</p>
+<ol><li><strong>第一步：先判用途。</strong></li></ol>
+<p>投影页、独立阅读、两者都要；两者都要就拆成投影稿与讲义。给“不能拆”的替代方案。</p>
+<ol><li><strong>第二步：写一句可核验的主主张。</strong></li></ol>
+<p>介绍 Alley 的 assertion-evidence 做法，但标明其单源性和研究页自述边界；说明找不到一句话时，应缩小主张或拆页。</p>
+<ol><li><strong>第三步：把文字分三栏。</strong><ul><li>观众必须看：标签、关键数字、关键结论；</li><li>讲者自己看：解释句、逐条讲稿、引用细节、过渡语；</li><li>可以移走或删：重复、无关背景、不服务主主张的内容。</li></ul></li></ol>
+<p>给“不能删”的替代办法。</p>
+<ol><li><strong>第四步：按真实关系换形态。</strong></li></ol>
+<p>数字表→图、步骤→顺序图、关系→关系图、描述→图片；同时用 Wolfe 摘要和 Paradi 提醒说明“错图比文字更糟”。不确定就保留表格/文字。</p>
+<ol><li><strong>第五步：做层级与可读性验收。</strong></li></ol>
+<p>标题与证据层级、标签靠近对应图像、颜色不是唯一线索；字号由屏幕和最远距离决定；WCAG 数字作为参考线而非铁律。</p>
+<ol><li><strong>第六步：让目标读者小测。</strong></li></ol>
+<p>复述主主张、指出证据、解释关系、说明下一步；比较原页和改稿；报告未改善项。强调偏好≠效果。</p>
+<ol><li><strong>结尾：一张“改前/改后”检查清单。</strong></li></ol>
+<p>不承诺“保证清晰有力”，而是说明：在给定受众、场景和内容约束下，这套流程能帮你做出更有依据的取舍，并知道哪些地方还需要验证。</p>
+<hr>
+<h2>八、证据不足与不得写成事实的内容</h2>
+<ul><li>Alley 研究页提到的 2013、2016、2023 三篇原始论文均未打开；样本、效应量、统计细节、重复结果均<strong>未核实</strong>。</li><li>Paradi 的字号查表 PDF 未打开；任何具体字号表或“X 米应使用 X 磅”的说法<strong>未核实</strong>。</li><li>BrightCarbon 的 before/after 图片未查看；其改版效果没有量化数据；开篇“无法边读边听”无引用，不能作为科学事实。</li><li>Duarte 的 Glance Test 没有公开信度、效度或“三秒”阈值依据；“一页一个 idea”被 S6 明确视为更像意见。</li><li>S6 的课堂观察只覆盖一所英国医学院的低年级讲座，没有学习结果测量，不能证明“减少文字会提高成绩”或“改版一定有效”。</li><li>“透明、真实的故事化表达能提升单页幻灯片说服力”没有直接实验，<strong>证据不足</strong>。</li><li>Paradi 调查中“完整句子代替要点”与 Alley 的“完整断言句标题”是否同一对象，<strong>未核实</strong>。</li><li>“6×6”没有研究出处；“同样的内容拆成多页，观众会觉得更短”只是来源说法，<strong>未核实</strong>。</li><li>没有直接对照实验证明“把细节移入备注”“拆页”“分段呈现”在真实会议、课堂或提案中提高理解、记忆或决策。</li></ul>
+<p>以上内容如出现在成稿中，必须明确降级为“实践建议”“合理假设”“来源自述”或“证据不足”，不得改写成确定结论。</p>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么给很久没联系的朋友发一条不突兀的问候？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么给很久没联系的朋友发一条不突兀的问候？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文｜给很久没联系的朋友发一条不突兀的问候</h1>
+<p>&gt; <strong>用途。</strong> 本文件交给成稿步骤使用，集中提供读者画像、问题界定、证据清单、可引用推论及其边界、逐条写作约束。成稿应以本文件为事实与表述边界，不要自行扩展来源或补造数据。
+&gt;
+&gt; <strong>核验状态说明。</strong> 本步未能重新打开外部网页；以下来源及引文状态沿用 03/04 于 2026-12-22 的核验记录（03/04 记录为 HTTP 200、正文可完整读取）。因此，本清单中的“已核验”仅指上游已核对，<strong>不是本步已重新打开核对</strong>。成稿引用时保留原始链接；如成稿步骤要求“本次实际打开”，请在成稿前重新打开核实，在此之前不要写成“本次已核实”。</p>
+<hr>
+<h2>一、读者画像</h2>
+<p><strong>定位说明。</strong> 以下画像由问题表述与 01 的界定推断而来，属于写作假设，不是调查数据。成稿不得把画像中的猜测写成对读者的确定了解。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">维度</th><th scope="col" class="align-left">画像</th><th scope="col" class="align-left">对成稿的含义</th></tr></thead><tbody><tr><td class="align-left">核心身份</td><td class="align-left">讲中文的成年人，可能想起学生时代、旧同事、旧邻居、童年或早年认识的朋友；双方已有数月到数年没有实质联系</td><td class="align-left">用普通人的生活语言，不假设读者熟悉传播学或心理学概念</td></tr><tr><td class="align-left">触发情境</td><td class="align-left">看到旧物、照片、共同话题、对方动态，或某个安静时刻忽然想起对方；也可能有尚未说出口的具体目的：邀请、道歉、求助、告知、合作等</td><td class="align-left">不能默认读者“只是单纯想念”；要帮助读者先辨认自己的目的</td></tr><tr><td class="align-left">已有认知</td><td class="align-left">知道“要自然、真诚、不要太刻意”，但不确定怎样算自然；可能搜过“高情商话术”，也可能担心模板味太重</td><td class="align-left">既要给可改写的语言示范，也要解释为什么这样写，避免只堆模板</td></tr><tr><td class="align-left">情绪与顾虑</td><td class="align-left">怕尴尬、怕打扰对方、怕被已读不回、怕被误解为借钱/推销/拉群/有求于人；也可能有一点内疚，或担心“再不发就彻底断了”</td><td class="align-left">先承认犹豫是正常的，不做羞耻化说教；不把“主动联系”写成道德义务</td></tr><tr><td class="align-left">实际需求排序</td><td class="align-left">① 先判断自己是否适合发、要不要先处理某些事；② 拿到低压力、可改写、不肉麻的表述；③ 知道对方不回复或设限时怎么办；④ 不被“保证不尴尬”“保证回复”误导</td><td class="align-left">成稿必须同时提供判断框架、表达示例和对回应的处理，不能只给“万能金句”</td></tr><tr><td class="align-left">阅读习惯</td><td class="align-left">很可能在手机上、碎片时间里阅读；希望先看到结论和可操作清单，再决定是否看依据</td><td class="align-left">开头先给判断框架与核心建议；段落短，善用小标题、清单、对照表；不要写成文献综述</td></tr><tr><td class="align-left">不应假设</td><td class="align-left">不一定想恢复亲密关系；不一定有内疚；不一定年轻、未婚、异性恋或身处大陆社交语境；不一定处于心理危机；不一定愿意向共同朋友暴露自己的犹豫</td><td class="align-left">示例和条件要留出分支；不把某一种关系脚本当成默认答案</td></tr></tbody></table></div>
+<p><strong>读者读完最需要带走的三件事：</strong></p>
+<ol><li>一个判断顺序：先看有没有明确拒绝/设限、自己的目的是什么、关系史里有没有敏感事件，再决定是否发、何时发。</li><li>一组低压力写法：简短、具体、与对方真正有关、承认时间过去但不长篇解释、明确不催回；邀约与道歉均按分支处理。</li><li>一个诚实预期：没有任何写法能保证对方觉得不突兀、一定回复或关系恢复；能控制的是不施压、不误导、不越界。</li></ol>
+<p><strong>读者常见误区，成稿应温和拆解：</strong></p>
+<ul><li>“不突兀”等于存在一句万能开场白。</li><li>对方一直没联系，就说明他一定不想理我。</li><li>道歉写得越长越诚恳。</li><li>邀约越具体越显重视，所以第一条就该定时间地点。</li><li>心理学家署名或机构文章里写“研究显示”，就等于是实验证明。</li><li>只要措辞足够好，就能避免被拒绝。</li></ul>
+<hr>
+<h2>二、问题界定</h2>
+<h3>2.1 核心问题</h3>
+<p><strong>一句话界定：</strong> 在双方长期缺少联系之后，如何判断一次单方面、非紧急的主动问候是否适合发出，并在适合发出的前提下，把首条消息写得低压力、不误导、尊重对方回应与不回应自由。</p>
+<p><strong>原问题：</strong> “怎么给很久没联系的朋友发一条不突兀的问候？”</p>
+<p>这个问题表面在问“怎么写一句话”，实际包含两个层次：</p>
+<ol><li><strong>判断层：</strong> 这段关系、这个时机、这个目的，是否适合主动联系；有没有明确的“不要联系”边界；需不需要先改变方式或不发。</li><li><strong>表达层：</strong> 如果决定发，第一条消息如何组织；是否加入道歉；是否提出邀约；对方热情、谨慎或不回复时如何理解与处理。</li></ol>
+<p>成稿应遵循这一顺序：<strong>先判断，再表达</strong>；不要从“教你三句话”直接开始，而是先给读者自查的条件。</p>
+<h3>2.2 “不突兀”的三层含义</h3>
+<p>“不突兀”不是“对方一定会回复”或“关系能够恢复”。至少应拆成三层：</p>
+<ol><li><strong>意外与不解：</strong> 对方是否会被消息突然打断，或不明白为何此时收到联系。</li><li><strong>规范适配：</strong> 以双方过去的亲密度、现在的关系距离、共同社交圈和文化语境看，这条消息是否符合当前应有的交往方式。</li><li><strong>负担与义务：</strong> 消息是否让对方感到必须回应、必须寒暄、必须见面、必须帮忙或必须解释；是否给了对方容易拒绝和暂时不回的空间。</li></ol>
+<p>因此，“不突兀”取决于接收者如何理解，而不是发送者单方面选对了措辞。<strong>成稿必须明说：无法保证对方觉得不突兀，也无法保证回复或关系恢复。</strong></p>
+<h3>2.3 判断成功的标准</h3>
+<ul><li>尊重对方不回应、不解释、不见面的自由；</li><li>不制造回复、答应见面或提供帮助的义务；</li><li>不误导联系动机，不把求助、邀请、销售、道歉等目的伪装成纯问候；</li><li>不以“问候”为名绕过对方已明确表达的拒绝或边界；</li><li>不因一条消息给对方施加情绪压力或内疚感。</li></ul>
+<p><strong>不以回复率、关系升温速度或“对方是否原谅我”作为成功标准。</strong></p>
+<h3>2.4 关键变量及其证据状态</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">变量</th><th scope="col" class="align-left">为什么会影响判断</th><th scope="col" class="align-left">现有证据状态</th></tr></thead><tbody><tr><td class="align-left">沉默时长、最后一次互动的质量</td><td class="align-left">几个月与几年、最后对话是自然收尾还是突然中断，会改变意外感与规范期待</td><td class="align-left">三篇来源均未给出“多久算久”的阈值；证据不足</td></tr><tr><td class="align-left">过去亲密程度、关系历史</td><td class="align-left">决定共同记忆是否自然、对方是否容易理解你的出现</td><td class="align-left">三篇只有一般性实践建议，无量化证据</td></tr><tr><td class="align-left">中断原因</td><td class="align-left">自然疏远、搬离、忙碌，与冲突、借钱、表白、对方未回复等敏感历史完全不同</td><td class="align-left">敏感与冲突情境基本空白；证据不足</td></tr><tr><td class="align-left">是否存在明确拒绝/设限</td><td class="align-left">越过明确边界会构成骚扰或纠缠；尊重边界优先</td><td class="align-left">规范原则明确；三篇均未展开操作细节</td></tr><tr><td class="align-left">发送目的</td><td class="align-left">纯问候、邀约、道歉、求助、通知等，会影响对方是否读成“有事才联系”</td><td class="align-left">三篇多假设善意重联；目的混杂未研究</td></tr><tr><td class="align-left">共同社交圈、角色与权力差</td><td class="align-left">师生、上下级、客户、亲属、共同朋友等会改变义务与风险</td><td class="align-left">证据不足</td></tr><tr><td class="align-left">渠道与时机</td><td class="align-left">是否有旧聊天记录、是否对方常用渠道、公开还是私密，影响突兀感</td><td class="align-left">无系统比较；仅有单点无依据建议</td></tr><tr><td class="align-left">文化、代际、语言</td><td class="align-left">英文建议能否迁移到中文语境，不同年龄与平台规范不同</td><td class="align-left">三篇均为英文、面向英语读者；跨文化证据不足</td></tr><tr><td class="align-left">对方当前状态</td><td class="align-left">可能忙碌、低落、已设限或单纯没看到，发送者无法知道</td><td class="align-left">不能从沉默推断；证据不足</td></tr></tbody></table></div>
+<h3>2.5 范围边界</h3>
+<p>本题只处理<strong>单次、非紧急、非商业目的</strong>的主动问候及其首条消息判断，不覆盖，也不作为“问候技巧”处理：</p>
+<ul><li>危机干预、心理危机、人身安全威胁或紧急求助；</li><li>骚扰、纠缠、跟踪、窥探隐私、绕过明确拒绝或拉黑；</li><li>销售、保险、招聘、商务拓展、流量运营等有明确商业目的的联系；</li><li>被拒绝后的复合追求、情感挽回或操控性沟通；</li><li>冲突调解、正式道歉、法律交涉、医疗或心理咨询；</li><li>打探对方近况、调查社交关系、自动化群发；</li><li>“保证不尴尬”“保证回复”“保证恢复关系”的承诺；</li><li>具体的跟进时间表、渠道排名或平台算法建议——现有材料没有依据。</li></ul>
+<hr>
+<h2>三、可用证据清单（带链接）</h2>
+<h3>3.1 三篇实践者主文</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">来源、作者与发布信息</th><th scope="col" class="align-left">链接</th><th scope="col" class="align-left">可支持的内容</th><th scope="col" class="align-left">关键限制</th></tr></thead><tbody><tr><td class="align-left">E1</td><td class="align-left"><strong>Live Well Psychology</strong>；作者 Alexia Holovatyk, Ph.D.；页面标题《How to Reach Out to an Old Friend After a Long Time》，正文标题《Phrases to Use to Reach Out to an Old Friend》；datePublished 2023-10-03，dateModified 2026-10-28</td><td class="align-left"><a href="https://www.livewellpsychologygroup.com/blog/reach-out-to-old-friend" rel="noopener noreferrer">livewellpsychologygroup.com/blog/reach-out-to-old-friend</a></td><td class="align-left">以短语库为主，分六组：表达兴趣、承认时间间隔、表达体谅、分享记忆、发出邀请、尊重对方回应；强调真诚和对感受与边界的尊重；把“抱歉没早点联系”列为承认间隔的示例；也给出“no pressure”类句子</td><td class="align-left">私人执业机构博客，兼具宣传属性；无研究引文、临床案例或结果数据；未讨论冲突、拒绝、设限或权力不对等；“一句简短道歉”与其他来源存在分歧</td></tr><tr><td class="align-left">E2</td><td class="align-left"><strong>Skip the Small Talk</strong>；作者 Matt Brooks；《Scripts for Reaching Out to Someone You’ve Lost Touch With》；页面署 2025-08-25</td><td class="align-left"><a href="https://www.skipthesmalltalk.com/blog/scripts-for-reaching-out-to-someone-youve-lost-touch-with" rel="noopener noreferrer">skipthesmalltalk.com/blog/scripts-for-reaching-out-to-someone-youve-lost-touch-with</a></td><td class="align-left">五类脚本：简单问候、承认时间、记忆触发、低压力邀约、感谢便条；四条操作建议：写短、不要过度道歉、把注意力放在对对方生活的好奇、放下结果；承认“有些人可能不回复”</td><td class="align-left">活动机构博客，非治疗机构；文中“Research shows”没有给出文献；“over-apologize”的代价是实践者解释，不是实验结论；未讨论严重冲突、拒绝史或明确设限；作者 2025 年职务与是否主持活动未核实</td></tr><tr><td class="align-left">E3</td><td class="align-left"><strong>The Friendship Practice</strong>；作者 Carole Stromboni；《How to Reconnect With Old Friends》；页面标注 Updated August 25, 2026；datePublished 2026-06-22，dateModified 2026-08-25</td><td class="align-left"><a href="https://thefriendshippractice.com/guides/how-to-reconnect-with-old-friends/" rel="noopener noreferrer">thefriendshippractice.com/guides/how-to-reconnect-with-old-friends</a></td><td class="align-left">五步原则：把旧关系看作“重新拾起放下的线”；首条简单具体；不要写成内疚表演；对方温暖回应后再给清晰下一步；接受关系可能保持轻量或自然结束。提醒“旧友谊不需要长篇解释才能重启”</td><td class="align-left">教练实践与内容营销页面（推广免费七天挑战与教练服务）；案例主要是作者自述与电影例证，无独立客户案例或结果数据；只写“Journal of Personality and Social Psychology”，没有篇名、作者、年份；未详谈冲突、拒绝、权力不对等或明确设限</td></tr></tbody></table></div>
+<h3>3.2 身份、机构与外部研究记录</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">页面与链接</th><th scope="col" class="align-left">本次用途</th><th scope="col" class="align-left">限制</th></tr></thead><tbody><tr><td class="align-left">E4</td><td class="align-left">Live Well：Alexia Holovatyk 执业页：<a href="https://www.livewellpsychologygroup.com/dralexia" rel="noopener noreferrer">livewellpsychologygroup.com/dralexia</a></td><td class="align-left">核对 Ph.D.、加州执照 PSY32945、执业地点与服务入口</td><td class="align-left">身份可核，不等于文章内容有效，也不等于短语经过疗效检验</td></tr><tr><td class="align-left">E5</td><td class="align-left">Skip the Small Talk：About Us：<a href="https://www.skipthesmalltalk.com/about-us" rel="noopener noreferrer">skipthesmalltalk.com/about-us</a></td><td class="align-left">核对机构与创始人 Ashley Kirsner；页面未见 Matt Brooks 的 2025 年职务或资质说明</td><td class="align-left">机构有活动组织与引导实践，不等于脚本经过效果评估</td></tr><tr><td class="align-left">E6</td><td class="align-left">Skip the Small Talk：《What To Read (Or Listen To) To Feel More Alive: Part 2》：<a href="https://www.skipthesmalltalk.com/blog/books-podcasts-enhance-life" rel="noopener noreferrer">skipthesmalltalk.com/blog/books-podcasts-enhance-life</a></td><td class="align-left">核对 Matt Brooks 在 2022 年站内文章中被列为“Expansion and Venue Manager”</td><td class="align-left">只能说明 2022 年的页面记录，不能证明其 2025 年职务或是否具备临床资质</td></tr><tr><td class="align-left">E7</td><td class="align-left">The Friendship Practice：About Carole Stromboni：<a href="https://thefriendshippractice.com/about.html" rel="noopener noreferrer">thefriendshippractice.com/about.html</a></td><td class="align-left">核对创始人、教练身份、在线服务，以及“This is coaching, not therapy”声明</td><td class="align-left">非治疗机构；页面同时推广免费挑战与教练服务，存在内容营销属性</td></tr><tr><td class="align-left">E8</td><td class="align-left">Liu 等（2023）书目与摘要记录（OpenAlex）：<a href="https://api.openalex.org/works/https://doi.org/10.1037/pspi0000402" rel="noopener noreferrer">api.openalex.org/works/<a href="https://doi.org/10.1037/pspi0000402" rel="noopener noreferrer">https://doi.org/10.1037/pspi0000402</a></a></td><td class="align-left">外部对照核对：*The surprise of reaching out: Appreciated more than we think*，*Journal of Personality and Social Psychology* 124(4), 754–771，DOI: 10.1037/pspi0000402。上游记录称其为系列预注册实验，发现人们会低估他人对被主动联系的感激，联系更意外、社会距离更远时低估更明显</td><td class="align-left">只是书目与摘要层记录（上游核对），不是全文细读；研究不专门检验“多年未联系旧友”，也不检验具体开场白、道歉、邀约时机、“突兀感”或关系恢复</td></tr></tbody></table></div>
+<h3>3.3 可引用的短引文</h3>
+<p>&gt; 以下引文均出自 03 的上游记录；本步未重新打开原文，引用前建议由成稿步骤再次核对。</p>
+<ul><li><strong>E1：</strong>“The choice of phrases should reflect your genuine interest in re-establishing the connection and respect for the other person&#x27;s feelings and boundaries.”</li><li><strong>E1：</strong>“Be patient and understanding of their response, whether it&#x27;s enthusiastic or cautious.”</li><li><strong>E2：</strong>“Some people may not respond— and that&#x27;s okay. What matters is that you reached out with kindness.”</li><li><strong>E2：</strong>过度道歉“puts the focus on your guilt, not on the connection you&#x27;d like to have with them”。</li><li><strong>E3：</strong>“Old friendships don&#x27;t need a long explanation to reopen. They need a short message, and the willingness to find out if the warmth is still there.”</li><li><strong>E3：</strong>“A long, guilty message… asks the other person to comfort you before the reconnection even starts.”</li><li><strong>E7：</strong>“This is coaching, not therapy.”</li></ul>
+<h3>3.4 缺失、未核实与证据不足</h3>
+<ol><li><strong>没有接收者侧结果数据。</strong> 三篇均未报告回复率、接收者是否觉得突兀或有压力、关系是否恢复、长期结果；也未对照比较“简短道歉与不道歉”“首条邀约与后置邀约”“具体记忆与泛泛问候”。</li><li><strong>“研究显示”的引用链不完整。</strong> Live Well 未引用研究；Skip the Small Talk 只有“Research shows”，未给论文；The Friendship Practice 只给期刊名，未给篇名、作者和年份，无法确认它所指的就是 Liu 等（2023）。</li><li><strong>Liu 等（2023）不是本题的直接证据。</strong> 它测试的是“被主动联系”的感激与低估，不是长年失联旧友的重联，也不说明中文语境中的“不突兀”。</li><li><strong>边界情境空白。</strong> 冲突、曾被拒绝、明确设限、地位/权力不对等、暧昧或前任关系、丧亲或心理危机、年龄、性别与文化差异，三篇均未展开；不能从一般建议推导出确定规则。</li><li><strong>渠道与语言缺证。</strong> 没有系统比较短信、社交平台私信、邮件、语音等；三篇都是英文、面向英语读者，中文示例只能标为按原则改写，不能声称已测试。</li><li><strong>身份信息只解决“谁在说”。</strong> 不能说明“说了就有效”；三篇都处在内容营销语境中，没有独立效果评估。</li><li><strong>Matt Brooks 的当前职务未核实。</strong> 2022 年站内文章只记录其为“Expansion and Venue Manager”；2025 年的具体职务和是否主持活动，上游未核实。</li></ol>
+<hr>
+<h2>四、可引用的推论及其边界</h2>
+<p>&gt; 以下均为成稿可用的<strong>综合推论或规范判断</strong>，不是三篇原文的直接结论，也未经实验验证。写入正文时必须保留“实践建议”“间接实验证据”“证据不足”“综合推论”等性质区分。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">可引用的推论</th><th scope="col" class="align-left">依据与性质</th><th scope="col" class="align-left">不可越过的边界</th></tr></thead><tbody><tr><td class="align-left">I1</td><td class="align-left">三篇公开文章的共同建议是：首条消息宜短、具体、与对方有真实关联，简短承认时间过去，把注意力放在对方近况上，并明确不催回。</td><td class="align-left">依据 E1–E3；属于实践建议的交集。作为“有人这样建议”把握较高；作为“这样写有效”把握低。</td><td class="align-left">不是三项独立效果研究互证；没有接收者数据；不是逐字模板；不保证不突兀、不保证回复。</td></tr><tr><td class="align-left">I2</td><td class="align-left">三者都不支持长篇自责或“内疚表演”；但对于是否在首条加入一句明确的“抱歉这么久没联系”，来源有分歧：<a href="https://www.livewellpsychologygroup.com/blog/reach-out-to-old-friend" rel="noopener noreferrer">Live Well</a>将其列为示例，<a href="https://www.skipthesmalltalk.com/blog/scripts-for-reaching-out-to-someone-youve-lost-touch-with" rel="noopener noreferrer">Skip the Small Talk</a>提醒避免过度道歉，<a href="https://thefriendshippractice.com/guides/how-to-reconnect-with-old-friends/" rel="noopener noreferrer">The Friendship Practice</a>则接受简短承认间隔、反对长篇内疚。</td><td class="align-left">依据 E1 例句、E2“Don&#x27;t over-apologize”、E3 内疚表演段；属于实践建议分歧，无比较证据。</td><td class="align-left">不能裁决“必须道歉”或“绝不能道歉”；“过度道歉的代价”是实践者解释，不是实验结论；“一句轻道歉”的接收效果未测试。</td></tr><tr><td class="align-left">I3</td><td class="align-left">首条可以带一个低承诺、容易拒绝的邀约，也可以先不提具体安排、等对方温暖回应后再给下一步；两条路径在同批材料中都有实践者主张，未见比较证据。</td><td class="align-left">依据 E1、E2 的首条邀约示例，对比 E3 的“后置邀约”建议；实践建议分歧。</td><td class="align-left">不能说“第一条必须邀约”或“第一条绝不能邀约”；共同底线是邀约低压力、可拒绝、不绑定对方；邀约时机的效果未测试。</td></tr><tr><td class="align-left">I4</td><td class="align-left">据外部实验记录，人们可能低估他人收到主动联系时的感激，且联系越意外、双方社会距离越远，低估可能越明显。</td><td class="align-left">依据 E8（Liu 等，2023，JPSP）；上游 04 对书目与摘要记录的核对；属于间接实验证据。</td><td class="align-left">不专门检验多年未联系旧友；不检验具体开场白、道歉与否、邀约时机、“突兀感”或关系恢复；不能得出“对方一定高兴/一定回复”；非中文样本与语境未测试；本步只沿用上游记录，不是全文核对。</td></tr><tr><td class="align-left">I5</td><td class="align-left">若对方已明确拒绝或设限，尊重边界意味着不绕过；未回复不能成为继续追问、换号联系或让共同朋友施压的理由；沉默本身无法告诉我们对方的想法或关系状态。</td><td class="align-left">依据 01 的规范界定、<a href="https://thefriendshippractice.com/guides/how-to-reconnect-with-old-friends/" rel="noopener noreferrer">The Friendship Practice</a>对联系节奏与关系结局的提醒；属于规范判断，不是实证结论。</td><td class="align-left">不要把“未回复”武断解释为“拒绝”或“默许”；不能声称“研究证明不回复就是拒绝”；不要给“等几天再追问”的时间表。</td></tr><tr><td class="align-left">I6</td><td class="align-left">冲突史、曾被拒绝、权力/角色不对等、暧昧或前任关系、丧亲或心理危机等情境，现有三篇材料没有给出是否应主动联系的规则；只能提示审慎、尊重明确边界、不施压，不能给确定性判断。</td><td class="align-left">依据 03/04 的缺证清单；证据不足。</td><td class="align-left">不能把一般脚本直接套用到这些情境；不能声称已验证；也不能仅凭这些标签就断言“绝对不能联系”——除明确设限/拒绝的情形外，仍取决于具体关系史。</td></tr><tr><td class="align-left">I7</td><td class="align-left">现有材料不比较短信、社交平台私信、邮件、语音等渠道；三篇均为英文、面向英语读者；中文示例若出现，只是按原则改写或翻译，不是经中文语境测试的脚本。</td><td class="align-left">依据 E1–E3 均无系统渠道比较；E3 的 FAQ 仅有一个单点建议且未说明依据；证据不足。</td><td class="align-left">不能给渠道排名、“最佳平台”或最佳发送时间；不能保证英文脚本直译后在中文语境同样自然；英文建议的中文外推未测试。</td></tr><tr><td class="align-left">I8</td><td class="align-left">三篇是实践者的公开建议而非独立效果研究，且处在内容营销语境；作者身份可核不等于建议有效。关系可能重新亲近、保持轻量或自然结束，这是 <a href="https://thefriendshippractice.com/guides/how-to-reconnect-with-old-friends/" rel="noopener noreferrer">The Friendship Practice</a>的实践者说法，不是概率。</td><td class="align-left">依据 E1–E7 的来源性质与身份核对；E3 对关系结局的表述；属于来源性质判断与实践者观点。</td><td class="align-left">不能写回复率、恢复率或“多数人/几乎总是”作为事实；不能说“心理学家推荐所以有效”；不能把 TFP 的五步原则包装成循证协议。</td></tr></tbody></table></div>
+<h3>4.1 推荐表述与禁止表述</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">成稿可以说</th><th scope="col" class="align-left">成稿不可以说</th></tr></thead><tbody><tr><td class="align-left">“三篇公开文章的共同建议是……（附链接）；这属于实践建议，不是效果研究。”</td><td class="align-left">“研究证明这样发保证不突兀。”</td></tr><tr><td class="align-left">“Liu 等（2023）的实验提示……，但它不专门研究多年未联系的旧友，也不能说明某句话是否突兀。”</td><td class="align-left">“心理学研究证明旧友都希望被联系。”</td></tr><tr><td class="align-left">“在道歉和邀约时机上，三篇建议不一致，可以选更适合你俩关系的一支。”</td><td class="align-left">“第一条绝对不能道歉/第一条必须邀约。”</td></tr><tr><td class="align-left">“对方不回复时，不继续追问；至于对方的想法，无法从沉默推断。”</td><td class="align-left">“不回就是拒绝 / 不回就是默许。”</td></tr><tr><td class="align-left">“现有材料没有比较渠道；中文示例为按原则改写的示例，并非经测试的最佳话术。”</td><td class="align-left">“发微信比短信好 / 晚上九点最合适。”</td></tr><tr><td class="align-left">“关系可能停留在轻量联系；不保证恢复。”</td><td class="align-left">“照着发就能恢复友谊 / 回复率很高。”</td></tr></tbody></table></div>
+<hr>
+<h2>五、逐条写作约束</h2>
+<p>&gt; 以下约束为成稿步骤的硬性要求；“必须”与“禁止”均需在最终正文中落实。</p>
+<p><strong>C1｜直接回答，范围收敛。</strong> 必须直接回应“该不该发、适合时怎么写”，先给判断框架与可操作建议，再给依据；不要把主要篇幅写成文献综述或泛泛安慰。范围限定为单次、非紧急、非商业的主动问候，不要扩展成“关系修复全攻略”。</p>
+<p><strong>C2｜定义“不突兀”，并说明不可保证。</strong> 必须把“不突兀”解释为接收者侧的三种感受/判断：是否意外到不解、是否符合当前亲疏规范、是否感到被要求回应/见面/帮忙；必须明说无法保证对方一定觉得不突兀、一定回复或关系一定恢复。</p>
+<p><strong>C3｜先判断情境，再给话术。</strong> 成稿应先给读者可自查的条件：</p>
+<ul><li>对方曾明确拒绝或设限 → 不用本题方法绕过，尊重边界；</li><li>无已知冲突或明确设限、动机是善意、能接受无回应 → 可尝试低压力问候；</li><li>有具体目的（邀请、求助、道歉、告知等）→ 先诚实辨认目的，不把有目的的联系伪装成纯问候；是否首条说明目的、如何说明，现有证据不足以给统一规则，可提示避免让对方回应后才突然发现目的；</li><li>涉及冲突、权力不对等、丧亲/危机等 → 现有证据不足，不能给“该发/不该发”的确定结论，只能提示审慎、尊重明确边界、不施压。</li></ul>
+<p>以上目的辨认与审慎提醒属于规范建议，不得写成实证结论。</p>
+<p><strong>C4｜证据分层必须显式。</strong> 成稿必须区分并标注：① 原文事实/实践者建议；② 外部实验证据（仅 Liu 等 2023，间接）；③ 综合推论；④ 规范判断。推荐用词：“三篇公开文章都建议”（实践共识）、“一项间接实验提示”（外部证据）、“据此可以谨慎地说”（推论）、“这是规范判断，不是研究结论”。</p>
+<p><strong>C5｜禁止把建议夸大为“研究证明”。</strong> 禁止写“研究证明”“心理学研究表明”“实验证明这样写最不突兀”等。Skip the Small Talk 与 The Friendship Practice 的“Research shows”均未给出完整文献，不能转写成已核实研究；The Friendship Practice 只给期刊名，无法确认其指向 Liu 等（2023）。</p>
+<p><strong>C6｜不捏造任何证据。</strong> 禁止编造引文、作者观点、案例、对话、回复率、百分比、效应量、实验细节、受访者人数、发布日期、职务或资质。没有数据就不写数字；需要说明“证据不足”时直接说明。</p>
+<p><strong>C7｜具名主张必须带链接与准确归属。</strong> 每个具名作者/机构的具体主张，首次出现时给出链接；格式建议：来源名 + 作者 + 篇名 + 链接。需要写核验状态时，按本文件如实标注“上游 03/04 核验，本步未重开”。无法给出链接或核对的说法一律不写；若必须提示，标“未核实”。</p>
+<p><strong>C8｜分歧必须并列，不作裁决。</strong> 道歉与邀约时机必须作为可选分支呈现，说明各自依据与代价：一句简短道歉 vs 只承认间隔不道歉；首条低压力邀约 vs 等对方回应后再提具体安排。不得写“必须先道歉”“绝对不能道歉”“第一条必须邀约”“第一条绝不能邀约”，也不得暗示某支已被证明更有效。</p>
+<p><strong>C9｜示例消息的写法规则。</strong> 若给示例消息，必须：标注“示例/可按关系改写”；使用占位符（如[共同记忆]、[对方称呼]）；按三篇实践建议保持简短、具体、低压力；每条示例说明适合的情境与分支；至少展示“含一句轻道歉”与“不道歉只承认间隔”两种，并展示“首条低压力邀约”与“邀约后置”的对照；不得写“照着发就行”“保证不突兀”。</p>
+<p><strong>C10｜低压力语言的具体禁忌。</strong> 示例与建议必须避免：强迫式提问或命令、连续多问、“在吗”“怎么不回我”“是不是把我删了”“我是不是哪里得罪你了”“一定/必须/马上”“改天请你一定要来”、把帮忙/借钱/推销/招聘夹带在问候里、用“顺便”掩盖真实请求、暧昧暗示或情感勒索、用“我为你做了这么多”制造愧疚。上述属于基于实践共识与规范判断的风险提醒，不宣称已被实验逐项验证。</p>
+<p><strong>C11｜处理道歉的尺度。</strong> 可以简短承认时间过去，但不要写成长篇自责、反复求原谅或要求对方先安慰你。理由可归给 Skip the Small Talk 与 The Friendship Practice 的公开建议（过度道歉会把焦点放在自己的愧疚上，或让对方在重联开始前先来安慰你），但不得写成实验结论。</p>
+<p><strong>C12｜必须处理“不回复”。</strong> 成稿必须给出对方不回复时的处理：不催促、不追问、不换号或换平台围堵、不通过共同朋友施压；不把沉默解释为确定拒绝或默许；不编造“等三天再发第二条”“两周后可跟进”等具体时间表。此条以规范判断为主，现有材料未测试具体跟进策略。</p>
+<p><strong>C13｜明确设限优先。</strong> 若对方已明确说不要联系、拒绝、拉黑，成稿必须建议尊重该边界，不提供绕过方法、替代账号建议或“换一种方式让他无法拒绝”的技巧。若读者处于被骚扰、威胁或跟踪情境，应建议寻求适当帮助，不把它包装成问候技巧。</p>
+<p><strong>C14｜排除项必须写明。</strong> 成稿必须在开头或结尾的边界段说明本题不处理：危机干预/紧急求助、骚扰跟踪/绕过拒绝、销售保险招聘等商业拓客、情感挽回/被拒后追求、冲突调解/正式道歉/法律交涉、医疗或心理咨询、打探隐私/调查/群发。不要把这些写成“特殊话术”；必要时建议读者寻求相应的专业或紧急帮助。</p>
+<p><strong>C15｜渠道与语言必须克制。</strong> 不得给出渠道优劣排序、最佳发送时间、平台算法建议等无证据内容；必须说明三篇材料是英文、面向英语读者，渠道差异未系统比较，中文示例只是按原则改写/翻译，未在中文语境测试。</p>
+<p><strong>C16｜关系结局不得承诺。</strong> 不得承诺关系升温或回到从前；若提可能结局，只能表述为“可能重新亲近、保持轻量联系或自然停在远处”，并标明这是 The Friendship Practice 的实践者观点/本步综合推论，不是回复率或概率。</p>
+<p><strong>C17｜作者身份不得用来“背书”。</strong> 若提作者身份，必须准确：Live Well 作者为持加州执照的心理学家 Alexia Holovatyk（Ph.D.，PSY32945），文章发布在机构博客；Skip the Small Talk 是活动机构，Matt Brooks 的 2025 年职务与资质未核实；The Friendship Practice 的 About 页明确“coaching, not therapy”，且页面推广免费挑战与教练服务。必须说明“身份可核 ≠ 内容有效”，不得用心理学家署名强化保证。</p>
+<p><strong>C18｜语气与结构。</strong> 语气应温暖、去羞耻、不说教、不替读者做价值判断；尊重读者决定不发、等待或只发一次的权利。结构建议：开头先给结论与判断框架，再给条件清单、低压力写法、分支示例、对方回应/不回应处理、证据边界；段落短，适合手机阅读；避免学术综述式堆砌和空泛鸡汤结尾。</p>
+<p><strong>C19｜成稿前逐条核对。</strong> 发稿前必须检查：① 有无“保证/一定/研究证明”式表述；② 每个具体主张是否有来源链接，或明确标为“综合推论/规范判断/证据不足”；③ 道歉与邀约分歧是否并列；④ 示例是否标注为示例，且不含强迫、内疚诱导或目的夹带；⑤ 是否说明证据不足与范围排除；⑥ 是否尊重明确拒绝与不回复；⑦ 是否没有编造数据、引文或案例；⑧ 是否没有把英文来源说成中文语境已验证。</p>
+<hr>
+<p><strong>成稿的底线提醒：</strong> 三篇实践者文章能够共同支持的，是把问候写成“我记得你、我想问候你、你不必急着回”；它们不能证明这句话一定不突兀，也不能证明关系会因此恢复。</p>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

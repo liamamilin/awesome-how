@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>03 研究 · 怎么逐条核验 AI 初稿中的事实、数字和引用？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么逐条核验 AI 初稿中的事实、数字和引用？ · 六步成稿</p>
+  <h1><span class="step-no">03</span> 研究</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link is-active" href="03-research.html" aria-current="page"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-03">
+<h1>03 公开原文调研：逐条核验 AI 初稿中的事实、数字与引用</h1>
+<h2>一、整理口径</h2>
+<p>本笔记依据固定编号 S01—S03 整理，只回答一个问题：这些来源对“逐条核验 AI 初稿中的事实、数字和引用”分别提供了什么做法或判断，以及这些内容实际能支持到哪里。</p>
+<p>全文区分四个层次：</p>
+<ol><li><strong>机构规范层</strong>：S02 是机构编辑标准，提供输出定位要求；S03 也属于编辑规范或写作者指南层面的成文规范。</li><li><strong>个体方法层</strong>：S01 是具名作者的方法文章，提供一般性的信息核查框架。</li><li><strong>编辑团队实践层</strong>：S03 最接近可操作的逐条核查与标注做法，但其性质仍是成文规范，不是某次核验过程的案例记录。</li><li><strong>研究报告要求层</strong>：来源包内没有独立的学术或研究报告方法规范；凡涉及研究报告的通用核验要求，只能写“证据不足”。</li><li><strong>自身应用建议</strong>：把来源思路迁移到 AI 初稿核验上的步骤，均属综合推导，不等于任一来源的明文规定。</li></ol>
+<p>需要先说明总体边界：三源中没有任何一源专门以“AI 初稿”为对象，给出逐条核验事实、数字和引用的完整流程，也没有具名个人或团队执行这类核验的一手案例。下面各源的支持范围，都是在该源自身文本内的有限支持，不能拼合成“三源共同认可的标准流程”。</p>
+<hr>
+<h2>二、逐源整理</h2>
+<h3>S01｜Mike Caulfield，SIFT（2019-06-19）——个体方法框架</h3>
+<p><strong>来源性质与适用对象</strong></p>
+<p>具名个人方法文章，标题为 SIFT（The Four Moves），固定映射给出的日期为 2019-06-19。它面向一般信息核查，不是机构编辑标准，也不是针对生成式 AI 输出制定的规范。</p>
+<p><strong>核心做法（转述）</strong></p>
+<p>其一是把主张、引语和媒体内容回溯到原始语境，也就是从一条被转述、被截取的陈述回到它最初出现的位置和上下文，判断原意是否与转述一致。其二是调查来源的利益关系与专业性，并在必要时寻找更好的报道或专家共识。来源把这种做法理解为重新语境化，而不是只在原页面上判断文字是否“看起来可信”。</p>
+<p><strong>可直接引用的唯一短摘录</strong></p>
+<p>&gt; Trace claims, quotes, and media back to the original context.</p>
+<p>【直接归因｜S01】</p>
+<p><strong>对本题的启发</strong></p>
+<p>对 AI 初稿中的一条事实、数字或引用，不先问“这句话顺不顺”，而先问：它断言了什么？与之对应的原始材料在哪里？原始语境是否支持这个表述？来源是谁，是否有专业性与利益关系需要考察？是否存在更好的报道或专家共识？</p>
+<p><strong>实际支持范围</strong></p>
+<ul><li>支持“把陈述回溯到原语境”作为核查动作。</li><li>支持对来源的专业性、利益关系以及更佳报道或专家共识进行判断。</li><li>可用于理解为什么不能只依据二手转述判断一条陈述是否成立。</li></ul>
+<p><strong>证据不足与边界</strong></p>
+<ul><li>包内没有显示该文讨论生成式 AI 或 AI 初稿，也没有将其用于 AI 初稿核验的案例。</li><li>标题虽然提到四个动作，但包内只转述了回溯原语境、考察来源、寻找更佳报道或专家共识等部分内容；其余动作、操作细节和例证均未给出，不能补写。</li><li>该文属于个人方法文章还是基于某项研究的成果，包内未说明。</li><li>把 SIFT 迁移到 AI 初稿核验，是应用推导，不是 S01 对 AI 初稿的直接规定。</li></ul>
+<hr>
+<h3>S02｜Associated Press，公开生成式 AI 编辑标准——机构编辑规范</h3>
+<p><strong>来源性质与适用对象</strong></p>
+<p>机构层面的生成式 AI 编辑标准，不是某个实践者或团队的逐条核验过程记录。它面向的是生成式 AI 输出应如何被定位和处理。</p>
+<p><strong>核心要求（转述）</strong></p>
+<p>生成式 AI 工具的任何输出，都应先视为未经审核的来源材料；对这类材料仍要运用编辑判断与来源标准。也就是说，AI 输出在规范上不是“已经可以发布的稿件”，而是需要继续审查的素材。</p>
+<p><strong>可直接引用的唯一短摘录</strong></p>
+<p>&gt; Any output from a generative AI tool should be treated as unvetted source material.</p>
+<p>【直接归因｜S02】</p>
+<p><strong>对本题的启发</strong></p>
+<p>这条要求解决的是“起点问题”：AI 初稿写得完整、通顺，不等于其中的事实、数字和引用已经成立。逐条核验的第一步，是把初稿整体重新定位为待核素材，再对其中每一条可核查陈述寻找外部依据。</p>
+<p><strong>实际支持范围</strong></p>
+<ul><li>支持“AI 输出在核验前只是未经审核的来源材料”这一规范定位。</li><li>支持“不能绕开编辑判断与来源标准直接采用 AI 输出”的立场。</li><li>可作为后续逐条核验流程的规范起点。</li></ul>
+<p><strong>证据不足与边界</strong></p>
+<ul><li>包内只给出这一条输出定位条款，没有提供逐条拆分、出处定位、判定或记录的具体步骤。</li><li>不能由该条款推出 AP 允许把 AI 生成内容直接作为可发布稿件。</li><li>不能推出其他机构必须采用同一标准，也不能推出 AP 对事实、数字和引文定位的全部要求。</li><li>页面发布日期、更新日期、适用版本及条款完整上下文，包内未提供，证据不足。</li><li>该标准是否适用于 AP 以外的采编人员、是否另有公开的 AI 内容审核程序，包内未显示，不能确认。</li></ul>
+<hr>
+<h3>S03｜The Open Notebook 编辑规范——最接近可操作做法的编辑核查与标注规范</h3>
+<p><strong>来源性质与适用对象</strong></p>
+<p>新闻编辑语境下的成文编辑规范或写作者指南，不是个人经验叙述，也不是学术研究报告规范。包内没有给出具体作者姓名、发布日期或更新日期。</p>
+<p><strong>核心做法（转述）</strong></p>
+<ul><li><strong>核查对象不限于引语</strong>：文中的每一项事实都应纳入核查，不只是来自消息来源的引语；具体包括人名、数字、时间、事实陈述、引语和转述。</li><li><strong>逐条留下标注记录</strong>：每个事实都应有脚注或评论作为核查记录，使每条陈述都能对应到它的依据与核查痕迹。</li><li><strong>为材料提供精确定位</strong>：录音中的引语要定位到页码或时间戳；其他资料要给出材料的具体出处与位置。</li><li><strong>对专题报道作核查标注</strong>：页面包含面向事实核查的专题报道标注指引，核心仍是把陈述与依据逐条对应起来。</li></ul>
+<p><strong>可直接引用的唯一短摘录</strong></p>
+<p>&gt; Every fact in the story (not just quotes from sources) should have either a footnote or comment</p>
+<p>【直接归因｜S03】</p>
+<p><strong>对本题的启发</strong></p>
+<p>S03 提供的是“清单化加定位化”的记录形态：先把可核查对象逐条列出，再为每一条记录依据及可复查位置。这种记录形态对 AI 初稿同样有借鉴价值，尤其是“不只查引语，还要查所有事实、数字与转述”这一提醒。</p>
+<p><strong>实际支持范围</strong></p>
+<ul><li>支持“逐条核查、逐条标注”的编辑实践思路。</li><li>支持把事实、数字、时间、引语和转述都纳入核查清单，而不是只检查直接引语。</li><li>支持为依据材料记录精确位置（页码、时间戳或其他具体位置），便于复核。</li></ul>
+<p><strong>证据不足与边界</strong></p>
+<ul><li>它是一份成文规范，不等同于某次核验过程的案例记录，也不等同于具名个人的一手实践叙述。</li><li>包内没有显示该规范专门针对 AI 初稿，也没有显示它被用于核验 AI 生成内容。</li><li>包内没有给出发布日期、作者或维护方信息；其当前有效版本与完整上下文，证据不足。</li><li>它属于新闻编辑或写作者规范语境，不能直接充当学术论文或研究报告的通用核验标准。</li><li>该规范是否允许把核查笔记直接并入 AI 工作流、是否适用于非编辑人员，包内未说明，不能确认。</li></ul>
+<hr>
+<h2>三、按四类性质区分：各源分别能放在哪里</h2>
+<p><strong>机构规范层</strong></p>
+<ul><li>S02 是明确的机构编辑标准，提供的是对生成式 AI 输出的定位要求：先当作待核素材。</li><li>S03 也是成文编辑规范，要求在编辑与事实核查场景中逐条标注和定位；它属于编辑团队规范层，但比 S02 更接近可操作做法。</li><li>两者都不能被写成“来源已经规定了一套完整的 AI 初稿核验流程”。S02 没有给步骤，S03 没有针对 AI。</li></ul>
+<p><strong>个体方法层</strong></p>
+<ul><li>S01 提供一般信息核查方法：回溯原语境、考察来源利益与专业性、寻找更佳报道或专家共识。</li><li>S01 可以支撑“如何判断一条依据是否真正支持陈述”的思路，但不能证明作者做过 AI 初稿核验，也不能提供 AI 场景的操作流程。</li></ul>
+<p><strong>编辑团队实践层</strong></p>
+<ul><li>S03 可作为“逐条记录与定位”的最接近参照，但必须注明它是书面规范，而不是实际案例记录。</li><li>包内没有出现具名个人或团队执行 AI 初稿逐条核验的一手记录，这一缺口应保留为证据不足。</li></ul>
+<p><strong>研究报告要求层</strong></p>
+<ul><li>包内没有独立的学术或研究报告方法规范。S03 的编辑规范不能被改写成“研究报告的普遍要求”；S01 的一般方法也不能冒充研究报告规范。</li><li>如果后续需要讨论研究报告如何核验 AI 初稿，只能明确标注“来源包证据不足”，另行设定要求时必须写为自设约束。</li></ul>
+<hr>
+<h2>四、自身应用建议：把三源思路迁移为逐条核验 AI 初稿的步骤</h2>
+<p>以下流程属于综合推导，不是 S01、S02 或 S03 中任何一条的明文规定。它的作用是给具体稿件提供一套可执行的检查顺序，并标明每一步的来源启发。</p>
+<h3>1. 先给 AI 初稿定性（规范起点，受 S02 启发）</h3>
+<p>在开始核验前，先把整份 AI 初稿视为“待核素材”，而不是“待润色稿件”。任何没有找到依据的句子，不能因为表达流畅就默认保留。此处的迁移是：把 S02 对生成式 AI 输出的定位要求，用作逐条核验的前置步骤。</p>
+<h3>2. 把初稿拆成最小可核查条目并编号（记录起点，受 S03 启发）</h3>
+<p>逐段扫描初稿，拆出每一处可核查对象：</p>
+<ul><li>事实陈述：人物身份、机构关系、地点、事件经过、因果判断；</li><li>数字：数量、比例、金额、排名、增幅、日期、时长；</li><li>专名：人名、机构名、作品名、项目名、地名；</li><li>引语：直接引语与转述引语；</li><li>时间：事件发生时间、发布日期、有效期、统计区间；</li><li>评价性与因果性表述：涉及“最大”“首次”“导致”“因此”等需要依据的判断。</li></ul>
+<p>为每条建立独立编号，记录它在初稿中的位置和原句。拆条和编号是自设做法；S03 只提供“每个事实都应有脚注或评论”的标注思路，没有规定对 AI 初稿编号。</p>
+<h3>3. 为每条寻找原始出处并记录可复查位置（受 S03 与 S01 共同启发）</h3>
+<ul><li>对引语：回溯到原始说话场景或原始文本，核对说话人、时间、对象和原话是否准确；录音或视频给出时间戳，文字材料给出页码或段落位置。</li><li>对事实：优先找到最接近事实发生处的材料，而不是只看转述它的二手报道。</li><li>对数字：记录数值来自哪份原始材料、哪一页或哪一段、对应哪个统计区间。</li><li>对每一处依据，记录它的具体位置，确保他人可以按记录复核。</li></ul>
+<h3>4. 核对原语境是否支持初稿表述（方法层，受 S01 启发）</h3>
+<p>找到原始材料后，不只核对“字面是否出现过”，还要核对：</p>
+<ul><li>原始表述的主语、对象、范围、条件、时间是否与初稿一致；</li><li>是否存在断章取义、条件被删去、相关性被写成因果的情况；</li><li>来源的专业性、利益关系、时效性如何；</li><li>是否存在更权威、更直接或更完整的报道、数据源或专家共识。</li></ul>
+<p>这一步用于判断“依据是否真正支持陈述”，不能只看依据是否存在。</p>
+<h3>5. 对数字做口径与复算检查（自身应用建议）</h3>
+<p>数字不能只核对“看起来有出处”。建议另行核对：</p>
+<ul><li>单位、百分比、绝对值是否一致；</li><li>统计时间区间、样本范围、分母、统计口径是否一致；</li><li>初稿中的加总、差值、比例、增长率能否由原始数据复算；</li><li>AI 初稿中的推理或计算结果是否依赖它自己编造的数据。</li></ul>
+<p>复算与口径检查在来源包内没有明确条款，属于针对数字核验的自设建议；S01 的“回溯原语境”和 S03 的“逐条记录”可作为思路基础，但不能说这是它们的规定。</p>
+<h3>6. 给每条作判定并保留核验记录（自身应用建议）</h3>
+<p>建议为每条记录以下字段，形成可复查清单：</p>
+<ul><li>条目编号与初稿位置；</li><li>条目类型（事实、数字、时间、专名、引语、转述或因果判断）；</li><li>初稿原句；</li><li>待核问题；</li><li>找到的依据及其具体位置；</li><li>判定结果：有直接依据、仅有间接依据、无法确认、表述需修改、不成立或应删除；</li><li>修改建议与复核人、复核日期。</li></ul>
+<p>这些字段与判定分级是自设方案。S03 只要求每个事实有脚注或评论并提供材料定位，没有规定上述状态标签或复核签字制度。</p>
+<h3>7. 未经依据支持的内容不作确定表述（自身应用建议）</h3>
+<ul><li>找不到原始出处的引语，不应保留为直接引语；</li><li>原始语境不支持初稿表述的，应改写或删除；</li><li>数字无法复算或口径不一致的，应标明不确定性，不能保留精确数字伪装成确定事实；</li><li>只有二手转述而无原始材料的，应降低证据等级并写明局限。</li></ul>
+<h3>8. 人工作出最终判断，AI 不作为最终依据（规范层，受 S02 启发）</h3>
+<p>AI 可以协助拆条、列出候选出处、初步复算或发现遗漏，但它的任何输出仍需按待核材料处理，不能反过来充当核验依据，也不能替代编辑判断与来源标准。需要注明的是：S02 只规定 AI 输出应被视为未经审核的来源材料，并未设计“人机如何分工”的具体流程；人机分工安排属于应用建议。</p>
+<h3>9. 使用本建议时的边界声明</h3>
+<p>若把上述流程用于新闻编辑稿件，可说明其借鉴了 S03 的逐条标注与定位思路；若用于学术论文或研究报告，因来源包缺少相应规范，应直接注明“研究报告要求证据不足”，上述流程只能作为自设检查方案，不能声称它符合某一机构的研究报告标准。</p>
+<hr>
+<h2>五、结论与证据缺口</h2>
+<ul><li><strong>规范起点</strong>：S02 可用于确立“AI 输出先视为待核来源材料”的定位，但不能推出具体操作步骤，也不能推出允许直接发布 AI 稿件。</li><li><strong>最接近可操作的记录方式</strong>：S03 提供逐条核查、脚注或评论标注、按页码或时间戳定位材料的具体要求，适合作为“逐条记录与定位”的借鉴；但它是成文编辑规范，不是 AI 初稿核验案例。</li><li><strong>方法层补充</strong>：S01 提供回溯原语境、考察来源利益与专业性、寻找更佳报道或专家共识的方法思路；对 AI 初稿的适用属于迁移推导。</li><li><strong>共同缺口</strong>：包内没有一源提供针对 AI 初稿的逐条核验完整案例；没有具名个人或团队的一手 AI 核验记录；没有独立的研究报告规范可引。凡超出各源自身支持范围的步骤，均已在文中标注为自身应用建议；凡包内未提供的信息，均保留为证据不足。</li></ul>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

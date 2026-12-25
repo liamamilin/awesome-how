@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么整理一份家庭账单到期日与自动扣款清单？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么整理一份家庭账单到期日与自动扣款清单？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：家庭账单到期日与自动扣款清单（交付成稿步骤）</h1>
+<p>&gt; 用途：本文件是成稿步骤的唯一输入说明，规定“写给谁、回答什么、能用什么证据、能推到哪一步、必须遵守哪些写作约束”。成稿步骤无需回看前序过程，按本文件即可写作。</p>
+<hr>
+<h2>0. 本步核验状态与标注约定（先读）</h2>
+<h3>0.1 本次核验状态</h3>
+<ul><li><strong>本次会话未实际打开任何公开网页</strong>：公开网页查阅请求被运行环境拒绝，未取得任何页面正文。</li><li>因此本文件列出的全部原文引语、页面标题、页面日期、字段名与链接，均<strong>转引自上游 <code>03-research.md</code> 与 <code>04-synthesis.md</code></strong>，本次<strong>未核实</strong>。<code>03</code> 记载其查阅日期为 2026-12-23，但本次未能复现。</li><li>凡引用来源内容，统一标注“<strong>转引 03，未核实</strong>”；链接只表示“上游记录如此”，<strong>不表示本次打开过</strong>。</li><li>本步未新增来源，未修改或删除任何文件，未执行任何资金或账户相关操作。</li></ul>
+<h3>0.2 全文标注约定（成稿步骤须沿用）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">标注</th><th scope="col" class="align-left">含义</th><th scope="col" class="align-left">成稿中的处理方式</th></tr></thead><tbody><tr><td class="align-left">【证据级】</td><td class="align-left"><code>03</code> 记载某来源出现过该内容，可定位到具体来源</td><td class="align-left">可写入正文，但须注明“转引 03，未核实”或按 C1–C4 处理</td></tr><tr><td class="align-left">【单源】</td><td class="align-left">仅一个来源支撑，无第二来源印证</td><td class="align-left">必须写明仅一处来源，不得写成“普遍做法”</td></tr><tr><td class="align-left">【综合推论】</td><td class="align-left">由多个证据级条目拼接而成，无单一来源直接写出</td><td class="align-left">只能以“一种可选的整理方式”表述，不得写成规则或事实</td></tr><tr><td class="align-left">【缺证】/【证据不足】</td><td class="align-left">无来源，或来源不可读</td><td class="align-left">必须明写缺口，不得用推测填充</td></tr><tr><td class="align-left">【默认假设】</td><td class="align-left">用户未确认时的暂定前提（来自 01）</td><td class="align-left">必须在正文开头显式声明，且不得当作结论展开</td></tr></tbody></table></div>
+<h3>0.3 一句话定位</h3>
+<p>最终回答要交付的是：<strong>一套“到期日主表 + 自动扣款授权副表 + 非月付/订阅附加项”的最小可行清单，加上维护节奏、核对动作与明确的证据边界</strong>；它不是一份“照着做就一定不漏缴”的承诺，也不是法律、税务或投资建议。</p>
+<hr>
+<h2>1. 读者画像</h2>
+<h3>1.1 主读者</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">维度</th><th scope="col" class="align-left">画像</th></tr></thead><tbody><tr><td class="align-left">身份</td><td class="align-left">一个家庭里<strong>实际负责缴费、对账或管理账户的人</strong>（可能是单人，也可能是夫妻中的一人；多代同住或共同账户情形未被证据覆盖，见 G3）</td></tr><tr><td class="align-left">财务熟练度</td><td class="align-left">非财务专业人士。会看账单、会用表格或手机日历；不一定分得清“银行代扣”“信用卡自动还款”“平台自动续费”“银行代付（recurring bill-pay）”的区别</td></tr><tr><td class="align-left">当前状态</td><td class="align-left">账单分散在银行、信用卡、支付平台、邮箱、纸质信函、合同与保单中；可能<strong>从未做过完整盘点</strong>，或只保留了一份零散的自动扣款记录（04 记载 S4 作者的情况即如此）</td></tr><tr><td class="align-left">触发场景</td><td class="align-left">想集中盘一遍；或刚遇到漏缴、换卡、忘记取消试用、发现不明扣款、家人之间信息不同步等具体痛点</td></tr><tr><td class="align-left">工具条件</td><td class="align-left">可能只有手机；也可能需要可打印的纸质版；不一定愿意把数据放到云端（见 01 的 Q7）</td></tr><tr><td class="align-left">隐私敏感度</td><td class="align-left">对“卡号、账户、验证码”等敏感信息有基本警惕，但<strong>未必知道清单里该怎么脱敏</strong>（该写法本身缺证，见 G4）</td></tr><tr><td class="align-left">阅读方式</td><td class="align-left">脱离本次对话单独阅读；期待“能直接用”的字段、步骤和检查项，而不是概念综述</td></tr></tbody></table></div>
+<h3>1.2 次读者（同一份清单的后续使用者）</h3>
+<ul><li><strong>共同维护的家庭成员</strong>：需要看懂字段、知道哪些日期要盯、哪些由谁负责（分工做法缺证，成稿只能给出“由用户自定的占位规则”，见 C9）。</li><li><strong>交接或接手人</strong>（换人管账、换卡、数据泄露后核对）：需要能按清单逐项核对“哪笔账单挂在哪张卡/哪个账户上”。04 记载 S4 的换卡案例就是此类场景【单源】【综合推论 I4】。</li></ul>
+<h3>1.3 读者已有的常见误区（成稿须正面回应，但不得无证据地否定）</h3>
+<ol><li>“设了自动扣款就不用管了”——04 记载 S2、S4 都显示设置后仍需记录与核对（04 §4.2）。回应时只陈述来源立场，<strong>不得断言“设了自动扣款一定会出问题”</strong>。</li><li>“一张表就够了”——04 §4.1 指出 S1 的“到期日”与 S4 的“日期或频率”可能不是同一个日期；成稿可用 I1 作为可选方案，但不得说“必须两张表”。</li><li>“只要记月付账单”——04 记载 S3 提到年度/半年付账单与 BNPL 剩余分期，S5 提到试用、续费与促销结束。这是单源互证，可作提醒，不得写成“统计表明多数人漏掉”。</li><li>“清单越长越好”——无来源支持字段越多越有效；成稿应以“最小可行字段集”为基线（I2），其余作为可选列。</li></ol>
+<h3>1.4 读者不想要的</h3>
+<ul><li>空泛劝告（“要养成好习惯”“注意及时核对”）；</li><li>具体银行、软件或平台推荐与安全、费率背书；</li><li>需要提供密码、验证码、完整卡号才能使用的模板；</li><li>满是美国法规却未标明适用地区的“规则清单”。</li></ul>
+<h3>1.5 语气与可读性</h3>
+<ul><li>中文写作，关键术语首次出现给英文与一句话解释（如 recurring bill-pay、NSF、BNPL），避免未解释的缩写。</li><li>用第二人称“你”，句子短；每个表格都有“为什么需要这一列”的说明。</li><li>所有示例数据<strong>必须虚构</strong>（如“示例：某视频会员 / 月付 / 示例银行卡尾号 0000”）。</li><li>可打印、可手机阅读：少用嵌套表格，表格列数控制在 6–8 列以内。</li></ul>
+<hr>
+<h2>2. 问题界定</h2>
+<h3>2.1 核心问题（成稿要回答的唯一问题）</h3>
+<p><strong>普通家庭如何把分散的应付账单，整理成一份可核对、可维护、可提醒、隐私可控的“到期日 + 自动扣款”清单？</strong></p>
+<h3>2.2 回答必须覆盖的五件事</h3>
+<ol><li><strong>记什么</strong>：账单名称、用途、金额、到期日、付款准备日、收入到账日（I2 主表侧）；扣款发起方、卡/账户的脱敏标识、扣款日或频率、金额、授权核对状态、备注（I2 自动扣款侧）；非月付与订阅附加项。</li><li><strong>怎么盘点才不漏</strong>：来源覆盖（银行、信用卡、投资/工资/福利单据、账单、电子支付记录；回看 3 个月流水——均为转引 03，单源）；年度/半年付与 BNPL 单列；订阅的试用截止、续费日、促销结束日单列。</li><li><strong>怎么让它持续可用</strong>：固定周检、收入日核对、试用/促销单点提醒三层节奏（I3，推论），以及“每晚/每周/每月”之外不给出未经比较的“最佳频率”。</li><li><strong>异常时怎么发现</strong>：扣款前核对金额与授权是否一致；扣款后与账单对账；<strong>失败重试、重复授权识别与清理属于缺证，只能列出“遇到时去查什么”，不能给操作结论</strong>。</li><li><strong>边界在哪</strong>：地区差异、来源时效、单一来源、长期效果未知，全部明示。</li></ol>
+<h3>2.3 范围边界</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">类别</th><th scope="col" class="align-left">覆盖</th><th scope="col" class="align-left">明确不覆盖</th></tr></thead><tbody><tr><td class="align-left">账单对象</td><td class="align-left">家庭固定周期账单、年度/半年付等不规则账单、订阅与会员、信用卡/贷款还款、BNPL 分期、税费等</td><td class="align-left">企业/个体经营账务、公司报销、对公应付</td></tr><tr><td class="align-left">到期日</td><td class="align-left">固定到期日、账单日后若干天、月末/季末/年末、节假日顺延<strong>等规则的存在性提示</strong></td><td class="align-left">代替机构认定任何具体合同的到期日、宽限期或顺延结果</td></tr><tr><td class="align-left">自动扣款</td><td class="align-left">银行代扣、信用卡自动还款、第三方支付扣款、自动续费、分期扣款、银行代付（recurring bill-pay）的<strong>类型区分与记录字段</strong></td><td class="align-left">代办签约、解约、转账、还款、取消订阅、修改自动扣款设置</td></tr><tr><td class="align-left">管理动作</td><td class="align-left">清单结构、盘点方法、提醒与对账节点、核对状态记录、脱敏原则、家庭分工占位字段</td><td class="align-left">投资规划、税务筹划、保险配置、债务重组、催收应对、信用修复</td></tr><tr><td class="align-left">工具</td><td class="align-left">表格、日历、记账软件、银行提醒的<strong>选型维度</strong></td><td class="align-left">对任何具体银行、平台、软件的安全性、费率、可用性做推荐或背书</td></tr><tr><td class="align-left">数据</td><td class="align-left">用户自填的脱敏信息、虚构示例</td><td class="align-left">登录账户、抓取银行数据、索取密码、验证码、完整卡号、身份证号</td></tr><tr><td class="align-left">法规</td><td class="align-left">仅可作为“需按适用地区核实”的提示项，且来源全为美国语境</td><td class="align-left">任何地区现行规则的结论、个案法律意见</td></tr></tbody></table></div>
+<h3>2.4 默认假设（用户未回答 01 的最小问题集时使用；成稿开头必须显式写出）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">假设</th><th scope="col" class="align-left">内容</th><th scope="col" class="align-left">成稿处理</th></tr></thead><tbody><tr><td class="align-left">H1</td><td class="align-left">地区/币种暂按中国大陆、人民币</td><td class="align-left">开头声明；涉及规则处写“以你所在地区机构条款为准（本次来源均为美国语境）”</td></tr><tr><td class="align-left">H2</td><td class="align-left">单人维护、单户家庭</td><td class="align-left">分工与交接只给字段占位（“负责人”“核对人”），不展开多成员流程（G3）</td></tr><tr><td class="align-left">H3</td><td class="align-left">覆盖“固定周期账单 + 订阅 + 信用卡/贷款还款”，年度与一次性账单单列</td><td class="align-left">按 I2 展开</td></tr><tr><td class="align-left">H4</td><td class="align-left">自动扣款作为一个大类，但表内必须区分扣款发起方与扣款类型</td><td class="align-left">对应 I2 副表</td></tr><tr><td class="align-left">H5</td><td class="align-left">月度主视图 + 年度台账</td><td class="align-left">推荐结构</td></tr><tr><td class="align-left">H6</td><td class="align-left">交付物为“模板 + 维护流程 + 核心风险检查项”</td><td class="align-left">成稿三个部分齐全</td></tr><tr><td class="align-left">H7</td><td class="align-left">本地表格或可打印纸质版，不要求自动同步</td><td class="align-left">不提云同步方案，除非作为“可选工具形态”并列</td></tr><tr><td class="align-left">H8</td><td class="align-left">不排序痛点，由读者自行决定优先级</td><td class="align-left">检查项并列呈现，不分优劣</td></tr><tr><td class="align-left">H9</td><td class="align-left">不纳入收入/发薪日对齐到核心</td><td class="align-left">收入到账日只作为 S1 证据级字段出现在主表，不扩展成现金流规划（Q9 暂不纳入核心）</td></tr><tr><td class="align-left">H10</td><td class="align-left">只记脱敏标识</td><td class="align-left">副表中“卡/账户”列必须写成“发卡行/机构 + 尾号后四位或自定义别名”，并注明脱敏写法为推论（G4）</td></tr></tbody></table></div>
+<h3>2.5 完成判据（成稿自检）</h3>
+<p>读者仅凭成稿应能：</p>
+<ol><li>列出自己家庭每笔账单的到期日、金额、付款准备日与责任人；</li><li>判断每笔账单是“手动付、公司从账户扣、银行代付、平台续费还是分期”，以及各自挂在哪个脱敏账户上；</li><li>知道什么时候核对、核对什么、发现异常时清单能提供哪些线索（并不能保证解决）；</li><li>说清哪些结论有来源、哪些只是整理建议、哪些是缺口。</li></ol>
+<hr>
+<h2>3. 可用证据清单（带链接）</h2>
+<h3>3.1 状态总则</h3>
+<ul><li><strong>以下 7 个链接全部转引自 <code>03-research.md</code>，本次未打开，未核实。</strong> <code>03</code> 记载其查阅日期为 2026-12-23、均为 HTTP 200 且正文完整读取，但本步无法复现；成稿引用任何一条时，必须保留“转引 03，未核实”或按 C1–C4 的降级写法处理。</li><li>来源简称：<strong>S1</strong> = CFPB Bill Calendar 文章与 PDF；<strong>S2</strong> = CFPB 自动扣款问答；<strong>S3</strong> = InCharge 月度预算；<strong>S4</strong> = My Frugal Home 自动扣款追踪表（文章与 PDF）；<strong>S5</strong> = FTC 试用与自动续费说明。</li><li>地域限定：<strong>五个来源全部为美国语境</strong>，不能自动外推到其他地区。</li></ul>
+<h3>3.2 来源总表</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">简称</th><th scope="col" class="align-left">标题（转引 03，未核实）</th><th scope="col" class="align-left">机构/性质</th><th scope="col" class="align-left">日期（转引 03，未核实）</th><th scope="col" class="align-left">链接</th><th scope="col" class="align-left">本次状态</th></tr></thead><tbody><tr><td class="align-left">S1-a</td><td class="align-left">Bill Calendar: Know what you owe and when it&#x27;s due</td><td class="align-left">CFPB，美国联邦消费者教育博客；页面标注已归档</td><td class="align-left">文章标注 APR 02, 2019；页面最后修改 Jun 25, 2026</td><td class="align-left">https://www.consumerfinance.gov/archive/blog/budget-help-manage-your-monthly-expenses-bill-calendar/</td><td class="align-left">转引 03，未核实</td></tr><tr><td class="align-left">S1-b</td><td class="align-left">Use this bill calendar to see all your bills and plan when they&#x27;re due（PDF，2 页）</td><td class="align-left">CFPB，公众教育工具表</td><td class="align-left">PDF 未标注发布日期（第 2 页自述属“Your Money, Your Goals”配套材料）</td><td class="align-left">https://files.consumerfinance.gov/f/documents/cfpb_well-being_bill-calendar.pdf</td><td class="align-left">转引 03，未核实</td></tr><tr><td class="align-left">S2</td><td class="align-left">How do automatic payments from a bank account work?</td><td class="align-left">CFPB，美国联邦消费者问答；自述不是法律意见</td><td class="align-left">页面标注 LAST REVIEWED: AUG 28, 2026；最后修改 Aug 31, 2026</td><td class="align-left">https://www.consumerfinance.gov/ask-cfpb/how-do-automatic-payments-from-a-bank-account-work-en-2021/</td><td class="align-left">转引 03，未核实</td></tr><tr><td class="align-left">S3</td><td class="align-left">How to Make a Monthly Budget, Step by Step</td><td class="align-left">InCharge Debt Solutions，非营利预算机构；页面含债务管理服务推介</td><td class="align-left">Updated Oct 16, 2026；作者 George Morris</td><td class="align-left">https://www.incharge.org/financial-literacy/budgeting-saving/how-to-make-a-budget/</td><td class="align-left">转引 03，未核实</td></tr><tr><td class="align-left">S4-a</td><td class="align-left">Printable Auto Bill Pay Tracker</td><td class="align-left">My Frugal Home，个人博客；页面含联盟推广链接声明</td><td class="align-left">Updated on July 31, 2026；首发日期未核实</td><td class="align-left">https://www.myfrugalhome.com/auto-bill-pay-tracker/</td><td class="align-left">转引 03，未核实</td></tr><tr><td class="align-left">S4-b</td><td class="align-left">Auto Pay Tracker（PDF，单页表格）</td><td class="align-left">同上</td><td class="align-left">未单独标注</td><td class="align-left">https://www.myfrugalhome.com/printables/auto-pay-tracker.pdf?x10967</td><td class="align-left">转引 03，未核实</td></tr><tr><td class="align-left">S5</td><td class="align-left">Getting In and Out of Free Trials, Auto-Renewals, and Negative Option Subscriptions</td><td class="align-left">FTC，美国联邦消费者保护机构</td><td class="align-left">页脚标注 September 2024</td><td class="align-left">https://consumer.ftc.gov/articles/getting-and-out-free-trials-auto-renewals-and-negative-option-subscriptions</td><td class="align-left">转引 03，未核实</td></tr></tbody></table></div>
+<h3>3.3 逐条证据条目（E1–E10，全部为【证据级】但“转引 03，未核实”）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">内容（转引 03，未核实）</th><th scope="col" class="align-left">来源/链接</th><th scope="col" class="align-left">证据强度</th><th scope="col" class="align-left">备注</th></tr></thead><tbody><tr><td class="align-left">E1</td><td class="align-left">收集全部月账单，写清用途、金额、到期日；把日历放在每周可查看的位置</td><td class="align-left">S1-a</td><td class="align-left">官方教育材料，多源互证（账单名/金额/到期日与 S3、S4 方向一致）</td><td class="align-left">“每周查看”是使用建议，不是效果结论</td></tr><tr><td class="align-left">E2</td><td class="align-left">工具表要求标付款准备日：邮寄提前 7 天、在线提前 2 天；并把收入到账日填入日历</td><td class="align-left">S1-b</td><td class="align-left">【单源】工具表填写提示</td><td class="align-left"><strong>不是任何机构的实际到账时限</strong>，不得写成规则</td></tr><tr><td class="align-left">E3</td><td class="align-left">盘点银行、信用卡、投资、工资单、福利说明、账单与电子支付记录；回看 3 个月信用卡/借记卡流水</td><td class="align-left">S3</td><td class="align-left">【单源】预算总论步骤 1</td><td class="align-left">步骤具体，非自动扣款专项</td></tr><tr><td class="align-left">E4</td><td class="align-left">BNPL 记录每期剩余分期及到期日；年度/半年付账单（房产税、车辆登记、保险保费）纳入</td><td class="align-left">S3</td><td class="align-left">【单源】</td><td class="align-left">补足非月付漏项</td></tr><tr><td class="align-left">E5</td><td class="align-left">预算追踪到期日避免滞纳金；可考虑对经常性账单设自动付款或把账单日历纳入预算</td><td class="align-left">S3</td><td class="align-left">官方/机构建议</td><td class="align-left">“可考虑”是选项，不是必须</td></tr><tr><td class="align-left">E6</td><td class="align-left">区分“公司获授权从你账户扣款”与“你授权银行代付（recurring bill-pay）”；保留授权副本；理解金额、频率、扣款方式</td><td class="align-left">S2</td><td class="align-left">官方说明，多源互证（与 S4 共同支撑“需记录扣款载体与日期/频率”）</td><td class="align-left">美国语境</td></tr><tr><td class="align-left">E7</td><td class="align-left">扣款金额与授权金额/范围或最近一次扣款不同时，公司须至少提前 10 天通知；关注余额避免透支或 NSF 费用</td><td class="align-left">S2</td><td class="align-left">【单源】</td><td class="align-left"><strong>仅限该页面覆盖的美国情形</strong>，不得作为通用规则写入模板固定栏</td></tr><tr><td class="align-left">E8</td><td class="align-left">自动扣款表头五列：Auto-Pay Bill / Card/Account Used / Date/Frequency / Amount / Notes</td><td class="align-left">S4-b</td><td class="align-left">【单源】个人模板</td><td class="align-left">“Date/Frequency”是否指到期日不明确（见 4.3）</td></tr><tr><td class="align-left">E9</td><td class="align-left">换新借记卡时需把自动扣款逐项迁移；作者此前未留清单，丈夫留有清单</td><td class="align-left">S4-a</td><td class="align-left">【单源】个人叙述一例</td><td class="align-left">无效果数据</td></tr><tr><td class="align-left">E10</td><td class="align-left">试用前确认条款与取消方式；试用截止、续费日、促销结束日入日历；取消留痕并持续查看账单</td><td class="align-left">S5</td><td class="align-left">官方操作建议，部分与 S1 的“提前提醒”方向互证</td><td class="align-left">商家法律义务未另行核对，不作法律结论</td></tr></tbody></table></div>
+<h3>3.4 记录在案的未纳入或证据不足来源</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">链接</th><th scope="col" class="align-left">03 记载的情况</th><th scope="col" class="align-left">处理</th></tr></thead><tbody><tr><td class="align-left">https://www.moneyhelper.org.uk/en/everyday-money/budgeting/budget-planner</td><td class="align-left">返回 HTTP 403 与 Cloudflare 验证，正文无法读取</td><td class="align-left"><strong>证据不足</strong>，不得引用其内容；可提“曾尝试查阅其他地区来源但不可读”以说明地区证据缺口</td></tr><tr><td class="align-left">https://oportun.com/savings/bill-calendar-paycheck-planner/</td><td class="align-left">可读简短提示，但主要为引导连接银行账户与试用储蓄产品，缺可独立复核的一手实践</td><td class="align-left"><strong>未纳入</strong>，不得引用其观点或产品</td></tr></tbody></table></div>
+<h3>3.5 缺口清单（G1–G8，成稿必须原样保留为“未覆盖/待核实”）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">缺口</th><th scope="col" class="align-left">现有材料到哪一步</th><th scope="col" class="align-left">成稿中的写法要求</th></tr></thead><tbody><tr><td class="align-left">G1</td><td class="align-left">自动扣款失败（拒付、余额不足）后的重试、通知与补救</td><td class="align-left">S2 只提余额不足会产生透支或 NSF 费用</td><td class="align-left">只提示“向机构核实失败通知与重试规则”，不写具体天数或步骤</td></tr><tr><td class="align-left">G2</td><td class="align-left">重复授权的识别与清理</td><td class="align-left">S4 只把“未授权扣款”列为保留清单的用途</td><td class="align-left">只列“核对授权副本与账单记录”的检查动作，不给结论性流程</td></tr><tr><td class="align-left">G3</td><td class="align-left">家庭分工、交接与共同查看</td><td class="align-left">无来源</td><td class="align-left">只给“负责人/核对人/交接备注”这类自定占位字段，明确说明是待用户自定</td></tr><tr><td class="align-left">G4</td><td class="align-left">隐私脱敏的具体写法</td><td class="align-left">S4 列名要求记录卡/账户，无脱敏说明</td><td class="align-left">可提“机构+尾号/别名”作为<strong>综合推论</strong>，并写明“无来源原文支持，仅为隐私最小化的通常做法（未核实）”</td></tr><tr><td class="align-left">G5</td><td class="align-left">到期日与扣款日不一致时如何排布</td><td class="align-left">S1 与 S4 记录不同日期，未说明并存</td><td class="align-left">建议主表列到期日、副表列扣款日，以账单名称关联（I1/I2），并声明为推论</td></tr><tr><td class="align-left">G6</td><td class="align-left">非美国地区规则与工具</td><td class="align-left">英国页面 403，另一页未纳入</td><td class="align-left">明确写“本清单整理方法可跨地区参考，规则栏须按所在地机构条款填写”</td></tr><tr><td class="align-left">G7</td><td class="align-left">清单的长期效果（漏付率、费用、耗时）</td><td class="align-left">无前后对比</td><td class="align-left"><strong>禁止</strong>出现“能减少漏缴/省钱/省时”的承诺；只能写“用于核对与提醒”</td></tr><tr><td class="align-left">G8</td><td class="align-left">原页面本次复核</td><td class="align-left">本步无法访问网页，全部转引 03</td><td class="align-left">保留“转引 03，未核实”标注；不得写成“经查”</td></tr></tbody></table></div>
+<hr>
+<h2>4. 可引用的推论及其边界</h2>
+<h3>4.1 可以直接写入正文的证据级内容（仍须带“转引 03，未核实”）</h3>
+<ul><li>账单主表至少应含：账单名称/用途、金额、到期日、付款准备日、收入到账日（E1、E2；其中 E2 为单源工具提示）。</li><li>自动扣款需要独立记录：账单名称、所用卡/账户、日期或频率、金额、备注；并另记扣款发起方与授权核对状态（E6、E8；E8 为单源列名）。</li><li>盘点来源不止“月账单”：银行/信用卡/投资/工资/福利单据/电子支付记录 + 回看 3 个月流水（E3，单源）；年度/半年付账单与 BNPL 剩余分期要单列（E4，单源）。</li><li>订阅需记试用截止日、续费日、促销结束日、取消方式、取消留痕（E10，部分单源）。</li><li>保留授权副本、核对实际扣款与授权是否一致（E6）。</li><li>美国语境下变额前至少提前 10 天通知（E7，仅限该页面覆盖情形）。</li><li>换卡是自动扣款清单的真实使用场景（E9，单例）。</li></ul>
+<h3>4.2 可引用的综合推论（I1–I5）及各自边界</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">推论</th><th scope="col" class="align-left">依据</th><th scope="col" class="align-left">边界与成稿措辞要求</th></tr></thead><tbody><tr><td class="align-left">I1</td><td class="align-left">将“到期日视图”与“自动扣款授权视图”分为两张以“账单名称”关联的表，比合并成一张更贴合现有证据</td><td class="align-left">S1 字段以到期日为中心；S4、S2 以扣款载体与授权为中心；字段只部分重叠</td><td class="align-left">不得写“必须两张表”；须写“一种可选的拆分方式，因为现有来源没有说明到期日与扣款日是否应合并（G5）”；并提示到期日（如 15 日）与扣款日（如 12 日）可能不同日</td></tr><tr><td class="align-left">I2</td><td class="align-left">最小可行字段集（见 4.2.1）</td><td class="align-left">E1、E2、E6、E8、E4、E10 拼合</td><td class="align-left">每列须标注出处或“推论”；“脱敏标识”一列须注明是推论（G4），不可写“来源要求这样写”</td></tr><tr><td class="align-left">I3</td><td class="align-left">提醒分三层：常规周检（S1）、收入日覆盖核对（S3）、试用/促销截止前单点提醒（S5）</td><td class="align-left">三个来源并列</td><td class="align-left">写“三种可并行的提醒时点”，<strong>不得比较优劣、不得称“最佳实践”</strong>；来源未比较过哪种更不易漏付</td></tr><tr><td class="align-left">I4</td><td class="align-left">清单至少应经得起两个使用场景测试：换卡时逐项迁移；排查未授权扣款或数据泄露时逐项核对</td><td class="align-left">S4 自述用途</td><td class="align-left">写“可作为检验清单是否好用的自测场景”；<strong>明确说明没有来源测试过其效果</strong></td></tr><tr><td class="align-left">I5</td><td class="align-left">美国规则（如 10 天变额通知）不写入通用模板固定规则栏，改为“适用地区/依据来源”备注或留空待填</td><td class="align-left">S2 自述适用范围</td><td class="align-left">写为推论；模板中的规则栏应表述为“以你与机构之间的合同/当地现行规则为准”</td></tr></tbody></table></div>
+<h4>4.2.1 I2 字段集（成稿核心表）</h4>
+<p><strong>主表（到期日视图）</strong></p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">字段</th><th scope="col" class="align-left">出处</th><th scope="col" class="align-left">说明</th></tr></thead><tbody><tr><td class="align-left">账单名称</td><td class="align-left">E1、E3、E4、E8（多源）</td><td class="align-left">与副表关联的键，须唯一或可区分（如“房租-2026”）</td></tr><tr><td class="align-left">用途/类别</td><td class="align-left">E1</td><td class="align-left">如居住、保险、订阅、税费</td></tr><tr><td class="align-left">金额（或金额范围/变动标记）</td><td class="align-left">E1、E6、E8</td><td class="align-left">金额可能变动时，写“按账单/授权范围”而非固定数字</td></tr><tr><td class="align-left">到期日</td><td class="align-left">E1、E3</td><td class="align-left">具体日期；周期另列</td></tr><tr><td class="align-left">周期</td><td class="align-left">E1（月）、E3/E4（年/半年/分期）</td><td class="align-left">月付/季付/半年/年付/一次性</td></tr><tr><td class="align-left">付款准备日（或提醒日）</td><td class="align-left">E2（单源工具提示）</td><td class="align-left">提醒：7 天/2 天只是填写提示，应按机构实际规则自定</td></tr><tr><td class="align-left">收入到账日</td><td class="align-left">E2（单源）</td><td class="align-left">仅作覆盖核对参考，不扩展为预算规划（H9）</td></tr><tr><td class="align-left">付款方式</td><td class="align-left">I2、对应 E6/I1</td><td class="align-left">手动/公司代扣/银行代付/平台自动续费/分期；与副表一致的分类口径</td></tr><tr><td class="align-left">状态（待付/已付/已核对）</td><td class="align-left">I2 推论</td><td class="align-left">可选列，来源未直接要求</td></tr><tr><td class="align-left">负责人/核对人</td><td class="align-left">G3 占位</td><td class="align-left">明确为待用户自定的占位字段，非来源要求</td></tr><tr><td class="align-left">备注/依据来源</td><td class="align-left">I5</td><td class="align-left">规则或条款以机构合同为准；可记“适用地区/来源链接”</td></tr></tbody></table></div>
+<p><strong>副表（自动扣款授权视图）</strong></p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">字段</th><th scope="col" class="align-left">出处</th><th scope="col" class="align-left">说明</th></tr></thead><tbody><tr><td class="align-left">账单名称</td><td class="align-left">E8、I1 关联键</td><td class="align-left">与主表同名</td></tr><tr><td class="align-left">扣款发起方</td><td class="align-left">E6</td><td class="align-left">公司向你账户扣款 vs 你授权银行代付（recurring bill-pay）；直接引用 E6 定义</td></tr><tr><td class="align-left">扣款类型</td><td class="align-left">E6、01 Q4</td><td class="align-left">银行代扣/信用卡自动还款/第三方支付代扣/自动续费/分期</td></tr><tr><td class="align-left">卡/账户（脱敏标识）</td><td class="align-left">E8 列名 + G4 推论</td><td class="align-left">写“机构 + 尾号后四位或别名”；注明来源只有列名、脱敏写法为推论</td></tr><tr><td class="align-left">扣款日或频率</td><td class="align-left">E8</td><td class="align-left">与到期日可能不同（G5）</td></tr><tr><td class="align-left">金额/金额范围</td><td class="align-left">E8、E6</td><td class="align-left">是否可能变动</td></tr><tr><td class="align-left">授权核对状态（已核对授权副本/待核对/无授权副本）</td><td class="align-left">E6</td><td class="align-left">仅记状态，不存授权文件中的敏感信息</td></tr><tr><td class="align-left">最近一次实际扣款日与金额（核对用）</td><td class="align-left">E6</td><td class="align-left">可选列</td></tr><tr><td class="align-left">取消/变更方式与留痕位置</td><td class="align-left">E10</td><td class="align-left">若为订阅类：记取消入口类型与留痕存放位置（不写密码/验证码）</td></tr><tr><td class="align-left">备注</td><td class="align-left">E8</td><td class="align-left"></td></tr></tbody></table></div>
+<p><strong>非月付与订阅附加项（可并入主表或单列）</strong></p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">项目</th><th scope="col" class="align-left">出处</th><th scope="col" class="align-left">说明</th></tr></thead><tbody><tr><td class="align-left">年度/半年付标记与月份</td><td class="align-left">E4（单源）</td><td class="align-left">房产税、车辆登记、保险保费等</td></tr><tr><td class="align-left">一次性/年度台账</td><td class="align-left">E4、H5</td><td class="align-left">供年度视图使用</td></tr><tr><td class="align-left">BNPL 剩余期数与各期到期日</td><td class="align-left">E4（单源）</td><td class="align-left">每期一行或“剩余 n 期/下期到期日”</td></tr><tr><td class="align-left">试用截止日</td><td class="align-left">E10</td><td class="align-left">单点提醒</td></tr><tr><td class="align-left">续费日</td><td class="align-left">E10</td><td class="align-left"></td></tr><tr><td class="align-left">促销结束日/恢复原价日</td><td class="align-left">E10</td><td class="align-left">单点提醒</td></tr><tr><td class="align-left">取消方式（入口类型）</td><td class="align-left">E10</td><td class="align-left">只记“在何处/何种方式取消”，不记凭证</td></tr><tr><td class="align-left">取消留痕位置</td><td class="align-left">E10</td><td class="align-left">记“确认邮件/截图存于何处”</td></tr><tr><td class="align-left">取消后观察期标记</td><td class="align-left">E10</td><td class="align-left">提示取消后继续查看账单</td></tr></tbody></table></div>
+<h3>4.3 来源差异的并列呈现（成稿不得裁决对错）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">差异</th><th scope="col" class="align-left">并列内容</th><th scope="col" class="align-left">成稿要求</th></tr></thead><tbody><tr><td class="align-left">日期口径</td><td class="align-left">S1 主字段为到期日 + 付款准备日；S4 仅“Date/Frequency”，无到期日与准备日</td><td class="align-left">写“两者可能记录不同对象：我该何时付 vs 它何时从卡上扣；现有来源未说明是否合并”</td></tr><tr><td class="align-left">对自动付款的视角</td><td class="align-left">S3：自动付款是避免漏付的选项之一；S2：自动付款是授权他人扣款，需保留授权、核对、关注余额与变额通知</td><td class="align-left">写“同一工具的两面”；明确“没有任何来源说设了自动付款就不用进清单”</td></tr><tr><td class="align-left">查看节奏</td><td class="align-left">S1 固定周检；S5 事件提醒；S3 收入/现金流节奏</td><td class="align-left">写“三种节奏对应不同对象，来源未比较优劣”</td></tr><tr><td class="align-left">来源性质</td><td class="align-left">官方教育（S1、S2、S5）、非营利预算机构（S3）、个人博客（S4）</td><td class="align-left">只陈述属性与局限，不排名、不打分、不写“权威性排序”</td></tr></tbody></table></div>
+<h3>4.4 禁止提出的断言（黑名单）</h3>
+<ul><li>“这样做就不会漏缴 / 一定能发现重复扣款 / 能省钱省时”（G7 无证据）。</li><li>“提前 7 天邮寄、2 天在线是银行规则”（E2 仅为工具表提示）。</li><li>“自动扣款变额必须提前 10 天通知”（E7 仅限美国该页面情形，须限定）。</li><li>“应该用 XX 银行/XX 记账软件/云端同步最安全”（工具无背书）。</li><li>“自动扣款失败后会在 X 天重试、应在 X 天内申诉”（G1 缺证）。</li><li>“重复授权按以下步骤清理即可”（G2 缺证）。</li><li>“家庭应这样分工 / 多人共享这样做”（G3 缺证）。</li><li>“多数家庭都漏掉年度账单”“统计显示……”（无统计来源）。</li><li>“根据中国/某地规定……”（无该地区来源，G6）。</li></ul>
+<hr>
+<h2>5. 逐条写作约束（成稿必须逐条满足）</h2>
+<h3>A. 证据与引用</h3>
+<ul><li><strong>C1</strong> 每个带来源的事实或做法，必须附对应链接（7 条之一），并标注“转引 03，未核实”。不得出现“我查了/经核实/官网显示”等本次未发生的动作。</li><li><strong>C2</strong> 若成稿步骤自行实际打开了某链接并核对成功，可将该条改为“本次已打开核对（日期）”，并只写实际看到的内容；无法打开则维持“未核实”，不得改写为已核实。</li><li><strong>C3</strong> 禁止引用 7 条以外的任何链接或来源；3.4 中的两个链接不得作为内容依据，其中一个（MoneyHelper）如需提及，只能作为“证据不足”的例子。</li><li><strong>C4</strong> 所有“某人说某做法”只能出自 S1–S5，且必须给出对应链接与性质说明（官方/非营利/个人博客）；个人博客 S4 的内容必须标“个人经验一例”。</li><li><strong>C5</strong> 区分三类表述并显式标签或分栏：①法规/监管或机构规则（仅 E7，且限美国情形）②机构或工具的操作提示（E1、E2、E5、E10）③个人或整理经验（E8、E9 及所有 I 推论）。不得混写。</li><li><strong>C6</strong> 单源条目（E2、E3、E4、E7、E8、E9、E10 的取消留痕部分）须标“单一来源”，不得用“通常”“普遍”修饰。</li><li><strong>C7</strong> 凡 G1–G8 涉及的主题，必须明写“缺证/未核实/需向机构确认”，不得用常识补写具体数字、天数、步骤或机构名称。</li></ul>
+<h3>B. 内容与范围</h3>
+<ul><li><strong>C8</strong> 正文开头必须显式写出 2.4 的默认假设（至少 H1 地区与 H2 维护者、H7 工具形态），并声明“这是暂定假设，不是结论”。</li><li><strong>C9</strong> 家庭分工、多人共享、交接只能以“可自定的占位字段（负责人/核对人/交接备注）”出现，并注明缺证（G3）。</li><li><strong>C10</strong> 不提供任何资金操作指令（不代付、不转账、不签约、不取消订阅、不改自动扣款设置）；取消订阅只写“记录取消方式与留痕位置”。</li><li><strong>C11</strong> 不给具体银行、支付平台、记账软件、日历软件命名推荐；工具选型只给维度（本地/云端、共享、打印、提醒方式、导出与备份、隐私），且各类工具的功能与政策以官方页面为准（未核实）。</li><li><strong>C12</strong> 不给出法律、税务、投资、信贷建议；涉及逾期、催收、争议、欺诈、数据泄露，只指引“联系机构官方渠道或合格专业人士”。</li><li><strong>C13</strong> 任何示例数据必须虚构并标注“示例”；不得出现真实机构+真实卡号组合、真实人名。</li><li><strong>C14</strong> 必须同时给出“模板（字段表）+ 维护流程（盘点→建立→提醒→对账→更新）+ 风险检查项”三部分（H6）；如篇幅有限，至少给出三部分的最小版本。</li><li><strong>C15</strong> 验收判据对齐 2.5，成稿末尾附一个简短读者自检清单即可，不要写“保证”。</li></ul>
+<h3>C. 隐私与安全</h3>
+<ul><li><strong>C16</strong> 禁止索取或建议记录：账户密码、支付密码、短信验证码、CVV、完整卡号、完整账号、身份证号、完整账单明细原件。副表“卡/账户”列只能写脱敏标识，并注明该脱敏写法为推论（G4）。</li><li><strong>C17</strong> 不登录用户账户、不抓取银行数据、不建议把含敏感信息的清单上传到未核实的第三方；云端共享仅作为工具形态选项提及，不背书安全性。</li><li><strong>C18</strong> 建议只记录“授权是否存在/是否核对过”的状态，不记录授权书中的完整账户信息。</li></ul>
+<h3>D. 结构与表达</h3>
+<ul><li><strong>C19</strong> 推荐成稿结构（可按需微调，但信息不得缺）：<ol><li>一句话给结论 + 适用前提（默认假设声明）；</li><li>清单长什么样：主表字段表、自动扣款副表字段表、非月付/订阅附加项，每列注明用途与出处/推论；</li><li>怎么建立：盘点来源与覆盖检查（E3、E4）、区分扣款类型（E6）、订阅节点（E10）、补录非月付（E4）；</li><li>怎么维护：提醒三层（I3）、扣款前核对、扣款后对账、更新与换卡迁移自测（I4）；</li><li>异常与边界：哪些已覆盖、哪些缺证（G1–G8）；</li><li>虚构示例（一月日历 + 2–3 行主表 + 2–3 行副表）；</li><li>来源与核验状态（7 条链接 + 未纳入 2 条 + “转引 03，未核实”声明）。</li></ol></li><li><strong>C20</strong> 每个表格后附一句“怎么用这一列”；每个小标题下先给操作再做说明；全文避免超过 8 列的表格。</li><li><strong>C21</strong> 关键术语首次出现给英文与解释：自动扣款（automatic payments）、银行代付（recurring bill-pay）、负选项订阅/自动续费（negative option subscription / auto-renewal）、先买后付（BNPL）、非充足资金费（NSF fee）。</li><li><strong>C22</strong> 所有推断性建议使用“可以/可选/一种方式是”措辞；规则性内容使用“以机构合同与当地现行规则为准”。</li><li><strong>C23</strong> 不输出评分、排名、来源优劣比较；差异并列呈现（4.3）。</li><li><strong>C24</strong> 全文以中文为主；引用英文原文短句时必须同时给中文解释，并标“转引 03，未核实”。</li><li><strong>C25</strong> 末尾必须保留“本清单仅用于整理、核对与提醒，不构成财务、法律或税务建议”及“来源均为美国语境、其余地区未核实（G6）”两句声明。</li></ul>
+<h3>E. 交付前自检（成稿步骤逐项打勾）</h3>
+<ol><li>是否出现“经核实/本次打开/官网显示”而实际未打开？（应为否；否则改回“转引 03，未核实”）</li><li>7 条链接是否齐全且原样正确？是否有任何第 8 条来源混入？（除 3.4 说明性提及）</li><li>E2 的 7/2 天、E7 的 10 天是否已加限定？是否没有写成通用规则？</li><li>所有 I 推论是否以“可选/一种方式”表述，且没有效果承诺？</li><li>G1–G8 是否至少各自有一处明确标注？</li><li>是否出现具体银行/软件推荐或法律结论？（应为无）</li><li>示例数据是否全虚构且带“示例”标记？</li><li>默认假设（地区、维护者、工具形态）是否在开头声明？</li><li>副表“卡/账户”列是否为脱敏写法并注明是推论？</li><li>是否同时包含模板、维护流程、风险检查项三部分？</li></ol>
+<hr>
+<h2>6. 交给成稿步骤的一句话摘要</h2>
+<p><strong>写一份面向家庭缴费负责人的中文操作指南：以一个显式声明的“中国大陆/单人维护/本地或纸质”暂定假设为前提，用“到期日主表 + 自动扣款授权副表 + 非月付与订阅附加项”的最小字段集，教读者完成盘点、记录、提醒、对账与更新；所有来源内容均转引 03 且未核实（7 条链接，全为美国语境），推论仅作可选方案，效果承诺、地区规则、失败重试、重复授权、家庭分工与脱敏写法全部标为缺证，不推荐具体机构或工具，不触碰敏感凭据。</strong></p>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

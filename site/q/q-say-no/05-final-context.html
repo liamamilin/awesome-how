@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么在不伤关系的前提下清晰拒绝一个请求？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么在不伤关系的前提下清晰拒绝一个请求？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：清晰拒绝一个请求，同时尽量不伤关系</h1>
+<p>&gt; <strong>交付说明（先读）</strong>：本文件是交给成稿步骤的最终上下文，不是成稿。05 本步没有重新打开任何公开网页；以下对 S1–S5 的来源描述均转引 03 调研笔记，因此凡“某人说某做法”一律标 <strong>未核实（05 未重开；转引 03）</strong>。表中“03 记录”只说明 03 当时的抓取情况，不等于本步已复核。另：提供给 05 的 03 摘录在 S5 处截断（原文 10109 字符，仅保留 8000 字符，缺 2109 字符），S5 后文一律按 <strong>证据不足</strong> 处理。成稿若不能重开核对，必须保留“未核实/证据不足”标识。</p>
+<h2>一、读者画像</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">维度</th><th scope="col" class="align-left">画像</th><th scope="col" class="align-left">对成稿的要求</th></tr></thead><tbody><tr><td class="align-left">主读者</td><td class="align-left">成年中文读者，不预设性别、职业、文化；在持续关系中已经决定拒绝某请求，但尚未开口、刚被追问，或拒绝后感到不安。典型请求：同事/上级临时加活，亲友借钱、借车、求帮忙、占用时间或情绪支持，家人或伴侣家人提出不合意愿的要求。</td><td class="align-left">直接从“你已经决定不答应，但不想把关系弄僵”的处境写起；不要从“你该不该拒绝”讲起，也不要假设读者需要被教育“勇敢说不”。</td></tr><tr><td class="align-left">次读者</td><td class="align-left">提出请求的人、团队管理者、想理解“为什么不能保证不伤关系”的读者。</td><td class="align-left">请求者视角可单列一小节或旁注，不要冲淡主读者；不要把文章写成对请求者的控诉。</td></tr><tr><td class="align-left">常见心理与误区</td><td class="align-left">内疚；怕被说自私、不近人情；怕失去合作、亲近或好评；可能已经试过委婉、拖延、堆很多理由，结果仍被追问；可能把“对方不生气”当成唯一成功标准。</td><td class="align-left">先共情，再给判断；明确“对方短期失望或生气”与“关系真的坏了”不是一回事；不要责怪读者“不够坚定”。</td></tr><tr><td class="align-left">阅读场景</td><td class="align-left">手机或网页，碎片时间，约 5–10 分钟；非专业读者；能接受简短证据说明，但不耐长篇文献综述。</td><td class="align-left">短段落、小标题、清单和对照表；话术放引用块；证据与核验说明放文末或边栏，不要用大段学术综述开头。</td></tr><tr><td class="align-left">核心期待</td><td class="align-left">能直接改用的话术；被追问时怎么接；到底要不要给理由；对方生气怎么办；哪些情况不该套用这套方法。</td><td class="align-left">每组建议配“适用/不适用”和示例；不写空泛口号，不承诺对方满意。</td></tr><tr><td class="align-left">不假设</td><td class="align-left">不假设读者处于安全关系；不假设读者处于弱势或强势；不假设“不伤关系”高于安全与尊严；不假设西方样本可直接套用于中文语境。</td><td class="align-left">给条件分支和安全出口；避免“所有人都应该”“任何关系都适用”的写法。</td></tr></tbody></table></div>
+<p><strong>读完应能带走三件事</strong>：第一，准确说出“这是拒绝”以及拒绝的范围；第二，记住一条可分情况使用的沟通路径和几句可改写的话；第三，分清哪些是实验证据、哪些只是实践者经验、哪些情形应转向安全或专业支持。</p>
+<h2>二、问题界定</h2>
+<p><strong>一句话问题</strong>：在普通、非胁迫的人际或职场持续关系中，当被请求者已经决定不接受某个请求时，如何让对方准确理解“这是拒绝”及拒绝范围，同时把对关系信任、尊重与未来互动意愿的<strong>可避免损害</strong>降到较低？</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">概念</th><th scope="col" class="align-left">工作定义</th><th scope="col" class="align-left">不等于 / 范围说明</th></tr></thead><tbody><tr><td class="align-left">请求</td><td class="align-left">一方要求另一方付出时间、精力、金钱、信息、情绪支持、资源或协作的明确表达。</td><td class="align-left">隐性期待、人情压力、情感勒索不等同于普通请求，列为特殊情境。</td></tr><tr><td class="align-left">拒绝</td><td class="align-left">对请求的核心内容表示不接受。本问题以全部拒绝为主；部分答应、延期、附条件属于边界形态。</td><td class="align-left">不把“拒绝后仍提供替代方案”自动视为拒绝本身。</td></tr><tr><td class="align-left">清晰</td><td class="align-left">接收者能准确识别“这是拒绝”、拒绝范围与确定性，不靠猜测。</td><td class="align-left">不等于冗长解释、强硬语气或必须列理由；清晰与礼貌是不同维度。</td></tr><tr><td class="align-left">不伤关系</td><td class="align-left">不造成可避免的信任、尊重与未来互动意愿损害；允许对方短期失望或不快。</td><td class="align-left">不等于对方不生气、不失望、零摩擦，也不等于为了维持关系而放弃拒绝。</td></tr><tr><td class="align-left">前提</td><td class="align-left">拒绝的决定已经由被请求者作出。</td><td class="align-left">本问题不判断该不该拒绝、请求是否合理，也不教谈判、讨价还价或让对方撤回请求。</td></tr></tbody></table></div>
+<p><strong>核心张力</strong>：清晰与关系维护可能冲突——越委婉、越含糊，越可能被理解为“还有商量余地”；越直接，越可能引起短期不快。本问题要研究这种张力的条件与代价，不预设二者总能兼得。</p>
+<p><strong>明确不覆盖</strong>：</p>
+<ul><li>是否应当拒绝、请求是否合理、如何谈判或设计替代方案；这些不属于本问题。</li><li>以欺骗、虚构理由、拖延、消失、羞辱、指责或操控实现的所谓“拒绝”。</li><li>胁迫、暴力、骚扰、歧视、欺诈、违法请求、紧急救助、合同或法定义务、正式投诉、劳动仲裁、医疗或法律决策；这些交由安全、法律或专业支持处理。</li><li>对虐待性、控制性关系提供“修复关系”方案；安全与专业支持优先。</li><li>保证任何关系都不受损，或把关系结果全部归因于拒绝者的话术。</li><li>陌生人一次性交易、销售拒绝、消费者维权等非持续关系场景，仅作外部比较，不列为主范围。</li></ul>
+<h2>三、可用证据清单（带链接）</h2>
+<p>&gt; 下表所有“某人说某做法”的来源均为 <strong>未核实（05 未重开；转引 03）</strong>。03 的抓取状态只在“核验状态”列说明，不得改写成“本步已核验”。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">来源与链接</th><th scope="col" class="align-left">证据类型</th><th scope="col" class="align-left">能直接支持什么</th><th scope="col" class="align-left">不能支持什么 / 关系结果</th><th scope="col" class="align-left">本步核验状态</th></tr></thead><tbody><tr><td class="align-left">S1</td><td class="align-left">Schlund, Sommers &amp; Bohns，*Scientific Reports* 14, Article 576（2024），<a href="https://www.nature.com/articles/s41598-023-50532-3" rel="noopener noreferrer">原文链接</a></td><td class="align-left">开放获取实验论文；两项实验加合并分析；美国大学生；请求为“解锁手机并交给实验者带到另一房间”。控制组仅被告知有权拒绝；干预组追加可直接说出的拒绝词：“I’d rather not”或“No, thank you”。</td><td class="align-left">具体拒绝词提高“感到自己可以说不”的自由感（研究 1 d=0.33；研究 2 d=0.24）；实际是否交出手机差异不显著（p=0.135 / 0.197；合并 p=0.053，作者称不足以断定无效应）。</td><td class="align-left">未测信任、尊重、满意度、未来互动；不能支持“这样拒绝不伤关系”；不能支持“给台词会让人更多拒绝”。样本为美国大学生、请求不寻常、实验室即时自评；未操纵关系类型与权力差；无后续互动。</td><td class="align-left">05 未重开；03 记录直接打开，HTTP 200，开放获取全文。</td></tr><tr><td class="align-left">S2</td><td class="align-left">Terri Cole，<a href="https://www.terricole.com/how-to-talk-true/" rel="noopener noreferrer">“How to Talk True (Boundary Scripts Inside!)”</a>，个人博客，2021-04-27 发布、2023-12-23 更新</td><td class="align-left">个人博客 / 播客文字稿；实践建议与价值主张。</td><td class="align-left">提供短句拒绝（“No thanks.”）、不必堆砌理由、对反复施压重复边界、先争取时间等做法示例。</td><td class="align-left">无样本、无随访、无关系测量；不是研究证据；“清晰简短表达就是爱/尊重关系”是价值主张；与 S3 的理由观存在冲突。</td><td class="align-left">05 未重开；03 记录直接打开，HTTP 200；嵌入音频未核听。</td></tr><tr><td class="align-left">S3</td><td class="align-left">TED WorkLife / Adam Grant，<a href="https://www.ted.com/podcasts/how-to-say-no-transcript" rel="noopener noreferrer">“How to say no (Transcript)”</a>，2025-04-29</td><td class="align-left">TED 官方文字稿；个人经验、轶事、节目中的研究转述；Bohns 为嘉宾。</td><td class="align-left">Grant 的个人政策、表达关心、低成本帮助或转介；Bohns 的重复句；“给请求者具体拒绝词”的请求者侧建议。</td><td class="align-left">无系统关系测量；Grant 是高地位教授；多处“研究显示”未给出论文；Bohns 同时是 S1 作者和本节目嘉宾，S1 与 S3 不算独立重复验证；文字稿可能与最终音频有出入。</td><td class="align-left">05 未重开；03 记录直接打开，HTTP 200；音频未核听。</td></tr><tr><td class="align-left">S4</td><td class="align-left">Harriet Lerner，<a href="https://www.psychologytoday.com/us/blog/the-dance-of-connection/201808/10-relationship-saving-tips-for-saying-no" rel="noopener noreferrer">“10 Relationship-Saving Tips for Saying ‘No.’”</a>，Psychology Today 博客 *The Dance of Connection*，2018-08-26</td><td class="align-left">临床经验建议；仅假设性例子，无真实个案记录。</td><td class="align-left">拒绝前争取时间；拒绝时解释只谈自己、不批评、不建议、不做长篇合理化；拒绝后在重要关系中保持联系；提供若干示范句。</td><td class="align-left">无样本、无随访、无关系测量；“长期可以增强关系”是临床主张；“女性更难拒绝”无数据；“保持联系”没有给出安全例外；与 S3 的理由观存在冲突。</td><td class="align-left">05 未重开；03 记录直接抓取被 BotStopper 拦截，经只读文本代理读取同一 URL 全文；未在真实浏览器人工核验显示效果。</td></tr><tr><td class="align-left">S5</td><td class="align-left">Upasna Gautam 访谈 Nedra Glover Tawwab，<a href="https://www.cnn.com/2022/08/06/health/boundary-setting-how-to-say-no-wellness" rel="noopener noreferrer">“How to say no: Boundary-setting tips from Nedra Tawwab”</a>，CNN，2022-08-06</td><td class="align-left">访谈经编辑、压缩；治疗师访谈。</td><td class="align-left">03 可见部分：边界是选择；从怨恨、焦虑、易怒、身体反应等识别容量；对老板、父母、姻亲等高压关系可用脆弱开场；03 摘要提到强调共享价值，以区分“拒绝这件事”与“拒绝这段关系”。</td><td class="align-left">可见部分未报告关系结果；03 摘要可见“共享价值”主张，但提供给 05 的 03 摘录在“她建议”处截断，缺 2109 字符，S5 后文的完整做法、结果与局限均 <strong>证据不足</strong>，不得补全。</td><td class="align-left">05 未重开；03 记录 CNN 页面直接打开，HTTP 200，正文完整；但 03 摘录在提供给 05 时截断，S5 后文缺失。</td></tr></tbody></table></div>
+<p><strong>身份核验页（仅辅助确认人物身份，不作效果证据）</strong>：</p>
+<ul><li>S6 Vanessa K. Bohns：<a href="https://www.ilr.cornell.edu/people/vanessa-bohns" rel="noopener noreferrer">Cornell ILR 教师页</a>（02 记录已打开；05 未重开）</li><li>S7 Terri Cole：<a href="https://www.terricole.com/about/" rel="noopener noreferrer">本人官网 About</a>（02 记录已打开；05 未重开）</li><li>S8 Adam Grant：<a href="https://adamgrant.net/about/biography/" rel="noopener noreferrer">本人官网简介</a>（02 记录已打开；05 未重开）</li><li>S9 Harriet Lerner：<a href="https://www.harrietlerner.com/about" rel="noopener noreferrer">本人官网 About</a>（02 记录已打开；05 未重开）</li><li>S10 Nedra Glover Tawwab：<a href="https://www.nedratawwab.com/about" rel="noopener noreferrer">本人官网 About</a>（02 记录已打开；05 未重开）</li></ul>
+<p><strong>S1 数字与引用口径（成稿须照此写）</strong>：</p>
+<ul><li>研究 1：最终样本 174 人；自由感评分干预组 4.71，对照组 4.25，d=0.33；实际顺从（交出手机）干预组 70%，对照组 80%，p=0.135。</li><li>研究 2：最终样本 323 人；自由感评分干预组 4.83，对照组 4.51，d=0.24；实际顺从干预组 78%，对照组 83%，p=0.197。</li><li>合并行为分析：p=0.053；作者明确说“不足以断定行为上无效应”。</li><li>样本口径：摘要中的 N=535 包含 38 人预实验；两项主实验合计 497 人。</li><li>情境：美国大学生；请求为解锁手机并交给实验者带到另一房间；只测即时感受与是否交出手机；未测关系结果；未操纵关系类型、亲密程度或权力差。</li><li>引用边界：只能支持“给具体拒绝词会提高被请求者感到自己可以说不的自由感”；不能支持“更常拒绝”“不伤关系”“对方更尊重你”。</li></ul>
+<h2>四、可引用的推论及其边界</h2>
+<p>&gt; 使用原则：以下按证据强度分区。<strong>A 类</strong>为可直接引用的实验发现；<strong>B 类</strong>只是多个实践文本的重合，不是疗效；<strong>C 类</strong>为 04 已作、05 保留的综合推论，必须标明“非证据”；<strong>D 类</strong>为必须并列的分歧和不得当作事实引用的内容。</p>
+<h3>A. 可直接引用的实验发现（仅 S1）</h3>
+<p><strong>1. 给具体拒绝词，会提高被请求者“感到自己可以说不”的自由感。</strong>
+依据：<a href="https://www.nature.com/articles/s41598-023-50532-3" rel="noopener noreferrer">S1</a>（未核实；05 未重开，转引 03）。
+可直接写：“Schlund 等（2024）在一项以美国大学生为样本的实验室实验中发现，比起只告知参与者‘你有权拒绝’，再给出可以直接说出口的拒绝词（如‘I’d rather not’或‘No, thank you’），会让参与者更感到自己可以说不（两项实验 d=0.33、0.24）；但实际是否交出手机的差异不显著（研究 1 p=0.135，研究 2 p=0.197；合并分析 p=0.053），研究未测量关系结果。”
+不能写：“研究证明给出拒绝话术能让人更敢拒绝”“这样拒绝不会伤关系”“对方会更尊重你”。
+边界：美国大学生、不寻常的手机请求、实验室即时自评、无关系或权力操纵、无后续互动；效应量有限；不能外推到中文职场、亲密关系或高权力差场景。</p>
+<h3>B. 实践文本的重合（只能写成“实践主张”，不是疗效）</h3>
+<p><strong>2. 把“拒绝这个请求”与“否定对方或否定这段关系”分开。</strong>
+依据：<a href="https://www.terricole.com/how-to-talk-true/" rel="noopener noreferrer">S2</a>、<a href="https://www.ted.com/podcasts/how-to-say-no-transcript" rel="noopener noreferrer">S3</a>、<a href="https://www.psychologytoday.com/us/blog/the-dance-of-connection/201808/10-relationship-saving-tips-for-saving-no" rel="noopener noreferrer">S4</a>、<a href="https://www.cnn.com/2022/08/06/health/boundary-setting-how-to-say-no-wellness" rel="noopener noreferrer">S5</a>（均未核实；05 未重开，转引 03）。这些文本都在实践或价值层面反对“拒绝等于自私、关系终结”的框架，并主张清晰表达与顾及关系可以并存。
+可写：“这些实践者都把‘拒绝请求’与‘否定对方’区分开来；这是实践主张，尚无关系追踪数据验证。”
+不能写：“研究表明清晰拒绝能保护关系。”
+边界：S2 的“清晰简短表达就是爱”是价值主张；S4“长期可增强关系”是临床判断，没有跟踪数据；S5 后文证据不足。多来源重合不等于多研究验证。</p>
+<p><strong>3. 把理由放在自己的容量、选择或政策上，不评价对方；不批评、不建议、不贬低。</strong>
+依据：<a href="https://www.ted.com/podcasts/how-to-say-no-transcript" rel="noopener noreferrer">S3</a> 中 Grant 用稳定个人政策承接请求；<a href="https://www.psychologytoday.com/us/blog/the-dance-of-connection/201808/10-relationship-saving-tips-for-saving-no" rel="noopener noreferrer">S4</a> 要求解释只谈自己、例如“I am not able to take on anything else at this time.”，并明确不批评、不建议；<a href="https://www.cnn.com/2022/08/06/health/boundary-setting-how-to-say-no-wellness" rel="noopener noreferrer">S5</a> 可见部分从容量与真实状态出发；<a href="https://www.terricole.com/how-to-talk-true/" rel="noopener noreferrer">S2</a> 的短句拒绝与之相容（均未核实）。
+可写：“多个实践文本重合的方向是：把原因放回自己的容量或规则，而不是给对方的人格、需求或关系下判断。”
+不能写：“已经证明这种措辞最能保护关系”或“这样说对方一定更容易接受”。
+边界：没有实验比较这些措辞；Grant 是高地位教授，其“个人政策”依赖职业位置，低权力者未必能照搬；S5 后文缺失；S4 并非完全禁止理由，而是反对长篇辩护。</p>
+<p><strong>4. 不确定时先争取时间；若要这样做，最好同时给出明确回复时间。</strong>
+依据：<a href="https://www.terricole.com/how-to-talk-true/" rel="noopener noreferrer">S2</a> 的“看一下日程/和伴侣商量，之后回复你”；<a href="https://www.psychologytoday.com/us/blog/the-dance-of-connection/201808/10-relationship-saving-tips-for-saving-no" rel="noopener noreferrer">S4</a> 的“I need a little time to think about it. I’ll get back to you on Monday.”；<a href="https://www.cnn.com/2022/08/06/health/boundary-setting-how-to-say-no-wellness" rel="noopener noreferrer">S5</a> 可见部分对容量线索的提醒（均未核实）。
+可写：“来源给出了‘稍后回复’的示例；04 综合推论建议同时约定明确时间，避免‘缓一缓’变成长期含糊。”
+不能写：“拖延或缓冲能降低关系损害。”
+边界：“先争取时间”本身不是拒绝；反复使用且不回复会降低清晰度（这是 04 的推论，不是来源数据）；没有关系结果证据。</p>
+<p><strong>5. 面对反复施压：稳定重复原句或指向政策，不进入无结果争论。</strong>
+依据：<a href="https://www.terricole.com/how-to-talk-true/" rel="noopener noreferrer">S2</a> 的“You’ve asked and I’ve answered.”/“My answer is non-negotiable.”；<a href="https://www.ted.com/podcasts/how-to-say-no-transcript" rel="noopener noreferrer">S3</a> 中 Grant 的政策式拒绝与 Bohns 的“I’m working on getting better at saying no, thank you for the practice.”；<a href="https://www.psychologytoday.com/us/blog/the-dance-of-connection/201808/10-relationship-saving-tips-for-saving-no" rel="noopener noreferrer">S4</a> 的保持冷静、不纠正对方反应、不参加无结果争论（均未核实）。
+可写：“实践者共同建议的是重复边界、不陷入理由辩论；这只说明他们这样主张，不能证明重复几次一定有效。”
+不能写：“重复几次对方就会停止”“这样能保证关系不受损”。
+边界：来源没有给出重复次数、何时转为减少接触的标准；S2 的强硬重复与 S4 的“保持联系”存在张力；遇到持续越界、胁迫或暴力，不适用，安全与专业支持优先。</p>
+<p><strong>6. 在重要且安全的关系中，可以承认对方感受或强调共享价值，并在拒绝后保持联系。</strong>
+依据：<a href="https://www.ted.com/podcasts/how-to-say-no-transcript" rel="noopener noreferrer">S3</a> 中 Grant 表达关心；<a href="https://www.psychologytoday.com/us/blog/the-dance-of-connection/201808/10-relationship-saving-tips-for-saving-no" rel="noopener noreferrer">S4</a> 的“hang in and stay in contact”与“姐妹要求送机场”示范句；<a href="https://www.cnn.com/2022/08/06/health/boundary-setting-how-to-say-no-wellness" rel="noopener noreferrer">S5</a> 可见部分主张用共享价值区分“拒绝这件事”与“拒绝这段关系”（均未核实）。
+可写：“实践文本建议在重要关系中承认对方感受、保留后续联系；成稿必须加上‘关系重要且安全’这一前提。”
+不能写：“拒绝后保持联系就能修复或增强关系。”
+边界：无跟踪数据；S4 的“即使对方反应负面也保持联系”没有安全例外，照搬到控制性、虐待性或高冲突关系可能有害；“安全”前提是综合判断，来源未系统给出；S5 后文证据不足。</p>
+<p><strong>7. 替代方案或转介：只有 S3 一个来源，且是个人做法与节目主张。</strong>
+依据：<a href="https://www.ted.com/podcasts/how-to-say-no-transcript" rel="noopener noreferrer">S3</a> 中 Grant 在“plate is beyond full”后给书单、文章、经验或推荐他人；节目还称“人们高估转介带来的失望”，但未回查原始研究（均未核实）。
+可写：“Grant 的个人做法是……；节目还称……，但未核实。”
+不能写：“提供替代或转介能减少对方失望”或“这是拒绝的必要部分”。
+边界：单一实践来源；S2、S4、S5 可见文本未见同类建议；替代方案可能变成新的义务，需低成本、自愿、自己有余力。</p>
+<h3>C. 综合推论（必须标明“非证据”）</h3>
+<p><strong>8. 条件式操作路径（04 的综合推论）。</strong>
+步骤：① 不确定时先争取时间，并约定明确回复时间；② 用一句以“我”为主语的清晰拒绝；③ 理由可加可不加，若加，只加一句关于自己容量或政策、且不准备谈判的理由（这是对 S2、S3、S4 冲突的调和假设，未证实）；④ 被追问时重复原句或指向政策，不进入辩论；⑤ 若关系重要且安全，承认对方感受、拒绝后保持联系；⑥ 请求者侧：把“你可以拒绝”具体化为可说的词。
+可写：“在现有证据下，一个可操作的综合路径是……；它整合了实践建议，尚未被整体验证，不能保证对方不失望或关系不受损。”
+不能写：“研究支持六步拒绝法”“照做就不伤关系”“这是最佳顺序”。
+边界：每一步的来源强度不同；理由问题、保持联系与减少接触的时机均未解决；高风险、持续越界情形不适用；中文句式需标为改写或适配，不能冒充研究原文。</p>
+<p><strong>9. 请求者侧：给具体拒绝词有实验支持；其他请求者技巧未核实。</strong>
+依据：<a href="https://www.nature.com/articles/s41598-023-50532-3" rel="noopener noreferrer">S1</a> 直接支持“具体拒绝词提升自由感”；<a href="https://www.ted.com/podcasts/how-to-say-no-transcript" rel="noopener noreferrer">S3</a> 还提到“no pressure, no obligation, no repercussions”、让对方第二天再答复、尽量用邮件等，但均未回查原始研究（未核实）。
+可写：“如果自己是请求者，S1 支持把‘你可以拒绝’说得更具体，例如直接给出拒绝词；但 S1 测的是自由感，不是实际拒绝率或关系结果。”
+不能写：“给拒绝词会让人更常拒绝”“有压力豁免声明就能保护关系”。
+边界：S1 未测关系与权力差；S3 的请求者技巧只是节目转述，不能与 S1 等同。</p>
+<h3>D. 必须并列的分歧与不得引用项</h3>
+<p><strong>10. “要不要给理由”没有一致答案，必须并列呈现。</strong>
+<a href="https://www.terricole.com/how-to-talk-true/" rel="noopener noreferrer">S2</a> 明确说“No thanks”本身可以成立，不必因内疚而堆砌理由；<a href="https://www.ted.com/podcasts/how-to-say-no-transcript" rel="noopener noreferrer">S3</a> 中 Grant 称可信的解释会让人更理解，但也承认解释不是必需，Bohns 认为“No is a complete sentence”不现实，多数人仍会解释或安抚；<a href="https://www.psychologytoday.com/us/blog/the-dance-of-connection/201808/10-relationship-saving-tips-for-saving-no" rel="noopener noreferrer">S4</a> 主张只谈自己、不要冗长合理化；<a href="https://www.cnn.com/2022/08/06/health/boundary-setting-how-to-say-no-wellness" rel="noopener noreferrer">S5</a> 的可见例子包含理由，但后文截断（均未核实）。
+可写：“来源在这一点上不一致；现有材料没有比较不同理由长度的关系结果，也没有回答何时该解释、解释多少。”
+不能写：“不用给理由”或“给可信理由”作为定论。若成稿给出选择规则，只能标“综合推论”。</p>
+<p><strong>11. “拒绝后保持联系”与“制止反复施压”有实质张力。</strong>
+<a href="https://www.psychologytoday.com/us/blog/the-dance-of-connection/201808/10-relationship-saving-tips-for-saving-no" rel="noopener noreferrer">S4</a> 强调重要关系中保持联系、避免消失式对峙；<a href="https://www.terricole.com/how-to-talk-true/" rel="noopener noreferrer">S2</a> 与 <a href="https://www.ted.com/podcasts/how-to-say-no-transcript" rel="noopener noreferrer">S3</a> 则强调不能让反复施压得逞（均未核实）。
+可写：“两者可以暂整合为‘保持联系但不继续辩论’，但来源没有说明何时继续接触、何时减少互动；遇到持续越界、胁迫或高冲突，安全与专业支持优先。”
+不能写：“任何关系都应该坚持保持联系”或“重复施压就一律切断联系”。</p>
+<p><strong>12. 不得当作事实引用的内容</strong>：</p>
+<ul><li><a href="https://www.ted.com/podcasts/how-to-say-no-transcript" rel="noopener noreferrer">S3</a> 节目中“当面比邮件高 34 倍答应率”“人们高估转介带来的失望”“女性使用某些说法可避免 backlash”“请求者更看重过程而非结果”等说法，均未回查原始论文，标 <strong>未核实</strong>，不得进入结论；优先删除。</li><li><a href="https://www.psychologytoday.com/us/blog/the-dance-of-connection/201808/10-relationship-saving-tips-for-saving-no" rel="noopener noreferrer">S4</a> 的“女性更难拒绝”无数据；“长期可增强关系”是临床主张。</li><li><a href="https://www.terricole.com/how-to-talk-true/" rel="noopener noreferrer">S2</a> 的“清晰简短地表达真实感受就是爱/尊重关系”是价值主张，不是实验发现。</li><li><a href="https://www.cnn.com/2022/08/06/health/boundary-setting-how-to-say-no-wellness" rel="noopener noreferrer">S5</a> 后文 2109 字符缺失，一律 <strong>证据不足</strong>。</li><li>“No is a complete sentence”是 S3 中被 Bohns 质疑的观点，不是实验结论，也不是本文件的定论。</li><li>在可用的 03 记录范围内，没有任何来源提供拒绝后信任、尊重、满意度、未来合作或求助意愿的测量数据；S5 后文缺失，无法确认其是否报告。不得写“研究证明这些做法能维护关系”。</li></ul>
+<h2>五、逐条写作约束</h2>
+<h3>（一）证据与引证</h3>
+<ol><li><strong>禁止绝对承诺</strong>：全文不得出现“保证不伤关系”“永远不会破坏关系”“对方一定理解”“彻底避免冲突”等表述；统一使用“降低可避免的损害”“更可能”“在该条件下”“证据只支持到……”等概率或条件表述。</li><li><strong>每条建议标明证据类型</strong>：只能使用四类标签——<strong>实验证据</strong>（仅 S1）、<strong>实践者经验/主张</strong>（S2–S5）、<strong>综合推论</strong>（04 组合，本文件沿用）、<strong>未核实/证据不足</strong>（S3 的节目转述、S5 截断部分等）。不得把 S2–S5 写成“心理学研究证明”。</li><li><strong>来源提及必须带链接和核验标识</strong>：凡写“某人说/建议/主张某做法”，必须在同段或紧邻的来源表中给出可点击公开链接，并标注 <strong>未核实（05 未重开；转引 03）</strong>。不得只写“心理学家建议”“研究表明”而无链接。成稿若未重开网页，不得删去“未核实”；若实际重开核对，才可改为已核对，并说明核对日期。</li><li><strong>S1 引用必须带口径</strong>：写出美国大学生样本、实验室“交出手机”请求、即时自由感、无关系结果；写清研究 1 的 174 人、d=0.33、顺从 70% 对 80%、p=0.135；研究 2 的 323 人、d=0.24、顺从 78% 对 83%、p=0.197；合并行为 p=0.053，作者称不足以断定无效应。不得只摘“d=0.33”而省略行为不显著；不得写“证明给台词会让人更多拒绝”或“证明没用”。若写总样本，须说明摘要 N=535 含 38 人预实验，两项主实验合计 497 人。</li><li><strong>S3 的节目转述不是已核证据</strong>：涉及“34 倍”“转介厌恶”“女性 backlash”“请求者更看重过程而非结果”等内容，优先删除；若保留，必须写明“节目称，未核实”，且不得作为结论依据。“可信解释有帮助”同样只是节目主张，未回查原始研究。</li><li><strong>不得把 S1 与 S3 当作相互独立验证</strong>：Bohns 既是 S1 作者又是 S3 嘉宾，两处出现同一研究线索时只能算一条证据链。</li><li><strong>S5 只能使用 03 可见部分</strong>：不得用常识补全缺失的 2109 字符，不得推测其后续建议、研究证据或关系结果；涉及后文一律写“证据不足”或省略。</li><li><strong>身份页不作效果证据</strong>：S6–S10 只能用于说明人物身份、职称或执业自述；不得写成“某人是治疗师/教授，所以其建议已被证实”。</li><li><strong>不得虚构文献信息</strong>：只使用本文件列出的链接；不得编造页码、DOI、样本量、引文或研究名称。成稿若新增来源，必须实际打开核对后引用，否则不要写。</li><li><strong>禁止把“没有数据”写成“没有效果”</strong>：S1 行为差异不显著，作者明确说不足以断定无效应；不得改写成“证明给拒绝词不影响行为”。</li></ol>
+<h3>（二）建议与边界</h3>
+<ol><li><strong>先声明前提</strong>：拒绝决定已经作出；不讨论该不该拒绝、请求是否合理；不教谈判、讨价还价、让对方撤回请求或“高情商拿捏”。</li><li><strong>所有操作建议写成条件式</strong>：说明适用关系（重要且安全）、权力位置、请求性质、是否反复施压；不写“人人都该”“任何场合都适用”。</li><li><strong>理由问题必须保留争议</strong>：不能把“不必给理由”或“必须给可信理由”写成定论；若给出操作规则（如“若加理由，只用一句关于自己容量或政策且不准备谈判的话”），必须标“综合推论，来源未验证”。</li><li><strong>话术不得冒充“最佳句式”</strong>：所有拒绝句标为“来源示例”或“综合推论的中文改写”，不是“实验验证的标准话术”。保留英文原句时给中文翻译；中文改编要说明是适配，不是来源原文。</li><li><strong>不要把“对方不生气”当成功标准</strong>：明确允许短期失望或不快；不把对方反应全部归因于读者的话术，也不因对方生气就判定拒绝失败。</li><li><strong>安全与专业例外必须写</strong>：涉及胁迫、暴力、骚扰、歧视、虐待或控制性关系、持续越界、违法请求、紧急救助、合同或法定义务、正式投诉、劳动仲裁、医疗或法律决策时，通用拒绝框架不适用，优先安全、法律或专业支持。S4 的“保持联系”和 S2 的“重复边界”必须加安全前提。</li><li><strong>权力差必须提示</strong>：Grant 是高地位教授，其个人政策不一定适合低权力者；S1 未操纵权力与关系，S2–S5 无系统比较。下级对上级、经济依赖或照护依赖关系中，要提示评估风险与替代支持，不能照搬。</li><li><strong>不得外推文化语境</strong>：S1 是美国大学生样本，S2–S5 是英文实践文本；没有中文语境直接证据。中文示例标“改写/适配”，不要声称“在中国文化中研究证明”。</li><li><strong>禁止操控性做法</strong>：不建议欺骗性理由、编造借口、消失/冷处理、羞辱、指责、故意让对方难堪或“为你好”式说教。拒绝应清晰，不以惩罚对方为目的。</li><li><strong>不把性别本质化</strong>：S4 的“女性更难拒绝”无数据，S3 的“女性 backlash”未核实；不得写成“女性应如何、男性如何”的普遍差异或刻板建议。</li><li><strong>替代方案或转介要降级处理</strong>：若写，只能标为 S3 单源个人做法（未核实），且必须低成本、自愿、自己有余力，不得变成新义务；不能把“提供替代能减少对方失望”写成已证事实。</li></ol>
+<h3>（三）结构与语气</h3>
+<ol><li><strong>建议成稿骨架</strong>：场景开场（已决定拒绝但怕伤关系）→ 界定“清晰”与“不伤关系” → 点出核心张力 → 唯一实验证据 S1 → 实践文本的重合与条件式路径（标“综合推论”）→ 理由问题、保持联系/减少接触等未决分歧 → 高风险与安全例外 → 来源与核验说明。至少要让读者在文末清楚看到“没有来源直接测量拒绝后的关系质量”。</li><li><strong>语气冷静、直接、不说教</strong>：开头承接困难，不指责读者“不够勇敢”；避免“只要……就能……”式鸡汤；不把读者儿童化，也不要写成冷冰冰的学术摘要。</li><li><strong>边界与建议同屏</strong>：每个核心建议后跟一行“适用/不适用”或“证据边界”，不要把全部限定条件堆到文末；至少对“先争取时间”“给理由”“保持联系”“重复边界”“提供替代”五项标明条件。</li><li><strong>可读性要求</strong>：短段落、小标题、清单或对照表；话术放引用块，英文原句与中文参考并列；来源链接和核验状态集中放在文末“证据与核验”列表，但正文首次提及处仍需可点击链接与未核实标识。</li><li><strong>术语一致</strong>：使用“请求/拒绝/清晰/不伤关系（降低可避免损害）/实践主张/综合推论/未核实/证据不足”。首次出现英文术语给中文解释；不要把 *assertiveness* 直接等同于“清晰”或“礼貌”，01 已明确清晰与直接、坚定、礼貌是不同维度。</li><li><strong>标题与结尾不得承诺</strong>：标题、导语和结语不得暗示“本文给你一套不伤关系的话术”；避免“高情商拒绝”“零伤害”“万能拒绝公式”等标题。结尾应回到可执行的一小步，同时重申：对方可能失望，证据不能保证关系结果。</li><li><strong>文末保留核验说明</strong>：写明“本步（05）未重开网页，来源信息转引 03；S2/S3 音频未核听；S4 经只读文本代理读取；S5 在 03 摘录中截断 2109 字符；所有‘某人说某做法’均未核实；没有任何来源直接测量拒绝后的关系质量”。若成稿步骤实际重开了来源，应更新核验状态并写核对日期。</li></ol>
+<h2>附录：来源句式素材（均转引 03，未核实）</h2>
+<p>&gt; 以下英文原句转引 03 调研笔记，05 未重开原文核对；中文为参考译文或改写，不是来源原文。成稿直接加引号引用时，请保留“转引 03、未核实”的说明，或先自行重开核对。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">出处</th><th scope="col" class="align-left">英文原句（转引 03）</th><th scope="col" class="align-left">中文参考（非原文）</th><th scope="col" class="align-left">使用提示 / 状态</th></tr></thead><tbody><tr><td class="align-left"><a href="https://www.nature.com/articles/s41598-023-50532-3" rel="noopener noreferrer">S1</a></td><td class="align-left">“I’d rather not.” / “No, thank you.”</td><td class="align-left">“我还是不了。” / “不了，谢谢。”</td><td class="align-left">实验干预中给参与者的拒绝词；研究测的是自由感，不是关系结果。未核实（05 未重开，转引 03）。</td></tr><tr><td class="align-left"><a href="https://www.terricole.com/how-to-talk-true/" rel="noopener noreferrer">S2</a></td><td class="align-left">“No thanks.”</td><td class="align-left">“不用了，谢谢。”</td><td class="align-left">短句拒绝；来源主张不必因内疚堆砌理由。未核实（转引 03）。</td></tr><tr><td class="align-left"><a href="https://www.terricole.com/how-to-talk-true/" rel="noopener noreferrer">S2</a></td><td class="align-left">“Thank you for thinking of me, I’ll have to check my calendar/check-in with my partner and I’ll get back to you…”</td><td class="align-left">“谢谢你想到我，我得先看一下日程／和伴侣商量一下，之后回复你……”</td><td class="align-left">争取时间；本身不是拒绝；04 推论建议补明确回复时间。未核实（转引 03）。</td></tr><tr><td class="align-left"><a href="https://www.terricole.com/how-to-talk-true/" rel="noopener noreferrer">S2</a></td><td class="align-left">“You’ve asked and I’ve answered.” / “My answer is non-negotiable.”</td><td class="align-left">“你已经问过，我也回答过了。” / “我的回答没有商量余地。”</td><td class="align-left">对反复施压；语气较强，宜在已明确拒绝后使用；不适用于高风险或暴力情境。未核实（转引 03）。</td></tr><tr><td class="align-left"><a href="https://www.psychologytoday.com/us/blog/the-dance-of-connection/201808/10-relationship-saving-tips-for-saving-no" rel="noopener noreferrer">S4</a></td><td class="align-left">“I need a little time to think about it. I’ll get back to you on Monday.”</td><td class="align-left">“我需要一点时间考虑，周一回复你。”</td><td class="align-left">拒绝前争取时间；带明确期限。未核实（转引 03）。</td></tr><tr><td class="align-left"><a href="https://www.psychologytoday.com/us/blog/the-dance-of-connection/201808/10-relationship-saving-tips-for-saving-no" rel="noopener noreferrer">S4</a></td><td class="align-left">“I can’t take that on at this time.”</td><td class="align-left">“我现在接不了这件事。”</td><td class="align-left">简短、自我指向；未展开理由。未核实（转引 03）。</td></tr><tr><td class="align-left"><a href="https://www.psychologytoday.com/us/blog/the-dance-of-connection/201808/10-relationship-saving-tips-for-saving-no" rel="noopener noreferrer">S4</a></td><td class="align-left">“I understand that you’re angry about it, but I feel it’s too much for me to take on.”</td><td class="align-left">“我理解你为此生气，但我觉得这件事对我来说负担太重了。”</td><td class="align-left">承认情绪但不撤回边界；来源中的假设性“姐妹送机场”例子。未核实（转引 03）。</td></tr><tr><td class="align-left"><a href="https://www.ted.com/podcasts/how-to-say-no-transcript" rel="noopener noreferrer">S3</a></td><td class="align-left">“I can’t do it for everyone. I won’t do it for anyone.”</td><td class="align-left">“我不能为所有人做，也不会为任何人做。”</td><td class="align-left">Grant 的个人政策示例；高地位语境，低权力者不宜照搬。未核实（转引 03）。</td></tr><tr><td class="align-left"><a href="https://www.ted.com/podcasts/how-to-say-no-transcript" rel="noopener noreferrer">S3</a></td><td class="align-left">“Sorry, my plate is beyond full.”</td><td class="align-left">“抱歉，我这边已经排满了。”</td><td class="align-left">Grant 的容量表达；个人做法。未核实（转引 03）。</td></tr><tr><td class="align-left"><a href="https://www.ted.com/podcasts/how-to-say-no-transcript" rel="noopener noreferrer">S3</a></td><td class="align-left">“I’m working on getting better at saying no, thank you for the practice.”</td><td class="align-left">“我正在练习更好地拒绝，谢谢你给我练手的机会。”</td><td class="align-left">Bohns 对反复请求的句子；节目示例。未核实（转引 03）。</td></tr><tr><td class="align-left"><a href="https://www.cnn.com/2022/08/06/health/boundary-setting-how-to-say-no-wellness" rel="noopener noreferrer">S5</a></td><td class="align-left">“For my mental health, I cannot commit to doing this extra thing because I’m already spread thin.”</td><td class="align-left">“为了我的心理健康，我无法再承诺做这件额外的事，因为我已经分身乏术了。”</td><td class="align-left">高压关系中的脆弱开场；仅 03 可见部分，后文证据不足。未核实（转引 03）。</td></tr></tbody></table></div>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

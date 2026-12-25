@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>怎么用均衡和压缩让人声在混音中清晰突出？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="../../index.html">← 返回全部题目</a></p>
+<header class="page-head">
+  <p class="eyebrow">成稿指南 · AI 辅助整理</p>
+  <div class="page-title-row"><h1>怎么用均衡和压缩让人声在混音中清晰突出？</h1><span class="tag tag-done">成稿</span></div>
+  <p class="lead-note">减法均衡、压缩比、齿音、自动化</p>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link is-active" href="#step-06" aria-current="page"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown guide-body" id="step-06">
+<h1>均衡与压缩：让人声在混音里清晰突出的实操指南</h1>
+<h2>0. 先读证据状态</h2>
+<ul><li><strong>本步没有重新打开任何来源原文。</strong> 本步尝试以只读方式访问 S01–S05，访问被环境拒绝，未能核对原文。因此本文中所有“某位工程师采用某做法／某个数值”的内容，均标为 <strong>【转引03·未核实】</strong>，来自 03 的来源记录，只能当作实践线索，不能写成“本步已核对”或“研究证明”。</li><li>05 上下文所依据的 04 材料原已截断；05 第 5.1 节之后的约 2179 字符在本步输入中缺失。缺失部分本文不补写、不虚构。</li><li>S01–S05 均为 <strong>D 级实践来源</strong>（有署名的从业者教学、访谈或经验文章），不是同行评议实验。S02–S04 是同一篇 Sound On Sound 访谈的三页，<strong>只算一组发表来源，不能算三项独立研究</strong>。</li><li><strong>没有 A/B 级证据</strong>：现有来源没有同行评议听音实验、可懂度测量、响度匹配盲听、ABX 或统计结果。因此本文的验证流程一律写成“建议检查”，不写成“已验证”。</li><li>标记约定：<ul><li><strong>【机制】</strong>：音频工程基础解释，不归因给 S01–S05，也不推出具体数值。</li><li><strong>【转引03·未核实】</strong>：来源笔记里的具体说法、数值或案例，待复核。</li><li><strong>【建议/推论】</strong>：本文综合出的判断顺序与操作流程，是启发式，不是唯一正确做法，也不是单一来源的因果证明。</li></ul></li></ul>
+<p><strong>来源链接（05 索引，本步未打开核对）</strong></p>
+<ul><li>S01：Warren Huart，Produce Like A Pro，2025-05-15 — <a href="https://producelikeapro.com/blog/how-to-get-vocals-to-sit-in-your-mix-perfectly/" rel="noopener noreferrer">https://producelikeapro.com/blog/how-to-get-vocals-to-sit-in-your-mix-perfectly/</a></li><li>S02–S04：Neil Rogers，Sound On Sound，2019-09，三页 — <a href="https://www.soundonsound.com/techniques/how-engineers-get-vocals-sit-right-mix" rel="noopener noreferrer">https://www.soundonsound.com/techniques/how-engineers-get-vocals-sit-right-mix</a> ／ <a href="https://www.soundonsound.com/techniques/how-engineers-get-vocals-sit-right-mix?page=2" rel="noopener noreferrer">https://www.soundonsound.com/techniques/how-engineers-get-vocals-sit-right-mix?page=2</a> ／ <a href="https://www.soundonsound.com/techniques/how-engineers-get-vocals-sit-right-mix?page=3" rel="noopener noreferrer">https://www.soundonsound.com/techniques/how-engineers-get-vocals-sit-right-mix?page=3</a></li><li>S05：Mike Senior，Sound On Sound，2022-02 — <a href="https://www.soundonsound.com/techniques/vocal-mix-prep" rel="noopener noreferrer">https://www.soundonsound.com/techniques/vocal-mix-prep</a></li></ul>
+<p><strong>阅读前提</strong>：本文讨论的是立体声音乐混音中已可辨识的主唱录音，不涉及录音技术、修音修节奏、降噪、混响、伴奏与母带，也不涉及现场扩声、播客或广播。如果人声有严重削波、爆音、明显噪声或唱法本身不可用，先剪辑、局部处理或重录，不要靠通道均衡与压缩强行补救。【建议/推论】</p>
+<hr>
+<h2>1. 把“清晰突出”定义成四个可听结果</h2>
+<p>以下四条是任务定义，不是 S01–S05 的实验结论：</p>
+<ol><li><strong>可懂</strong>：歌词和咬字不被伴奏淹没。</li><li><strong>稳定</strong>：句内、句间没有个别字被吞掉，也没有某个字突然凸出。</li><li><strong>自然</strong>：不刺、不薄、不闷、不鼻音，连续听不累。</li><li><strong>可迁移</strong>：小音量、手机或小音箱、单声道下仍成立。</li></ol>
+<p><strong>更响、更亮、更尖、更靠前都不等于清晰。</strong> 任何对比都要先让响度尽量一致再判断：响度更高的一方通常听起来更清楚、更好听，不做响度匹配就容易把“变响”误判为“变清晰”。【机制】</p>
+<p>开工前先写下一句话目标：是要<strong>自然亲密</strong>、<strong>靠前清楚</strong>、<strong>有力冲击</strong>还是<strong>温暖复古</strong>。歌词可懂优先与情绪冲击优先的判据不同，取舍必须先说清，不存在唯一答案。【建议/推论】</p>
+<hr>
+<h2>2. 先判断问题类型，再决定动不动均衡与压缩</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">你听到的现象</th><th scope="col" class="align-left">更像哪类问题</th><th scope="col" class="align-left">先做什么</th><th scope="col" class="align-left">证据状态</th></tr></thead><tbody><tr><td class="align-left">副歌人声与钢琴或贝斯糊在一起</td><td class="align-left">低中频重叠／频响冲突</td><td class="align-left">先在冲突频段做衰减，并检查伴奏编曲</td><td class="align-left">S01 条件示例【转引03·未核实】</td></tr><tr><td class="align-left">句内有的字突然很响、有的字掉下去</td><td class="align-left">电平动态不稳</td><td class="align-left">先用片段增益或推子整理，再考虑压缩</td><td class="align-left">多来源提及【转引03·未核实】</td></tr><tr><td class="align-left">整段发闷、发薄、鼻音重或没有存在感</td><td class="align-left">频响平衡或录音素材</td><td class="align-left">均衡塑形，并先确认录音是否有问题</td><td class="align-left">【机制】＋【建议/推论】</td></tr><tr><td class="align-left">歌词被密集伴奏盖住</td><td class="align-left">掩蔽、编曲密度、其他声部占位</td><td class="align-left">人声处理只做一部分，同时查编曲与其他声部</td><td class="align-left">实践判断【转引03·未核实】；受控证据不足</td></tr><tr><td class="align-left">只在手机或小音箱上不清楚</td><td class="align-left">回放差异、响度与频段适配</td><td class="align-left">多设备、小音量、单声道复核</td><td class="align-left">S02–S04 提到检查方式【转引03·未核实】；协议属建议</td></tr><tr><td class="align-left">齿音刺耳、呼吸声变大、底噪明显</td><td class="align-left">素材问题或压缩副作用</td><td class="align-left">先局部处理与素材整理，再决定压缩力度</td><td class="align-left">S05 局部做法【转引03·未核实】＋【机制】</td></tr></tbody></table></div>
+<p>关键提醒：访谈开头假设表演、录音与编曲已经达到可混音标准（S02–S04，【转引03·未核实】）。均衡与压缩能改变频谱平衡和包络，但<strong>不能修好编曲、表演或录音事故</strong>。至于“均衡与压缩究竟能否解决掩蔽”，目前只有实践共识，<strong>没有受控研究证明，证据不足</strong>。</p>
+<hr>
+<h2>3. 第一步：整理电平，让压缩器不必替人做粗活</h2>
+<p><strong>为什么先做</strong>：压缩改变的是包络与动态范围；如果句内已有明显忽大忽小，压缩器会被迫先承担“修电平”的工作，音色塑形空间就被挤掉。【机制】</p>
+<p><strong>怎么做</strong>【建议/推论】：</p>
+<ul><li>逐句听，把明显过响或过轻的片段用片段增益或推子拉平到大致连续，不追求机械平均。</li><li>只处理“明显跳出来或掉下去”的地方；语气起伏属于表演，不要一并压平。</li><li>整理完再旁通对比：先确认电平更稳，再进入均衡与压缩。</li></ul>
+<p><strong>来源线索</strong>：S01 先写音量自动化，再做均衡、压缩与效果；S02–S04 中 Hoffer 用推子实时调整主唱后再修剪，Ruston 先用片段增益处理明显过响或过轻，Kindred 不把压缩当作推子自动化的省事替代；S05 明确在整体压缩前用片段增益处理过响或过轻片段。以上均为【转引03·未核实】。</p>
+<p><strong>边界</strong>：手段不止一种，<strong>不能写成“必须手动画自动化”</strong>；来源也没有给出片段增益的量化目标。</p>
+<hr>
+<h2>4. 第二步：均衡——先处理冲突，再选择性强化</h2>
+<p>均衡改变的是频谱平衡，只作用于“频率重叠造成的掩蔽”，对唱法、编曲密度和录音事故无能为力。【机制】</p>
+<h3>4.1 先处理低中频冲突，但不等于整条通道高通</h3>
+<ul><li><strong>来源线索</strong>：S01 在低中频与钢琴或贝斯冲突时，在约 <strong>300–500 Hz</strong> 做衰减；同时提醒高通只清掉低频而不削薄，避免激进滤波；S05 只对个别爆音在瞬间做高通，并指出对整条人声通道做高通可能把其他段落削薄；对刺耳辅音片段可做 <strong>12 dB/oct 低通</strong>。【转引03·未核实】</li><li><strong>不能推成</strong>：所有人声都必须切 300–500 Hz，也不是每个人都该切掉低频。300–500 Hz 是单源条件示例，衰减量和 Q 均未给出。</li></ul>
+<p><strong>操作建议</strong>【建议/推论】：先用扫频确认让人声发闷、与伴奏冲突的频点，再用较窄的衰减少量试探；旁通并匹配响度判断是否真的更清楚，还是只是变薄。找不到明确冲突就不要为了“习惯”而切。</p>
+<h3>4.2 中频临场感与可辨度有关，但没有统一频点或提升量</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">来源中的数字或做法</th><th scope="col" class="align-left">当时条件与目的</th><th scope="col" class="align-left">不能推成</th></tr></thead><tbody><tr><td class="align-left">约 7–10 kHz 少量提升</td><td class="align-left">S01：少量增加临场感，避免激进</td><td class="align-left">“清晰频段”，增益与 Q 未给</td></tr><tr><td class="align-left">1–4 kHz 提升 presence</td><td class="align-left">S04：Dodangoda 与 Kindred；幅度从“极少”到“大幅”；Dodangoda 后接多段压缩（属扩展项）</td><td class="align-left">“必须提升 1–4 kHz”</td></tr><tr><td class="align-left">3 kHz 提升 3 dB、带宽 3</td><td class="align-left">S04：Weaver 的 Pultec 配方示例</td><td class="align-left">通用预设</td></tr><tr><td class="align-left">约 1–2 kHz 做 3–6 dB 局部峰值提升</td><td class="align-left">S05：男声由真声转假声后中频焦点减弱</td><td class="align-left">所有男声或整首歌都照做</td></tr><tr><td class="align-left">约 10 kHz 高架或局部提升</td><td class="align-left">S01 与 S05：空气感或临场感</td><td class="align-left">所有声线都加；需防齿音</td></tr></tbody></table></div>
+<p>以上全部为【转引03·未核实】。它们目的不同、条件性强，<strong>不能合成“标准人声曲线”，也不构成参数共识</strong>。</p>
+<p><strong>操作建议</strong>【建议/推论】：只在确实缺少可辨度或某段焦点变弱时，做小幅度、局部、可撤销的提升；每次只改一个变量并匹配响度对比。提升后如果先听到齿音、呼吸或刺耳感，先退回，不要靠继续加均衡补救。</p>
+<hr>
+<h2>5. 第三步：压缩——为稳定与音色服务，按任务分工</h2>
+<p><strong>压缩能做什么【机制】</strong>：改变包络与动态范围，可能改变瞬态、音色与响度感；降低动态的同时，也可能让呼吸、齿音、噪声或低能量辅音相对更突出，具体取决于设置与素材。</p>
+<p><strong>压缩不该承担什么</strong>：它不能替代人工电平整理，也不只是省事工具。来源线索中，Ruston 把压缩主要当作音色塑造，Kindred 认为压缩是塑造声音性格，S05 指出若均衡与压缩还要承担大量补救工作，结果更难自然、可预测。【转引03·未核实】这是实践判断，不是实验结论。</p>
+<p><strong>来源里的路线并不一致，共同点只有“分工明确”</strong>【转引03·未核实】：</p>
+<ul><li>S01：多级轻压缩——Vocal Rider 补自动化、LA-2A 平滑动态、1176 只处理峰值，每一级只做一点。</li><li>S02–S04：Hoffer 以 1176 起手，视需要加第二台，通常至少一路并联；Dodangoda 常串联两台压缩器。</li><li>来源之间在阈值、比率、启动、释放、增益衰减目标与路由上<strong>没有一致结论</strong>。产品名只是来源示例，不构成推荐；S01 处于商业内容环境，赞助或联盟关系未核实。</li></ul>
+<p><strong>没有参数共识时怎么操作</strong>【建议/推论】：</p>
+<ol><li>先明确这一级压缩的任务：是稳住句内电平、收住少数峰值，还是改变音色性格。</li><li>按任务试听对比：如果一级自然够用就不要叠加；如果压缩后呼吸、齿音、底噪或泵感变明显，先减小力度或回到电平整理。</li><li>串联、并联、多级都只是选项，不是必做；不做具体阈值、比率、启动、释放或增益衰减量的推荐，因为<strong>证据不足，本文不展开参数配方</strong>。</li></ol>
+<p><strong>扩展项（超出核心，不写成分步教程）</strong>：多段压缩、并联压缩、去齿音、Soothe、饱和、侧链闪避仅在与核心结论直接相关时提及；它们在 01 中已列为扩展，来源覆盖更少，证据更弱。</p>
+<hr>
+<h2>6. 顺序与交互：先整理电平较有共识，均衡与压缩先后没有定论</h2>
+<p><strong>有较多人共同提到的部分</strong>：先整理电平（推子、片段增益或自动化），再让均衡与压缩工作。S01、S02–S04 中的 Hoffer、Ruston、Kindred 以及 S05 都有相近做法。【转引03·未核实】但这不代表唯一流程。</p>
+<p><strong>均衡与压缩谁先谁后：来源做法不一致，无统一结论。</strong>【建议/推论】只能按目的选择并用对照验证：</p>
+<ul><li><strong>先均衡后压缩</strong>：压缩器面对的是均衡后的信号。如果先提升了临场感频段，压缩器可能对该频段更敏感，齿音或刺耳处也可能被一起压到；如果先衰减了低中频，压缩器的触发也会随之改变。</li><li><strong>先压缩后均衡</strong>：均衡是在已经被改变过的动态与音色上塑形；压缩抬起的呼吸、齿音或噪声也可能被后续均衡一并放大。</li><li>两条路都可能成立。判断标准是先整理电平 → 选一条顺序做小幅处理 → 响度匹配旁通对比 → 若副作用变大就退回或换序，而不是背一条“正确顺序”。</li></ul>
+<p><strong>常见交互</strong>【机制／推论】：提升临场感会放大齿音与呼吸；压缩会改变人声与伴奏的相对响度，也可能改变齿音、气声的突出程度；衰减低中频可能让压缩器的触发量变化。每次只改一个变量，才能知道是谁造成的变化。</p>
+<hr>
+<h2>7. 验收：怎样确认是“更清晰”，而不是“更响、更亮、更尖”</h2>
+<p><strong>先匹配响度</strong>【机制】：旁通/开启对比时，把两者调到听感响度接近；否则音量差本身就会让人误判。具体用响度表还是靠听感匹配，来源没有给协议，属【建议/推论】。</p>
+<p><strong>建议的检查流程</strong>【建议/推论，不是来源已完成的实验】：</p>
+<ol><li><strong>旁通对照</strong>：响度匹配后，只问四个问题——歌词更可懂了吗？句内更稳了吗？音色更自然了吗？小音量与单声道下还成立吗？</li><li><strong>小音量 + 单声道</strong>：小音箱、手机外放或单声道下听一遍，确认不是只在耳机里清楚。S02–S04 提到小音量、单声道、多设备、休息后复听与参考曲目【转引03·未核实】；正式盲听或 ABX 流程是建议，来源没有提供。</li><li><strong>休息后复听</strong>：隔一段时间再听，判断是“更清楚”还是“只是更亮更响、听久了累”。</li><li><strong>参考曲目</strong>：只作方向参照，不要把别人的频段和响度直接套到自己作品上。</li><li><strong>单声道/多设备</strong>：至少两种回放条件通过，再考虑定稿。</li></ol>
+<p><strong>停止规则</strong>【建议/推论，不设具体次数或量化阈值】：</p>
+<ul><li>有对照的尝试后，如果只变响、变亮、变尖，而可懂度、自然度、跨系统表现没有改善，就停止叠加处理。</li><li>回头检查编曲密度、其他声部、效果返回、总线或限制器。S04 提醒，过多低频或持续能量过高的伴奏可能在小系统、总线压缩或最终限制器处把主唱压住【转引03·未核实】。</li><li>如果人声在编曲里根本没有位置，或素材本身有问题，停止拧插件，考虑调整编曲、换素材或重录。</li></ul>
+<hr>
+<h2>8. 证据不足与本文不展开的部分</h2>
+<p>以下内容<strong>证据不足或超出本题范围，本文不展开，也不给出结论</strong>：</p>
+<ul><li><strong>具体参数</strong>：阈值、比率、启动、释放、Q、增益衰减量、片段时间长度等，来源除个别单源示例外普遍不给，<strong>不存在可套用的通用预设</strong>。</li><li><strong>跨界语境</strong>：中文咬字、说唱、爵士、现场扩声、播客、广播、手机单扬声器系统测试，现有来源未覆盖；任何“对中文/说唱/手机外放同样有效”的说法都只是待验证假设，需按语言、声线与平台分别试听。</li><li><strong>证据等级</strong>：没有 A/B 级研究、没有可懂度测量、没有响度匹配盲听、没有统计结果；不能写“研究证明”“盲听验证”“行业共识”。</li><li><strong>因果判断</strong>：“均衡与压缩无法解决掩蔽”只有实践者判断，受控实验证据不足，不能写成已证明的定论。</li><li><strong>案例与最终版本</strong>：无法确认来源步骤是否用于最终发行版，也无法试听案例或取得工程数据；Huart 案例无试听与工程数据【转引03·未核实】。</li><li><strong>原文核对</strong>：本步未能打开 S01–S05 原文，所有具体措辞与数值均待复核；本节不把 03 的记录升级为已核实事实。</li><li><strong>缺失上游内容</strong>：05 第 5.1 节之后的内容与 04 原文被截断，无法据其补充，故不补写。</li><li><strong>范围外内容</strong>：录音技术、话筒与前级、房间声学、修音修节奏、剪辑、降噪、去混响、混响/延迟/饱和/调制、伴奏与其他乐器、总线与母带、插件品牌与预设、DAW 操作步骤，均不在本文覆盖范围。</li></ul>
+<hr>
+<h2>9. 一页式检查清单</h2>
+<ul><li>[ ] 我写下了本次目标：自然 / 靠前 / 冲击 / 温暖（四选一或写清取舍）。</li><li>[ ] 我确认素材可混音：无严重削波、明显噪声或无法使用的演唱；有问题先剪辑、局部处理或重录。</li><li>[ ] 我先整理了电平：用过响/过轻片段的增益或推子处理，再让压缩器工作。</li><li>[ ] 我只在发现明确频率冲突或临场感不足时才动均衡；每次只改一个变量。</li><li>[ ] 我没有把所有来源数字当成通用预设；每个频段和幅度都经过试听确认。</li><li>[ ] 我把压缩当成分工工具，而不是修电平或“越多越稳”；呼吸、齿音、噪声、泵感有变化就退回。</li><li>[ ] 我按目的选择了均衡与压缩的顺序，并做了旁通对照；没有迷信固定顺序。</li><li>[ ] 我做了响度匹配对比，没有把“更响”当成“更清晰”。</li><li>[ ] 我检查了小音量、单声道、至少另一种回放设备，并休息后复听。</li><li>[ ] 我遵守停止规则：只变响、变亮、变尖或四项验收无改善时，停止叠加，回去查编曲、其他声部、总线/限制器，必要时重录。</li><li>[ ] 我记住了本文的证据等级：多来源实践者经验 + 综合推论 + 建议验证流程，<strong>不是受控实验结论</strong>。</li></ul>
+</article>
+<section class="sources" aria-labelledby="sources-title">
+<h2 id="sources-title">公开来源</h2>
+<p class="notice warn">来源材料不完整：仅有 URL 列表，缺少明确来源 ID，未建立 ID 映射；以下仅按原样列出 URL，未作独立核实。</p>
+<ul class="source-urls">
+<li><a href="https://producelikeapro.com/blog/how-to-get-vocals-to-sit-in-your-mix-perfectly/" rel="noopener noreferrer">https://producelikeapro.com/blog/how-to-get-vocals-to-sit-in-your-mix-perfectly/</a></li>
+<li><a href="https://www.soundonsound.com/techniques/how-engineers-get-vocals-sit-right-mix" rel="noopener noreferrer">https://www.soundonsound.com/techniques/how-engineers-get-vocals-sit-right-mix</a></li>
+<li><a href="https://www.soundonsound.com/techniques/how-engineers-get-vocals-sit-right-mix?page=2" rel="noopener noreferrer">https://www.soundonsound.com/techniques/how-engineers-get-vocals-sit-right-mix?page=2</a></li>
+<li><a href="https://www.soundonsound.com/techniques/how-engineers-get-vocals-sit-right-mix?page=3" rel="noopener noreferrer">https://www.soundonsound.com/techniques/how-engineers-get-vocals-sit-right-mix?page=3</a></li>
+<li><a href="https://www.soundonsound.com/techniques/vocal-mix-prep" rel="noopener noreferrer">https://www.soundonsound.com/techniques/vocal-mix-prep</a></li>
+<li><a href="https://www.soundonsound.com/techniques/vocal-processing" rel="noopener noreferrer">https://www.soundonsound.com/techniques/vocal-processing</a></li>
+<li><a href="https://producelikeapro.com/blog/vocal-eq-tips-for-beginning-mixers/" rel="noopener noreferrer">https://producelikeapro.com/blog/vocal-eq-tips-for-beginning-mixers/</a></li>
+<li><a href="https://producelikeapro.com/blog/vocal-compression-beginners/" rel="noopener noreferrer">https://producelikeapro.com/blog/vocal-compression-beginners/</a></li>
+</ul>
+</section>
+<p class="back-link bottom"><a href="../../index.html">← 返回全部题目</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

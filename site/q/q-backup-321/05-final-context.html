@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么按 3-2-1 原则备份个人照片和重要文件？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么按 3-2-1 原则备份个人照片和重要文件？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 成稿前最终上下文：按 3-2-1 原则备份个人照片与重要文件</h1>
+<p>&gt; <strong>六步位置</strong>：01 澄清 → 02 检索 / 来源筛选 → 03 原文调研与核验 → 04 综合 → <strong>05 成稿（本文件是交给成稿步骤的最终上下文，不是成稿正文）</strong> → 06 交付检查
+&gt;
+&gt; <strong>上游核对日期</strong>：2026-12-21（据 03 记录）。本步不新增网页抓取，只整合 01、03、04 的可见内容。
+&gt;
+&gt; <strong>上下文缺口</strong>：02 产物不在本步上下文；03 原文 13,376 字符，仅见前 8,000 字符；04 原文 12,033 字符，仅见前 8,000 字符；S07 笔记全缺；S06 仅见 04 的局部摘要。缺失处不得补写，只能标“证据不足”。</p>
+<hr>
+<h2>1. 读者画像</h2>
+<h3>1.1 主读者</h3>
+<ul><li><strong>普通个人或家庭用户</strong>，不是企业 IT 或专业容灾人员。</li><li>有智能手机、电脑，可能还有外置硬盘、NAS 或网盘/同步盘；保存着多年照片、视频，以及证件、合同、财务、医疗、学习或创作文件。</li><li>数据规模、预算、上传带宽、可用云服务和技术信心差异很大；<strong>不能假定读者在中国大陆或海外，也不能假定其拥有 NAS、付费云盘或第二台电脑</strong>。</li><li>可能已在使用某种“备份”，但分不清同步、云盘、外置硬盘、NAS、RAID、快照和历史版本的区别。</li><li>能按界面提示完成操作，通常没有精力研究企业级存储术语；希望得到<strong>今天就能开始、预算可控、能验证真的可恢复</strong>的做法。</li><li>主要担忧通常包括：照片误删、手机或电脑损坏、硬盘故障、设备丢失被盗、勒索软件、火灾水灾、云账号异常或服务涨价/关停。</li></ul>
+<h3>1.2 三类使用情境</h3>
+<p>三类情境不是固定身份，读者可能同时属于两类或更多。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">情境</th><th scope="col" class="align-left">典型约束</th><th scope="col" class="align-left">最需要回答的问题</th><th scope="col" class="align-left">成稿侧重</th></tr></thead><tbody><tr><td class="align-left"><strong>A. 轻量起步</strong></td><td class="align-left">设备少、预算有限、技术经验一般；可能只有电脑/手机加一个同步盘</td><td class="align-left">最少要做哪几步？能否不用复杂设备就开始？</td><td class="align-left">先给一个低门槛默认方案、明确“同步不等于备份”、尽快建立第二份独立副本和异地副本</td></tr><tr><td class="align-left"><strong>B. 照片/视频大户</strong></td><td class="align-left">资料量大、增长快，已有外置硬盘或 NAS，上传带宽可能有限</td><td class="align-left">NAS/RAID 算不算备份？异地怎么放？首次上传要多久？</td><td class="align-left">解释独立故障域、NAS/RAID 局限、版本保护、首次上传可行性与离线轮换</td></tr><tr><td class="align-left"><strong>C. 高敏感或高风险</strong></td><td class="align-left">证件、合同、医疗、财务资料，或特别担心勒索软件、隐私泄露、账号失陷</td><td class="align-left">加密和密钥怎么管？如何防删除/加密同步到备份？</td><td class="align-left">加密、密钥与恢复码、离线或不可变副本、权限隔离、恢复演练和残余风险</td></tr></tbody></table></div>
+<h3>1.3 已有认知与必须纠正的误区</h3>
+<ul><li>“传到网盘/同步文件夹了，就算备份了。”</li><li>“备份软件显示成功/上传完成，就说明能恢复。”</li><li>“NAS 用了 RAID，所以不需要额外备份。”</li><li>“有 3 个文件夹或 3 份数据，就满足了 3-2-1。”</li><li>“离线硬盘可以替代异地副本”或“放到云端就自动安全”。</li><li>“3-2-1 是完整安全方案，做了就不会丢数据。”</li></ul>
+<h3>1.4 阅读后应达到的结果</h3>
+<p>读者应能：</p>
+<ol><li>说清自己的照片和重要文件在哪里、哪些最不可替代、能接受丢多久的数据、能接受多久恢复。</li><li>判断一套方案是<strong>严格满足 3-2-1</strong>、<strong>功能上接近但属于折中</strong>，还是<strong>只是同步/同设备多份</strong>。</li><li>按预算、数据量和技术能力选择并搭建可执行的安排。</li><li>做一次非破坏性恢复检验，并能解释结果。</li><li>说清这套安排防得住什么、防不住什么，以及何时该升级或调整。</li></ol>
+<hr>
+<h2>2. 问题界定</h2>
+<h3>2.1 核心问题</h3>
+<p>&gt; 在普通个人或家庭的设备、预算、网络条件和技术能力约束下，如何把 3-2-1 原则落实为针对个人照片和重要文件的备份安排，并说明它如何执行、如何确认能恢复、能应对哪些事故、在哪些情况下不够用。</p>
+<p>成稿必须依次回答三层：</p>
+<ul><li><strong>是什么</strong>：3 份副本、2 种介质、1 份异地分别指什么，有哪些口径分歧。</li><li><strong>怎么做</strong>：如何清点、放置副本、处理版本与离线保护、加密与密钥、自动化和失败发现、恢复检验、日常维护。</li><li><strong>何时不够用</strong>：对不同事故的覆盖范围、残余风险、方案失效的边界。</li></ul>
+<h3>2.2 成稿采用的工作口径</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">术语</th><th scope="col" class="align-left">成稿采用的工作口径</th><th scope="col" class="align-left">必须向读者交代的限制</th></tr></thead><tbody><tr><td class="align-left"><strong>3 份副本</strong></td><td class="align-left">原件 + 2 份备份，共 3 份；每份应能在原件不可用时独立恢复</td><td class="align-left">“独立可恢复”是综合口径。同盘分区、同一设备的快照、RAID 都不能单独当作新增独立副本；RAID 是容错，不等于备份</td></tr><tr><td class="align-left"><strong>2 种介质</strong></td><td class="align-left">严格版：两类不同性质的存储介质；功能底线：不共享同一故障域。成稿以“两类介质 + 独立故障域”为理想目标</td><td class="align-left">来源有分歧：S01、S05 指介质类型；S03 更强调独立设备；S06 明确接受“硬盘 + 云”；仅两块硬盘只能算阶段性折中，不宜称为严格理想版</td></tr><tr><td class="align-left"><strong>1 份异地</strong></td><td class="align-left">至少一份离开主要存放地点；本稿建议以异地为主，离线/不可变/版本化作为额外防线</td><td class="align-left">S01 原文写“offsite (or at least offline)”，后文又称异地是灾难恢复的“gold standard”，不能简化为“离线即可”；S03、S04、S06 要求另一地点；异地距离无统一门槛；云能否算异地，取决于数据实际存放、账号独立性和可恢复性</td></tr><tr><td class="align-left"><strong>离线、版本化、不可变</strong></td><td class="align-left">防误删、覆盖、勒索加密和静默损坏的增强层，不属于 3-2-1 自动包含的内容</td><td class="align-left">回收站、历史版本、快照、对象锁、一次写入介质、完全离线不是一回事；具体服务是否具备、能保留多久，须查当前官方文档并实际恢复</td></tr><tr><td class="align-left"><strong>同步与备份</strong></td><td class="align-left">同步是让多处保持最新状态；备份强调能回到可用的历史状态。普通同步目录可能把删除或加密结果同步到其他端</td><td class="align-left">S04 在 2017 年称同步云盘“只能算普通拷贝”，脚注排除了云端 Time Machine 类服务；S06 则接受云作存储介质。不能一概说“云不算备份”，也不能说“同步了就是备份”</td></tr><tr><td class="align-left"><strong>可恢复 / RPO / RTO</strong></td><td class="align-left">可恢复＝实际取回能打开、内容正确的文件或旧版本；RPO＝能接受丢失多长时间内的数据；RTO＝能接受多久恢复</td><td class="align-left">备份任务成功、上传完成、文件出现在目录里，都不等于可恢复；S01、S03 支持“必须检验”的原则，但没有统一的演练频率标准</td></tr><tr><td class="align-left"><strong>重要文件</strong></td><td class="align-left">照片、视频、证件、合同、财务、医疗、学习资料、创作项目等；聊天记录、邮件、密码库、设备设置等账号型数据，除非先导出为文件，否则只作边缘提示</td><td class="align-left">账号状态、企业生产系统、已损坏数据的恢复、法律合规意见不在本稿核心范围</td></tr></tbody></table></div>
+<h3>2.3 覆盖与不覆盖</h3>
+<p><strong>覆盖</strong>：</p>
+<ul><li>普通个人或家庭的照片、视频、文档及其设备与账号。</li><li>副本数量、介质类型、设备独立性、存放位置与故障域。</li><li>外置硬盘、NAS、云同步、云备份、版本历史、离线/不可变存储的组合与取舍；只讲机制，不做品牌排名。</li><li>误删、设备损坏、丢失被盗、勒索软件、火灾水灾、云账号异常、服务变化等风险下的恢复能力。</li><li>版本保留、离线或不可变副本、权限隔离、加密与密钥保管、多因素认证，以及自动化、失败检测、介质轮换、换机迁移、成本变化和恢复演练。</li><li>不同预算、数据量、技术能力和风险偏好下的分档方案与最小可行版本。</li></ul>
+<p><strong>不覆盖</strong>：</p>
+<ul><li>企业生产系统、服务器、虚拟机、数据库、合规审计、多站点高可用与业务连续性。</li><li>对已经损坏、删除、被加密或丢失的数据进行恢复；遇到此类情况，只提示停止写入并寻求专业帮助。</li><li>“绝对不丢”“永久可读”“服务商永续经营”“抵御所有攻击”等保证。</li><li>2026 年实时价格、促销、库存、地区可用性排名。</li><li>法律、税务、隐私合规意见。</li><li>绕过服务条款、账号共享、盗版软件或其他规避地区与付费限制的做法。</li><li>完整网络安全加固、设备维修、反病毒产品评测。</li><li>未导出为文件的聊天记录、邮件、联系人、密码库、设备设置、系统镜像。</li><li>个人数字遗产、身后账号处置等相邻议题。</li></ul>
+<h3>2.4 未知量与假设披露</h3>
+<p>以下变量均无用户答案：所在地区与可用云服务；现有手机、电脑、硬盘和网盘；照片与文件总量及增长速度；敏感程度；预算；上传带宽；愿意投入的维护精力；主要担心的事故；可接受的丢失窗口与恢复时间；是否需要多人共享或长期留存。</p>
+<p>因此成稿：</p>
+<ul><li>必须使用条件句和分档，不能假定某一种设备、服务、地区或预算。</li><li>给默认方案时，必须写明它依赖的前提假设。</li><li>对只有手机、不愿使用云、没有电脑、网络带宽有限等情况，至少给出替代路径或明确说明基线方案为何不适用。</li></ul>
+<h3>2.5 合格成稿的底线</h3>
+<p>读完的读者应能完成四件事：<strong>清点自己的数据；判断一套安排是否合格；实际搭建一套最小可行方案；做一次恢复检验并知道残余风险。</strong></p>
+<hr>
+<h2>3. 可用证据清单（带链接）</h2>
+<p>&gt; <strong>核对口径</strong>：本步只做 05 成稿前的上下文整合，不新增外部抓取。以下“03 实读”均指 03 调研步骤记录其于 2026-12-21 实际打开并读取正文；本步没有重新打开页面，也不把“文档声称”写成“本次实测”。S01–S06 的编号在全文指本节给出的超链接来源；S07 只登记缺口，不作证据。</p>
+<h3>S01｜Peter Krogh / ASMP dpBestflow《Backup Overview》</h3>
+<ul><li><strong>链接</strong>：<a href="https://web.archive.org/web/20201208173931/https://dpbestflow.org/node/262" rel="noopener noreferrer">Internet Archive 2020-12-08 快照</a></li><li><strong>类型与状态</strong>：面向摄影师的备份规范章节，页脚为 American Society of Media Photographers（ASMP）；页面自标 “Last Updated September 22, 2015”；03 实读 Archive 快照正文完整。</li><li><strong>可引用内容</strong>：<ul><li>3-2-1 原文：“We recommend keeping 3 copies of any important file (a primary and two backups)… 2 different media types (such as hard drive and optical media)… 1 copy should be stored offsite (or at least offline).”</li><li>弹性说明：“While 3-2-1 storage is the ideal arrangement, it&#x27;s not always possible.” 在导入或工作文件阶段，可暂用纯硬盘多副本，但仍要求 “3 copies and some physical separation”。</li><li>不要混淆容错与真正备份：RAID 5、Drobo 等只能应对单盘故障，整台设备仍是单点。</li><li>恢复检验：“a backup is not a backup until you have done a trial restoration.”</li><li>异地与离线：定义写“offsite（或至少 offline）”，后文又称异地是灾难恢复存储的“gold standard”，并提醒离线副本可能不是最新状态。</li><li>照片导入：先复制到备份盘，目视检查完整性前不要抹除存储卡；可使用带校验的复制工具。</li><li>防“污染传播”：增量、追加式、写入前校验、只读或一次写入备份；原文称 “We recommend the use of write-once backups for disaster recovery.”</li><li>单源维护建议：离线硬盘每 6 个月插电并运转至少 10 分钟；异地/离线介质应加密；对完整大型归档，互联网备份通常不现实，可能只适合精选内容。</li></ul></li><li><strong>边界</strong>：是专家规范与示例配置，不是个人成功恢复案例；“每 6 个月至少 10 分钟”等具体参数只有这一来源；没有讨论云是否构成第二种介质；<strong>不能据此说 Krogh 是 3-2-1 的最早提出者</strong>。</li></ul>
+<h3>S02｜dpBestflow 原站</h3>
+<ul><li><strong>链接</strong>：<a href="https://dpbestflow.org/node/262" rel="noopener noreferrer">https://dpbestflow.org/node/262</a></li><li><strong>状态</strong>：03 核对时返回 503 “Site off-line”。</li><li><strong>用途</strong>：只能证明原站失效，不能作为可点击的正文证据；引用 S01 时使用 Archive 快照。</li></ul>
+<h3>S03｜Trevor Sherwin，PetaPixel《My Photo Backup Workflow with the 3-2-1 Rule》</h3>
+<ul><li><strong>链接</strong>：<a href="https://petapixel.com/2020/05/14/my-photo-backup-workflow-with-the-3-2-1-rule/" rel="noopener noreferrer">https://petapixel.com/2020/05/14/my-photo-backup-workflow-with-the-3-2-1-rule/</a></li><li><strong>类型与状态</strong>：2020-05-14；作者自述为 IT 从业者兼摄影师，第一人称描述个人照片工作流；03 实读全文；作者身份与设备运行情况未独立核实，页面有联盟营销披露。</li><li><strong>可引用内容</strong>：<ul><li>“3 copies” 包含工作副本，是执行 3-2-1 的最低数量；重点在避免单点故障，三份数据应分布在独立设备上；“1 copy” 必须在另一地点；“there is no such thing as a perfect backup system”。</li><li>个人配置是 <strong>4 份副本、4 台设备</strong>：外置工作盘；每日克隆到另一块外置盘；每日克隆到家中 QNAP NAS（RAID 5）；NAS 再把“选定文件夹”同步到 OneDrive 和 Amazon Photos。</li><li>三份本地副本完成后才格式化存储卡：“only now will I go ahead and format my memory cards”。</li><li>低成本替代：2–3 块外置硬盘轮换放到亲友家；或本地外置盘加云备份。</li><li>文末提示 “Test! Test! Test!” 并建议偶尔恢复一些文件。</li></ul></li><li><strong>边界</strong>：个人自述，没有恢复耗时、测试样本或故障处理结果；异地只覆盖“选定文件夹”；未说明克隆是否保留历史版本；RAID 5 不等于备份，NAS 与工作盘同处一室；未讨论 NAS 被勒索加密或整机被盗；2020 年的容量、OneDrive 配额、Amazon Photos 无限 RAW 等说法未核对 2026 年现状；文中产品推荐不构成独立性能证据。</li><li><strong>重要修正</strong>：02 曾称该文“未见恢复演练说明”，03 已纠正：<strong>文末确有恢复测试提示，但没有具体演练计划、样本或结果记录。</strong></li></ul>
+<h3>S04｜sainho，少数派《不想被勒索软件毁掉数据，就按照「3-2-1 原则」来备份文件》</h3>
+<ul><li><strong>链接</strong>：<a href="https://sspai.com/post/39591" rel="noopener noreferrer">https://sspai.com/post/39591</a></li><li><strong>类型与状态</strong>：2017-06-10；中文个人跨平台实践记录；03 实读全文。</li><li><strong>可引用内容</strong>：<ul><li>3＝一份原件加两份拷贝；2＝至少两种不同介质（举例内置硬盘、外置硬盘、光盘、U 盘）；1＝一份拷贝在与原件、另一份拷贝不同的地点（作者举办公室和家里）。</li><li>软件选择标准：能自动按时完成，拷贝要有历史版本。</li><li>对同步云盘的判断：“百度网盘、Dropbox 这类同步云盘只能被视为一份普通的拷贝文件，而不能说这是一次备份行为”；脚注明确不指云端 Time Machine 类备份服务。</li><li>作者配置：Mac 用 Time Machine 备份到外置硬盘和家中群晖 NAS，外置硬盘放在学校；Windows 用文件历史记录备份到外置硬盘，并用群晖 Cloud Station Backup 把项目文件备份到家中 NAS。</li><li><strong>作者主动指出的设计漏洞</strong>：Mac 系统备份和 PC 文件备份落在 NAS 的同一块硬盘上，且没有第二块盘冗余；“一旦 NAS 中那块硬盘损坏，也就一次损坏了两份拷贝”。</li><li>局限：Time Machine 最小间隔约一小时，可能丢失最近一小时的修改；网络备份可靠性受网络条件影响。</li></ul></li><li><strong>边界</strong>：2017 年的作者观点，不能扩展为“所有云备份都不算备份”；“办公室加家里”是个人口径，不是通用异地标准；无恢复演练、数据校验、加密、照片专项、成本或实际故障记录；Cloud Station Backup、Time Machine 到 NAS 的 2026 年现状未核对；文中“三份同时损坏概率 1/1,000,000”是示意算术，<strong>不是统计或实测证据</strong>。</li></ul>
+<h3>S05｜US-CERT / CISA《Data Backup Options》PDF</h3>
+<ul><li><strong>链接</strong>：<a href="https://www.cisa.gov/sites/default/files/publications/data_backup_options.pdf" rel="noopener noreferrer">https://www.cisa.gov/sites/default/files/publications/data_backup_options.pdf</a></li><li><strong>类型与状态</strong>：作者 Paul Ruggiero、Matthew A. Heckathorn，共 6 页；版权页为 “© 2012 Carnegie Mellon University. Produced for US-CERT, a government organization.”；具体月日不详；03 实读 6 页全文。</li><li><strong>可引用内容</strong>：<ul><li>3-2-1 定义：“Keep 3 copies of any important file: 1 primary and 2 backups”；“2 different media types”；“Store 1 copy offsite (e.g., outside your home or business facility)”。</li><li>脚注 1 将规则出处标为：<strong>Krogh, Peter. _The DAM Book: Digital Asset Management for Photographers_, 2nd Edition, p. 207. O’Reilly Media, 2009.</strong></li><li>适用对象从家庭用户到专业信息安全人员，对象是关键个人与商业数据。</li><li>家庭用户建议：少量个人数据可把主文件放电脑硬盘，另在固态存储、光盘或远程存储中保留至少两份备份；未直接写“硬盘加云就是两种介质类型”。</li><li>介质判断：内置硬盘同时放主副本和备份，整盘损坏或被盗可能一起丢失，滚动备份还会把损坏或恶意软件静默带入；可移动介质物理分离有优势，但易丢失被盗，应加密、用完即拔；不可重写光盘不能滚动备份，但不会写入后续变化；磁带单位容量便宜但设备贵；软盘、ZIP 已过时。</li><li>云存储：可应对本地灾害和严重设备故障、按需扩容；但依赖互联网、可能被单一服务商锁定、用户对底层设施了解有限；应检查服务协议及加密、安全传输、防火墙、物理保护。</li></ul></li><li><strong>边界</strong>：2012 年单份机构指南，对介质的部分判断需按年代理解；家庭建议没有把“云”直接定性为第二种介质；与 S06 同属 CISA/US-CERT 体系，不是两个独立实验。</li></ul>
+<h3>S06｜CISA《Back Up Government Data》</h3>
+<ul><li><strong>链接</strong>：<a href="https://www.cisa.gov/audiences/state-local-tribal-and-territorial-government/secure-us-sltt/back-government-data" rel="noopener noreferrer">https://www.cisa.gov/audiences/state-local-tribal-and-territorial-government/secure-us-sltt/back-government-data</a></li><li><strong>类型与状态</strong>：面向美国州、地方、部落及领地政府的指南页面；页面未显示发布或更新日期；03 记录正文已读，但传给 04/05 的笔记只到“先清点关键数据、数据流、访……”处截断。</li><li><strong>仅可引用可见内容</strong>：<ul><li>3 份重要文件副本；2 类不同存储介质——“2 different types of storage media (like a hard drive and the cloud)”；1 份离开本机构所在地的副本。</li><li>备份是“与主系统分开存放的组织关键数据安全副本”，用于勒索软件、误删、系统故障或灾难后的恢复。</li><li>应 “Use a combination of on-site and remote backups”。</li></ul></li><li><strong>边界</strong>：只能使用上述可见前半；“先清点关键数据”之后的内容不可见，不能补写；政府机构语境不等于家庭场景；未注明日期；与 S05 同属一个机构体系；<strong>不能把“硬盘 + 云是两类介质”说成所有来源的一致结论，只能说是 CISA 这一政府指南的明确示例。</strong></li></ul>
+<h3>S07｜Backblaze 厂商博客（不可用）</h3>
+<ul><li><strong>链接</strong>：<a href="https://www.backblaze.com/blog/the-3-2-1-backup-strategy/" rel="noopener noreferrer">https://www.backblaze.com/blog/the-3-2-1-backup-strategy/</a></li><li><strong>状态</strong>：03 抓取表记为可读，但 04 明确“逐来源笔记完全在截断区”，本上下文看不到其定义、步骤或结论。</li><li><strong>处理</strong>：<strong>证据不足，不作为任何事实来源。</strong> 不得写“Backblaze 认为……”“Backblaze 建议……”。即使其原文含有 3-2-1-1-0、额外步骤或产品宣传，本稿也一律不引用。</li></ul>
+<p><strong>其他</strong>：上游附带索引中的 S08–S14 是 S01–S07 的重复且格式残缺的链接，不是新增来源，成稿不得使用。</p>
+<h3>3.3 来源互证关系</h3>
+<ul><li><strong>S01 与 S05 在定义上同源</strong>：S05 脚注将 3-2-1 出处指向 Krogh 的《The DAM Book》；S01 也是 Krogh 署名的规范。二者一致不代表两个独立验证。</li><li><strong>S01 与 S02 是同一页面</strong>；S02 只增加“原站失效”这一状态证据。</li><li><strong>S05 与 S06 同属 CISA/US-CERT 体系</strong>，可视为机构口径的延续，不是两个独立调查。</li><li><strong>S03、S04 是彼此独立的个人自述</strong>，但各只有一位作者，且均未被独立核实为成功恢复案例。</li><li>因而成稿只能写“规范、机构指南与个人实践在可见文本上相互一致”，不能写“多项独立研究证明”“专家一致表明”。</li></ul>
+<hr>
+<h2>4. 可引用推论及其边界</h2>
+<p>&gt; 以下多为综合推论，不是来源原话。成稿中应使用“据此可以判断”“这意味着”“本稿建议”等表达，不得写成某某机构原话或实测结论。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">可写进成稿的判断</th><th scope="col" class="align-left">依据</th><th scope="col" class="align-left">边界与限定语</th></tr></thead><tbody><tr><td class="align-left"><strong>I1</strong></td><td class="align-left">三份副本的价值在“独立可恢复”，不在数字本身。同盘分区、同设备快照、RAID、同一 NAS 上的多个目录，不能单独增加一份独立副本。</td><td class="align-left">S01、S03、S04、S05</td><td class="align-left">“独立可恢复”是综合口径；RAID 仍可提高可用性，但解决不了整机损坏、被盗、勒索加密或误删，不能称“RAID 没用”</td></tr><tr><td class="align-left"><strong>I2</strong></td><td class="align-left">“2 种介质”有严格与功能两种读法：严格看介质类型，功能看独立设备/故障域。本稿以“两类介质且不共享故障域”为理想目标；只有两块硬盘属于阶段性折中。</td><td class="align-left">S01、S03、S04、S05、S06</td><td class="align-left">来源无共识：S03 原文为“2 different media or hard drives”；S06 接受“硬盘 + 云”；S01 允许导入/工作阶段暂用纯硬盘；不要写“两块硬盘一定符合”或“两盘绝不算”</td></tr><tr><td class="align-left"><strong>I3</strong></td><td class="align-left">至少一份副本放在另一地点，是多数来源的共同指向；离线、不可变或版本保护不能自动替代异地。</td><td class="align-left">S01、S03、S04、S05、S06</td><td class="align-left">S01 存在“或至少离线”与“异地是 gold standard”的张力；异地距离没有统一标准；S04 的“办公室加家里”是个人口径；云是否算异地要看实际存放与恢复条件</td></tr><tr><td class="align-left"><strong>I4</strong></td><td class="align-left">云盘同步不等于自动备份；云能否充当备份层，取决于是否保留可恢复的历史版本/回收站/不可变保护、是否独立于主副本、账号是否安全。反过来，也不能一概否定云备份。</td><td class="align-left">S01、S03、S04、S05、S06</td><td class="align-left">S04 是 2017 年观点且脚注排除云端 Time Machine 类服务；S06 接受云作存储介质；S03 的云只同步选定文件夹且未说明版本化；S05 未直接说“硬盘加云即两类介质”</td></tr><tr><td class="align-left"><strong>I5</strong></td><td class="align-left">滚动镜像会把误删、覆盖、损坏或勒索加密带到备份；需要历史版本、离线/只读、追加式或不可变副本中的至少一种隔离层。</td><td class="align-left">S01、S03、S04、S05</td><td class="align-left">不同服务实现不同；S03 每日克隆未说明版本保留；S04 的 Time Machine 有历史版本但约一小时窗口；没有来源给出克隆与版本化方案的实际故障率对比；3-2-1 本身不包含这些保护</td></tr><tr><td class="align-left"><strong>I6</strong></td><td class="align-left">能备份不等于能恢复；必须实际恢复文件或旧版本，才能确认备份有效。</td><td class="align-left">S01、S03</td><td class="align-left">只有 S01 是明确规范，S03 是一般性提示；没有来源规定统一频率、样本量或通过标准；具体演练协议属于本稿编辑建议</td></tr><tr><td class="align-left"><strong>I7</strong></td><td class="align-left">异地、离线或随身携带的副本应加密，密钥/恢复码要与备份分开保管；使用云服务时要弄清传输与存储加密、账号安全和谁持有密钥。</td><td class="align-left">S01、S05</td><td class="align-left">来源只给高层原则；S03、S04 未提加密或密钥管理；“密钥离线单独保存、测试恢复码、启用多因素认证”等属于一般安全建议，不是 S01–S06 的细化结论；不声称任何具体云服务“绝对零知识”</td></tr><tr><td class="align-left"><strong>I8</strong></td><td class="align-left">3-2-1 能降低硬件损坏、丢失被盗、火灾水灾、误删等风险；但防不住同步传播、账号失陷、密钥丢失、服务商停服或静默损坏，除非另有对应措施。</td><td class="align-left">综合 S01–S06</td><td class="align-left">属于分析推论，不是实验测试；不能写成“做了 3-2-1 就能防勒索软件”；任何方案都只降低风险，不提供保证</td></tr><tr><td class="align-left"><strong>I9</strong></td><td class="align-left">关于出处，只能写：CISA/US-CERT 2012 年指南的脚注把 3-2-1 出处标为 Krogh《The DAM Book》第 2 版第 207 页。</td><td class="align-left">S05、S01</td><td class="align-left">没有读到该书；S01 未声称 Krogh 是“最早提出者”；不得写“3-2-1 是 Krogh 发明的”或编造提出年份</td></tr><tr><td class="align-left"><strong>I10</strong></td><td class="align-left">S03 的“4 份副本、4 台设备”是个人示例，不是 3-2-1 的最低要求；S01 的“每 6 个月通电至少 10 分钟”是单源专家建议，不是普遍标准。</td><td class="align-left">S03、S01</td><td class="align-left">引用时必须点名来源；不要改写成“标准要求”“专家普遍建议”；S03 的容量、服务配额是 2020 年说法，当前有效性未核实</td></tr><tr><td class="align-left"><strong>I11</strong></td><td class="align-left">照片导入的谨慎原则是：先复制并确认已有独立副本，再格式化或清除存储卡。</td><td class="align-left">S01、S03</td><td class="align-left">仅两位摄影语境来源；S03 要求“三份本地副本后才格式化”是其个人做法，不能升格为所有照片场景的硬性数量；S04、S05 可见内容未覆盖这一操作细节</td></tr><tr><td class="align-left"><strong>I12</strong></td><td class="align-left">分档的核心变量是数据量及增速、敏感度、预算、上传带宽、设备条件、维护精力和可接受的 RPO/RTO；不存在一套对所有个人都最优的配置。</td><td class="align-left">01 的未知量 + S03、S04 的差异 + 综合</td><td class="align-left">属编辑性综合推论，不是来源实验结论；没有用户答案时必须写明假设；不得给出未经 2026 年核实的报价、容量或服务排名</td></tr></tbody></table></div>
+<hr>
+<h2>5. 必须保留的争议与证据缺口</h2>
+<h3>5.1 三组不能擅自裁决的争议</h3>
+<ol><li><strong>“1”是异地，还是离线也可以？</strong><ul><li>S01 字面写“offsite（或至少 offline）”，但后文又称异地是灾难恢复的 “gold standard”，并提醒离线副本可能不是最新状态；S03、S04、S06 直接要求另一地点或组织外副本。</li><li><strong>成稿处理</strong>：并列说明；建议以异地为主，另设离线/不可变/版本保护应对删除和勒索软件，不把离线说成异地的完全替代。</li></ul></li></ol>
+<ol><li><strong>“2”是两种介质类型，还是两个独立设备？</strong><ul><li>S01、S05 说“2 different media types”；S03 说“2 different media or hard drives”，重点是独立设备；S06 明确以“硬盘 + 云”为例。</li><li><strong>成稿处理</strong>：先给严格口径，再说明功能底线；读者只有两块硬盘时，承认其独立设备价值，同时标明“不是严格两类介质的完整理想版”。</li></ul></li></ol>
+<ol><li><strong>云是第二介质、异地层，还是只是同步拷贝？</strong><ul><li>S06 明确接受硬盘与云为两类介质；S03 用云作异地副本，但只同步选定文件夹；S04 认为当时的同步云盘只是普通拷贝；S01、S05 未直接给出“硬盘 + 云 = 两类介质”的结论。</li><li><strong>成稿处理</strong>：按“具体能力”判断，不按“云”这个统称判断。关键看是否真正异地、是否独立于主副本、是否保留可恢复历史版本、账号是否隔离、能否实际恢复。</li></ul></li></ol>
+<h3>5.2 按 01 子任务的证据覆盖</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">01 子任务</th><th scope="col" class="align-left">当前证据支撑程度</th><th scope="col" class="align-left">成稿限制</th></tr></thead><tbody><tr><td class="align-left"><strong>S1 定义与出处</strong></td><td class="align-left">基本定义和主要口径分歧有支撑；出处仅见 S05 脚注</td><td class="align-left">不写“最早提出者”；不写 3-2-1-1-0 或未核实的变体定义</td></tr><tr><td class="align-left"><strong>S2 个人清点与 RPO/RTO</strong></td><td class="align-left">无用户事实；只有 01 给出的清点与提问框架</td><td class="align-left">清点模板、RPO/RTO 问题属于规划工具，写成“建议先问自己”，不要伪装成调研数据</td></tr><tr><td class="align-left"><strong>S3 副本、介质、位置映射</strong></td><td class="align-left">对 RAID、NAS、同步、外置盘、云有定性材料</td><td class="align-left">不声称任何具体服务当前具备某功能；需查 2026 年官方文档并实际恢复</td></tr><tr><td class="align-left"><strong>S4 异地路径、成本与带宽</strong></td><td class="align-left">几乎没有 2026 年价格、带宽、地区可用性数据</td><td class="align-left">不写具体报价、套餐、上传天数；如举例只能用公式并明确假设、标注估算</td></tr><tr><td class="align-left"><strong>S5 事故覆盖</strong></td><td class="align-left">有原则性威胁与介质风险描述，无完整覆盖矩阵或测试</td><td class="align-left">事故矩阵只能标为“分析推论”；不能保证任何事故下必能恢复</td></tr><tr><td class="align-left"><strong>S6 加密与密钥</strong></td><td class="align-left">只有高层加密要求与云服务安全检查</td><td class="align-left">不声称某服务商是否持有密钥、是否通过审计；密钥备份、恢复码、MFA 等标为一般安全建议</td></tr><tr><td class="align-left"><strong>S7 恢复验收</strong></td><td class="align-left">只有 S01 的明确原则和 S03 的一般提示；无标准或实测结果</td><td class="align-left">具体演练步骤、样本数、频率均为编辑建议；不得写“实测表明”或虚构耗时</td></tr><tr><td class="align-left"><strong>S8 日常运维与失败提醒</strong></td><td class="align-left">只有零散材料：S01 介质保养、S03 自动化与测试、S04 版本窗口</td><td class="align-left">不写未经核实的提醒渠道、日志能力或固定周期；单源参数必须点名</td></tr><tr><td class="align-left"><strong>S9 分档方案</strong></td><td class="align-left">可见 04 在分档与后续冲突之前截断，未见完整分档结论</td><td class="align-left">成稿需自行综合分档，并明确标为编辑建议；不得声称“04 已证明某档最优”</td></tr></tbody></table></div>
+<h3>5.3 本证据包不能支撑的内容</h3>
+<ul><li>2026 年任何具体服务、价格、容量、上传速度、地区可用性或“最佳产品”。</li><li>任何已执行测试、恢复成功率、平均恢复时间、故障概率统计。</li><li>Backblaze（S07）的任何观点、步骤或增强版提法。</li><li>任何“绝对安全”“永久可读”“保证恢复”的承诺。</li><li>企业容灾、专业数据恢复、法律合规结论。</li></ul>
+<hr>
+<h2>6. 逐条写作约束</h2>
+<h3>6.1 必含结构与内容（约束 1–8）</h3>
+<ol><li><strong>开篇直接给结论</strong>：先说明“在没有读者具体信息时，本文按什么假设给出一套参考基线”，随即给出方案概览；不要用“随着数字时代发展……”铺垫，也不要把关键答案藏到文末。</li><li><strong>必含板块</strong>：① 直接答案与适用前提；② 3-2-1 的通俗解释与口径争议；③ 开始前的数据清点和 RPO/RTO；④ 如何搭建副本、介质、异地、版本/离线保护、加密与密钥、自动化；⑤ 按条件分档的 2–3 套方案；⑥ 如何做恢复检验；⑦ 事故覆盖矩阵与残余风险；⑧ 运维、迁移与退出。</li><li><strong>定义必须“先口径、后建议”</strong>：采用第 2.2 节的工作口径。每遇“2 种介质”“1 份异地”“云算不算备份”，并列说明争议，再给本稿的选择理由。读者应能判断自己的方案属于<strong>严格满足、功能满足还是阶段折中</strong>。</li><li><strong>先清点，后购买/配置</strong>：用清单让读者列出照片、视频、重要文档、最不可替代的项目、数据量及增长、敏感度、可接受丢失窗口（RPO）和恢复时间（RTO）。提醒：聊天记录、邮件、密码库、应用配置等不是普通文件，需先导出或另行考虑。</li><li><strong>至少给出一套默认基线方案，再给两个条件变体</strong>：基线面向“设备与预算有限的一般个人/家庭”；变体覆盖照片/视频大户、高敏感/高风险场景。每套方案都写明适用条件、如何满足副本/介质/异地、版本与离线保护、加密与密钥、恢复检验和残余风险。</li><li><strong>必须包含事故覆盖矩阵</strong>：至少覆盖硬盘/设备故障、误删或覆盖、勒索软件、设备或硬盘丢失被盗、住所火灾/水灾、云账号失陷、服务商停服/涨价/条款变化、同步错误或静默损坏。矩阵标明“分析推论”，逐项说明残余风险与需要额外采取的措施。</li><li><strong>必须包含可执行的恢复演练</strong>：不能只说“要定期测试”。给出非破坏性的步骤：抽样文件＋旧版本、恢复到另一设备或干净目录、检查能否打开/数量/大小/校验值、记录耗时与恢复来源、单独验证密钥或恢复码；说明原则来自 S01/S03，具体频率与样本量是编辑建议。</li><li><strong>边界说在前面也收在结尾</strong>：明确不覆盖企业容灾、已损坏数据的恢复、法律合规；若数据已经丢失或被加密，应停止向该设备写入并寻求专业帮助。结尾用简短清单收束“今天先做哪三件事”，但不制造恐慌。</li></ol>
+<h3>6.2 建议展开的默认基线与分档（供成稿使用，不是新增证据）</h3>
+<p><strong>默认基线的前提假设</strong>：读者有一台电脑和手机，数据规模属普通个人/家庭水平，能增加一块外置硬盘，并至少有一条可用的异地路径（云备份或放在另一地点的第二块硬盘）。若读者只有手机、没有电脑、无法使用云或无法异地存放，必须明确调整方案或说明基线不适用。</p>
+<p><strong>参考基线（建议，非唯一答案）</strong>：</p>
+<ul><li><strong>清点</strong>：整理照片、视频与重要文件；给“丢失后无法替代”的资料做标记；写下可接受的 RPO/RTO。</li><li><strong>副本 1｜工作原件</strong>：电脑上的整理后的主资料库；手机照片先导入并纳入同一备份范围。工作原件本身不算备份。</li><li><strong>副本 2｜本地独立备份</strong>：一块加密的外置硬盘，定期备份，尽量保留历史版本，不备份时断开。它应对本机硬盘故障、误操作和部分勒索软件风险。</li><li><strong>副本 3｜异地副本</strong>：二选一——(a) 有历史版本/回收站/不可变能力的云备份，而不只是普通同步盘；(b) 第二块加密外置硬盘，定期轮换到另一个可信地点。</li><li><strong>介质口径提示</strong>：外置硬盘＋云是 S06 明确举出的“两种介质”示例；若两个备份都是硬盘，应写明“具备独立设备与异地，但按严格两类介质口径仍属阶段折中，条件允许时再补第二类介质或云备份”。</li><li><strong>加密与密钥</strong>：异地/离线/云上的备份应加密；优先使用只有自己掌握密钥的方式，恢复码或密钥离线单独保存，不要只存在被加密的设备或云盘中；配置后实际测试能否解密恢复。<strong>此条是编辑建议与一般安全实践，S01/S05 只给到高层加密原则。</strong></li><li><strong>自动化与失败发现</strong>：按可接受的 RPO 设定备份频率；开启失败通知，并定期人工检查任务结果。任务成功只是第一层，最终以恢复检验为准。</li><li><strong>恢复演练</strong>：搭好后立即做一次；之后定期重复。高风险或高变更场景可更频繁，但具体频率由读者按 RPO/RTO 决定，不写成统一标准。</li><li><strong>残余风险</strong>：账号失陷、同步误删、密钥丢失、备份盘与主机同时中招、服务商变化、长时间未更新等，均可能在满足 3-2-1 结构后仍造成数据损失。</li></ul>
+<p><strong>两个变体</strong>：</p>
+<ul><li><strong>照片/视频大户</strong>：在基线之上可增加本地备份盘或 NAS，但必须说明 NAS/RAID 不是独立备份，仍需本地之外的副本和版本/离线保护；云作异地副本时，要估算首次上传时间（按“数据量 ÷ 稳定上传速率”并写明假设），并警惕纯同步传播删除或加密。</li><li><strong>高敏感/高风险</strong>：所有外置与异地副本都加密；至少一份离线、只读、追加式或不可变副本；开启版本历史；限制备份账号权限并启用多因素认证；把密钥托管、恢复码测试和恢复演练纳入固定维护。以上均标为建议，不声称来自已核实的产品能力或审计结论。</li></ul>
+<h3>6.3 证据、归因与禁写（约束 9–17）</h3>
+<ol><li><strong>区分三层表述</strong>：<ul><li>来源事实/规范：写明“谁在什么时间、什么文档里说了什么”；</li><li>综合推论：用“据此可以判断”“这意味着”；</li><li>编辑建议：用“建议”“可以选择”“本稿推荐”。</li></ul></li></ol>
+<p>不得把编辑建议写成机构要求，也不得把推论写成原文。</p>
+<ol><li><strong>不得把同源材料包装成独立验证</strong>：S01/S05 在定义上同源；S05/S06 同属一个机构；S03、S04 是单一个人自述。不要使用“多项独立研究证明”“专家一致认为”“多方验证”等不实表述。</li><li><strong>标明年份与时效</strong>：外部事实写明来源时间与核对日期 2026-12-21。S01 页面自标 2015 年更新、靠 2020 年快照读取；S03 是 2020 年；S04 是 2017 年；S05 是 2012 年；S06 无日期。涉及产品、容量、配额、套餐、客户端行为时，只作历史示例或明确“当前未核实”，不得写成 2026 年现状。</li><li><strong>严禁引用 S07，严禁补写未核实变体</strong>：不得写“Backblaze 的 3-2-1 策略”“Backblaze 建议……”，也不得引入 3-2-1-1-0、具体保留天数、某认证或“行业通行加强版”并暗示已核实。</li><li><strong>不造数字</strong>：不编造价格、云容量、上传时长、恢复耗时、成功率、故障概率或“实测数据”；不要复述 S04 的“1/1,000,000”作为统计证据。若保留计算示例，必须展示公式、单位与假设，并标注“估算，不是承诺”。</li><li><strong>个人示例与单源参数必须点名、不得升格</strong>：S03 的 4 份副本/4 台设备/具体容量是 2020 年个人配置；S04 的 Mac/Windows 配置与“办公室即异地”是个人做法；S01 的“6 个月通电 10 分钟”是单源建议。引用时写成“例如，某位摄影师……”“S01 建议……”，不要写成“必须”“标准规定”。照片导入可提炼“先复制并确认，再格式化”的谨慎原则，但不要把“三份本地副本”写成所有场景的统一门槛。</li><li><strong>不使用绝对化承诺</strong>：禁用“永久安全”“100% 可恢复”“绝对不丢”“万无一失”“彻底防勒索”“保证恢复”“只要做 3-2-1 就安全”。改用“降低风险”“在满足……条件时能应对”“仍存在……残余风险”。同样，不写“云端一定丢数据”或“云备份一定不可靠”。</li><li><strong>引用格式</strong>：每个外部事实、某人做法或机构规范在句内点名来源，并在文末列“来源与核对日期”。S01 使用 Archive 快照链接，不把 503 原站当正文来源；S05 给 PDF 链接；不使用残缺重复的 S08–S14。链接来自 03 的实读记录，成稿不得声称“本文本次重新打开并实测”。</li><li><strong>如实说明未实测</strong>：成稿是基于公开文档与综合建议的指南，不是产品评测或恢复实验报告。涉及恢复效果时写“S01/S03 强调应演练”，不要写“测试证明该方案可恢复”。若读者要选具体服务，提醒其自行核对最新官方文档并做一次小范围恢复。</li></ol>
+<h3>6.4 语言、格式与读者体验（约束 18–23）</h3>
+<ol><li><strong>用普通中文讲清术语</strong>：首次出现时解释 3-2-1 备份、NAS、RAID、同步、版本历史、离线副本、不可变存储、客户端加密、恢复码、故障域、RPO、RTO；英文缩写可在括号中保留，但不要堆砌术语。全文统一用“份”指副本数量。</li><li><strong>不假定读者条件</strong>：不默认其在中国大陆或海外、不用云、用云、拥有 NAS、使用 Mac/Windows 或愿意付费。对“只有手机”“带宽很低”“不想用云”“预算很紧”的读者给出替代说明或明确基线不适用。</li><li><strong>语气务实、不恐吓、不指责</strong>：不使用“再不做就完了”“小白必看”“傻瓜式”等表达；承认隐私、成本、操作复杂度和便利性之间的真实取舍。强调“先做到独立副本与可恢复，再逐步加保护”，而不是追求复杂且未经验证的完美系统。</li><li><strong>数字与排版服务于执行</strong>：有计算时写清单位、口径和假设，避免虚假精确；比较用表格，操作用编号步骤，维护与验收用清单。举例不绑定品牌，不把 S03 提到的产品写成推荐。</li><li><strong>正文面向读者，不照搬内部编号</strong>：不要把“上游截断”“S01–S07”“01/03/04 步骤”或“[S01]”原样塞进成稿正文；把来源转换为自然脚注或文末来源清单，保留标题、发布者、年份、链接与核对日期。六步结构用于交付流程与检查，不必成为读者看到的标题。</li><li><strong>严格遵守范围</strong>：不展开企业容灾、数据库恢复、法律合规意见、完整网络安全加固或反病毒评测；不提供针对已丢失/已加密数据的恢复步骤，只提示停止写入并寻求专业帮助。</li></ol>
+<h3>6.5 交给 06 的验收钩子</h3>
+<ul><li>[ ] 开篇给出直接答案、默认基线及其适用假设。</li><li>[ ] 讲清 3、2、1，并并列呈现“介质类型 vs 独立设备”“异地 vs 离线”“云是介质/异地还是同步拷贝”的争议。</li><li>[ ] 给出清点清单与 RPO/RTO 提问，明确账号型数据需先导出。</li><li>[ ] 给出至少一套默认基线和两个条件变体，并说明每套的副本、介质、异地、版本/离线、加密密钥、恢复与残余风险。</li><li>[ ] 覆盖 NAS/RAID 不是备份、同步会传播删除/加密、离线不等于自动异地、密钥丢失风险。</li><li>[ ] 包含事故覆盖矩阵和至少一份可执行的非破坏性恢复演练步骤。</li><li>[ ] 每个外部事实可回溯到 S01–S06 或明确标为推论/编辑建议；没有 S07 内容、没有虚假“实测”。</li><li>[ ] 没有 2026 年未核实价格/配额/产品结论，没有绝对化承诺，没有编造统计或恢复数据。</li><li>[ ] 已说明仅基于公开文档与上游 2026-12-21 的记录，未做破坏性测试或具体产品实测。</li><li>[ ] 读者读完后知道今天先做什么、如何验证，以及自己的方案还防不住什么。</li></ul>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

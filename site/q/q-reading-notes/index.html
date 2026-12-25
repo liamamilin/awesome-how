@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>怎么在读书时写出有自己观点的笔记？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="../../index.html">← 返回全部题目</a></p>
+<header class="page-head">
+  <p class="eyebrow">成稿指南 · AI 辅助整理</p>
+  <div class="page-title-row"><h1>怎么在读书时写出有自己观点的笔记？</h1><span class="tag tag-done">成稿</span></div>
+  <p class="lead-note">摘录、转述、质疑、联系</p>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link is-active" href="#step-06" aria-current="page"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown guide-body" id="step-06">
+<h1>读书时，怎样写出有自己观点的笔记</h1>
+<p>你可能已经划过线、抄过金句、写过摘要，合上书却仍然觉得：笔记里作者的话很多，自己的判断很少。这份指南只处理一件事：<strong>怎样把阅读中的反应，写成能归属于自己、带有理由、并与文本相连的笔记。</strong></p>
+<h2>先看证据边界</h2>
+<p>本指南实际打开并核对过的公开来源，核验日期为 <strong>2026-12-21</strong>；链接见文末。其中 S03 与 S04 同一作者，S05—S08 同一作者及站点，S09 与 S10 同一作者团队，S14 是阿德勒著作的二手摘要。它们不能当作多组独立印证。</p>
+<p>这些来源要么是劝导文章、教学指南、写作中心材料、访谈，要么是个人工作流自述。<strong>没有一项报告样本、对照、测量或长期效果。</strong>因此，下文只说“某个来源建议过或描述过怎样做”，不说“这样做已被证明有效”。凡标有“本文整合”“本文示例”的符号、问句、骨架和自检，都是把来源做法转成操作步骤的编辑性组合，我并未对它们作独立验证。</p>
+<p>本次无法打开或无法完整读取的页面不用于具体做法；任何无法完整核对的内容，均按“证据不足”处理，不补写。</p>
+<h3>本文的工作定义</h3>
+<p>&gt; <strong>本文所说的“自己的观点”</strong>：一个能明确归属于你的判断，带有至少一条理由，并指向具体文本或问题。它可以是同意、保留、质疑、补充条件、提出另一种解释、指出后果，或综合多处内容。</p>
+<p>这是本文的工作定义，不是学术共识，也不是研究发现。它包含四条边界：</p>
+<ul><li><strong>不必反对作者。</strong> 回应可以是同意、反对，或两者的结合；也可以比较异同、批评方法或结构、评论证据使用、提出另一种进路（<a href="https://thecriticalreader.com/the-critical-reader-conversation-with-gerald-graff-and-cathy-birkenstein/" rel="noopener noreferrer">S09 访谈</a>、<a href="https://stockton.edu/tutoring-center/writing-center/writing-center-reading-response-guide.html" rel="noopener noreferrer">S12 Stockton 写作中心指南</a>）。</li><li><strong>不必是“前人没说过”的新话。</strong> 用自己的话说明、给出自己的理由并标明来源，就已经是“自己的”；把别人的结论整段搬来而不消化则不是。来源中的“用自己的声音记笔记”与转述做法可作参照（<a href="https://zettelkasten.de/posts/dont-rely-on-source-have-faith-in-yourself/" rel="noopener noreferrer">S05 Tietze</a>、<a href="https://www.raulpacheco.org/2017/05/writing-synthetic-notes-of-journal-articles-and-book-chapters/" rel="noopener noreferrer">S03 Pacheco-Vega</a>）。</li><li><strong>有理由不等于理由好。</strong> 最低线只检查“有没有判断和理由”；理由是否公平、充分、关键，是另一件事。本次来源没有提供经检验的评判标准。</li><li><strong>疑问不等于完整观点。</strong> 问题、疑惑、直觉可以是起点（<a href="https://catholicliberaleducation.org/wp-content/uploads/2021/01/How-to-Mark-a-Book-by-Mortimer-Adler-.pdf" rel="noopener noreferrer">S01 Adler</a>建议在页边记下问题与可能的回答）；还没有理由时，先记疑问，不必硬写评价。</li></ul>
+<p>以下示例均为<strong>本文自拟</strong>，不是书中原文：</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">笔记形态</th><th scope="col" class="align-left">示例结构</th><th scope="col" class="align-left">是否达到最低线</th></tr></thead><tbody><tr><td class="align-left">摘录</td><td class="align-left">“原文……”；只抄，没有自己的话</td><td class="align-left">否</td></tr><tr><td class="align-left">摘要</td><td class="align-left">“作者认为……”；只转述</td><td class="align-left">否</td></tr><tr><td class="align-left">笼统感想</td><td class="align-left">“很受启发”“写得真好”</td><td class="align-left">否</td></tr><tr><td class="align-left">有理由的同意</td><td class="align-left">“我同意作者关于____的判断，因为他用____回应了____这一可能反驳。”</td><td class="align-left">是</td></tr><tr><td class="align-left">有保留的同意</td><td class="align-left">“我同意作者对____的判断，但不同意把结论推到____，因为中间依赖____。”</td><td class="align-left">是</td></tr><tr><td class="align-left">质疑</td><td class="align-left">“作者用____支持____，但____。”</td><td class="align-left">是，前提是“但”后面是理由，不是态度</td></tr><tr><td class="align-left">综合</td><td class="align-left">“第__章说____，第__章说____，两处对____并不一致，因为____。”</td><td class="align-left">是，前提是给出文本指向</td></tr></tbody></table></div>
+<h2>一、开读前：用一个问题决定读多细</h2>
+<p>先不要问“这本书我要写多少笔记”，先问“我为什么读、想拿它回答什么”。</p>
+<p>Varnam 的做法是：先想清楚为什么读这本书；读导论或简介，把它当作全书的路线图；第一遍可以只读不记，最多标几个关键词或页码，之后再决定投入多少（<a href="https://drlauravarnam.wordpress.com/2019/06/06/how-to-critical-reading-and-note-taking/" rel="noopener noreferrer">S02</a>）。她明确说，不是每本书都要用同一种细读方式。Adler 也主张不同材料要有不同读法，不必所有书都慢读（<a href="https://catholicliberaleducation.org/wp-content/uploads/2021/01/How-to-Mark-a-Book-by-Mortimer-Adler-.pdf" rel="noopener noreferrer">S01 PDF 第 4 页</a>）。</p>
+<p><strong>本文整合的开读动作：</strong></p>
+<pre><code class="language-text">阅读目的：我读这本书，是想弄清楚____________。
+这次打算：□通读  □只读导论或某一章  □精读
+读完想回答：____________</code></pre>
+<p>如果你的书是借来的，Adler 明确说不是自己的书不应涂写；他建议把索引、提纲和笔记写在略小于书页的纸上，再夹进书里（<a href="https://catholicliberaleducation.org/wp-content/uploads/2021/01/How-to-Mark-a-Book-by-Mortimer-Adler-.pdf" rel="noopener noreferrer">S01 PDF 第 1、3 页</a>）。也可以像 Tietze 那样，读时把要点写在方形便签上，页边只留定位点（<a href="https://zettelkasten.de/posts/reading-putting-it-all-together/" rel="noopener noreferrer">S06</a>）。</p>
+<h2>二、阅读过程中：先区分“作者的”与“我的”</h2>
+<h3>1. 固定一套最简单的标记</h3>
+<ul><li><strong>作者原话</strong>：加引号，并记页码。Varnam 特别提醒，逐字引语要加引号并写页码，否则日后容易混淆（<a href="https://drlauravarnam.wordpress.com/2019/06/06/how-to-critical-reading-and-note-taking/" rel="noopener noreferrer">S02</a>）。</li><li><strong>我的话</strong>：用你固定的一种符号标出。Varnam 用一个弯曲的箭头表示“下面这段是我！”；她的理由是，隔几个月回看时，人容易忘记或混淆自己的想法与作者的想法（<a href="https://drlauravarnam.wordpress.com/2019/06/06/how-to-critical-reading-and-note-taking/" rel="noopener noreferrer">S02</a>）。</li><li><strong>只用来定位</strong>：在页边点一个小点或短线，表示这里值得回头查；它本身不是观点（<a href="https://zettelkasten.de/posts/reading-putting-it-all-together/" rel="noopener noreferrer">S06</a>）。</li><li><strong>页边可以写的不只是摘要</strong>：Pacheco-Vega 说自己在页边会写下摘要，也会写自己的见解、反思、意见和不同看法（<a href="https://www.raulpacheco.org/2019/02/reading-scribbling-highlighting-taking-notes-and-organizing-information-from-a-journal-article-or-book-chapter-walking-through-my-digital-and-analog-processes/" rel="noopener noreferrer">S04</a>）。</li></ul>
+<p><strong>本文示例图例：</strong></p>
+<pre><code class="language-text">“……”（p.__）  = 作者原话
+↝             = 这是我的反应（仿 S02 的 wiggly arrow）
+•             = 这里值得回头查（S06 的页边定位点）
+？            = 我还没想清楚，待查</code></pre>
+<p>借来的书不涂写，用便笺或另纸做同样区分即可。</p>
+<h3>2. 不要只写“写得好”，要写一个能继续处理的问题</h3>
+<p>Adler 说，页边可以记录一段话在你心里激起的问题，也可以记下可能的回答；书里留下的不只是划线，还有你同意、不同意、怀疑和追问的地方（<a href="https://catholicliberaleducation.org/wp-content/uploads/2021/01/How-to-Mark-a-Book-by-Mortimer-Adler-.pdf" rel="noopener noreferrer">S01 PDF 第 2—3 页</a>）。</p>
+<p>可以把模糊的“这里不对”改写成下面这类问句。<strong>这些问句是本文示例</strong>，方向来自 Adler 的“问题与回答”以及 S10 的质疑句型：</p>
+<ul><li>作者在这里把哪一步当成了不用证明的？</li><li>如果____不成立，后面的结论还成立吗？</li><li>这个例子能代表它要说明的全部范围吗？</li><li>这和前面某章的说法一致吗？</li></ul>
+<p>如果已经想到答案，就把答案写在同一行；如果还没有，就写“待查：我需要查____”。</p>
+<h3>3. 少抄整段，多留自己的浓缩</h3>
+<p>来源对“只收藏、不消化”有几个提醒：</p>
+<ul><li>Varnam 说，笔记太多时会觉得“只是把整本书抄了一遍”（<a href="https://drlauravarnam.wordpress.com/2019/06/06/how-to-critical-reading-and-note-taking/" rel="noopener noreferrer">S02</a>）。</li><li>Tietze 把不断粘贴原文、却不加多少评论的做法称为“收藏家的谬误”，并说自己后来转向用自己的声音写浓缩笔记（<a href="https://zettelkasten.de/posts/dont-rely-on-source-have-faith-in-yourself/" rel="noopener noreferrer">S05</a>）。</li><li>Tietze 还认为，只做高亮和页边注“太表面”（<a href="https://zettelkasten.de/posts/reading-putting-it-all-together/" rel="noopener noreferrer">S06</a>）。这是他的个人判断，不是实验结论。</li><li>Pacheco-Vega 提醒，摘要式提取不能代替更深入的阅读，必要时需要重读（<a href="https://www.raulpacheco.org/2019/02/reading-scribbling-highlighting-taking-notes-and-organizing-information-from-a-journal-article-or-book-chapter-walking-through-my-digital-and-analog-processes/" rel="noopener noreferrer">S04</a>）。</li></ul>
+<p><strong>本文整合的节制原则：</strong> 原句只抄你以后真会引用的；其余内容尽量用自己的话；每一节只保留少量值得回看的点。不要把它当作效果保证，只把它当作减少“抄完整本书”的做法。</p>
+<h3>4. 读完一小节，留一张自己的小纸条</h3>
+<p>Tietze 的做法是：读到有意思的地方，立刻用自己的话写在一张方形便签上，一个有意思的点用一张；页边只用小点帮助日后定位（<a href="https://zettelkasten.de/posts/reading-putting-it-all-together/" rel="noopener noreferrer">S06</a>）。</p>
+<p>Pacheco-Vega 的“合成笔记”控制在少于一页，接近一段修辞摘要；他说自己主要是转述而不是引用，逐字引语和页码留给更详细的备忘录（<a href="https://www.raulpacheco.org/2017/05/writing-synthetic-notes-of-journal-articles-and-book-chapters/" rel="noopener noreferrer">S03</a>）。这套做法原本面向学术论文和书章，迁移到大众论说书时，可把“摘要—导论—结论”的顺序当作可选做法；原博客也强调不能因此忽略方法、数据和分析。</p>
+<p><strong>本文整合的最低版本：</strong> 读完一小节后，用自己的话写两三句，写完再翻书核对并补页码：</p>
+<pre><code class="language-text">这节在回答：____________
+作者主要靠：____________
+我信的一点是：____________
+我疑的一点是：____________</code></pre>
+<p>Varnam 也把“对论证和观点作出评价”列为笔记应包含的内容之一，而不只是引语和关键词（<a href="https://drlauravarnam.wordpress.com/2019/06/06/how-to-critical-reading-and-note-taking/" rel="noopener noreferrer">S02</a>）。</p>
+<h2>三、读完一节或一章：写出一则观点笔记</h2>
+<h3>1. 先围绕一个点写</h3>
+<p>阅读回应要围绕一个关于文本的点展开，而不只是总结；基本动作包括：找出作者的主要观点、简要总结、作出回应、引用相关细节（<a href="https://stockton.edu/tutoring-center/writing-center/writing-center-reading-response-guide.html" rel="noopener noreferrer">S12</a>）。所以，一则观点笔记先只回应一个点，不要求覆盖整本书。</p>
+<h3>2. 用四格骨架</h3>
+<p>下面是我<strong>根据来源整合的骨架</strong>，并非任何单一来源提供或验证过的模板：</p>
+<pre><code class="language-text">【文本】第__章/第__页：作者主张____________，依据是____________。（用我的话转述）
+【我的判断】我同意 / 部分同意 / 不同意 / 想补充____________。
+【理由】因为____________。
+【边界与待查】如果____________不成立，我的判断应改为____________；
+可能的反驳是____________；我还需要查____________。</code></pre>
+<p>四格分别来自：</p>
+<ul><li><strong>文本</strong>：先总结作者的主要观点，再引用具体细节（<a href="https://stockton.edu/tutoring-center/writing-center/writing-center-reading-response-guide.html" rel="noopener noreferrer">S12</a>）；用转述而非只粘贴原文（<a href="https://www.raulpacheco.org/2017/05/writing-synthetic-notes-of-journal-articles-and-book-chapters/" rel="noopener noreferrer">S03</a>）。</li><li><strong>我的判断</strong>：先总结别人所说的，再提出自己的看法，可以同意、反对或两者结合（<a href="https://thecriticalreader.com/the-critical-reader-conversation-with-gerald-graff-and-cathy-birkenstein/" rel="noopener noreferrer">S09</a>）。</li><li><strong>理由</strong>：用“因为……”补出理由，可借用 S10 的质疑、保留、让步句型（见下）。</li><li><strong>边界与待查</strong>：S10 有“预先设想反驳”和“让步后坚持”的句型；Adler 的页边批注也包括怀疑与追问（<a href="https://cdn.vanderbilt.edu/vu-URL/wp-content/uploads/sites/164/2019/03/19215650/Templates-from-They-Say-I-say.pdf" rel="noopener noreferrer">S10 PDF</a>、<a href="https://catholicliberaleducation.org/wp-content/uploads/2021/01/How-to-Mark-a-Book-by-Mortimer-Adler-.pdf" rel="noopener noreferrer">S01 PDF 第 3 页</a>）。</li></ul>
+<h3>3. 五种起句，帮助把“我同意”或“我不同意”接着写下去</h3>
+<p>下列句式来自 Vanderbilt 写作中心根据《They Say / I Say》制作的模板页；中文为本文翻译改写（<a href="https://cdn.vanderbilt.edu/vu-URL/wp-content/uploads/sites/164/2019/03/19215650/Templates-from-They-Say-I-say.pdf" rel="noopener noreferrer">S10 PDF</a>）。S09 与 S10 属同一作者团队，不是两份独立印证；它们原本讨论学术写作，用于读书笔记属于迁移。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">你想做的回应</th><th scope="col" class="align-left">可以改写的起句</th></tr></thead><tbody><tr><td class="align-left">质疑</td><td class="align-left">我认为 X 在____上错了，因为她忽略了____。</td></tr><tr><td class="align-left">有保留地同意</td><td class="align-left">我大体同意 X 的____，但不能接受其整体结论____。</td></tr><tr><td class="align-left">指出不必然</td><td class="align-left">即使____为真，也未必能推出____。</td></tr><tr><td class="align-left">让步后坚持</td><td class="align-left">X 说得对的是____，但断言____时，依据显得可疑。</td></tr><tr><td class="align-left">补充同意</td><td class="align-left">X 认为____；我同意，并想补充____。（据 <a href="https://thecriticalreader.com/the-critical-reader-conversation-with-gerald-graff-and-cathy-birkenstein/" rel="noopener noreferrer">S09</a>）</td></tr></tbody></table></div>
+<p>这些句式只帮你把理由写出来，不保证理由成立。模板页还提醒：如果说“很多人会反对”，最好说明“很多人”指谁（<a href="https://cdn.vanderbilt.edu/vu-URL/wp-content/uploads/sites/164/2019/03/19215650/Templates-from-They-Say-I-say.pdf" rel="noopener noreferrer">S10 PDF</a>）。</p>
+<h3>4. 理由还说不清时，先写“疑问笔记”</h3>
+<p>如果只能说“我不同意，但不知道为什么”，不要硬把它叫作完整观点。可以先写成<strong>本文示例</strong>：</p>
+<pre><code class="language-text">【文本】作者在第__页从____________推到____________。
+【我的疑问】我怀疑这一步依赖____________，但我说不清它是否成立。
+【先查】作者是否在____________回应过____________？这个例子属于____________，能否代表____________？</code></pre>
+<p>依据是：Adler 主张页边记录问题与可能的回答；S10 提供“她忽略了____”这类把怀疑写成理由起点的句式（<a href="https://catholicliberaleducation.org/wp-content/uploads/2021/01/How-to-Mark-a-Book-by-Mortimer-Adler-.pdf" rel="noopener noreferrer">S01</a>、<a href="https://cdn.vanderbilt.edu/vu-URL/wp-content/uploads/sites/164/2019/03/19215650/Templates-from-They-Say-I-say.pdf" rel="noopener noreferrer">S10</a>）。</p>
+<h3>5. 写完之后的四问自检</h3>
+<p><strong>本文整合的最低线：</strong></p>
+<ol><li>这句话里有明确的“我”的判断吗？</li><li>有至少一条“因为……”吗？</li><li>指向哪一页、哪一段或哪个问题？</li><li>作者原话和我的转述分开了吗？</li></ol>
+<p>四问没有全部通过，就先把它留在“疑问笔记”，不必急着升级为观点。</p>
+<h3>6. 一个虚构的改写示例</h3>
+<p><strong>以下整段为虚构，只演示结构，不指任何真实书籍或作者。</strong></p>
+<p>原稿：</p>
+<p>&gt; 这章写得太好了，我很同意作者对“专注”的看法。</p>
+<p>改写：</p>
+<p>&gt; 我同意作者把专注主要看作环境设计问题（第__页），因为他用任务难度和干扰物解释了为什么同一个人在不同环境中表现不同；但这只能说明环境重要，不能直接推出“意志力不重要”。如果作者没有回应“有人在嘈杂环境中仍能保持专注”这类反例，这个结论就应缩小。</p>
+<p>改写后的版本多了一个具体判断、一条理由和一个适用边界，也标出了需要回查的地方。</p>
+<h2>四、读后整理：按问题归类，并连接到旧笔记</h2>
+<p>Tietze 的做法是：先收起阅读时的小纸条，按主题或用途聚类，而不是照着书的目录排列；他称这种聚类“与内容的先后顺序正交”，即不按书页顺序，而按自己认为合适的目的分组。聚好类后，每个类先写一则较概括的笔记，再把细节放进后续笔记，并用链接互相指回（<a href="https://zettelkasten.de/posts/create-zettel-from-reading-notes/" rel="noopener noreferrer">S07</a>）。他也把自己的读书流程分成收集、处理、写作几个阶段，并强调把新笔记与旧笔记连接起来（<a href="https://zettelkasten.de/posts/reading-putting-it-all-together/" rel="noopener noreferrer">S06</a>）。</p>
+<p><strong>本文整合的低成本做法：</strong></p>
+<ol><li>把便签、纸条或批注记录摊开。</li><li>按你开读前写下的问题分组，不按章节顺序。</li><li>选一组，写一则“文本—判断—理由—边界”的观点笔记；其余组留作以后处理。</li><li>如果旧笔记或另一本书里有相关内容，在末尾写一行“参见：____”。</li></ol>
+<p>Tietze 在《Personal Kanban》的例子里，曾把对一本书的解释浓缩成约 90 词的卡片（<a href="https://zettelkasten.de/posts/create-zettel-from-reading-notes/" rel="noopener noreferrer">S07</a>）。这是他的一个工作流示例，不是建议每本书都写 90 词。</p>
+<p>如果同一个问题读了好几本书，Farnam Street 对阿德勒“综合阅读”的二手摘要提到：比较不同作者的观点、术语和论证，用自己的说法处理术语，并围绕多个作者都能回答的问题来组织阅读（<a href="https://fs.blog/how-to-read-a-book/" rel="noopener noreferrer">S14</a>）。S14 是二手摘要，不是原书或研究，只宜作为跨书综合的补充提示。</p>
+<p>至于别人的书评，Varnam 的态度很谨慎：书评只能当参考，你不必同意评论者；多位评论者在关键问题上意见一致时，最多只能作为帮助自己形成判断的线索（<a href="https://drlauravarnam.wordpress.com/2019/06/06/how-to-critical-reading-and-note-taking/" rel="noopener noreferrer">S02</a>）。</p>
+<h2>五、几个常见卡点</h2>
+<ul><li><strong>“我同意，但怕只是复述。”</strong> 同意本身就是一种回应（<a href="https://thecriticalreader.com/the-critical-reader-conversation-with-gerald-graff-and-cathy-birkenstein/" rel="noopener noreferrer">S09</a>、<a href="https://stockton.edu/tutoring-center/writing-center/writing-center-reading-response-guide.html" rel="noopener noreferrer">S12</a>）。给它补上一条理由和一个边界：我同意到哪一步？哪一步开始保留？依据 S10 的“我大体同意……但不能接受……”或 S09 的“我同意并想补充……”。</li><li><strong>“我不同意，但说不出为什么。”</strong> 先写“疑问笔记”，不要把它叫作完整观点。写清你怀疑的是哪一步、还需要查什么（依据 S01 的问题与追问，以及 S10 的质疑句型）。</li><li><strong>“读不懂，或背景不够。”</strong> 先读导论、简介或路线图，把作者的问题和范围弄清楚（<a href="https://drlauravarnam.wordpress.com/2019/06/06/how-to-critical-reading-and-note-taking/" rel="noopener noreferrer">S02</a>）。如果是有摘要、导论、结论的论述文章，可先看这三处、简要补上方法与数据（<a href="https://www.raulpacheco.org/2017/05/writing-synthetic-notes-of-journal-articles-and-book-chapters/" rel="noopener noreferrer">S03</a>）；但 S04 提醒摘要不能代替深入阅读，必要时重读（<a href="https://www.raulpacheco.org/2019/02/reading-scribbling-highlighting-taking-notes-and-organizing-information-from-a-journal-article-or-book-chapter-walking-through-my-digital-and-analog-processes/" rel="noopener noreferrer">S04</a>）。仍读不懂，就注明“我尚未理解____，暂不评价”。</li><li><strong>“书是借的，或不想换软件。”</strong> 不涂写借来的书，用便笺或另纸（<a href="https://catholicliberaleducation.org/wp-content/uploads/2021/01/How-to-Mark-a-Book-by-Mortimer-Adler-.pdf" rel="noopener noreferrer">S01</a>、<a href="https://zettelkasten.de/posts/reading-putting-it-all-together/" rel="noopener noreferrer">S06</a>）。Varnam 说笔记方式因人而异，选择最适合自己的即可（<a href="https://drlauravarnam.wordpress.com/2019/06/06/how-to-critical-reading-and-note-taking/" rel="noopener noreferrer">S02</a>）；本指南不需要特定软件。</li><li><strong>“几个月后分不清哪句是谁说的。”</strong> 坚持固定图例、引号与页码。Varnam 用弯曲箭头标出“下面是我的话”，理由正是防止日后把作者观点和自己的反应混在一起（<a href="https://drlauravarnam.wordpress.com/2019/06/06/how-to-critical-reading-and-note-taking/" rel="noopener noreferrer">S02</a>）。</li></ul>
+<h2>六、证据不足，本文不展开</h2>
+<ul><li><strong>这些做法是否“有效”</strong>：能否提高理解、记忆、成绩或所谓“独立思考”，来源没有样本、对照、测量或长期追踪。<strong>证据不足，本文不展开。</strong></li><li><strong>每本书写多少则、每则多长、多久写一次</strong>：没有可靠依据给出统一配额。S03 的“少于一页”和 S07 的“约 90 词”是作者各自工作流中的例子，不是普适标准；是否每本都要精读、都要写，<strong>证据不足，本文不展开</strong>。来源只建议按阅读目的决定投入（<a href="https://drlauravarnam.wordpress.com/2019/06/06/how-to-critical-reading-and-note-taking/" rel="noopener noreferrer">S02</a>、<a href="https://catholicliberaleducation.org/wp-content/uploads/2021/01/How-to-Mark-a-Book-by-Mortimer-Adler-.pdf" rel="noopener noreferrer">S01</a>）。</li><li><strong>“好理由”的完整标准</strong>：S10 是句式页，S07 的样例也没有展示如何验证评价是否成立；怎样判断理由是否充分、公平、关键，来源未提供经检验的标准。<strong>证据不足，本文不展开。</strong>本指南只能帮你把理由写出来，不能替你判定它成立。</li><li><strong>不同人群、学科、语言和书籍类型的差异</strong>：来源多为人文与学术阅读、写作教学或个人经验。对年龄、学历、职业、学科、语言水平的效果差异，<strong>证据不足，本文不展开</strong>。本指南面向阅读论述类书籍和长文的普通成年读者，不能直接外推到文学、教材、专业论文、考试或速读记忆。</li><li><strong>工具、软件与效率比较</strong>：软件、应用、卡片盒产品、知识管理效率等，<strong>证据不足且超出本文范围，本文不展开</strong>。来源处境说明：Tietze 作者页自述是程序员、负责 The Archive 应用，页面也提到辅导与社群（<a href="https://zettelkasten.de/authors/christian/" rel="noopener noreferrer">S08</a>）；其经验描述仍按个人经验看待。</li></ul>
+<h2>七、一页速查</h2>
+<ol><li><strong>开读前</strong>：写下一行阅读目的和一个想回答的问题；决定这次读多细。</li><li><strong>阅读过程中</strong>：用固定符号区分“作者原话（引号＋页码）”“我的话”“待查问题”；每节只保留少量值得回看的点。</li><li><strong>一节读完</strong>：用自己的话写一张小纸条：这节回答什么、靠什么回答、我信什么、我疑什么。</li><li><strong>读完后</strong>：按自己的问题归组，不按目录重抄；选一组写一则观点笔记。</li><li><strong>观点笔记</strong>：填四格：文本、判断、理由、边界与待查。</li><li><strong>说不清理由时</strong>：写成疑问笔记，不硬写结论。</li></ol>
+<hr>
+<h2>附：来源与核验状态（核验日期：2026-12-21）</h2>
+<h3>本指南实际引用</h3>
+<ul><li><strong>[S01]</strong> Mortimer J. Adler, *How to Mark a Book*（1941 年文章，托管 PDF）。劝导文章；本次打开 PDF 全文。</li></ul>
+<p><a href="https://catholicliberaleducation.org/wp-content/uploads/2021/01/How-to-Mark-a-Book-by-Mortimer-Adler-.pdf" rel="noopener noreferrer">https://catholicliberaleducation.org/wp-content/uploads/2021/01/How-to-Mark-a-Book-by-Mortimer-Adler-.pdf</a></p>
+<ul><li><strong>[S02]</strong> Laura Varnam, *How To: Critical Reading (and Note-Taking)*（2019-06-06）。教学博客；作者身份据页面自述；本次打开。</li></ul>
+<p><a href="https://drlauravarnam.wordpress.com/2019/06/06/how-to-critical-reading-and-note-taking/" rel="noopener noreferrer">https://drlauravarnam.wordpress.com/2019/06/06/how-to-critical-reading-and-note-taking/</a></p>
+<ul><li><strong>[S03]</strong> Raul Pacheco-Vega, *Writing Synthetic Notes of Journal Articles and Book Chapters*（2017-05-03）。学者工作流自述；本次打开。</li></ul>
+<p><a href="https://www.raulpacheco.org/2017/05/writing-synthetic-notes-of-journal-articles-and-book-chapters/" rel="noopener noreferrer">https://www.raulpacheco.org/2017/05/writing-synthetic-notes-of-journal-articles-and-book-chapters/</a></p>
+<ul><li><strong>[S04]</strong> Raul Pacheco-Vega, *Reading, Scribbling, Highlighting, Taking Notes…*（2019-02-28）。个人工作流自述；本次打开页面文字，未逐张核验嵌入图片。</li></ul>
+<p><a href="https://www.raulpacheco.org/2019/02/reading-scribbling-highlighting-taking-notes-and-organizing-information-from-a-journal-article-or-book-chapter-walking-through-my-digital-and-analog-processes/" rel="noopener noreferrer">https://www.raulpacheco.org/2019/02/reading-scribbling-highlighting-taking-notes-and-organizing-information-from-a-journal-article-or-book-chapter-walking-through-my-digital-and-analog-processes/</a></p>
+<ul><li><strong>[S05]</strong> Christian Tietze, *Stop Relying on a Source…*（2014-10-25）。个人经验加哲学论证；本次打开。</li></ul>
+<p><a href="https://zettelkasten.de/posts/dont-rely-on-source-have-faith-in-yourself/" rel="noopener noreferrer">https://zettelkasten.de/posts/dont-rely-on-source-have-faith-in-yourself/</a></p>
+<ul><li><strong>[S06]</strong> Christian Tietze, *Reading Habits: Putting It All Together*（2014-03-09）。个人工作流自述；本次打开。</li></ul>
+<p><a href="https://zettelkasten.de/posts/reading-putting-it-all-together/" rel="noopener noreferrer">https://zettelkasten.de/posts/reading-putting-it-all-together/</a></p>
+<ul><li><strong>[S07]</strong> Christian Tietze, *Create Zettel from Reading Notes…*（2013-09-03；页面有 2025-08-12 更新说明）。个人工作流自述；本次打开。</li></ul>
+<p><a href="https://zettelkasten.de/posts/create-zettel-from-reading-notes/" rel="noopener noreferrer">https://zettelkasten.de/posts/create-zettel-from-reading-notes/</a></p>
+<ul><li><strong>[S08]</strong> Christian Tietze 作者页。仅用于来源处境说明；本次打开。</li></ul>
+<p><a href="https://zettelkasten.de/authors/christian/" rel="noopener noreferrer">https://zettelkasten.de/authors/christian/</a></p>
+<ul><li><strong>[S09]</strong> Lisa Dzialo, *The Critical Reader Conversation with Gerald Graff and Cathy Birkenstein*（2019-05-24）。访谈；讨论学术写作，非读书笔记研究；与 S10 同作者团队。</li></ul>
+<p><a href="https://thecriticalreader.com/the-critical-reader-conversation-with-gerald-graff-and-cathy-birkenstein/" rel="noopener noreferrer">https://thecriticalreader.com/the-critical-reader-conversation-with-gerald-graff-and-cathy-birkenstein/</a></p>
+<ul><li><strong>[S10]</strong> Vanderbilt University Writing, *Some “They Say / I Say” Templates*（2008-07-15 修订，PDF）。教材配套模板页；与 S09 同源，不是独立印证。</li></ul>
+<p><a href="https://cdn.vanderbilt.edu/vu-URL/wp-content/uploads/sites/164/2019/03/19215650/Templates-from-They-Say-I-say.pdf" rel="noopener noreferrer">https://cdn.vanderbilt.edu/vu-URL/wp-content/uploads/sites/164/2019/03/19215650/Templates-from-They-Say-I-say.pdf</a></p>
+<ul><li><strong>[S12]</strong> Stockton University Writing Center, *Reading Responses: A Guide*。写作中心体裁指南；面向课程阅读回应；本次打开。</li></ul>
+<p><a href="https://stockton.edu/tutoring-center/writing-center/writing-center-reading-response-guide.html" rel="noopener noreferrer">https://stockton.edu/tutoring-center/writing-center/writing-center-reading-response-guide.html</a></p>
+<ul><li><strong>[S14]</strong> Farnam Street, *The Best Summary of How to Read a Book by Mortimer Adler*。二手摘要；本次只用于跨书比较的补充提示，不当作阿德勒原文。</li></ul>
+<p><a href="https://fs.blog/how-to-read-a-book/" rel="noopener noreferrer">https://fs.blog/how-to-read-a-book/</a></p>
+<h3>本次未采用</h3>
+<ul><li><strong>[S11]</strong> W. W. Norton 图书页：本次请求未解析出正文，仅书目信息，不支撑任何做法。</li></ul>
+<p><a href="https://wwnorton.com/books/9781324070030" rel="noopener noreferrer">https://wwnorton.com/books/9781324070030</a></p>
+<ul><li><strong>[S13]</strong> CUNY SPS 写作中心：本次返回验证码页（HTTP 403），<strong>未核实</strong>，不引用。</li></ul>
+<p><a href="https://bacwritingfellows.commons.gc.cuny.edu/critical-reading-exercise-annotating-a-text/" rel="noopener noreferrer">https://bacwritingfellows.commons.gc.cuny.edu/critical-reading-exercise-annotating-a-text/</a></p>
+<ul><li><strong>[S15]</strong> UNC Writing Center *Reading*：本次原链接跳转到 *Reading Aloud* 页面，与阅读笔记主题不符，<strong>未核实</strong>，不引用。</li></ul>
+<p><a href="https://writingcenter.unc.edu/tips-and-tools/reading/" rel="noopener noreferrer">https://writingcenter.unc.edu/tips-and-tools/reading/</a></p>
+<ul><li><strong>[S16]</strong> UNC Writing Center *Critical Reading*：本次返回访问验证页（HTTP 403），<strong>未核实</strong>，不引用。</li></ul>
+<p><a href="https://writingcenter.unc.edu/tips-and-tools/critical-reading/" rel="noopener noreferrer">https://writingcenter.unc.edu/tips-and-tools/critical-reading/</a></p>
+</article>
+<section class="sources" aria-labelledby="sources-title">
+<h2 id="sources-title">公开来源</h2>
+<p class="notice warn">来源材料不完整：仅有 URL 列表，缺少明确来源 ID，未建立 ID 映射；以下仅按原样列出 URL，未作独立核实。</p>
+<ul class="source-urls">
+<li><a href="https://catholicliberaleducation.org/wp-content/uploads/2021/01/How-to-Mark-a-Book-by-Mortimer-Adler-.pdf" rel="noopener noreferrer">https://catholicliberaleducation.org/wp-content/uploads/2021/01/How-to-Mark-a-Book-by-Mortimer-Adler-.pdf</a></li>
+<li><a href="https://drlauravarnam.wordpress.com/2019/06/06/how-to-critical-reading-and-note-taking/" rel="noopener noreferrer">https://drlauravarnam.wordpress.com/2019/06/06/how-to-critical-reading-and-note-taking/</a></li>
+<li><a href="https://www.raulpacheco.org/2017/05/writing-synthetic-notes-of-journal-articles-and-book-chapters/" rel="noopener noreferrer">https://www.raulpacheco.org/2017/05/writing-synthetic-notes-of-journal-articles-and-book-chapters/</a></li>
+<li><a href="https://www.raulpacheco.org/2019/02/reading-scribbling-highlighting-taking-notes-and-organizing-information-from-a-journal-article-or-book-chapter-walking-through-my-digital-and-analog-processes/" rel="noopener noreferrer">https://www.raulpacheco.org/2019/02/reading-scribbling-highlighting-taking-notes-and-organizing-information-from-a-journal-article-or-book-chapter-walking-through-my-digital-and-analog-processes/</a></li>
+<li><a href="https://zettelkasten.de/posts/dont-rely-on-source-have-faith-in-yourself/" rel="noopener noreferrer">https://zettelkasten.de/posts/dont-rely-on-source-have-faith-in-yourself/</a></li>
+<li><a href="https://zettelkasten.de/posts/reading-putting-it-all-together/" rel="noopener noreferrer">https://zettelkasten.de/posts/reading-putting-it-all-together/</a></li>
+<li><a href="https://zettelkasten.de/posts/create-zettel-from-reading-notes/" rel="noopener noreferrer">https://zettelkasten.de/posts/create-zettel-from-reading-notes/</a></li>
+<li><a href="https://zettelkasten.de/authors/christian/" rel="noopener noreferrer">https://zettelkasten.de/authors/christian/</a></li>
+<li><a href="https://thecriticalreader.com/the-critical-reader-conversation-with-gerald-graff-and-cathy-birkenstein/" rel="noopener noreferrer">https://thecriticalreader.com/the-critical-reader-conversation-with-gerald-graff-and-cathy-birkenstein/</a></li>
+<li><a href="https://cdn.vanderbilt.edu/vu-URL/wp-content/uploads/sites/164/2019/03/19215650/Templates-from-They-Say-I-say.pdf" rel="noopener noreferrer">https://cdn.vanderbilt.edu/vu-URL/wp-content/uploads/sites/164/2019/03/19215650/Templates-from-They-Say-I-say.pdf</a></li>
+<li><a href="https://wwnorton.com/books/9781324070030" rel="noopener noreferrer">https://wwnorton.com/books/9781324070030</a></li>
+<li><a href="https://stockton.edu/tutoring-center/writing-center/writing-center-reading-response-guide.html" rel="noopener noreferrer">https://stockton.edu/tutoring-center/writing-center/writing-center-reading-response-guide.html</a></li>
+<li><a href="https://bacwritingfellows.commons.gc.cuny.edu/critical-reading-exercise-annotating-a-text/" rel="noopener noreferrer">https://bacwritingfellows.commons.gc.cuny.edu/critical-reading-exercise-annotating-a-text/</a></li>
+<li><a href="https://writingcenter.unc.edu/tips-and-tools/reading/" rel="noopener noreferrer">https://writingcenter.unc.edu/tips-and-tools/reading/</a></li>
+<li><a href="https://writingcenter.unc.edu/tips-and-tools/critical-reading/" rel="noopener noreferrer">https://writingcenter.unc.edu/tips-and-tools/critical-reading/</a></li>
+<li><a href="https://fs.blog/how-to-read-a-book/" rel="noopener noreferrer">https://fs.blog/how-to-read-a-book/</a></li>
+</ul>
+</section>
+<p class="back-link bottom"><a href="../../index.html">← 返回全部题目</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

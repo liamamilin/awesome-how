@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么把一个个人项目写成作品集案例？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么把一个个人项目写成作品集案例？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：交给成稿步骤的写作简报</h1>
+<p>&gt; <strong>用途</strong>：成稿步骤据此确定读者、主线、证据与边界。本文件不提供可直接粘贴的成稿正文，也不替代项目事实。
+&gt;
+&gt; <strong>核验链</strong>：03 记录称已实际打开 S1–S4（查阅日期 2026-12-24）；04 与 05 均未能独立复核。因此，下文所有来源信息都是 <strong>03 记录转述，未核实（05）</strong>；链接只表示 03 的查阅位置，不表示本步打开过。
+&gt;
+&gt; <strong>使用顺序</strong>：先用 §1 确定问题与完成标准，再用 §2 确定读者，接着用 §3 建立证据表，然后用 §4 选择推论，最后用 §5 逐条自检。缺口一律留白并标注，不得补齐。</p>
+<h2>1. 问题界定与完成标准</h2>
+<h3>1.1 一句话任务</h3>
+<p>&gt; 在明确读者与用途下，把一个个人项目的原始材料，转化为一份可信、可读、可核验的作品集案例，并说明何时算完成。</p>
+<p>“写成”并不只是解决文笔或排版问题，还要完成五项判断：选择一个项目，确定核心主张，找到支持证据，承认必须承认的缺口，并按目标读者能理解的顺序组织内容。主线是<strong>内容与证据</strong>；视觉、版式、载体只在影响理解或可信度时处理。</p>
+<p>它不同于 README、项目说明书或简历条目：后两者可以罗列“做了什么”，案例则要让特定读者判断“这个人如何工作、是否可信、是否值得继续了解”。本简报给出内容与证据约束，不提供唯一文体模板。</p>
+<p>“可核验”指关键主张能追溯到物证或来源，或者被明确标注为估算或观点；不要求公开全部细节。案例不是产品广告，中心是“我如何工作与判断”。</p>
+<h3>1.2 默认口径（工作假设）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">项目</th><th scope="col" class="align-left">默认口径</th></tr></thead><tbody><tr><td class="align-left">用途与读者</td><td class="align-left">求职或接单导向；主读者为招聘方或客户方的筛选者与复核者</td></tr><tr><td class="align-left">项目归属</td><td class="align-left">个人主导，或贡献可清楚归属；纯团队项目、公司内部项目另作分支</td></tr><tr><td class="align-left">行业</td><td class="align-left">不限定；设计或产品来源不能直接外推到工程或开源</td></tr><tr><td class="align-left">载体与语言</td><td class="align-left">中文一页公开网页，兼容 PDF；英文为可选适配</td></tr><tr><td class="align-left">证据</td><td class="align-left">假设有可公开展示的产物；不假设有商业指标</td></tr><tr><td class="align-left">公开与保密</td><td class="align-left">假设可公开；涉及未授权或保密即转入风险分支</td></tr><tr><td class="align-left">完成标准</td><td class="align-left">读者准确理解、认为可信、知道下一步；不保证面试、offer 或成交</td></tr></tbody></table></div>
+<p>个人项目不等于“完全独立完成”，也不等于“有商业结果”。若实际读者、项目归属、授权、载体或完成标准与上表不符，应先重新澄清，不沿用本简报。</p>
+<h3>1.3 完成标准：三层</h3>
+<ol><li><strong>理解</strong>：目标读者读后能准确复述 §2.2 的五件事。</li><li><strong>可信</strong>：关键主张有证据或明确缺口；数字有口径；贡献清楚；没有把团队、客户或开源成果说成个人成果。</li><li><strong>行动</strong>：读者知道下一步做什么，并愿意继续了解；不要求“看完立刻给 offer 或下单”。</li></ol>
+<p>验收方式：先按 §5 自检；条件允许时找 1 名目标读者做一次 5 问复述。任何一问答错或答不出，都视为未完成。读者测试本步不执行。</p>
+<h3>1.4 不覆盖</h3>
+<p>不做简历、求职信或 README 的整体改写；不做建站与工具教学、增长运营、项目从 0 到 1 的复盘；不提供法律意见、评分排名。默认不覆盖留学或艺术院校申请、晋升答辩、融资路演、学术案例研究。视觉只处理理解与可读性问题，不展开视觉设计教学。</p>
+<h2>2. 读者画像（工作假设，非实测）</h2>
+<h3>2.1 读者—场景—决策—证据需求</h3>
+<p>默认把招聘者、面试官、潜在客户合并成两个工作角色；实际可能是同一个人先后阅读两次。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">角色</th><th scope="col" class="align-left">现实对应</th><th scope="col" class="align-left">场景（假设）</th><th scope="col" class="align-left">要做的决定</th><th scope="col" class="align-left">最需要什么</th><th scope="col" class="align-left">会失去信任的点</th></tr></thead><tbody><tr><td class="align-left"><strong>主：筛选型决策者</strong></td><td class="align-left">招聘经理、HR、潜在客户或项目发起人</td><td class="align-left">从多个材料中做首轮筛选，上下文少，决定是否投入更多时间</td><td class="align-left">继续读、邀请面试或发起联系，还是跳过</td><td class="align-left">不看下文就知道：项目是什么、为谁解决什么问题、我做了什么、最有力证据是什么</td><td class="align-left">半天看不出项目；角色不清；全是图或术语；只讲产品不讲人</td></tr><tr><td class="align-left"><strong>次：复核型评估者</strong></td><td class="align-left">面试官、技术或设计负责人、客户对接人</td><td class="align-left">初筛通过后深读，会追问与核对</td><td class="align-left">相信并推进，还是质疑或淘汰</td><td class="align-left">贡献边界、关键决策与取舍、数字口径、失败或未测项</td><td class="align-left">夸大贡献；数字无来源；把团队成果说成个人；只讲成功；链接打不开</td></tr></tbody></table></div>
+<p>画像基于默认口径与 03 和 04 的实践语境整理，不是读者研究。首轮是否跳读、读多久、看图顺序均无实测，不得写成“招聘者只看 30 秒”之类断言。默认不服务同行交流、学校申请、融资、晋升；若这些是真实用途，应重新澄清。</p>
+<h3>2.2 读者读完应能复述的五件事</h3>
+<ol><li>这是什么项目，为谁解决什么问题；</li><li>我具体做了什么，哪些不是我做的；</li><li>最关键的一个决策或取舍及其理由；</li><li>有哪些证据，哪些没测或没证实；</li><li>下一步是什么（看产物、继续读、联系或进入面试）。</li></ol>
+<p>只记住“用了某项技术”或“做了一堆功能”，不算达标。</p>
+<h2>3. 可用证据清单</h2>
+<h3>3.1 外部公开来源（03 记录；05 未核实）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">来源与链接</th><th scope="col" class="align-left">03 记录的可支持内容</th><th scope="col" class="align-left">不能支持或边界</th><th scope="col" class="align-left">05 状态</th></tr></thead><tbody><tr><td class="align-left"><strong>S1</strong></td><td class="align-left"><a href="https://www.nngroup.com/articles/ux-design-portfolios/" rel="noopener noreferrer">Rachel Krause / NN/g《5 Steps to Creating a UX-Design Portfolio》</a>（2019-08-04）</td><td class="align-left">设计作品集语境：案例应包含问题或假设、具体角色与协作、方案如何得出、挑战与未采用概念、影响、学习；建议可扫读、使用过程材料；给出 NDA 下脱敏做法；提及“204 人招聘者调查”</td><td class="align-left">调查方法、题目、样本未展开，不能升为可复核研究；2019 年 UX 语境；NDA 建议是实务经验，不是法律意见；不能证明效果，也不能直接外推到工程或开源</td><td class="align-left">03 记录已打开全文；<strong>05 未核实</strong></td></tr><tr><td class="align-left"><strong>S2</strong></td><td class="align-left"><a href="https://vanschneider.medium.com/how-to-write-project-case-studies-for-your-portfolio-2e8d397a60b4" rel="noopener noreferrer">Tobias van Schneider《How to Write Project Case Studies for Your Portfolio》</a>（2018-10-17）</td><td class="align-left">先写案例和图注，再做页面；交代背景、目标与挑战、成功标准、独特角度或洞察、早期材料、结果；没有商业成功时说明价值与学习，不可编造；角色写在摘要旁；不同项目不套同一套表达</td><td class="align-left">客户或代理公司语境较多；作者是 Semplice 联合创始人，有商业关联；无读者测试；带“案例理想上是成功故事”的倾向</td><td class="align-left">03 记录已打开全文；<strong>05 未核实</strong></td></tr><tr><td class="align-left"><strong>S3</strong></td><td class="align-left"><a href="https://www.learnui.design/blog/great-ux-ui-portfolio-case-study.html" rel="noopener noreferrer">Erik D. Kennedy《How to write a UX portfolio case study (+4 common mistakes)》</a>（2024-03-29）</td><td class="align-left">结果或最终视觉先行；用项目元数据或短摘要交代框架；展示关键决策与未采用方案；无基线时可用下载量、真实反馈、评价等替代证据；页底给“继续看”和“联系”两个入口</td><td class="align-left">设计语境；页面含课程推广；“先给终点”是单源强建议；“没有指标改善就说明设计能力不足”不能普适；未讨论指标定义、时间窗与归因限制</td><td class="align-left">03 记录已打开全文；<strong>05 未核实</strong></td></tr><tr><td class="align-left"><strong>S4</strong></td><td class="align-left"><a href="https://rubenduiveman.nl/blog/on-writing-a-product-management-case-study/" rel="noopener noreferrer">Ruben Duiveman《On writing a Product Management Case Study》</a>（2019-08-02）</td><td class="align-left">必要性、决策过程、验证过程三条主线；目标是让人看到“我如何工作”，产品只是上下文；主动交代参与者与自己的实际角色，头衔不等于实际角色</td><td class="align-left">第一人称反思，不是系统教程；无招聘方反馈或读者测试；<a href="https://rubenduiveman.nl/casestudy/product-management-case-study-filelinx-ifs/" rel="noopener noreferrer">成稿页</a>据 03 记录返回 404，无法核对做法与成稿是否一致</td><td class="align-left">03 记录已打开全文；<strong>05 未核实</strong>；成稿页 404 为 03 记录，05 未复核</td></tr></tbody></table></div>
+<p><strong>证据级别与用途</strong>：按 01 标准，这些至多是 C 级实践材料。S1 的调查无法复核；S2、S3 存在可识别的商业关联；S4 成稿页 404。没有一条是 A 级或 B 级规范，也没有效果研究；没有一篇直接讨论独立个人项目。它们只能支持“有实践者这样建议”，不能支持“研究表明”“必须如此”“能提高面试率”。</p>
+<p><strong>多源同向的可用建议（仍是 C 级建议，不是规律）</strong>：案例中心是“我如何工作或判断”而非产品宣传；交代背景、问题、角色、约束、时间与协作对象；讲关键决策与取舍；结果不可编造，无指标时用可核实替代并说明局限；明确个人贡献与他人贡献；可扫读，视觉服务论点。多源同向只表示几篇文本这样建议，不等于独立验证或效果证明。</p>
+<p><strong>引用前</strong>：成稿若要直接引用原文、数字或调查，必须先重新打开链接核对；未核对前只能转述并标“未核实”。本文件不提供任何可直接当作事实引用的原话。</p>
+<h3>3.2 项目自有证据槽位（本步未拿到任何项目材料）</h3>
+<p>以下是成稿前必须向项目材料核对的槽位，按 01 的证据标准与 04 的推论整理；不是已存在证据，也不是经研究验证的清单。底稿中为每项建立编号：<strong>E</strong> 为物证或来源，<strong>D</strong> 为数据，<strong>J</strong> 为判断，<strong>U</strong> 为未知。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">槽位</th><th scope="col" class="align-left">可支持的主张</th><th scope="col" class="align-left">必须记录</th><th scope="col" class="align-left">缺失或不公开时</th></tr></thead><tbody><tr><td class="align-left">公开产物：上线页、演示、仓库、发布版本、公开文档</td><td class="align-left">做出来且可访问</td><td class="align-left">链接、访问日期、版本或提交</td><td class="align-left">写“未公开或尚无公开版本”，不放占位链接或假链接</td></tr><tr><td class="align-left">贡献记录：提交记录、任务或设计版本、PR 或 issue、协作记录、时间线</td><td class="align-left">具体做了什么、何时、与谁</td><td class="align-left">作者、日期、范围</td><td class="align-left">标“事后复盘，缺原始记录”；不用“独立完成”兜底</td></tr><tr><td class="align-left">决策材料：早期原型或草图、备选方案、issue 讨论、设计说明</td><td class="align-left">关键取舍</td><td class="align-left">选项、当时约束、理由</td><td class="align-left">写“未保留备选方案”，不补造</td></tr><tr><td class="align-left">数字或结果：监测、测试、下载或使用数据、基线</td><td class="align-left">结果或变化</td><td class="align-left">定义、样本、时间窗、算法、来源</td><td class="align-left">写“未测或无基线”；不用 star 数、访问量替代商业成果</td></tr><tr><td class="align-left">反馈：用户评价、访谈记录、客户评价、issue 反馈</td><td class="align-left">真实反馈</td><td class="align-left">原文、日期、来源、许可、匿名化</td><td class="align-left">写“暂无公开反馈”，不编造引语</td></tr><tr><td class="align-left">授权：公开许可、保密范围、匿名化说明</td><td class="align-left">能公开到什么程度</td><td class="align-left">范围、对象、日期、审批</td><td class="align-left">不展示，先核实；本任务不做法律判断</td></tr></tbody></table></div>
+<h2>4. 可引用的推论及边界</h2>
+<p>以下五条是 04 的综合推论，不是证据级结论；只能用于个人项目语境的迁移或编辑判断。引用时必须同时保留“依据”与“边界”，不能单独摘出当作规律。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">可引用推论（非证据）</th><th scope="col" class="align-left">依据（见 §3.1，均未核实）</th><th scope="col" class="align-left">必须带的边界</th></tr></thead><tbody><tr><td class="align-left"><strong>I1</strong></td><td class="align-left">个人项目框架可按“自设目标、自设约束、时间线、协作对象（含外部资源）”改写，而不是照搬客户名称、地点等字段</td><td class="align-left">S1 将约束与时间列为要素；S2 承认字段需随语境调整；S3 用元数据或短摘要交代项目框架</td><td class="align-left">来源未给出个人项目示例，是从设计或产品语境迁移的推论；不能写成“个人项目必须这样写”；工程或开源是否适用未核实</td></tr><tr><td class="align-left"><strong>I2</strong></td><td class="align-left">无商业指标时，结果栏可放“可公开核验的产物＋可核实的真实反馈”，并写明未测到什么、学到什么</td><td class="align-left">S3 列出无基线时的替代证据；S2 强调不可编造、可说明价值与学习；S1 将学习所得列为要素</td><td class="align-left">替代清单出自设计语境；不等于商业结果；是否被读者接受未验证；不能写成“效果很好”</td></tr><tr><td class="align-left"><strong>I3</strong></td><td class="align-left">个人项目也需说明哪些由自己独立完成、哪些依赖外部资源、模板、反馈或工具，不因“个人”而省略角色说明</td><td class="align-left">S1–S4 均把角色或贡献列为要素；S4 称头衔可能与实际角色不一致；S2、S3 要求写明他人贡献</td><td class="align-left">来源未直接讨论单人项目的外部贡献，是延伸推论；不编造合作者，不披露无关隐私</td></tr><tr><td class="align-left"><strong>I4</strong></td><td class="align-left">先把各阶段想法与图注写成文字，再考虑版式，是可操作的起点</td><td class="align-left">S2 单源经验；S1、S3 要求用文字解释视觉</td><td class="align-left">仅 S2 提出，无对照或读者测试；不是“必须”，不保证效果更好</td></tr><tr><td class="align-left"><strong>I5</strong></td><td class="align-left">应按目标读者选择信息顺序与结果栏，而不是假定一套顺序适合所有读者；默认可给筛选者“短摘要＋证据”、给复核者“决策链＋边界”</td><td class="align-left">S1 按岗位选项目并涉及招聘者调查；S3 强调读者先判断是否值得看；四个来源的读者设定不同</td><td class="align-left">无同一来源比较不同读者；顺序建议是编辑判断；不能写成“先给结果一定提高面试率”</td></tr></tbody></table></div>
+<p><strong>不能当作推论或结论引用</strong>：</p>
+<ul><li>提交历史或版本记录可以等同于设计草图、白板或研究记录（04 将 R4 列为未覆盖，只能作为待验证问题）；</li><li>“先给结果”或“从问题讲起”哪一种更能提高面试或订单（冲突 B 无效果比较）；</li><li>任何写法能提高面试率、offer、成交或获奖（整体缺少效果研究）；</li><li>“没有指标改善就说明能力不足”（S3 单源强观点，冲突 E 未解决，不能普适）；</li><li>S1 所述 204 人调查的方法与样本（未展开，05 未核实）；</li><li>S4 成稿与自述一致（成稿页 404，未核对）；</li><li>指标定义、时间窗、基线、归因规范（四个来源均未讨论）；</li><li>个人独立项目、纯软件工程、开源项目的专门写法（无来源，不能由设计或产品来源外推）；</li><li>NDA、版权、AI 披露的法律边界（仅 S1 的实务建议，不是法律意见）。</li></ul>
+<h2>5. 逐条写作约束</h2>
+<p>除标注“编辑决定”的条目外，多数条目是把 03 和 04 的实践建议或 01 的证据规则落成可检查动作，并非经研究验证的因果规律。</p>
+<ol><li><strong>C01 先锁读者与动作</strong>（编辑决定）：动笔前写清“给谁看、看完希望其做什么”；默认主读者是招聘或客户方的筛选者与复核者，默认下一步是“愿意继续了解”。读者或用途改变，先重新确定口径。</li></ol>
+<p>*检验：说不清这条，不成稿。*</p>
+<ol><li><strong>C02 一篇一项目、一条主线</strong>：围绕一个项目的一个核心问题或判断组织；不写成项目清单、简历扩写或产品宣传。</li></ol>
+<p>*检验：删去与本项目无关的内容后，主线是否更清楚。*</p>
+<ol><li><strong>C03 开头给终点</strong>（编辑决定）：开头、首屏或第一页让读者不看后文就知道：项目是什么、为谁解决什么问题、我的角色、最有力的可核验证据或产物。没有商业结果时，“最有力证据”用可访问产物、版本或真实反馈，不编数字。</li></ol>
+<p>*检验：遮住后文只读开头，能否答出这四项。*</p>
+<ol><li><strong>C04 主张必须分类</strong>：每个关键句在底稿中标为事实（E#）、数字（D#）、判断（J#）或未知（U#）；成稿可不显示编号。没有归类和依据的关键主张不进入正文。</li></ol>
+<p>*检验：随机抽三段，能否说出每段主张属于哪类。*</p>
+<ol><li><strong>C05 数字守门</strong>：数字必须带来源、定义、时间窗；有基线才写“提升、下降、增长”；无基线只报绝对量并说明限制；无数据写“未测”。不得用 star 数、访问量或下载量直接替代商业成果或能力结论。</li></ol>
+<p>*检验：每个数字能否回答“怎么算、跟谁比、哪段时间、谁提供”。*</p>
+<ol><li><strong>C06 不编造</strong>：结果、用户反馈、未采用方案、时间线、技术细节都要有记录；回忆性内容标“事后复盘，原始记录缺失”。</li></ol>
+<p>*检验：有没有任何一句只能靠合理想象补出来。*</p>
+<ol><li><strong>C07 结果不空也不装</strong>：没有商业指标时，结果段写“可公开核验的产物＋真实反馈＋未测项或学习”；不把“做完”或“上线”写成“产生商业价值”，也不因没有指标就删掉结果段。</li></ol>
+<p>*检验：结果段是否同时有证据和限制。*</p>
+<ol><li><strong>C08 外部来源降级使用</strong>：S1–S4 只作为实践建议，不写“研究表明”“行业标准”或“普遍规律”；正文若需引用，写“有实践者建议……（来源，未核实或查阅日期）”。能不用外部引文就不用。</li></ol>
+<p>*检验：有没有把一篇从业者文章写成规范或因果证据。*</p>
+<ol><li><strong>C09 推论带边界</strong>：I1–I5 只能作为个人项目语境下的迁移或编辑判断；使用时保留“这是迁移，不是研究结论”的限定，不写成“必须”或“已被证明”。</li></ol>
+<p>*检验：去掉限定后，句子是否变成无法支撑的规范句。*</p>
+<ol><li><strong>C10 贡献逐项说清</strong>：角色动词具体，如发起、负责、独立完成、参与、未参与；不用“我们”造成歧义；不把团队、开源或客户成果归为自己。</li></ol>
+<p>*检验：每个“我做了”能否对应到记录，或明确声明为自述。*</p>
+<ol><li><strong>C11 个人项目也写依赖</strong>：写清外部模板、工具、AI、反馈、协作、资金或资源；不写无条件的“完全独立完成”。</li></ol>
+<p>*检验：每个“独立完成”旁边是否说明了外部帮助。*</p>
+<ol><li><strong>C12 保密先行</strong>：未确认授权、保密要求或隐私边界的内容不出现；脱敏可用过程图、线框、涂黑或通用化重绘，并标“已脱敏”；本任务不给法律结论，必要处写“待向雇主、客户或专业人士核实”。</li></ol>
+<p>*检验：每个客户名、logo、截图或数据字段是否有公开依据。*</p>
+<ol><li><strong>C13 他人素材与评价</strong>：logo、截图、用户数据、评价引语须有许可与来源；不能确认就删除或匿名化；不搬运隐私或未授权素材。</li></ol>
+<p>*检验：能否说出每段引语、每张截图的来源和许可状态。*</p>
+<ol><li><strong>C14 默认信息顺序</strong>（编辑决定）：短摘要（终点、角色、最有力证据）→ 问题、目标、约束 → 关键决策与取舍 → 结果、证据、局限 → 学习与下一步。读者是深读型复核者时，可把决策展开提前；无论顺序，开头不得隐藏“项目是什么”和“我做了什么”。不宣称这是唯一正确顺序。</li></ol>
+<p>*检验：首屏和后文是否重复空话或互相矛盾。*</p>
+<ol><li><strong>C15 必备与条件项</strong>：必备的是问题或目标、角色或贡献、至少一个关键决策及理由、证据或替代证据、未测或局限、学习。条件项包括时间线与约束、未采用方案、商业指标、保密说明。不为填满栏目而编造；确实没有就写“无”“未保留”或“未测”。</li></ol>
+<p>*检验：删除任一必备项后，读者是否无法完成 §2.2 的复述。*</p>
+<ol><li><strong>C16 至少一个真实取舍</strong>：写出当时选项、选择理由、代价或放弃了什么；没有备选记录就写“当时未记录备选方案”并交代判断依据，不补造“未采用方案”。</li></ol>
+<p>*检验：决策段是否只有“我选择了 X”，而没有“为什么不选 Y”或“代价是什么”。*</p>
+<ol><li><strong>C17 图必须服务论点</strong>：每个图、截图或图表配一句“它说明什么”；关键信息不能只存在于图片、视频或外链；纯装饰图删除。</li></ol>
+<p>*检验：遮住图片，论点是否仍成立；遮住文字，图片是否会被误读。*</p>
+<ol><li><strong>C18 可扫读但不夸张</strong>：用小标题、短段落、结论先行、少行话；不照搬客户文案；图注尽量独立可读。不写“30 秒看完”“招聘者只看图”之类无实测依据的话。</li></ol>
+<p>*检验：每个小标题能否单独说明本段在讲什么。*</p>
+<ol><li><strong>C19 下一步要具体</strong>：结尾给读者一个明确动作，如看产物、继续读、联系或进入面试，并与项目后续计划分开；不用“希望能拿到 offer 或订单”代替。</li></ol>
+<p>*检验：读者读完是否知道下一步点哪里或做什么。*</p>
+<ol><li><strong>C20 五问复述测试</strong>：交付前自检；条件允许时找 1 名目标读者读后回答 §2.2 五问。任一答错或答不出，先改稿，不靠加图或加形容词掩盖。</li></ol>
+<p>*检验：读者能否在不看原文的情况下说出五件事。*</p>
+<ol><li><strong>C21 链接与格式实测</strong>：成稿步骤必须逐个打开所有链接，检查权限、失效、移动端和 PDF 可读性；失效链接标“已失效”或删除；本上下文未执行这些测试。</li></ol>
+<p>*检验：每个链接和导出文件是否实际打开过。*</p>
+<ol><li><strong>C22 效果声明禁区</strong>：不承诺面试、offer、成交或获奖；不写“这套写法已被证明能……”。完成标准只到“理解、可信、愿意下一步”，不代表结果发生。</li></ol>
+<p>*检验：全文有没有把“可能帮助”写成“保证”或“证明”。*</p>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

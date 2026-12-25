@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么系统修改一篇初稿而不只是改错别字？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么系统修改一篇初稿而不只是改错别字？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：交给成稿步骤</h1>
+<h2>0. 交接说明与核验状态</h2>
+<ul><li>本文件是交给成稿步骤的<strong>上下文包</strong>，不是可发表的成品文章。</li><li>内容依据：<code>01-clarify.md</code> 全文、<code>03-research.md</code> 全文、<code>04-synthesis.md</code> 的可见部分。<code>04</code> 在本步上下文中有 <strong>1067 字符缺失</strong>，本文件不补写、不引用缺失部分。</li><li><strong>核验状态</strong>：本步未能重新打开四个来源网页，因此下文关于四页具体内容的描述，均为“据 03 查阅记录”，<strong>不是本步独立核对的结果</strong>。03 记录称四页于 2026-12-22 实际打开，均返回 HTTP 200，正文完整可读。</li><li>因此，成稿时凡引用四页内容，必须保留“据前期查阅记录”或“据该写作中心页面”的限定；若成稿阶段能够实际打开原页，可改为直接引述，但不得越过原文范围。</li></ul>
+<hr>
+<h2>1. 读者画像</h2>
+<h3>主读者</h3>
+<p><strong>已经写完一篇中文非虚构初稿、但不知道怎么大改的个人写作者。</strong></p>
+<ul><li>可能是学生、知识工作者、机构写作者、自媒体作者或需要写报告的人。</li><li>已经能完成一篇成篇初稿，也做过一定的字句修改或校对，但常有这样的体验：<strong>错别字改了、句子顺了，文章的论点、结构或说服力仍然不对。</strong></li><li>没有系统的写作学训练，不熟悉“反向提纲”“全局修改”“高层次关注”等术语；需要的是能照着做、能停下来检查的流程，而不是一堆抽象原则。</li><li>通常<strong>独自修改</strong>，时间有限，可能面对截止日期；希望知道先改什么、后改什么、什么时候该停。</li><li>对“文章要更清楚、更有说服力”有直觉，但不清楚怎样把模糊的不满意转成具体动作。</li></ul>
+<h3>阅读目标</h3>
+<p>读完文章后，主读者应能做到：</p>
+<ol><li>说出“系统修改”与“只改错别字”的区别；</li><li>在开始逐字润色前，先检查全文主旨、目的、读者、证据和结构；</li><li>用反向提纲把初稿变成可诊断的段落清单；</li><li>把结构问题转成保留、删除、合并、拆分、移动、补证或调整主旨等具体动作；</li><li>知道结构稳定后再做中观连贯、句子润色和校对；</li><li>知道哪些说法来自写作中心指南，哪些是本稿整合出的建议，以及这些建议<strong>不能保证什么</strong>。</li></ol>
+<h3>次要读者</h3>
+<ul><li><strong>编辑、教师、写作辅导员</strong>：可以把文章作为修改诊断的框架参考。</li><li><strong>怀疑“专家建议”的读者</strong>：会追问证据来源，因此来源链接、主张边界和证据缺口必须写清楚。</li></ul>
+<h3>不应预设</h3>
+<ul><li>不预设读者有某一专业背景、英文阅读能力或学术写作经验；</li><li>不预设读者使用某种软件、AI 工具或协作平台；</li><li>不把读者限定为英语论文写作者；</li><li>不假设读者想解决“某篇具体稿件的诊断”，文章只讨论一般方法。</li></ul>
+<hr>
+<h2>2. 问题界定</h2>
+<h3>核心问题</h3>
+<p>&gt; 面对一篇已经成篇的初稿，修改者如何依据写作目的与读者，对全文进行有覆盖、有依据、有过程、可检验的实质性修改，而不是只做字词标点层面的纠错？</p>
+<h3>本稿采用的范围</h3>
+<ul><li><strong>主要对象</strong>：中文非虚构成篇初稿，包括说明、论证、报告、评论等。</li><li><strong>允许的修改幅度</strong>：结构调整、删除、合并、拆分、移动、增补、段落重写和主旨调整；不包括代替作者从零写作，也不包括替作者补做研究或事实核查。</li><li><strong>修改者</strong>：一般意义上的写作者或编辑；不限定为学生、专家或团队。</li><li><strong>证据范围</strong>：仅使用 03 阶段记录的四份大学写作中心公开页面，以及 04 可见部分中的整合；不声称做过穷尽式检索或系统综述。</li></ul>
+<h3>不覆盖</h3>
+<ul><li>具体稿件的逐段诊断、改写示范或评分；</li><li>错别字、标点、语法、格式的逐条教学；</li><li>软件、AI 写作工具、提示词或具体工具的推荐与比较；</li><li>选题、资料搜集、研究设计、事实核查、引文格式核验、翻译、排版与出版流程；</li><li>诗歌、剧本、文学创作、代码文档、多模态作品等文体的专门方法；</li><li>团队分工、版本控制、项目管理等协作流程；</li><li>“唯一正确”的修改顺序或“照做必好”的效果承诺。</li></ul>
+<h3>“系统”的工作性定义</h3>
+<p>本稿所说的“系统”，指以下四项可检查特征；这只是工作性操作定义，<strong>不是学界公认术语，也不是行业统一标准</strong>：</p>
+<ol><li><strong>覆盖</strong>：不只看字词，还看目的、读者、结构、论证或叙事、段落衔接、文体语气等层面。</li><li><strong>依据</strong>：修改判断能追溯到写作目的、读者需要、体裁规范或文本内部逻辑，而不只是个人偏好。</li><li><strong>过程</strong>：修改的先后安排、取舍原则和返工条件可以被描述和复述。</li><li><strong>检验</strong>：能说明改后稿凭什么算更好，而非把“改了很多”当成“改好了”。</li></ol>
+<h3>必须区分的三类问题</h3>
+<ul><li><strong>描述性问题</strong>：修改通常涉及哪些层面、动作和过程？</li><li><strong>规范性问题</strong>：专业指南或惯例推荐什么标准、什么顺序？</li><li><strong>效果性问题</strong>：某种做法是否真的提升了文本质量或读者效果？对谁、在什么条件下？</li></ul>
+<p>文章不能把“专家建议如此”写成“实验证明有效”，也不能把“某项小样本研究有效”写成普遍规律。</p>
+<h3>三组工作性区分</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">术语</th><th scope="col" class="align-left">在本题中的工作性理解</th><th scope="col" class="align-left">不能混同为什么</th></tr></thead><tbody><tr><td class="align-left">修改（revision）</td><td class="align-left">对全文进行重新审视：调整主旨、证据、结构、段落功能和表达方式</td><td class="align-left">不只是把句子改顺</td></tr><tr><td class="align-left">编辑、润色（editing）</td><td class="align-left">在内容和结构基本成立后打磨措辞、语气和句子</td><td class="align-left">不能代替结构修改</td></tr><tr><td class="align-left">校对（proofreading）</td><td class="align-left">字词、标点、语法、格式等表层校正</td><td class="align-left">是收尾工序，不是全部修改，也不应被贬为“无用”</td></tr></tbody></table></div>
+<p><strong>建议的核心回答方向</strong>：系统修改不是“更仔细地逐字读一遍”，而是把修改拆成不同轮次，分别处理不同对象；先用读者视角和全文标尺判断大问题，再用段落级工具做结构诊断，把诊断转成具体动作，结构稳定后才进入句子润色与校对，并在终检时允许退回前一轮。这个流程是整合方案，不是四份来源共同认证的标准。</p>
+<hr>
+<h2>3. 可用证据清单（带链接）</h2>
+<p>&gt; 以下四页均属于<strong>规范建议或教学指南</strong>，不是实验研究、系统综述或效果评价。按 01 的来源分层，它们属于规范或经验层，不能单独证明“这样做有效”。下列“03 记录”均指前期调研的查阅记录；本步未重新打开核验。</p>
+<h3>S01 北卡罗来纳大学教堂山分校写作中心：《Revising Drafts》</h3>
+<ul><li><strong>链接</strong>：<a href="https://writingcenter.unc.edu/tips-and-tools/revising-drafts/" rel="noopener noreferrer">S01 原文</a></li><li><strong>03 记录要点</strong>：<ul><li>把 revision 解释为“see again”，即用新鲜的、批判性的视角重新看稿。</li><li>区分 proofreading 与 editing，并认为二者不能代替对想法和组织的修改。</li><li>建议初稿完成后先留出距离，再依次检查全文焦点、范围、中心论点、写作目的、证据、语气、正式程度、组织与过渡。</li><li>建议通读全文并大声朗读；不要一开始就陷入逐字校对，应在通读全篇后再校对。</li><li>页面还包含一些单项做法：每次只处理两三个主要方面、从打印稿入手、逐条自问是否漏掉反方观点、句子层的语言清单等。</li><li>据 03 记录，页面作者自述写过六稿这份讲义；这是轶事，不是效果证据。</li></ul></li><li><strong>可支持</strong>：有写作中心指南明确把“修改”与“表层校对”区分，并建议先整体、后局部；可支持“搁置初稿、换视角、朗读、暂缓逐字校对”等规范性建议。</li><li><strong>不可引申</strong>：不能写成实验证明这些做法有效；不能把“等几小时到一天”写成普遍标准；不能把“打印稿”“每次两三个问题”说成四页共识；页面引用的手册和 Peter Elbow 文献本轮未逐一打开，不能声称已核实其论证。</li><li><strong>本步状态</strong>：03 记录为 2026-12-22 打开、HTTP 200、正文完整；页面元数据标注修改时间为 2026-03-04，正文未署个人作者。<strong>本步未重新打开核对。</strong></li></ul>
+<h3>S02 普渡大学在线写作实验室：《Steps for Revising Your Paper》</h3>
+<ul><li><strong>链接</strong>：<a href="https://owl.purdue.edu/owl/general_writing/the_writing_process/proofreading/steps_for_revising.html" rel="noopener noreferrer">S02 原文</a></li><li><strong>03 记录要点</strong>：<ul><li>把修改描述为需要时间与视角切换的过程：先离开草稿，再从内容重组和细节润色两个阶段回到稿子。</li><li>建议至少两次把稿子放到一边，如可能隔一两天再看。</li><li>建议用一句话概括论文主旨与支持证据，确认读者和写作目的，评估证据与引用。</li><li>检查每个想法是否回扣中心论点；不合的内容要么调整中心论点以容纳，要么删去。</li><li>建议朗读、删除多余词和空泛表达、寻找意义不明的句子，然后再处理语法和用法错误。</li><li>建议从作者视角切换到读者视角，把稿子当作别人写的，指出最成功和最不成功的部分并说明如何改进。</li></ul></li><li><strong>可支持</strong>：可支持“内容重组先于细节润色”“切换作者与读者视角”“朗读后处理语言和语法”的规范性建议；可与 S01 在“搁置与换视角”上相互呼应。</li><li><strong>不可引申</strong>：页面没有给出“至少两次”或提问顺序为什么有效的依据；没有效果数据；页面未署作者且无发布日期；虽然放在 “Proofreading” 栏目下，但步骤本身并未把修改等同于校对，不能只凭栏目名作判断。</li><li><strong>本步状态</strong>：03 记录为 2026-12-22 打开、HTTP 200、正文完整。<strong>本步未重新打开核对。</strong></li></ul>
+<h3>S03 哈佛大学学院写作中心：《Tips for Organizing Your Essay》</h3>
+<ul><li><strong>链接</strong>：<a href="https://writingcenter.fas.harvard.edu/tips-organizing-your-essay" rel="noopener noreferrer">S03 原文</a></li><li><strong>03 记录要点</strong>：<ul><li>关注中心论点确定后，如何让读者看见观点之间的连接。</li><li>认为“先列提纲再写”不一定符合思路在写作中逐渐成形的实际，因此在初稿完成后做反向提纲往往更有用。</li><li>建议把论点拆成主要观点、分论点、所需证据、理由和对反方的考虑；可用临时小标题看各段在论证中的功能。</li><li>建议从初稿逐段提炼要点，并用七个问题检查顺序、论证缺口、主题句、重复、段落超载、后段要点是否应提前以及是否漏点。</li></ul></li><li><strong>可支持</strong>：可支持“用反向提纲诊断篇章结构”“把中心论点拆成段落任务”“用临时小标题观察段落功能”等规范性建议；可与 S04 在反向提纲上相互呼应。</li><li><strong>不可引申</strong>：该页只覆盖论点展开与篇章组织，不涉及句子清晰度、语气、用词和最终校对，不能单独当作完整修改流程；没有显示经过效果检验；未署作者、未标日期；桑德尔论点示例是教学示例，不是实际初稿修改个案。</li><li><strong>本步状态</strong>：03 记录为 2026-12-22 打开、HTTP 200、正文完整。<strong>本步未重新打开核对。</strong></li></ul>
+<h3>S04 威斯康星大学麦迪逊分校写作中心：《Creating a Reverse Outline》</h3>
+<ul><li><strong>链接</strong>：<a href="https://writing.wisc.edu/handbook/processandstructure/reverseoutlines/" rel="noopener noreferrer">S04 原文</a></li><li><strong>03 记录要点</strong>：<ul><li>把反向提纲定义为去掉支持性文字、只留下主要观点或各段主题句，从而得到文章结构的“要点式视图”。</li><li>列出四种提取方式：抄每段主题句；为每段写一句摘要；为每段写“主题—功能”两句说明；较难稿子逐段用完整句写段内思想单位。</li><li>建议给清单编号，并回答五个问题：每段是否回扣主旨、读者是否难以跟随顺序、是否有重复段落可合并、是否有一段多主题需拆分、段落是否过长或过短。</li><li>明确给出结构动作：保留、删除、合并、拆分、移动；必要时也可以修改主旨以容纳新观点，或扩展证据与分析。</li><li>页面提供一个假设性的工程课论文示例，用苹果电脑电视广告说明如何读反向提纲；该示例不是真实学生稿件的完整修改记录。</li></ul></li><li><strong>可支持</strong>：可支持“反向提纲的具体做法”“把结构诊断转化为段落动作”“主旨可以根据新观点调整”等规范性建议；动作菜单比 S02 的字面“二选一”更宽。</li><li><strong>不可引申</strong>：没有报告实际改稿样本、评分或读者效果；未署作者、未标日期；未说明四种提取方式如何选择、由谁判断；示例是假设性教学示例，不是真实个案；未核实该方法在中文说明、报告、评论等非虚构文体上的适用性。</li><li><strong>本步状态</strong>：03 记录为 2026-12-22 打开、HTTP 200、正文完整。<strong>本步未重新打开核对。</strong></li></ul>
+<h3>统一证据边界</h3>
+<ol><li><strong>没有直接效果证据</strong>：四页均无研究设计、样本、对照或结局指标，无法证明按这些建议修改后，写作质量、读者理解、成绩或发表率会提高。</li><li><strong>不是四校联合研究</strong>：四页同属大学写作中心，可能共享学科惯例或未注明来源，彼此是否独立未知；不能写成“四所大学共同证明”。</li><li><strong>没有可操作的效果验证标准</strong>：四页都没有提供“何时算修改完成”的可靠标准；任何定稿检查表都只能标为整合建议。</li><li><strong>语境迁移未验证</strong>：四页都是英语大学写作语境，示例集中在议论文或课程论文；中文说明、报告、评论等文体是否适用，四页均未验证。</li><li><strong>作者与时效信息有限</strong>：除 03 记录 UNC 页面元数据标注 2026-03-04 外，其余页面未显示作者或日期；不能据此判断权威性或时效。</li><li><strong>引用链未闭合</strong>：UNC 页面引用了几本写作手册和 Peter Elbow 的《Writing with Power》，但 03 未逐一打开，只能确认“该页引用了它们”。</li><li><strong>04 有截断</strong>：04 原文末尾 1067 字符在本步不可见，不得据此补写额外结论或证据。</li></ol>
+<hr>
+<h2>4. 可引用的推论及其边界</h2>
+<p>&gt; 下表“依据”均指 03 的查阅记录及 04 可见部分中的整合，不代表本步已重新核对原页。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">可引用推论</th><th scope="col" class="align-left">依据与性质</th><th scope="col" class="align-left">可以怎样写</th><th scope="col" class="align-left">不能写成</th></tr></thead><tbody><tr><td class="align-left"><strong>修改不等于校对；整体问题应先于字句打磨</strong></td><td class="align-left">S01 与 S02 的规范性建议；S03、S04 只覆盖组织层</td><td class="align-left">“这些写作中心指南建议先处理主旨、证据与组织，再进入语言和校对。”</td><td class="align-left">“实验证明先整体后局部更有效”；“校对不重要”；“四页都讨论了句子和校对顺序”。</td></tr><tr><td class="align-left"><strong>搁置初稿并切换到读者视角，有助于看到熟悉感遮蔽的问题</strong></td><td class="align-left">S01 建议等待后回看；S02 建议两次搁置、假想为他人论文；S03、S04 关注读者能否跟上</td><td class="align-left">“多份指南把搁置与换视角作为重新审视初稿的入口。”</td><td class="align-left">“必须等满一天”；“至少搁置两次是行业标准”；“已有研究证明朗读或冷却能提高质量”。具体时长与次数只能归到单一来源。</td></tr><tr><td class="align-left"><strong>可用“主旨—目的—读者—证据”作为全文标尺</strong></td><td class="align-left">四页在相近意义上都涉及主旨、目的、证据或读者；但“论证卡”不是四页原有工具</td><td class="align-left">可把它写成“本稿把四页的共同检查项合成一张论证卡”，作为操作工具。</td><td class="align-left">“四份指南共同提出了论证卡”；“这张卡经过实证检验”。</td></tr><tr><td class="align-left"><strong>反向提纲是初稿后的结构诊断方法</strong></td><td class="align-left">S03、S04 的规范性建议；S03 另有“先列提纲未必符合思路形成过程”的观点</td><td class="align-left">可介绍“把段落要点抽出来，检查顺序、重复、缺口、主题句和读者负担”，并说明四种提取方式。</td><td class="align-left">“反向提纲已被证明能提高写作成绩”；“四页一致反对先列提纲”（只有 S03 这样说）；“适用于所有文体”。</td></tr><tr><td class="align-left"><strong>结构诊断要落到具体段落动作</strong></td><td class="align-left">S04 明确列出保留、删除、合并、拆分、移动；S02 提出调整主旨或删除；S03 提示移动和补漏</td><td class="align-left">可写“把问题转成动作：保留、删除、合并、拆分、移动、补充证据/分析、改写主题句或调整主旨”。若加入取舍顺序，须标明是本稿推论。</td><td class="align-left">“四页给出了同一套动作菜单”；“凡是暂时放不进旧提纲的段落都应删除”。S02 的字面选项较窄，S04 的动作更宽，不能强行合并。</td></tr><tr><td class="align-left"><strong>结构稳定后，再处理中观连贯与句子层</strong></td><td class="align-left">S01、S02 的规范性建议；S03、S04 未展开句子、语气与校对</td><td class="align-left">可写“指南建议先重写主题句、过渡和段落比例，再朗读句子、删冗词、检查语气，最后处理语法、标点和拼写”。</td><td class="align-left">“朗读一定比默读更有效”；“所有文体的句子修改都要按同一清单”；“S03/S04 也支持这一顺序”。</td></tr><tr><td class="align-left"><strong>每次集中处理两三个主要方面</strong></td><td class="align-left">仅 S01 一条来源</td><td class="align-left">可写成“可选的做法：不要一次处理所有问题”。</td><td class="align-left">“四份指南都要求每次只改两三点”；“这是经过研究验证的时间管理法”。</td></tr><tr><td class="align-left"><strong>改后要复检，结束时可用检查表自检</strong></td><td class="align-left">没有来源提供现成验收标准；来自 04 的综合推论</td><td class="align-left">必须明确写成“本稿提出的复检办法”，如每段有可说明的功能、回扣主旨、顺序可交代、主要缺口已处理等。</td><td class="align-left">“这是写作中心共同标准”；“满足清单就保证文章优秀”；“无需再由读者判断”。</td></tr><tr><td class="align-left"><strong>“先列提纲再写”未必符合思路形成过程</strong></td><td class="align-left">仅 S03 一条来源</td><td class="align-left">可写“有写作中心指南提醒，初稿后的反向提纲可能比事先提纲更有用”。</td><td class="align-left">“四页一致反对先列提纲”；“反向提纲永远优于提纲法”。其他三页对此沉默，沉默不支持也不反对。</td></tr><tr><td class="align-left"><strong>现有材料只能支持规范性建议，不能支持效果承诺</strong></td><td class="align-left">四页均无效果研究；证据不足</td><td class="align-left">明确写“这些建议来自写作中心的教学指南，不是实验证明；其效果，尤其在中文非虚构写作中的效果，仍需验证”。</td><td class="align-left">“照着做必然提高成绩/发表率/读者理解”；“这是系统综述”；“名校写作中心推荐，所以一定有效”。</td></tr></tbody></table></div>
+<h3>最稳妥的总体表述</h3>
+<p>&gt; 据四份大学写作中心指南的相互呼应，可以整合出一套“先整体、后结构、再句子、最后校对”的修改流程；但这些页面只提出了规范性建议，没有提供对照实验或效果数据。因此，它们能支持“这些写法有专业指南依据”，不能支持“照做必然更好”。四页中哪些做法真正重叠、哪些只出自单一来源，成稿时应分别标明。</p>
+<hr>
+<h2>5. 逐条写作约束</h2>
+<ol><li><strong>交付完整文章，不复述交接材料。</strong> 成稿必须是一篇面向读者的完整中文非虚构文章，不是提纲、文献综述、调研笔记或本文件的翻版；不要在正文中保留“01/03/04/05”“上游产物”“本步”等内部流程痕迹，必要来源说明除外。</li></ol>
+<ol><li><strong>开篇直接回答。</strong> 在前两段给出核心命题：系统修改的关键是按对象分轮次，每轮有判断依据和可检查输出，整体稳定后再润色校对；它不是“更仔细地逐字读一遍”，也不是“写得越多越好”。</li></ol>
+<ol><li><strong>先限定对象，再给建议。</strong> 明确指出主要讨论已完成的中文非虚构成篇初稿（说明、论证、报告、评论等），允许结构重组、删除、增补、段落重写和主旨调整；不覆盖从零写作、背景研究、事实核查、具体工具推荐和逐条校对教学。向其他文体或语种迁移时，必须说明条件。</li></ol>
+<ol><li><strong>把术语讲清。</strong> 至少区分“修改—编辑/润色—校对”，并说明这是工作性区分，不是学界唯一共识；校对是必要收尾，不是低价值工作，也不能代替全文层面的修改。</li></ol>
+<ol><li><strong>流程必须标明是整合方案。</strong> 若采用“冷却与立标尺—反向提纲—诊断—结构动作—中观与句子—校对与终检”的六阶段流程，必须写明这是本稿基于四份指南整合出的参考流程，不是四校联合制定的标准，也不要求机械线性执行；允许根据稿件情况返工。</li></ol>
+<ol><li><strong>每一步都要有输出与过关条件。</strong> 每一步应交代：要解决什么问题、产出什么（如论证卡、段落功能表、改后稿、第二次反向提纲）、怎样判断可以进入下一步、发现什么情况要退回。不能只写“认真检查”“多读几遍”。</li></ol>
+<ol><li><strong>主要流程由“动作”构成。</strong> 把“结构有问题”落到保留、删除、合并、拆分、移动、补充证据或分析、改写主题句、调整主旨等具体动作；把“语言不顺”落到朗读、删冗词、处理空泛表达、检查语气、校对等动作。每个动作说明它作用于什么层面。</li></ol>
+<ol><li><strong>示例必须标明性质。</strong> 若使用示例，最好只用一个简短、自拟的段落示例，并明确标注“自拟示例”或“假设示例”；不得伪造成真实改稿个案、真实学生稿或效果数据，不得编造修改前后的评分、发表结果或读者实验结果。U.S. 来源中的教学示例只能按 03 记录转述，且要说明它们是假设性示例。</li></ol>
+<ol><li><strong>区分三类陈述。</strong> 正文要在行文中让读者看出：哪些是“来源指南明确写到的”（附链接），哪些是“多份来源相互呼应的建议”，哪些是“本稿整合出的推论”。特别是“论证卡”“先判断再删”“定稿检查表”“返工条件”等，必须标为整合建议，不能写成指南原文的共同要求。</li></ol>
+<ol><li><strong>来源引用必须精确。</strong> 提到具体来源时，使用可点击的原文链接和来源名称；只写 03 记录能支持的内容；不得编造作者、日期、页码、数据或引语。若成稿阶段仍未能重新打开四页，应写“据前期查阅记录”并在文末作简短说明；若实际重新打开并核对，方可改为直接引述。</li></ol>
+<ol><li><strong>禁止效果性夸大。</strong> 不使用“研究表明”“实验证明”“科学验证”“必然提高”“保证发表”“适用于所有文章”等表述来描述这些指南建议；改用“指南建议”“可操作方案”“可能有助于”“在这些条件下”。不得因为来源是名校写作中心，就把规范性建议包装成效果证据。</li></ol>
+<ol><li><strong>不得把单一来源写成多源共识。</strong> 具体包括：<ul><li>“每次只处理两三个主要方面”只归 S01；</li><li>“至少两次搁置、如可能隔一两天”只归 S02；</li><li>“先列提纲再写不一定符合思路形成”只归 S03；</li><li>“四种提取方式、五个结构问题、保留/删除/合并/拆分/移动菜单”主要归 S04；</li><li>不能写“四页一致认为”，除非确有四页都覆盖的内容。</li></ul></li></ol>
+<ol><li><strong>保留来源覆盖差异。</strong> 不得把 S03、S04 说成覆盖了句子、语气和校对；不得把 S01、S02 说成详细介绍了反向提纲。冷却时长、结构自检问题、动作菜单在三页之间并不完全一致；这些是覆盖范围或处方粗细不同，不应被强行合并成“统一规定”。</li></ol>
+<ol><li><strong>不得把冲突或沉默写成一致。</strong> 例如：S02 字面上对不合主旨的内容给出“调整主旨或删除”的二选一，S04 的动作菜单更宽，S03 还提到移动与补漏；应并列说明，不加权、不伪造共识。其他三页没有讨论“先列提纲”，不能解读为支持或反对 S03。</li></ol>
+<ol><li><strong>专设简短证据边界。</strong> 文章应在合适位置用一小节或几段说明：现有材料只是四份写作中心教学指南；没有直接效果研究；没有可靠的“修改完成”标准；四页是英语大学写作语境，中文非虚构适用性未验证；它们可能共享学科惯例，独立性未知。说明要清楚、克制，不要用连续免责声明淹没操作建议。</li></ol>
+<ol><li><strong>不引入未经核实的额外来源。</strong> 除 S01–S04 外，本步没有其他已核验来源；不要凭记忆补充研究文献、专家观点、历史数据或“某本书说”。若确需新增来源，必须实际打开核对后另行标注，不能伪装成本轮材料。</li></ol>
+<ol><li><strong>守住范围，不跑题。</strong> 不比较 AI 写作工具，不给提示词模板，不教标点语法规则，不做具体稿件诊断，不把“团队协作/版本控制”作为核心方法，不承诺存在适合所有人的唯一流程。提到 AI 或工具时，只能说明其不在本题核心范围，或需要单独的效果检验。</li></ol>
+<ol><li><strong>中文表达务实、清楚。</strong> 使用清晰的短段落和必要的小标题；首次出现“反向提纲”“主题句”等术语时给出简短解释。少用抽象术语堆叠，不写“赋能”“范式”“底层逻辑”等空泛表达。可以用表格或检查表，但不能通篇只有清单而没有连贯论证。</li></ol>
+<ol><li><strong>篇幅以讲清流程为准。</strong> 不设必须凑足的字数；避免为显得全面而重复来源边界。优先保证：核心回答明确、流程可操作、每一步有输出、证据不越界、示例诚实、结论有边界。</li></ol>
+<ol><li><strong>交稿前自检。</strong> 成稿至少应通过以下检查：<ul><li>是否能让读者在开头找到直接回答？</li><li>六个阶段的每一步是否都有具体输出和过关/返工条件？</li><li>每个来源主张是否都有链接，且只说到 03 记录支持的范围？</li><li>“来源建议”和“本稿推论”是否已区分？</li><li>是否避免了“研究证明”“四页一致”“保证有效”等越界说法？</li><li>是否说明了效果证据、完成标准和中文语境迁移的缺口？</li><li>是否没有编造案例、数据、作者、日期或引语？</li><li>读者读完后，是否知道<strong>下一步先做什么</strong>以及<strong>什么时候不要再改</strong>？</li></ul></li></ol>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>怎么在一页纸内总结一本书的核心论证？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="../../index.html">← 返回全部题目</a></p>
+<header class="page-head">
+  <p class="eyebrow">成稿指南 · AI 辅助整理</p>
+  <div class="page-title-row"><h1>怎么在一页纸内总结一本书的核心论证？</h1><span class="tag tag-done">成稿</span></div>
+  <p class="lead-note">问题、论点、证据、应用</p>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link is-active" href="#step-06" aria-current="page"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown guide-body" id="step-06">
+<h1>如何在一页纸内总结一本书的核心论证</h1>
+<p>&gt; <strong>来源核对说明（先读）</strong>：本指南只整合有来源支撑的做法。来源要点沿用自对公开网页的只读记录；但在本步成稿前，我尝试重新打开下列链接时被运行环境拒绝，因此未能复核。所以，下文凡标 <code>[S1]</code> 至 <code>[S6]</code>、<code>[S6-CASE]</code>、<code>[E1]</code> 的内容均为<strong>未核实（本步未复核）</strong>，链接按原样列出，供读者自行核对。只由多个来源拼合、没有单一来源直接支持的建议，标为“综合建议”；来源未覆盖处标为“证据不足/本文不展开”。</p>
+<h2>这份指南解决什么问题</h2>
+<p>在一页纸内写出一本书的<strong>论证地图</strong>：用总结者自己的话，说明作者主张什么、凭什么、在哪里有限定。它适用于论证型非虚构书；它不把逐章缩写、读后感、书评或推荐语当目标，也默认不判断作者说得对不对。</p>
+<p>先记住一个前提：<strong>没有任何单一来源给出过“一页纸总结整本书”的完整规范或公开成稿</strong>；下面是把文章摘要、批判阅读、书评作业、论文摘要与读书笔记方法整合后的综合建议，不是“研究表明”或“标准做法”。〔综合建议，依据 S1 至 S6；未核实〕</p>
+<h2>开始前：先判断是否该套用这套方法</h2>
+<p>Chin 把非虚构书分为 narrative、tree、branch 三类，认为 branch 类最容易总结，tree 类与 narrative 类较难，并警告压缩时“too much gets lost in translation”。他说明这一分类并非同行评议结论。〔S6，未核实〕</p>
+<p>因此，动笔前先看书型：</p>
+<ul><li>如果书有相对明确的中心主张，并围绕它展开理由与证据，可以直接使用本指南。</li><li>对于小说、散文、图册、工具手册，以及以多个概念框架为主的书：<strong>本指南可能不适用或需要改写；如何在一页内处理这些书型，证据不足，本文不展开。</strong></li><li>即使使用本指南，也<strong>不要宣称“读完这一页就等于读完原书”</strong>。一页纸适合承载论证骨架，不是全书替身。〔综合建议；S6 对压缩损失的警告，未核实〕</li></ul>
+<p>另外，先定好口径：默认只忠实还原作者论证。多伦多大学的摘要建议明确说“摘要不写个人意见”；书评作业则以评价中心思想为核心；批判阅读方法要求检查证据与未明说前提。三者目标不同，不能混写。〔S1、S2、S3，未核实〕</p>
+<h2>操作步骤</h2>
+<h3>第一步：通读全书，用一句话写出中心主张</h3>
+<p>先通读全书，或至少完成一遍整体性阅读。读完后先回答：“作者想让我接受什么？”然后用你自己的话写成一两句话。</p>
+<ul><li>S1 建议摘要开头一两句写出作者的 thesis 或 central concept，且用自己的话；S3 要求聚焦一个关键思想，而不是概述全书；S5 的提纲顶端也要求先有 main point。〔未核实〕</li><li>但<strong>不要假定主旨一定在开头</strong>：S1 明确提醒，主旨可能在开头之后逐步展开，甚至到结尾才显现；因此，只读导言和结论不足以找到主旨。〔未核实〕</li><li>起草时暂不回看原文，只是 S1 的初稿建议，不能当作忠实性的证明；成稿仍须回原书核对。〔S1，未核实；核对要求为综合建议〕</li></ul>
+<h3>第二步：用目录、导言、结论搭建论证骨架</h3>
+<p>可以先做两件事：</p>
+<ol><li>打开目录，在每一章旁写一句“这一章在全书论证中承担什么作用”。</li><li>把承担相同作用的章节合并成若干<strong>论证阶段</strong>，不按章节顺序等比例缩写。</li></ol>
+<p>S1 建议长文可按论证阶段分组；S6 转述的八步阅读法则包括：查看作者背景；阅读标题、副标题和目录；逐字阅读导言与结论；读或略读每章标题与前几段，判断该章在全书中的用途；浏览小标题；读每段首句和末句；抓住论证后跳过重复案例；回到目录逐章复述。〔未核实〕</p>
+<p>注意：这八步是 S6 对 Bregman 文章的转述；Bregman 原文页面在记录中可见正文被截断，并有访问限制。于是存在一条依赖链：S6 转述 Bregman 的原文 E1；E1 页面正文被截断，并有访问限制。这属于一条依赖链，并非两个独立来源。〔S6、E1，未核实〕</p>
+<h3>第三步：按论证功能取舍，不按篇幅等比例删减</h3>
+<p><strong>优先保留</strong>：中心主张、主要理由与证据、论证阶段、作者自己承认的限定或反对意见。</p>
+<p><strong>优先删去</strong>：重复案例、次要细节、装饰性材料、与中心论证无关的旁支。</p>
+<p>两条重要限制：</p>
+<ul><li>S1 要求：如果某个扩展例子本身承载论证，就必须提及；省略不得歪曲原意。〔未核实〕</li><li>S6 在 2023 年补注中提醒：branch 书容易总结，不等于可以跳过弄清含义和收集现实例子；理解概念有时需要多个现实例子。〔未核实〕</li></ul>
+<p>需要直说：没有任何来源给出“哪个例子承载论证”的判定清单；这部分<strong>证据不足，本文不展开</strong>。此外，S1 偏重论证重要性，S5 偏重洞见密度与效用，两者的取舍标准并不相同。若采用 Forte 那种“让偏差朝向 usefulness、relevance、actionability”的取向，应明示那是重构而非忠实复述。〔S5，未核实〕</p>
+<h3>第四步：按五块骨架写成初稿</h3>
+<p>下表是综合建议，不是任何单一来源规定的模板：</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">版块</th><th scope="col" class="align-left">写什么</th><th scope="col" class="align-left">约束与来源</th></tr></thead><tbody><tr><td class="align-left">题头</td><td class="align-left">书名、作者；一句话中心主张</td><td class="align-left">用自己的话；直接引用加引号并标示出处〔S1、S4，未核实〕</td></tr><tr><td class="align-left">论证主干</td><td class="align-left">若干论证阶段；每阶段写清“主张什么—依据什么—怎样支撑中心主张”</td><td class="align-left">阶段数量由书型与篇幅决定，不必机械等分〔综合建议〕</td></tr><tr><td class="align-left">限定与反对</td><td class="align-left">作者自己承认的限制；最重要的反对意见及作者回应；作者未回应的如实写明</td><td class="align-left">S3 要求讨论反对意见、作者回应及未处理的反对；S1 要求省略不得歪曲〔未核实〕</td></tr><tr><td class="align-left">可选“评价”</td><td class="align-left">仅在任务要求评价时写，且单独成节、标明“评价”</td><td class="align-left">S1 摘要不写个人意见；S2、S3 才涉及评价〔未核实〕</td></tr><tr><td class="align-left">出处与边界</td><td class="align-left">关键主张对应章节或页码；省略了哪些内容；本页不是全书替身</td><td class="align-left">注出处为综合建议；S4 要求引用被总结对象；S6 警告压缩会丢失内容〔未核实〕</td></tr></tbody></table></div>
+<p>可直接照填的骨架：</p>
+<pre><code class="language-markdown">【书名 / 作者】
+中心主张（用自己的话）：作者认为……
+
+论证主干
+- 阶段一：主张……｜依据……｜如何支撑中心主张……
+- 阶段二：……
+- 阶段三：……
+
+限定与反对
+- 作者自己承认的限定：……
+- 主要反对意见：……｜作者回应：…… / 作者未回应（如实写明）
+
+出处与省略
+- 关键主张出处：第__章 / 第__页
+- 为压到一页省略了：……
+
+边界
+- 本页是论证地图，不是全书替身。</code></pre>
+<p>关键主张若由你归纳而非作者原句，建议标“（归纳）”，并在写完后回原书核对；这是综合建议，不是来源规定。</p>
+<h3>第五步：只还原，不混入评价；如要评价，单独成节</h3>
+<p>把“作者怎么说”和“我如何看”分开：</p>
+<ul><li>主文只写作者的中心主张、理由、证据与限定。S1 明确要求摘要不写个人意见；S4 的一页论文摘要只要求问题、方法、结果，不要求评价。〔未核实〕</li><li>如果任务需要评价论证是否成立，另设“评价”一节。S2 建议检查证据类型、来源及其如何支持结论，并追问替代解释、未明说前提、漏洞、跳跃和反方论证；S3 的书评提纲示范为“中心思想—例子—反对意见—其他可能反对—结论”。〔未核实〕</li><li>S2 强调 “Supporting evidence is indispensable to an argument.” 这句话可用于检查“证据与结论是否匹配”，但不要把批判内容混入前面的忠实复述。〔S2，未核实〕</li></ul>
+<h3>第六步：写完回原书核对</h3>
+<p>至少核对以下五项：</p>
+<ol><li><strong>中心主张是否准确</strong>：是否把作者没说的观点写成作者主张？是否把总结者判断写成作者观点？〔综合建议〕</li><li><strong>关键证据是否保留</strong>：主要理由、证据和论证阶段是否还在？〔综合建议〕</li><li><strong>限定是否被删掉</strong>：作者自己承认的限制与重要反对意见是否被压缩掉？〔S1、S3，未核实〕</li><li><strong>省略是否歪曲原意</strong>：删去的例子或细节是否其实承载论证？〔S1，未核实〕</li><li><strong>引用与出处是否规范</strong>：直接引用是否加引号并标示？是否明确引用被总结的书？是否做到全新写作而非逐段改写？〔S1、S4，未核实〕</li></ol>
+<p>S4 还要求至少写两稿并安排同伴评审；但这是一门博士生课程的单 page summary 作业要求，不是所有场景的普遍必需。S1 的“初稿先不回看原文”只是起草策略，不能替代成稿核对。写完回查原书和检查遗漏，属于综合建议，来源没有提供经过验证的检验方案。〔未核实〕</p>
+<h3>第七步：用实际版式压到一页</h3>
+<p><strong>不存在通用的“一页字数”。</strong> 一页容量由纸张、字号、行距、页边距、语言、是否含图表共同决定。</p>
+<ul><li>S4 的“约 500 词”针对的是一篇论文，且页面明确采用双倍行距和宽边距，并说明提交时“更接近两页”；它不能当作中文、单倍行距或含图表版式的通用上限。〔未核实〕</li><li>S5 的“从约 10% 压到约 1%”是其博客书摘流程中的压缩比喻，不是一页纸的字数目标或删减比例。〔未核实〕</li></ul>
+<p>做法：先固定自己的版式，再按版式写和打印预览；超出一页时，优先删除重复案例与次要细节，保留中心主张、论证主干和限定。这是版式层面的综合建议。</p>
+<h2>常见误区</h2>
+<ul><li>把总结写成逐章缩写或摘句拼贴；S1、S3 要求用自己的话，S4 要求全新写作而非逐段改写。〔未核实〕</li><li>把读后感、推荐语或书评当成一页总结；S3 的书评作业重心是评价中心思想，与本指南的“忠实还原”口径不同。〔未核实〕</li><li>把总结者评价混进作者主张；应分开处理。〔S1、S2、S3，未核实〕</li><li>把“约 500 词”当成通用一页上限。〔S4，未核实〕</li><li>对 tree、narrative 或其他非论证型书籍硬套“中心主张—证据”格式。〔S6，未核实〕</li><li>宣称“读完这一页等于读完原书”。〔证据不足〕</li></ul>
+<h2>证据不足或本文不展开</h2>
+<p>以下内容<strong>证据不足，本文不展开</strong>，不要把它们写成确定结论：</p>
+<ol><li><strong>适用于所有书、所有语言的通用一页模板或固定字数</strong>：没有来源规定。</li><li><strong>tree 类、narrative 类书籍的一页纸方案</strong>：S6 只警告压缩会丢失太多，没有提供一页方案。</li><li><strong>一页纸总结能提高成绩、记忆或理解的效果</strong>：所列来源没有提供学习效果测试或公开成稿证据。</li><li><strong>Forte 自述的“每篇 10–20 小时”“15 分钟摘要替代五小时阅读”</strong>：属于作者自述，未提供独立核验。</li><li><strong>Chin 的“好的摘要可以代替 branch 书”</strong>：这是强主张，未提供学习效果测试或独立验证。</li><li><strong>判定“哪个例子承载论证”的清单</strong>：来源没有提供。</li><li><strong>E1 的八步法原文</strong>：页面在记录中可见正文被截断且访问受限，仅有 S6 的转述，不能作为独立第二来源。</li><li><strong>本步的来源复核</strong>：本步未能打开所列网页，所有来源要点均属未核实，只沿用上游记录。</li></ol>
+<h2>来源与核对状态</h2>
+<p>下列链接均来自记录，本步尝试打开时被环境拒绝，故统一标注“未核实（本步未复核）”；括注中的 HTTP 状态与页面情况来自上游记录，不是本步重新测得的。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">公开链接</th><th scope="col" class="align-left">本指南用到的内容</th><th scope="col" class="align-left">本步核对状态</th></tr></thead><tbody><tr><td class="align-left">S1</td><td class="align-left"><a href="https://advice.writing.utoronto.ca/researching/summarize/" rel="noopener noreferrer">Leora Freedman, “Summarizing”, University of Toronto</a></td><td class="align-left">摘要复现总体思想；开头写 thesis 或 central concept 且用自己的话；主旨可能后置；按论证阶段分组；省略规则；不写个人意见；直接引用加引号</td><td class="align-left">未核实（上游记录：HTTP 200，正文完整）</td></tr><tr><td class="align-left">S2</td><td class="align-left"><a href="https://advice.writing.utoronto.ca/researching/critical-reading/" rel="noopener noreferrer">Deborah Knott, “Critical Reading Towards Critical Writing”, University of Toronto</a></td><td class="align-left">站远分析论证；检查证据类型、来源、未明说前提、替代解释与反方；强调证据不可缺少</td><td class="align-left">未核实（上游记录：HTTP 200，正文完整）</td></tr><tr><td class="align-left">S3</td><td class="align-left"><a href="https://arnoldkling.com/econ/GMU/lectures/bookrev.html" rel="noopener noreferrer">Arnold Kling, “Book Review Assignment”, GMU</a></td><td class="align-left">聚焦一个关键思想，不概述全书；用自己的话；讨论反对意见、作者回应及未处理反对；先列提纲</td><td class="align-left">未核实（上游记录：HTTP 200，正文完整）</td></tr><tr><td class="align-left">S4</td><td class="align-left"><a href="https://web.cecs.pdx.edu/~black/ScholarshipSkills/Exercises/OnePageSummary.html" rel="noopener noreferrer">Andrew Black, “Exercise 3: One-page summary”, PSU</a></td><td class="align-left">论文一页摘要约 500 词；“问题—方法—结果”；至少两稿；全新写作；引用原文；直接引用标示；同伴评审；双倍行距与宽边距</td><td class="align-left">未核实（上游记录：HTTP 200，正文完整）</td></tr><tr><td class="align-left">S5</td><td class="align-left"><a href="https://fortelabs.com/blog/the-ultimate-guide-to-summarizing-books/" rel="noopener noreferrer">Tiago Forte, “The Ultimate Guide to Summarizing Books”</a></td><td class="align-left">书摘是重新解释；多重压缩；层级提纲；偏向效用、相关性与可行动性</td><td class="align-left">未核实（上游记录：HTTP 200，正文完整）</td></tr><tr><td class="align-left">S6</td><td class="align-left"><a href="https://commoncog.com/the-3-kinds-of-non-fiction-book/" rel="noopener noreferrer">Cedric Chin, “The three kinds of non-fiction books”</a></td><td class="align-left">narrative、tree、branch 三分类及压缩警告；转述八步法；2023 年补注；作者自述非同行评议</td><td class="align-left">未核实（上游记录：HTTP 200，正文完整）</td></tr><tr><td class="align-left">S6-CASE</td><td class="align-left"><a href="https://commoncog.com/the-power-of-habit/" rel="noopener noreferrer">Cedric Chin, “Book Summary: The Power of Habit”</a></td><td class="align-left">单本书个案：核心想法与“论证过度延伸”的批评；与 S6 同作者，非独立互证</td><td class="align-left">未核实（上游记录：HTTP 200，正文完整）</td></tr><tr><td class="align-left">E1</td><td class="align-left"><a href="https://hbr.org/2016/02/how-to-read-a-book-a-week" rel="noopener noreferrer">Peter Bregman, “How to Read a Book a Week”, HBR</a></td><td class="align-left">S6 八步法的原始出处线索；可见正文截断，页面标记非免费全文</td><td class="align-left">未核实（上游记录：正文截断，仅 S6 转述）</td></tr></tbody></table></div>
+<p>背景来源 E2 至 E5 的链接（James Clear 书摘列表、Derek Sivers 读书笔记、One Page Book Company、TL;DR）只用于说明公开书摘或列表存在，不提供方法证据；其中 One Page Book Company 在上游记录中返回 402。以上均未核实。</p>
+</article>
+<section class="sources" aria-labelledby="sources-title">
+<h2 id="sources-title">公开来源</h2>
+<p class="notice warn">来源材料不完整：仅有 URL 列表，缺少明确来源 ID，未建立 ID 映射；以下仅按原样列出 URL，未作独立核实。</p>
+<ul class="source-urls">
+<li><a href="https://advice.writing.utoronto.ca/researching/summarize/" rel="noopener noreferrer">https://advice.writing.utoronto.ca/researching/summarize/</a></li>
+<li><a href="https://advice.writing.utoronto.ca/researching/critical-reading/" rel="noopener noreferrer">https://advice.writing.utoronto.ca/researching/critical-reading/</a></li>
+<li><a href="https://arnoldkling.com/econ/GMU/lectures/bookrev.html" rel="noopener noreferrer">https://arnoldkling.com/econ/GMU/lectures/bookrev.html</a></li>
+<li><a href="https://arnoldkling.com/econ/GMU/index.html" rel="noopener noreferrer">https://arnoldkling.com/econ/GMU/index.html</a></li>
+<li><a href="https://web.cecs.pdx.edu/~black/ScholarshipSkills/Exercises/OnePageSummary.html" rel="noopener noreferrer">https://web.cecs.pdx.edu/~black/ScholarshipSkills/Exercises/OnePageSummary.html</a></li>
+<li><a href="https://web.cecs.pdx.edu/~black/ScholarshipSkills/index.html" rel="noopener noreferrer">https://web.cecs.pdx.edu/~black/ScholarshipSkills/index.html</a></li>
+<li><a href="https://fortelabs.com/blog/the-ultimate-guide-to-summarizing-books/" rel="noopener noreferrer">https://fortelabs.com/blog/the-ultimate-guide-to-summarizing-books/</a></li>
+<li><a href="https://commoncog.com/the-3-kinds-of-non-fiction-book/" rel="noopener noreferrer">https://commoncog.com/the-3-kinds-of-non-fiction-book/</a></li>
+<li><a href="https://commoncog.com/the-power-of-habit/" rel="noopener noreferrer">https://commoncog.com/the-power-of-habit/</a></li>
+<li><a href="https://hbr.org/2016/02/how-to-read-a-book-a-week" rel="noopener noreferrer">https://hbr.org/2016/02/how-to-read-a-book-a-week</a></li>
+<li><a href="https://jamesclear.com/book-summaries" rel="noopener noreferrer">https://jamesclear.com/book-summaries</a></li>
+<li><a href="https://sivers.org/book" rel="noopener noreferrer">https://sivers.org/book</a></li>
+<li><a href="https://onepagebooks.com/blogs/news" rel="noopener noreferrer">https://onepagebooks.com/blogs/news</a></li>
+<li><a href="https://tl-dr.ca/" rel="noopener noreferrer">https://tl-dr.ca/</a></li>
+</ul>
+</section>
+<p class="back-link bottom"><a href="../../index.html">← 返回全部题目</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>04 综合 · 怎么主持一次不甩锅的迭代复盘？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么主持一次不甩锅的迭代复盘？ · 六步成稿</p>
+  <h1><span class="step-no">04</span> 综合</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link is-active" href="04-synthesis.html" aria-current="page"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-04">
+<h1>04 综合：怎么主持一次不甩锅的迭代复盘？</h1>
+<h2>一、综合口径与证据分级</h2>
+<p>本步只综合 <code>03-research.md</code> 中已记录的五个公开来源，不新增检索，也不把搜索摘要、二手转述或未打开页面当作依据。五个链接均由 03 阶段实际打开并核对；<strong>本步未重新抓取网页，故原文的二次复核统一标为“未核实（沿用 03 的已打开记录）”</strong>。如需对外正式引用，应重新打开原文，逐字核对。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">标记</th><th scope="col" class="align-left">含义</th><th scope="col" class="align-left">能说明什么</th><th scope="col" class="align-left">不能说明什么</th></tr></thead><tbody><tr><td class="align-left">原文事实</td><td class="align-left">来源直接写出的做法、定义、引语</td><td class="align-left">该来源确实这样主张</td><td class="align-left">主张是否有效</td></tr><tr><td class="align-left">多源互证</td><td class="align-left">两个以上来源提出兼容做法</td><td class="align-left">这是较常见的实践规范，或至少不是孤例</td><td class="align-left">效果已被证明</td></tr><tr><td class="align-left">单源实践</td><td class="align-left">仅一个来源给出</td><td class="align-left">存在这种做法或观点</td><td class="align-left">是否可推广</td></tr><tr><td class="align-left">综合推论</td><td class="align-left">本步跨来源拼出的做法</td><td class="align-left">可供设计主持流程的假设</td><td class="align-left">已被来源证明</td></tr><tr><td class="align-left">缺证</td><td class="align-left">本轮没有可用证据</td><td class="align-left">提醒不要假装确定</td><td class="align-left">—</td></tr></tbody></table></div>
+<p><strong>总判断</strong>：本轮五个来源在“归因于条件而非人格”“无责不等于不问责”“行动要落到人”“开场要显式定规则”上形成互证；但全部属于机构指南、实践者文章或署名讨论，<strong>没有一条是直接针对迭代复盘主持行为的对照研究、行为追踪或行动完成率数据</strong>。因此，下文把“实践规范”和“效果结论”严格分开。</p>
+<hr>
+<h2>二、可以互证的命题</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">命题</th><th scope="col" class="align-left">互证来源</th><th scope="col" class="align-left">来源各自的落点</th><th scope="col" class="align-left">边界</th></tr></thead><tbody><tr><td class="align-left">复盘要改进，不是找个人开刀</td><td class="align-left">S1 Atlassian；S3 Google SRE；S4 Etsy；S5 InfoQ</td><td class="align-left">S1 把基调定为“改进而非责备”；S3 要求找出促成原因而不起诉个人或团队；S4 用“第二故事”看人的失误背后的系统脆弱性；S5 把 Prime Directive 定位为复盘期间的暂时立场，不是绩效评估</td><td class="align-left">互证的是规范；不能推出“团队因此更会学习”或“不会再出事”</td></tr><tr><td class="align-left">不甩锅不能变成不问责</td><td class="align-left">S3；S4；S5；S1</td><td class="align-left">S4 明确“Just Culture”要平衡安全与问责，涉事者“仍要参与让 Etsy 更安全”；S3 强调行动计划、评审和责任人；S1 要求行动项有负责人和截止时间；S5 引 Poppendieck：低绩效无论原因为何都必须处理</td><td class="align-left">公认的是“不能取消问责”；责任如何分类、由谁处理、与绩效流程如何交接，没有来源给出方案</td></tr><tr><td class="align-left">开场要显式设定归因规则</td><td class="align-left">S1；S2 Fowler；S5</td><td class="align-left">S1 给出 Set the tone 与信息边界说明；S2 建议开场朗读 Prime Directive，并让参与者讨论其含义；S5 引 Owen：只当咒语念没用，必须讨论它意味着什么</td><td class="align-left">S2 与 S5 同属 Prime Directive 谱系，<strong>不构成独立验证</strong>；“朗读能减少甩锅”缺直接证据</td></tr><tr><td class="align-left">分析对象应是当时条件与系统，而非个人品性</td><td class="align-left">S3；S4；S5；S1</td><td class="align-left">S3 的“促成原因”、S4 的“Second Story”和涉事者视角、S5 对系统/管理原因的强调、S1 看模式而非单次失误，方向一致</td><td class="align-left">不能推出“所有问题都是系统问题”，也不能推出个人完全不承担后果</td></tr><tr><td class="align-left">发言要多视角，主持人要防止声音被少数人占据</td><td class="align-left">S1；S3；S4</td><td class="align-left">S1 建议有人主导时点名请其他人发言，并可用匿名提交；S3 用共享文档开放评论，由评审收束未决讨论；S4 要求收集多视角细节</td><td class="align-left">没有行为测量，不能说明这些做法实际提高了多少发言公平性</td></tr><tr><td class="align-left">行动与补救要落到具体的人和后续机制</td><td class="align-left">S1；S3；S4</td><td class="align-left">S1：负责人、截止时间、任务系统、ticket 链接；S3：行动计划进入优先级、评审定稿、进知识库；S4：涉事工程师参与制定补救措施</td><td class="align-left">S4 未规定负责人和期限；三者均无完成率、复核节奏或“未完成怎么办”的数据</td></tr></tbody></table></div>
+<hr>
+<h2>三、只有单源支持、不能互证的做法与说法</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">做法或说法</th><th scope="col" class="align-left">来源</th><th scope="col" class="align-left">性质</th><th scope="col" class="align-left">核实边界</th></tr></thead><tbody><tr><td class="align-left">约 60 分钟的五步议程：定调 5 分、收集反馈 15 分、提炼洞察 20 分、行动项 15 分、收尾 5 分</td><td class="align-left">S1</td><td class="align-left">机构操作指南</td><td class="align-left">只有 S1 给出；无团队使用效果数据</td></tr><tr><td class="align-left">4Ls、Sad/Mad/Glad、匿名或署名问卷</td><td class="align-left">S1</td><td class="align-left">引导工具</td><td class="align-left">只有 S1 提及；不说明哪种反馈方式更有效</td></tr><tr><td class="align-left">Chatham House Rule、会前说明讨论是否会告知领导层</td><td class="align-left">S1</td><td class="align-left">信息边界建议</td><td class="align-left">只有 S1 提及；未证明能提高坦率程度</td></tr><tr><td class="align-left">每次回顾开头原样朗读 Prime Directive、尽量有热情、最好保持可见</td><td class="align-left">S2</td><td class="align-left">实践者主张，原建议引自 Pat Kua</td><td class="align-left">Pat Kua 原文本轮未打开；Fowler 自己已对心理学解释提出怀疑</td></tr><tr><td class="align-left">“Priming”机制</td><td class="align-left">S2</td><td class="align-left">有争议的心理学解释</td><td class="align-left">S2 在 2017 年更新中明确说 priming 实验可复制性出现严重问题，应“very skeptical”</td></tr><tr><td class="align-left">指责式与无责式措辞对照训练</td><td class="align-left">S3</td><td class="align-left">机构内部实践</td><td class="align-left">只有 S3；无训练前后行为变化数据</td></tr><tr><td class="align-left">复盘文档模板、资深工程师按清单评审、评审会定稿</td><td class="align-left">S3</td><td class="align-left">机构内部流程</td><td class="align-left">只有 S3；无质量评分或故障率对照数据</td></tr><tr><td class="align-left">“No Postmortem Left Unreviewed”</td><td class="align-left">S3</td><td class="align-left">机构口号与做法</td><td class="align-left">只有 S3；无法判断执行程度与效果</td></tr><tr><td class="align-left">“TGIF 上给快速止损者奖金和掌声”的案例</td><td class="align-left">S3</td><td class="align-left">机构轶事</td><td class="align-left">只能说明该组织公开认可这种行为；不能证明它降低了故障率</td></tr><tr><td class="align-left">定期调查团队对复盘流程的负担和工具需求</td><td class="align-left">S3</td><td class="align-left">流程改进建议</td><td class="align-left">只有 S3；无调查结果</td></tr><tr><td class="align-left">“Just Culture”要平衡安全与问责</td><td class="align-left">S4</td><td class="align-left">实践者论述</td><td class="align-left">只有 S4 明确使用该定义；无案例记录或效果评估</td></tr><tr><td class="align-left">“Second Story”方法</td><td class="align-left">S4</td><td class="align-left">实践者主张</td><td class="align-left">只有 S4；没有逐步复盘案例，也没有操作脚本</td></tr><tr><td class="align-left">Prime Directive 是“游戏/暂时假装”，不是现实</td><td class="align-left">S5（Rising）</td><td class="align-left">署名讨论</td><td class="align-left">经编辑的讨论，不是逐字记录或研究</td></tr><tr><td class="align-left">先问成员是否愿意暂时采纳这一立场（Derby）</td><td class="align-left">S5</td><td class="align-left">实践者建议</td><td class="align-left">只有 S5 转述；无团队拒绝或异议时的处理流程</td></tr><tr><td class="align-left">把“我们如何理解 Prime Directive”作为一次回顾主题</td><td class="align-left">S5（Owen）</td><td class="align-left">实践者建议</td><td class="align-left">只有 S5；无试行结果</td></tr><tr><td class="align-left">不假定每个人都已尽力，但低绩效仍必须处理（Poppendieck）</td><td class="align-left">S5</td><td class="align-left">实践者主张</td><td class="align-left">只有 S5；如何与复盘流程分开没有展开</td></tr><tr><td class="align-left">“80–85% 由系统导致”</td><td class="align-left">S5</td><td class="align-left">无一手出处的统计说法</td><td class="align-left">页面内无可核对的一手统计，<strong>本次未核实</strong>，不应作为事实引用</td></tr><tr><td class="align-left">“人在感到安全时愿意被问责并帮助全公司避错”</td><td class="align-left">S4</td><td class="align-left">实践者观察</td><td class="align-left">只有 S4；不是量化结果，不能当普遍规律</td></tr></tbody></table></div>
+<hr>
+<h2>四、来源之间的冲突与未决问题</h2>
+<p>以下并列呈现，不作裁决，也不加权。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">争点</th><th scope="col" class="align-left">一方</th><th scope="col" class="align-left">另一方或修正方</th><th scope="col" class="align-left">缺什么</th></tr></thead><tbody><tr><td class="align-left"><strong>是否要求“真正相信每个人都尽了最大努力”</strong></td><td class="align-left">S2/Fowler 引 Kerth：开场原样朗读 Prime Directive，并尽量让参与者认同</td><td class="align-left">S5/Rising：这是在回顾期间暂时放下的“belief game”，不是事实；S5/Poppendieck：不假定每个人都在尽力，低绩效仍然必须处理；S5/Derby：主人只陈述“这是我自己愿意站的位置”，邀请而非强制</td><td class="align-left">团队不同意、有人明确拒绝、或已确认存在低绩效/故意违规时，主持流程怎么走，没有来源给出</td></tr><tr><td class="align-left"><strong>朗读仪式是否真的有用</strong></td><td class="align-left">S2：基于 priming 研究，Fowler 从反感转为愿意接受</td><td class="align-left">S2 的 2017 年更新：priming 可复制性有问题，应高度怀疑；S5/Owen：只当咒语念没有用，需要讨论其含义</td><td class="align-left">没有迭代复盘现场的对照实验；只有“不要机械念”的收敛倾向，没有“必须念”或“不必念”的实验结论</td></tr><tr><td class="align-left"><strong>“不甩锅”与问责如何并存</strong></td><td class="align-left">S4：不让涉事者“脱钩”，他们仍对帮助系统更安全负责；S3：行动计划、评审、优先级照常走</td><td class="align-left">S1：聚焦改进而非责备；S5：回顾不是绩效评估，但低绩效必须处理</td><td class="align-left">复盘主持人是否同时是绩效评估者、学习场与纪律程序如何隔离、重复低绩效如何交接，均未解决</td></tr><tr><td class="align-left"><strong>事故复盘经验能否搬到迭代复盘</strong></td><td class="align-left">S3、S4 提供了较细的机制：促成原因、第二故事、文档评审、行动项、知识库</td><td class="align-left">S1、S5 的对象是迭代回顾，节奏更频繁、事件更日常；事故复盘则低频、高压、涉及严重故障</td><td class="align-left">两者在失败类型、频率、参与者情绪强度上不同；直接迁移的对照证据缺证</td></tr><tr><td class="align-left"><strong>管理层应该在场还是该保持距离</strong></td><td class="align-left">S3：鼓励管理层参与评审并示范；S1：会前说明内容是否告知领导层</td><td class="align-left">S3 同时说，无责文化最好来自工程师的自发动力；S5 指出，主持人有人事权或管理层在场时，Prime Directive 的组织条件未展开</td><td class="align-left">管理层在场会提高坦诚还是提高震慑，没有证据；信息向上流动的边界如何约定，未知</td></tr><tr><td class="align-left"><strong>“看系统”是否会成为放过个人的借口</strong></td><td class="align-left">S5/Poppendieck：系统或管理原因更常见，但低绩效必须处理；S4：不脱钩；S3：不指控个人，但仍要行动计划</td><td class="align-left">若把“每个人做了当时合理的事”绝对化，可能掩盖故意违规、长期不作为或重复疏忽</td><td class="align-left">没有区分“善意失误”“能力不足”“故意违规”“制度性失职”的操作标准和主持人处置流程</td></tr></tbody></table></div>
+<hr>
+<h2>五、证据缺口</h2>
+<ol><li><strong>直接场景的效果证据</strong>：没有来源研究“主持人怎么做”是否减少了现场指责、提高了学习质量或改善了后续行动。现有材料只能支持“有人主张这样做”。</li><li><strong>现场制止人身指责的操作脚本</strong>：S1 只提供“邀请其他人发言、匿名提交”这类结构手段；S3、S4、S5 都没有给出当众指责发生时主持人该说什么、如何防止升级、尤其当指责者职级更高时怎么办。</li><li><strong>主持人的权力边界</strong>：S5 明确提出问题，但五个来源都没有给出“主持人兼有绩效考核权时是否应回避”“是否应使用外部主持人”的流程或效果数据。</li><li><strong>低绩效、故意违规与复盘的关系</strong>：S5 与 S4 都承认要问责，但“什么情况移出复盘、移到哪里、复盘还能保留什么”没有可操作规则。</li><li><strong>同意与异议机制</strong>：S5 提出邀请成员暂时采纳而不是强制，但没有说明有人拒绝时如何处理，是否允许保留意见，以及这是否影响后续发言。</li><li><strong>行动闭环数据</strong>：S1 规定负责人和截止时间，S3 规定评审和知识库，但没有任何来源报告行动完成率、逾期率、跨迭代携带率，或行动未完成时的责任机制。</li><li><strong>“不甩锅”的测量</strong>：没有找到验证过的量表或行为指标。现场没人指责、参与者满意、会议按时结束，都不能证明学习或责任改善。</li><li><strong>迁移证据</strong>：把 Google/Etsy 的事故复盘机制迁移到 sprint 回顾，目前只是类比，缺少直接比较或追踪研究。</li><li><strong>成本与负担</strong>：S3 建议调查复盘是否太耗力，但没有给出数据；本步也未发现复盘时长、主持成本与收益的证据。</li></ol>
+<hr>
+<h2>六、综合推论：一套可执行但尚待验证的主持闭环</h2>
+<p>以下均为 <strong>综合推论</strong>，不是原文已经证明的结论。它只回答“如果要主持，现有证据能拼出什么最小流程”，并标明每步依据。</p>
+<h3>1. 会前：先定边界，再收集事实</h3>
+<ul><li><strong>说清这是什么会、不是什么会</strong>：这是学习复盘，不是绩效审判；同时说明讨论内容是否只在组内、是否会向管理层汇报（依据 S1、S5）。</li><li><strong>预先分开两条线</strong>：复盘处理“发生了什么、为什么、如何改进”；绩效或纪律问题按另一条明确渠道处理（综合 S5 与 S4，具体制度需要团队自定）。</li><li><strong>准备事实材料</strong>：时间线、数据、变更记录、匿名或署名反馈；提前识别上次会议中声音被少数人主导的风险（依据 S1、S3）。</li><li><strong>安排角色</strong>：主持人、记录人、每个行动项的负责人。<strong>若主持人掌有直接绩效考核权，考虑由不评绩效的人主持或共同主持</strong>——这是推论，来源未验证其效果。</li></ul>
+<h3>2. 开场：把“不甩锅”说成可讨论的规则</h3>
+<ul><li><strong>不要只念口号</strong>。可朗读 Prime Directive，也可换成白话版本，然后追问：“这句话对我们今天的讨论意味着什么？有没有人不同意？”（依据 S2、S5/Owen）。</li><li><strong>说明这是暂时的学习立场，不是对现实的永久否认</strong>：它针对本次复盘，不替代绩效管理，也不否认低绩效需要处理（依据 S5/Rising、Poppendieck）。</li><li><strong>补上问责的一半</strong>：不甩锅不等于没责任；涉事者要参与制定补救措施，承诺的行动仍要有负责人、期限和验收方式（依据 S4、S1、S3）。</li><li><strong>使用邀请而不是强制</strong>：请每位参与者说明是否愿意在本次讨论中暂时采纳这种归因方式；允许保留意见，并把异议本身作为讨论材料（依据 S5/Derby，处理异议的流程属推论）。</li></ul>
+<h3>3. 讨论：先还原当时，再追问条件</h3>
+<ul><li><strong>先时间线，后判断</strong>：请涉事者说明当时知道什么、看到什么、预期什么、做过什么假设，而不是先问“你为什么不……”。（依据 S4）</li><li><strong>找“第二故事”</strong>：把“人的失误”当作分析入口，继续问“什么条件让这个动作在当时显得合理或必要”“哪个系统环节把单点失误放大了”。（依据 S4、S3、S5）</li><li><strong>主持人持续把归因拉回条件</strong>：“我们先记下这次的具体影响，再看当时的信息、资源、流程和压力是什么。”（综合推论）</li><li><strong>保护发言机会</strong>：有人主导谈话时，点名邀请其他人或使用匿名补充；让不常发言的人先写再讲（依据 S1、S4）。</li><li><strong>遇到人身指责时的待验证脚本</strong>：先承认“这里有一个责任或绩效疑问”，再说明“按约定移到单独流程”，然后把问题拉回条件。<strong>来源没有给出此类话术，必须结合实际测试；此处仅为推论。</strong></li></ul>
+<h3>4. 提炼洞察：找模式，不找替罪羊</h3>
+<ul><li>看多次事件、多个来源的模式，不把一次失误或一次成功当结论（依据 S1）。</li><li>把发现分为系统、流程、信息、资源、能力、管理六类；不把“系统原因”当讨论终点，也不把个人失误直接当解释终点（综合 S3、S4、S5）。</li><li>明确区分：哪些结论已有事实支持，哪些只是假设，哪些需要会后补证据（综合推论）。</li></ul>
+<h3>5. 形成行动：负责人、期限、验收、复盘链接</h3>
+<ul><li>每个行动项写明：负责人、截止时间、放进任务系统的链接、完成标准（依据 S1）。</li><li>涉及补救的，让当时涉事者参与设计，而不是“别人定好、他们照做”（依据 S4）。</li><li>把复盘文档和行动项放进团队知识库，并安排评审定稿，关闭未决评论（依据 S3）。</li><li>与绩效/纪律相关的个别事项，不混入行动项；复盘只保留系统与流程改进（综合 S5 与 S4，具体边界需组织明确）。</li></ul>
+<h3>6. 会后：回访行动，也回访复盘本身</h3>
+<ul><li>下次复盘先看上次行动项：完成没有、有没有效果、没完成为什么——先问障碍，不先找替罪羊（综合推论；来源只规定要有负责人和期限，没有规定回访方式）。</li><li>定期问团队：这个复盘流程是否有用、是否太耗力、需要什么工具（依据 S3）。</li><li>可把“我们如何理解不甩锅”本身作为一次复盘主题，而不是假定所有人已经接受（依据 S5/Owen）。</li></ul>
+<hr>
+<h2>七、可改写的开场与收尾</h2>
+<p><strong>开场四句（综合推论，未经实证）</strong></p>
+<p>&gt; 1. 今天我们复盘的是经过和改进，不是给人打分。
+&gt; 2. 基本假设是：每个人在当时的信息、资源、能力和情境下，做了他当时认为合理的动作。有人对这个假设有保留，欢迎说出来，我们讨论它意味着什么。
+&gt; 3. 不甩锅不等于不负责：涉及的人要参与把问题修好，承诺的行动还要有负责人、期限和验收。
+&gt; 4. 绩效或纪律问题不在这个会上处理，按我们约定的另一条流程走；这个会的信息会这样流转：……</p>
+<p><strong>收尾三问（综合推论）</strong></p>
+<ol><li>今天哪些结论已有数据或记录支撑？哪些还只是假设？</li><li>谁在什么时间之前做什么？完成标准是什么？</li><li>下次复盘先检查哪几项行动，若没完成该怎样复盘障碍？</li></ol>
+<p><strong>候选观察指标（仅作流程体检，不是效果证明）</strong></p>
+<ul><li>行动项按期完成率与跨迭代携带率；</li><li>同类问题是否再次出现；</li><li>发言是否集中在少数人；</li><li>讨论中“个人特质式归因”与“条件/系统式归因”的大致比例。</li></ul>
+<p>这些指标本轮均未找到验证量表或实证参照，只能作为团队自用的诊断线索，不能用来宣称“已经做到不甩锅”。</p>
+<hr>
+<h2>八、来源链接与复核状态</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">来源</th><th scope="col" class="align-left">链接</th><th scope="col" class="align-left">本步二次复核状态</th></tr></thead><tbody><tr><td class="align-left">S1</td><td class="align-left">Atlassian Team Playbook，“Sprint Retrospectives”</td><td class="align-left">https://www.atlassian.com/team-playbook/plays/retrospective</td><td class="align-left">未核实（本步未重新抓取，沿用 03 已打开记录）</td></tr><tr><td class="align-left">S2</td><td class="align-left">Martin Fowler，“Priming Prime Directive”（2012-10-23，含 2017-02-15 更新）</td><td class="align-left">https://martinfowler.com/bliki/PrimingPrimeDirective.html</td><td class="align-left">未核实（同上）</td></tr><tr><td class="align-left">S3</td><td class="align-left">John Lunney、Sue Lueder，“Postmortem Culture: Learning from Failure”，Google SRE Book 第 15 章</td><td class="align-left">https://sre.google/sre-book/postmortem-culture/</td><td class="align-left">未核实（同上）</td></tr><tr><td class="align-left">S4</td><td class="align-left">John Allspaw，“Blameless PostMortems and a Just Culture”（2012-05-22）</td><td class="align-left">https://www.etsy.com/codeascraft/blameless-postmortems/</td><td class="align-left">未核实（同上）</td></tr><tr><td class="align-left">S5</td><td class="align-left">Linda Rising，“Questioning the Retrospective Prime Directive”（2008-02-14）</td><td class="align-left">https://www.infoq.com/articles/retrospective-prime-directive/</td><td class="align-left">未核实（同上）</td></tr></tbody></table></div>
+<p><strong>未采用记录</strong>：<code>https://www.mountaingoatsoftware.com/blog/the-retrospective-prime-directive</code> 在 03 记录中返回 404，未读取到正文，不纳入本综合。</p>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

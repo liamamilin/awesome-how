@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>04 综合 · 怎么把读完的书变成可检索的永久笔记？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么把读完的书变成可检索的永久笔记？ · 六步成稿</p>
+  <h1><span class="step-no">04</span> 综合</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link is-active" href="04-synthesis.html" aria-current="page"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-04">
+<h1>04 综合：怎么把读完的书变成可检索的永久笔记</h1>
+<h2>0. 范围、核验状态与证据标记</h2>
+<p>本步做跨来源综合，不新增调研。输入是 <code>03-research.md</code> 的可见部分：原文 12454 字符，正文保留 8000 字符，缺少 4454 字符。可见范围包括 Luhmann 全部条目（L-1—L-7）、Zettelkasten.de 全部条目（Z-1—Z-9）、Andy Matuschak 全部条目（A-1—A-9）和 Tiago Forte 的 F-1—F-8；Forte 一节在 F-8 表格之后的案例段落中被截断，03 的后续章节（若有）也未见。本步不推断缺失部分；涉及处标“证据不足”。</p>
+<p><strong>核验状态</strong>：03 记录其对所引公开网页做过只读核对（核对日期 2026-12-22）。本步未能重新打开这些链接，因此下文凡标 <strong>†</strong> 的“某来源称、某人主张”都属于<strong>本步未核实</strong>，只沿用 03 的记录；链接见第 9 节。03 原本标为“未核实、证据不足、缺证待补”的，继续按原状态保留。</p>
+<p><strong>标记约定</strong>：</p>
+<ul><li><strong>【E】证据级</strong>：来源明确写出的做法、规范、定义、判断或页面事实。<strong>它只证明“来源确实这样陈述”，不证明该陈述为真，更不等于效果已被验证。</strong> 括注 A/B/C 沿用 01/03 的来源等级：A 为原作者、项目或机构原文，B 为有署名转引，C 为实践者经验、效果主张、个人判断或论战性意见。等级不是分数，也不用于加权。</li><li><strong>【S】综合推论</strong>：本步跨来源归纳、组合或建议，来源未直接验证，可能错。</li><li><strong>†</strong>：本步未重新打开链接，未核实。</li></ul>
+<p><strong>冲突处理</strong>：并列呈现，不评分、不加权、不判定胜负。</p>
+<h2>1. 综合回答（先看这里）</h2>
+<p><strong>（S）</strong> 就“读完的书怎样变成可检索的永久笔记”而言，03 可见来源不能支撑一套统一的、经验证的标准流程；它们能支撑的是一组交叉出现的设计原则：</p>
+<p>&gt; 读时轻量定位 → 读后另设加工 → 保留书目或原文出处 → 用自己的话写成可复用笔记（范围有分歧） → 写明与旧笔记的连接理由 → 设置关键词、结构笔记或行动场景等入口 → 持续维护；且只对值得的书深加工。</p>
+<p><strong>（S）</strong> 其中，“读时收集不是终点”“出处要能追”“要有不靠记忆的入口”“连接要写理由”在多个来源中可做文本对照；但“原子化是不是准入条件”“是不是每条都用自己的话”“标签能否作为入口”“是否每本都深加工”存在分歧或无证据。详见第 4、5、7 节。</p>
+<p><strong>（S）</strong> 对“永久可检索”，更稳妥的操作定义是：<strong>过了一段时间、不靠原始记忆，仍能从至少一个入口找到它，看懂它，追到出处，并继续把它接到别的笔记上。</strong> 这是本步的推论，不是任何来源已经测得的属性。</p>
+<h2>2. 来源对：哪些能互证，哪些不能当独立互证</h2>
+<p>说明：这里的“互证”只指<strong>可见文本能相互对照</strong>，不等于独立实验复现。表中来源均沿用 03 记录（†）。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">来源对</th><th scope="col" class="align-left">可见的互引或谱系【E】</th><th scope="col" class="align-left">可对照的条目【E】</th><th scope="col" class="align-left">能否当独立互证【S】</th></tr></thead><tbody><tr><td class="align-left">Luhmann ↔ Zettelkasten.de</td><td class="align-left">03 可见部分未给出二者的传承或互引原文</td><td class="align-left">L-2 的关键词登记 ↔ Z-7 的结构笔记；L-4“不连接会丢” ↔ Z-6“写明连接理由”</td><td class="align-left">不能假定独立。二者同属卡片盒主题，但传承关系在本步可见文本中缺证，不宜计作两次独立观察</td></tr><tr><td class="align-left">Luhmann ↔ Andy</td><td class="align-left">L-6 只在 Andy 的文献笔记页读到，原始出处未核实</td><td class="align-left">L-3 书目独立 ↔ A-6 文献笔记与笔记库分离；L-4 ↔ A-8 条目摘要中的“主张密集链接”</td><td class="align-left">L-6 明确非独立（转引）；其余是设计原则趋同，不是复现</td></tr><tr><td class="align-left">Luhmann ↔ Forte</td><td class="align-left">未见互引</td><td class="align-left">L-3 ↔ F-4、F-6（保留原文与前几层）；L-2 ↔ F-8（按使用时机组织）</td><td class="align-left">只能对照“保留出处”和“设置入口”两项原则；媒介、对象、流程单位不同，不能互证具体操作</td></tr><tr><td class="align-left">Zettelkasten.de ↔ Andy</td><td class="align-left">A-5 自述采用或改编 Christian Tietze 的做法</td><td class="align-left">Z-3 ↔ A-4（不按书的目录）；Z-6、Z-7 ↔ A-8（链接）；Z-1、Z-2 ↔ A-3（先轻量收集、后处理）</td><td class="align-left">不能：相似处是方法扩散，A 一方明确自述改编自 Z 一方</td></tr><tr><td class="align-left">Zettelkasten.de ↔ Forte</td><td class="align-left">未见互引</td><td class="align-left">Z-1（收集、处理、写作）↔ F-3（以后再机会式压缩）</td><td class="align-left">只能就“分阶段处理”作跨传统对照；在“用自己的话”的范围上是分歧（Z-4 vs F-5），不能互证</td></tr><tr><td class="align-left">Andy ↔ Forte</td><td class="align-left">未见互引</td><td class="align-left">A-8 ↔ F-7（对标签的负面判断）；A-9 ↔ F-3（按价值决定投入）</td><td class="align-left">可互证“两人的判断相同”（均为 C 级），不能证明判断为真</td></tr></tbody></table></div>
+<p><strong>（S）</strong> 小结：可见文本里明确存在谱系或转引依赖的是 <strong>Z→A</strong>（A-5 自述改编）和 <strong>L→A</strong>（L-6 转引）。<strong>Z↔F、A↔F、L↔F</strong> 未见互引，可作跨传统趋同，但仍停留在实践者规范或经验层面；<strong>L↔Z</strong> 的关系未见原文，标缺证。因此，“多来源都这么说，所以一定有效”的推断不成立。</p>
+<h2>3. 跨来源趋同的七条设计原则【E】</h2>
+<p>下表只列来源明确陈述、或 03 中转述的条目；末列说明能互证到哪一步。所有来源均沿用 03 记录（†）。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">原则</th><th scope="col" class="align-left">来源陈述（短引或转述）</th><th scope="col" class="align-left">互证到哪一步</th></tr></thead><tbody><tr><td class="align-left">1. 读时收集与永久笔记分层，读后再加工</td><td class="align-left">Z-1“collect, process and write”（C）；Z-2 页边打点待读后取用（C）；A-1“仅划线或写边注不足以达成深层理解”（C）；A-3 批注“信息价值很低”、只是提醒（C）；F-3 把压缩放在“以后再次用到时、在其他工作中”进行（A）</td><td class="align-left">可互证“读时轻量、之后另设加工”的取向。A 与 Z 非独立；A-2 同时限定：阅读高度情境化，一些最有效的读者读书时不记笔记；F-3 是“再次用到时压缩”，并非固定读书后一次处理</td></tr><tr><td class="align-left">2. 保留出处，区分原文与自己的笔记</td><td class="align-left">L-3 已读书刊“单独一张卡、写书目信息、放另一个盒”（A）；L-6 记页码与想法、背面写书目（B/转引，未核实）；A-6“reference-specific notes 应简短并与笔记档案分开”（A）；F-4 第 0 层保留原文全文（C）；F-6 前几层在上下文中全部保留（A）</td><td class="align-left">可互证“出处不能丢、原文与自己的笔记要能区分”。具体形式不同：L 分盒、A 分文献笔记与档案、F 在同一笔记堆中保留前几层；无法互证哪种格式更好</td></tr><tr><td class="align-left">3. 不能停留在摘录；要转换成自己的话（范围有分歧）</td><td class="align-left">Z-4 卡片正文最重要的方面是“write it in your own words”（A）；F-5 第 4 层只对少数最有洞察的笔记用自己的话写执行摘要（A）；A-1、A-3 批注不等于理解（C）</td><td class="align-left">可互证“摘录、批注不是终点”；“每条永久笔记都必须用自己的话”主要由 Z-4 支撑，F-5 只对少数笔记执行，A 的可见条目未直接给出此规范；范围本身列冲突，见第 5 节</td></tr><tr><td class="align-left">4. 显式连接，并写明连接理由</td><td class="align-left">Z-6“always state explicitly why you made it”（A）；L-4“不连接到网络的笔记会在卡片盒中丢失”（C）；A-3 批注彼此不关联、不积累（C）；A-8 条目摘要称其主张密集链接（C）；F-2 平衡“discoverability and understanding”（A）；F-6 保留语境（A）</td><td class="align-left">可互证“关系需要被写出来、被保留下来”；L-4 与 A-8 是判断（C），没有量化；Z-6 是明确规范（A）</td></tr><tr><td class="align-left">5. 设置不依赖记忆的入口</td><td class="align-left">L-2“需要不断更新的关键词登记表”（A）；Z-7 把新卡挂到结构笔记上（A）；F-8 PARA 按行动性组织、安排笔记未来何时被重新看到（A）；F-2 可发现性（A）；A-8 条目摘要称其主张密集链接（C）</td><td class="align-left">可互证“需要入口结构”；入口类型不同：关键词登记、主题结构笔记、链接、按行动场景组织。没有来源做头对头比较</td></tr><tr><td class="align-left">6. 精力按价值与情境分配；系统有积累期和卡顿</td><td class="align-left">A-2“The best way to read is highly contextual.”（A）；A-9“大部分阅读不值得这种深度跟进”（C）；F-3“只做材料值得的那么多”（A）；L-5 卡片盒需要“数年”达到临界规模（C）；Z 案例：笔记可能夹在书里数周或数月，一本书读完一年多未处理（C，作者自述）</td><td class="align-left">可互证“不应所有阅读同等重度投入、系统有积累期且可能卡住”；A-2、A-9、F-3 是规范或判断，没有比例、耗时或放弃率数据</td></tr><tr><td class="align-left">7. 需要持续维护与再加工</td><td class="align-left">L-2 关键词登记要“constantly update”（A）；L-5 需要多年（C）；Z-6 每次连接都写理由（A）；A-5 写细卡、连旧卡、修订再循环（A）；L-7 档案仍在补充、人物索引尚不可用（A）</td><td class="align-left">可互证“永久不是一次性归档”；维护工时、长期留存和放弃率无数据</td></tr></tbody></table></div>
+<p><strong>（S）</strong> 这七条是文本对照，不是七个独立实验；它们说明不同作者在设计理由上趋同，不说明这套组合已被证明能提高检索效果。</p>
+<h2>4. 不能互证或不能外推的部分</h2>
+<ul><li><strong>谱系重叠不能算独立复现【E/S】</strong>：A-5 自述采用或改编 Christian Tietze 的做法（†），所以 Zettelkasten.de 与 Andy 的相似不能算两次独立观察；L-6 只出现在 Andy 页面，是转引（†），原始出处未核实。Luhmann 与 Zettelkasten.de 的关系在可见文本中也没有原文可核。</li><li><strong>“来源这样说”不等于“效果已证实”【E】</strong>：L-4、L-5、Z-9、A-8、A-9、F-7 等属于 C 级判断或自述（†）；03 可见来源没有给出检索命中率、查找耗时、复用次数、写作产出、放弃率或维护工时。</li><li><strong>同一来源的多条 C 级判断不能相互叠加成验证【S】</strong>：L-4“不连接会丢”和 L-5“需要多年”都来自 Luhmann（†），是同一个人的经验判断，不能算作两份独立证据。</li><li><strong>媒介能力不能搬运【E/S】</strong>：L-7 是 Luhmann 数字档案页面，称卡片可按全文搜索、卡片间引用可点击，并说明人物索引尚不可用、部分数据库仍在建设中（†）。这些是档案机构提供的数字功能，不是 Luhmann 纸本卡片盒自身的检索方式；L-1 的固定编号也不等于现代关键词搜索。</li><li><strong>术语和对象没有对齐【E】</strong>：中文“永久笔记”在本轮原文中没有与单一英文术语固定对应；L 用 slip box，Z 用 Zettel，A 用 Evergreen notes，F 用 notes、discoverable notes（†）。跨来源比较前，需要先确认说的是同一种笔记单位。</li><li><strong>作者位置与利益背景【E】</strong>：Zettelkasten.de 销售应用、课程和辅导；Forte 页面含订阅引导（†）。这不是“因此不可信”的推论；不过可见语料中没有独立于方法推广者的第三方评估。</li></ul>
+<p>（该行因内部信息或联系方式的公开审核而省略，本地原稿保留。）</p>
+<h2>5. 冲突与分歧并列（不评分、不加权）</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">议题</th><th scope="col" class="align-left">立场与来源（†）</th><th scope="col" class="align-left">关系判定【S】</th><th scope="col" class="align-left">本步处理</th></tr></thead><tbody><tr><td class="align-left">原子化、一条一思想</td><td class="align-left">Z-5“we recommend limiting each Zettel to one thought each.”（A，03 注明是导论建议，非绝对规则）；Z-8“notes are not atomic for a long time, but continuously approach atomicity as a desired outcome.”（A，2025 年修正）；Z-9“Atomicity as the input quality of notes creates a prompt machine.”（C，论战性判断，待独立核验）；A-7“There’s no clear litmus test or correct answer here—just a bunch of tradeoffs.”（A）</td><td class="align-left">Z-5 与 Z-8 是同一方的前后修正；A-7 与 Z-8 方向接近（未见互引，不能假定独立）；Z-9 是带立场批评，无对照数据</td><td class="align-left">三种说法并列保留，不把任一说法升级为普遍规则</td></tr><tr><td class="align-left">标签能否作为组织或检索结构</td><td class="align-left">A-8“Tags are an ineffective association structure.”（C；条目摘要称其主张密集链接）；F-7“I don’t believe they work as a primary organizational system. In my experience, relying on tagging is too fragile and requires too much maintenance…”（C）；L-2 是“关键词登记表”（A），不是标签</td><td class="align-left">两个否定判断都属 C 级个人经验，来自未见互引的两方；可见来源中没有把标签当主要组织方式的正面论证，也没有对照数据。L-2 不能当作标签有效或无效的证据</td><td class="align-left">并列；标签问题悬置，不写“应禁用”或“应使用”</td></tr><tr><td class="align-left">“用自己的话”的范围</td><td class="align-left">Z-4 卡片正文最重要的方面是“write it in your own words”（A）；F-5 只对少数最有洞察的笔记在第 4 层用自己的话写执行摘要（A）；F-2 平衡可发现性与理解（A）；F-3 按材料价值决定做多少（A）</td><td class="align-left">可能对象不同（永久 Zettel 与来源笔记的压缩层），03 可见文本不足以确认是否在同一层面说话；不能强行调和，也不能判定谁对</td><td class="align-left">保留分歧；综合模型里把“永久笔记正文”与“来源笔记摘要层”分开（S）</td></tr><tr><td class="align-left">是否每本都深加工、流程会不会卡住</td><td class="align-left">A-2 阅读高度情境化、最有效的读者也不总是记笔记（A）；A-9“大部分阅读不值得深度跟进”（C）；F-3 按材料价值决定投入（A）；Z-1 给出收集、处理、写作流程（C）；Z 案例自述笔记可搁置数周或数月、一本书一年多未处理（C）</td><td class="align-left">几个来源在“投入随情境和价值变化”上趋同；Z 的流程叙述本身没有说每本必须完整处理；Z 案例显示流程可能延迟，不是方法成功或失败的数据</td><td class="align-left">并列；既不把 A-9 当作“多数书不配做笔记”的普遍命令，也不把 Z 流程当作每本必做</td></tr><tr><td class="align-left">入口应建在哪里</td><td class="align-left">L-2 关键词登记；Z-7 结构笔记；A-8 条目摘要称其主张密集链接；F-8 PARA 按行动性组织；F-2 可发现性与理解（均 †）</td><td class="align-left">这些入口不在同一层面，未必互斥，可能并存；没有头对头比较</td><td class="align-left">保留为多入口候选；组合方式属于第 6 节【S】</td></tr></tbody></table></div>
+<p><strong>（S）</strong> 对以上每一项，本步都不选边。可见语料没有提供可裁决的对照数据；把分歧如实保留，比造一个统一规范更符合现有证据状态。</p>
+<h2>6. 综合推论：一个可检验的工作模型【S】</h2>
+<p>&gt; 以下全部为【S】。它是对第 3 节趋同点与第 4、5 节缺口的归纳，不是来源原文的拼贴；没有任何来源检验过这一整套组合。</p>
+<h3>6.1 七步闭环</h3>
+<ol><li><strong>先选择，不默认每本都处理。</strong> 只对预计还会再用、或确实被某个点击中的书启动深加工；其余书只留书目，或不记。方向参考 A-2、A-9、F-3 的趋同；判断标准来源未给，“两句自问”是本步建议。</li><li><strong>读时只做定位。</strong> 纸书用页码、页边符号或小纸条，电子书用高亮并集中导出；不在阅读中追求成稿。依据 Z-2、A-3 及 03 对 A-3 做法的描述；是否读时少写依情境而定（A-2）。</li><li><strong>读完后集中处理。</strong> 把定位点汇入工作笔记，按自己的问题或用途分簇，不以书的目录为骨架。依据 L-6（未核实）、Z-3、A-4、A-5。</li><li><strong>先立出处记录。</strong> 记录作者、书名、版次、阅读日期、页码或位置，并把出处与永久笔记分开或分层。依据 L-3、L-6、A-6、F-4、F-6。</li><li><strong>写成永久笔记。</strong> 每条只承担一个可命名的思想或判断；标题写成一句可引用的话；正文用自己的话；初稿允许不完美，之后再拆分或合并，逐渐逼近原子化。依据 Z-4、Z-5、Z-8、A-7；“标题写成一句可引用的话”是本步建议。</li><li><strong>显式连接，并设置入口。</strong> 至少连到一条旧笔记，用一句话说明为什么连接；把新笔记挂到结构笔记或主题入口；另维护关键词登记（原文词、自己的词、同义说法）。标签只作辅助，不单独承担检索。依据 Z-6、Z-7、L-2；对标签的处理参考 A-8、F-7 的负面判断，是否采纳属于推论。</li><li><strong>做检索演练并维护。</strong> 过一段时间，分别用“关键词、结构入口、旧笔记链接”去找这条笔记；任一路径失败，就补入口、补链接或改标题；同时定期修补链接、更新索引。依据 L-2 的“不断更新”、L-5 的积累期和 Z 案例的卡顿；演练频率和“找得到”的标准来源未给。</li></ol>
+<h3>6.2 一张可复制的卡片基础结构</h3>
+<pre><code class="language-text">标题：一句判断或一个问题（以后可改名）
+正文：用自己的话写；一条只承担一个思想，初稿可粗，之后再拆
+
+出处：作者《书名》，版次或译本，页码或位置；原文句子只作核对
+连接：[[旧笔记标题]]——我连接它，是因为……
+入口：结构笔记 [[主题]]；关键词登记：词1、词2、同义说法
+
+待补：哪一项还没有？（补出处、补连接、补入口）</code></pre>
+<h3>6.3 推论边界</h3>
+<ul><li>这套流程可能比“只划线”更费时；是否值得取决于材料与使用情境。来源没有给出投入产出数据。</li><li>“关键词登记、结构笔记、旧笔记链接”三路能否覆盖“只记得大意”的检索，没有数据；这是本步的辅助设计。</li><li>“可检索”不等于“有用”。来源没有测量笔记是否真的被复用或转化为写作。</li><li>“永久”不是属性，而是维护结果；若不维护，L-4 的警告（C）和 Z 案例的卡顿都提示笔记可能找不回来。</li><li>建议先用 3—5 本不同难度的书做小规模自测，再决定是否扩大；本步不把任何一套软件或工具当作结论。</li></ul>
+<h2>7. 缺口清单</h2>
+<p>以下是对 03 可见语料的观察【E，可见范围内】：“未见”只指本步可见的 8000 字符及 16 个链接索引，不等于全网不存在。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">缺口</th><th scope="col" class="align-left">目前可见状态</th><th scope="col" class="align-left">对结论的影响</th></tr></thead><tbody><tr><td class="align-left">效果测量</td><td class="align-left">无检索命中率、查找耗时、复用次数、写作产出、放弃率、维护工时；L-4、L-5、Z-9、A-8、A-9、F-7 等均为 C 级判断或自述（†）</td><td class="align-left">不能证明任一方法有效，也不能按效果排序</td></tr><tr><td class="align-left">对照与独立复现</td><td class="align-left">无 L、Z、A、F 的头对头比较；无独立于谱系的复现；A 的流程自述改编自 Z；未见对照实验</td><td class="align-left">趋同只是文本层面，不能说明哪种更好</td></tr><tr><td class="align-left">争议裁决</td><td class="align-left">原子化（Z-5、Z-8、Z-9、A-7）、标签（A-8、F-7）、“用自己的话”范围（Z-4、F-5）均无裁决性数据</td><td class="align-left">只能并列保留，不能合成单一规范</td></tr><tr><td class="align-left">术语对应</td><td class="align-left">中文“永久笔记”未与单一英文术语固定对应；L 用 slip box，Z 用 Zettel，A 用 Evergreen notes，F 用 notes、discoverable notes</td><td class="align-left">跨来源比较可能是不同对象的比较；需先对齐定义</td></tr><tr><td class="align-left">一手文本</td><td class="align-left">L-6 经 Andy 转引，原始出处未核实；L1 为英译本，未与德语原文逐句对照；Z-8 是作者回应批评时的再解释</td><td class="align-left">细节可能有版本或转述偏差；L-6 不能当一手证据</td></tr></tbody></table></div>
+<p>（该行因内部信息或联系方式的公开审核而省略，本地原稿保留。）
+| 成本与失败 | 无每本耗时、搁置时间分布、放弃率；只有 Z 自述笔记可能搁置数周或数月、一本书读完一年多未处理，以及 L-5“需要多年”的 C 级判断 | 不知道坚持成本与合理时限；没有失败者样本 |
+| 长期维护与“永久” | 无链接失效、格式迁移、备份、工具退出、隐私、协作、长期可读性数据；L-7 只说明该数字档案可全文搜索、卡片引用可点击，并提醒人物索引尚不可用、部分数据库仍在建设 | “永久”不可测；数字档案的检索功能不能等同于个人长期可检索 |
+| 检索行为与语言 | 无真实查找任务、无同义词或模糊记忆测试；未见中文实践或中文检索测试；L-7 是档案功能说明 | “只记得关键词”或“只记得大意”时能否找到，没有证据；中文操作未检验 |
+| 上游截断 | 03 原文 12454 字符，本步只见 8000；Forte 一节自 F-8 后的案例段落起被截断，后续章节（若有）未见；逐条 URL 对应表在第 3 节，也不在可见范围 | 本综合不覆盖缺失的 4454 字符，相关结论证据不足 |</p>
+<h2>8. 若要补缺口：最小验证清单【S】</h2>
+<ul><li><strong>把“可检索”变成可观察的事</strong>：先约定测试——一段时间后只看自己的话或大意，能否找到某条笔记、需要多久、是否必须翻原书。来源没有这样的测试。</li><li><strong>小样本记录</strong>：用 3—5 本不同难度（含一本你认为最难的书）分别记录：读时标记数、读后处理次数与耗时、产出永久笔记数、搁置时长、补入口次数、放弃原因。</li><li><strong>一次只比较一种入口</strong>：关键词登记、结构笔记、旧笔记链接、标签等，用同一批笔记做延迟检索；避免同时更换工具、流程和书，导致无法判断。</li><li><strong>补一手材料</strong>：L-6 原始出处；L1 德文原文与英译对照；Z-8、Z-9 所回应的批评原文；Forte 被截断部分的完整条目。</li><li><strong>找外部证据</strong>：独立于 L、Z、A、F 谱系、且不销售相关课程或工具的研究者；包含放弃者与失败案例；覆盖厚书、教材、中文使用者以及纸质与数字两种媒介。</li></ul>
+<h2>9. 来源链接（沿用 03 索引；本步未重新打开，均未核实）</h2>
+<p>以下链接全部来自 03 所附索引。03 记录为 2026-12-22 打开核对；本步未二次打开（†）。条目到 URL 的逐条对应以 03 第 3 节为准（该节不在可见范围），故这里只按来源组对应，不强行指认可见文本没有给出的映射。</p>
+<ul><li><strong>Luhmann</strong>：L-1—L-5 → [S01]、[S02]；L-6 → 见 Andy 页面（[S07]—[S15]，具体单页未在可见文本中注明）；L-7 → [S02]</li><li><strong>Zettelkasten.de</strong>：Z-1—Z-9 → [S03]—[S06]</li><li><strong>Andy Matuschak</strong>：A-1—A-9 → [S07]—[S15]</li><li><strong>Tiago Forte</strong>：F-1—F-8（本步可见部分）→ [S16]</li></ul>
+<ul><li>[S01] <a href="https://luhmann.surge.sh/communicating-with-slip-boxes" rel="noopener noreferrer">https://luhmann.surge.sh/communicating-with-slip-boxes</a></li><li>[S02] <a href="https://niklas-luhmann-archiv.de/bestand/zettelkasten/tutorial" rel="noopener noreferrer">https://niklas-luhmann-archiv.de/bestand/zettelkasten/tutorial</a></li><li>[S03] <a href="https://zettelkasten.de/introduction/" rel="noopener noreferrer">https://zettelkasten.de/introduction/</a></li><li>[S04] <a href="https://zettelkasten.de/posts/create-zettel-from-reading-notes/" rel="noopener noreferrer">https://zettelkasten.de/posts/create-zettel-from-reading-notes/</a></li><li>[S05] <a href="https://zettelkasten.de/posts/principle-of-atomicity-difference-between-principle-and-implementation/" rel="noopener noreferrer">https://zettelkasten.de/posts/principle-of-atomicity-difference-between-principle-and-implementation/</a></li><li>[S06] <a href="https://zettelkasten.de/posts/making-proper-marks-in-books/" rel="noopener noreferrer">https://zettelkasten.de/posts/making-proper-marks-in-books/</a></li><li>[S07] <a href="https://notes.andymatuschak.org/z5E5QawiXCMbtNtupvxeoEX" rel="noopener noreferrer">https://notes.andymatuschak.org/z5E5QawiXCMbtNtupvxeoEX</a></li><li>[S08] <a href="https://notes.andymatuschak.org/About_these_notes" rel="noopener noreferrer">https://notes.andymatuschak.org/About_these_notes</a></li><li>[S09] <a href="https://notes.andymatuschak.org/zB74H9CuWrosEuqve7jZyCo" rel="noopener noreferrer">https://notes.andymatuschak.org/zB74H9CuWrosEuqve7jZyCo</a></li><li>[S10] <a href="https://notes.andymatuschak.org/zME6gV6mc1mQ2KDE5acyho8" rel="noopener noreferrer">https://notes.andymatuschak.org/zME6gV6mc1mQ2KDE5acyho8</a></li><li>[S11] <a href="https://notes.andymatuschak.org/zEr7kCcH6zUUroDJBwDj2n5" rel="noopener noreferrer">https://notes.andymatuschak.org/zEr7kCcH6zUUroDJBwDj2n5</a></li><li>[S12] <a href="https://notes.andymatuschak.org/zKzUzQENhyEDnuwPUhh2EQM" rel="noopener noreferrer">https://notes.andymatuschak.org/zKzUzQENhyEDnuwPUhh2EQM</a></li><li>[S13] <a href="https://notes.andymatuschak.org/zNUaiGAXp21eorsER1Jm9yU" rel="noopener noreferrer">https://notes.andymatuschak.org/zNUaiGAXp21eorsER1Jm9yU</a></li><li>[S14] <a href="https://notes.andymatuschak.org/zF8xCU4BwXwbmSyp7tmff9i" rel="noopener noreferrer">https://notes.andymatuschak.org/zF8xCU4BwXwbmSyp7tmff9i</a></li><li>[S15] <a href="https://notes.andymatuschak.org/zVPU3jfwihojMKindkMz7Ya" rel="noopener noreferrer">https://notes.andymatuschak.org/zVPU3jfwihojMKindkMz7Ya</a></li><li>[S16] <a href="https://fortelabs.com/blog/progressive-summarization-a-practical-technique-for-designing-discoverable-notes/" rel="noopener noreferrer">https://fortelabs.com/blog/progressive-summarization-a-practical-technique-for-designing-discoverable-notes/</a></li></ul>
+<p><strong>†</strong> 本步未重新打开上述链接；凡本文称“某来源称”或“作者主张”，均为沿用 03 记录的未核实信息。等级 A/B/C 与短引均来自 03。</p>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

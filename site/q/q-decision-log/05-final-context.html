@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么在团队里建立决策记录？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么在团队里建立决策记录？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：怎么在团队里建立决策记录</h1>
+<h2>0. 本步核验说明</h2>
+<ul><li>本步核验日期：2026-12-21。</li><li>本步实际打开并核对正文的页面：<strong>S05–S12</strong>。<strong>S01–S04 本步未打开</strong>，不进入成稿证据；成稿不得引用其具体做法，除非后续另行核对。</li><li>上游 03、04 存在截断；本步已直接打开 S11、S12 回查，不再依赖截断处的转引。其中 <strong>S12 的性质是“仍在定义中的设计页”</strong>，不是成熟实践。</li><li>本上下文把材料分成三层，成稿必须保持同样的区分：<ol><li><strong>原文事实</strong>：来源页面明确写出的做法、字段、流程或自述经验；</li><li><strong>多源同向</strong>：多个来源文本相互呼应，但仍属于经验、观点或流程规定，<strong>不是效果已被实证</strong>；</li><li><strong>综合推论</strong>：为回答“怎么建立”而做的条件化组合与补缺，不是原文结论，也没有被来源效果数据验证。</li></ol></li><li>本步没有获得用户团队的真实规模、现有工具、决策类型或组织约束。任何具体方案都必须写成条件化建议，不能冒充对用户团队的诊断。</li></ul>
+<hr>
+<h2>1. 读者画像</h2>
+<p><strong>默认主读者</strong>：被团队负责人或管理层指派“把决策记录这件事做起来”的人。可能是团队负责人、技术负责人、项目经理、Chief of Staff 或运营负责人；不一定写代码，但需要推动别人写、管入口、跟进评审与维护。</p>
+<p>这位读者的起点和诉求：</p>
+<ul><li><strong>已经认同“应该记”</strong>，不需要商业论证或被说服；不想看 ADR 历史综述或工具广告。</li><li>最想知道：<strong>第一步做什么、什么值得记、模板多长、放在哪、谁负责、怎么评审、旧记录怎么办、怎么不流于形式</strong>。</li><li>担心两件事：<strong>做成繁琐的形式主义</strong>，以及<strong>写完没人看、记录很快过期</strong>。</li><li>读完后的合理预期：能在小范围试点里启动一套最小闭环，并知道哪些地方必须按本团队情况决定，而不是照搬某家公司。</li></ul>
+<p><strong>第二读者</strong>：被要求写记录的一线成员，以及后来检索决策的新人。前者需要低摩擦的模板和明确动作；后者需要知道“哪条还有效、替代它的是哪条、为什么当时这样定”。</p>
+<p><strong>写作假设（非上游给定事实）</strong>：团队大致从几个人到百人左右，存在跨职能或跨角色协作，没有专职文档团队；现有工具以共享文档、代码仓库或即时通讯为主。这个假设只用于决定例子的详略和措辞，<strong>不要在成稿中写死为读者真实情况</strong>。</p>
+<hr>
+<h2>2. 问题界定</h2>
+<h3>2.1 成稿要回答的问题</h3>
+<p>&gt; 在什么团队条件下，用什么样的记录形态、运行流程和权责安排，能让关键决策被持续写下来，也被后来的人真正找到、识别为当前有效，并知道何时被替代或重开？</p>
+<p>可以用四层来保证答案完整：</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">层次</th><th scope="col" class="align-left">成稿必须回答的问题</th></tr></thead><tbody><tr><td class="align-left">范围与制度</td><td class="align-left">哪些决策值得记、哪些不记；谁来决定这条边界</td></tr><tr><td class="align-left">载体与形态</td><td class="align-left">一条记录包含什么、多长、放在哪里、如何被检索</td></tr><tr><td class="align-left">流程与权责</td><td class="align-left">何时写、谁起草与维护、谁评审、谁在分歧时做最终决定</td></tr><tr><td class="align-left">消费与生命周期</td><td class="align-left">后来者怎么找到、怎么知道仍然有效、如何被取代、是否需要复审</td></tr></tbody></table></div>
+<h3>2.2 概念边界</h3>
+<p>成稿应尽早说明：<strong>“决策记录”不等于“会议纪要”</strong>，也不必然等于某一种软件或某一种模板。来源中的决策记录至少出现在四种位置：</p>
+<ul><li>会议记录中的决策栏（S05）；</li><li>版本化设计文档中的决策章节或轻量 ADR（S11）；</li><li>与代码同仓库存放的 ADR 文件（S06、S10）；</li><li>附着在工作项上的决策日志（S12，仍是 GitLab 的设计稿）。</li></ul>
+<p>因此，判断一份东西是不是决策记录，关键不在它叫什么，而在它是否保留了<strong>决定、理由与语境、后果、状态或替代关系</strong>。ADR 是来源中最常见的形态，但成稿不应把“建立决策记录”直接等同于“全团队都写 ADR”。</p>
+<h3>2.3 明确不覆盖</h3>
+<p>沿用 01 的边界，以下内容不作为回答对象：</p>
+<ul><li>具体软件选型、部署、配置与迁移教程；</li><li>组织架构、人事安排、决策权政治或是否需要专职架构师；</li><li>“要不要做决策记录”的商业论证；</li><li>合规、审计、法律留档；</li><li>会议主持技巧、沟通话术、团队文化建设；</li><li>需求文档、设计文档、事故复盘、知识库整体建设等相邻体系；</li><li>针对某个未知团队现状的一次性整改方案。</li></ul>
+<h3>2.4 建议的全文主线</h3>
+<p>&gt; <strong>综合建议，非原文结论</strong>：先在一个小范围里，把“什么值得记、怎么写、谁负责、放哪里、如何替代与复审”跑成闭环，再决定是否推广；不要先买工具、先写制度大全，或先要求所有人无差别记录。</p>
+<p>成稿的评价标准不是“记录数量多”，而是：<strong>关键决策能持续产生记录，记录能被找到，读者能识别当前有效版本，旧记录不会误导后来者。</strong></p>
+<hr>
+<h2>3. 可用证据清单</h2>
+<p>&gt; 下表“本步核对到的内容”均为本步实际打开页面后定位到的原文信息。引用时请用来源名称与链接；<code>Sxx</code> 只用于本上下文内部索引，不要原样写进成稿。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">来源与链接</th><th scope="col" class="align-left">材料类型与日期</th><th scope="col" class="align-left">本步核对到的可用事实</th><th scope="col" class="align-left">证据边界：不能用来证明什么</th></tr></thead><tbody><tr><td class="align-left">S05</td><td class="align-left"><a href="https://www.chiefofstaff.network/guides/leadership-team-meeting-agenda" rel="noopener noreferrer">Leadership Team Meeting Agenda: A Chief of Staff&#x27;s Guide</a></td><td class="align-left">实践者指南与会议模板；本步未见明确发布日期</td><td class="align-left">会议记录模板的 Decisions 栏包含：Decision、Owner、By when、Who needs to know、<code>Can be reopened if [new information that would change it]</code>。文中把“保留 decision log 和重开规则”列为重复议题、无人记录决定时的对策。</td><td class="align-left">这是领导团队会议议程指南，不是独立决策日志的实测研究；模板示例不等于已验证有效；不能当效果证据。</td></tr><tr><td class="align-left">S06</td><td class="align-left"><a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions" rel="noopener noreferrer">Michael Nygard, Documenting Architecture Decisions</a>（Cognitect，2011-11-15）</td><td class="align-left">实践者博文；作者自述自 2011 年 8 月初起在若干项目使用</td><td class="align-left">只记“architecturally significant”的决策，即影响结构、非功能特性、依赖、接口或构建技术的决策；ADR 放项目仓库 <code>doc/arch/adr-NNN.md</code>，编号连续且不复用，Markdown/Textile；整份一到两页，一条 ADR 记一个重大决策；字段为 Title、Context、Decision、Status、Consequences；状态可用 proposed、accepted、deprecated、superseded，并在替代时引用新 ADR；决定被反转时保留旧 ADR，不删除，标记 superseded。作者反馈：约三个月内有 6–10 名开发者轮换使用，均表示阅读 ADR 获得了语境帮助。</td><td class="align-left">小样本、短期、自述反馈，无量化效果；未规定谁起草、谁批准、评审周期或决定后的定期复审；结论限于架构重要决策，不能直接外推到所有团队决策；2011 年之后的持续使用未核实。</td></tr><tr><td class="align-left">S07</td><td class="align-left"><a href="https://aws.amazon.com/blogs/architecture/master-architecture-decision-records-adrs-best-practices-for-effective-decision-making/" rel="noopener noreferrer">AWS ProServe, Master architecture decision records (ADRs): Best practices for effective decision-making</a>（2025-03-20）</td><td class="align-left">咨询顾问经验总结；自报基于多个项目、超过 200 份 ADR、三年以上经验</td><td class="align-left">建议 ADR 会议控制在 30–45 分钟；采用 readout：先静默阅读 10–15 分钟，参与者对需澄清或有异议的章节、段落、句子写书面评论；参与者名单要跨职能但精简；作者必须拥有文档，定稿前收集所有受影响团队反馈，所有评论要么修改文本、要么与评论者讨论达成一致；通常 1–3 次 readout 足够，超过就重审依赖、邀请范围或 ADR 范围；多数决策是“双向门”；新 ADR 取代旧 ADR 时，在旧文档记录变化并链接新 ADR；ADR 放在所有项目成员可访问的中心位置；先小范围试点，建立清晰模板与评审周期；提出决策耗时、团队满意度、架构返工减少、跨团队协作改善等候选指标。原文还自报开发团队约 20–30% 时间用于跨团队协调。</td><td class="align-left">匿名化顾问经验，<code>200+</code>、<code>20–30%</code> 等均为自报估计，未独立核实；没有客户名、ADR 样本或前后指标数据；未说明分歧无法达成一致时谁最终裁决；中心化存放与 S06、S10 的仓库存放不同；<code>20–30%</code> 是问题背景估计，<strong>不是 ADR 带来的收益</strong>。</td></tr><tr><td class="align-left">S08</td><td class="align-left"><a href="https://engineering.atspotify.com/2020/04/when-should-i-write-an-architecture-decision-record" rel="noopener noreferrer">Spotify Engineering, When Should I Write an Architecture Decision Record</a>（2020-04-14，Josef Blake）</td><td class="align-left">单一团队自述；原文称 Spotify 内部只有“a handful of teams”使用 ADR</td><td class="align-left">Creator Team 用 ADR 记录系统设计与工程最佳实践相关决策，这些决策通常先经 RFC 或工程会议讨论。三条触发逻辑：已有被认可方案但未文档化，补写 ADR；有解法且变更大，先写 RFC，得出结论后再写 ADR；有解法且变更不大，直接写 ADR。“significant impact”由各团队自行对齐。案例：2019 年 Creator web 工程师在双周工程会议讨论、并在应用小范围实验后决定采用 React Hooks；后果是停止新建 class 组件、改用函数组件；Stockholm 团队读到并采用了 New York 团队写的 React Hooks ADR。文末“Almost always!”是作者的心智模型。</td><td class="align-left">不是 Spotify 全公司制度；没有模板、存放位置、审批角色、状态字段或复审节奏；收益为入职、交接、跨办公室对齐等定性观察，无采用率、查阅量或交接周期数据；不能把“几乎总是该写”写成 Spotify 规则；2020 年后的持续情况未核实。</td></tr><tr><td class="align-left">S09</td><td class="align-left"><a href="https://github.blog/engineering/architecture-optimization/why-write-adrs/" rel="noopener noreferrer">Eli Perkins, Why Write ADRs</a>（GitHub Blog，2020-08-13）</td><td class="align-left">移动团队经验随笔</td><td class="align-left">GitHub 移动团队开始采用 ADR，覆盖 iOS、Android 及两端客户端决策。ADR 是写给 6–12 个月后的自己和未来同事；应在决策发生的当下写，把会议、Zoom、Slack、原型实验中的语境落到文字；写清 Alternatives Considered 与 Pros/Cons，尤其“为什么不那样做”；把 ADR 写在提交 PR 之前，以得到更好的 PR 评审；后来者询问某模块为何这样实现时可直接链接 ADR，而不是再开 30 分钟配对讲解；预期后来队友写新 ADR 来 supersede 旧决策。</td><td class="align-left">短篇经验随笔；无模板、目录、状态流转、评审时限、批准角色或采用数量；只覆盖移动团队；收益均为经验判断，无量化数据；长期持续与跨团队推广未核实。</td></tr><tr><td class="align-left">S10</td><td class="align-left"><a href="https://www.bennett.ox.ac.uk/blog/2024/07/recording-technical-decisions-using-adrs/" rel="noopener noreferrer">Lucy Bridges, Recording technical decisions using ADRs</a>（牛津 Bennett Institute，2024-07-09）</td><td class="align-left">单一项目、单一团队试用自述</td><td class="align-left">Research Experience 团队在 Codespaces 云电脑项目中试验 ADR。ADR 与源代码放在同一仓库的同一个文件夹；每条包含日期、状态（当前是否仍适用，或已被后续 ADR 取代）、Context（作用力、相关事实，常列出考虑过的其他选项）、Decision、Consequences（正面、负面、中性）；使用简单模板，参考 Nygard 与 Andrew Harmel-Law；经验法则：超过一页就停下来检查是否在记多个决策、是否应拆分；最好在决策后尽快写，拖到工作快结束时补记明显更难，因为要重新拆解决策并回忆背景；这是该机构某个团队第一次真正重视使用 ADR，作者称积累到很多条之后才开始看到好处。</td><td class="align-left">单一项目、单一团队、定性自述；无采用数量、查阅频率、持续时长或对照数据；“快”“更难”“看到好处”都是团队感受；未说明评审与复审机制；研究决策的适用性仅此一例，不能推出研究团队或一般业务团队普遍适用。</td></tr><tr><td class="align-left">S11</td><td class="align-left"><a href="https://handbook.gitlab.com/handbook/engineering/architecture/workflow/" rel="noopener noreferrer">GitLab Handbook, Architecture Design Workflow</a>（页面显示最后修改 2026-12-09）</td><td class="align-left">组织公开手册；规定流程，不是结果报告</td><td class="align-left">用 MR 中的版本化设计文档承载“始终有一份代表当前提案状态的文档”，称为“design as code”。建议进入流程的情形包括：需跨职能、跨团队、跨部门协调；影响系统稳定性、可用性或性能；跨多个里程碑；显著改变 GitLab；显著影响运营；引入特殊分发或部署处理；增加新模块化服务或数据源。明确不需要的情形包括：修 flaky test、小重构、小幅性能改进、升级依赖版本、团队已做过很多次的熟悉复杂工作。决策部分建议记录背景、收益与取舍、备选方案及选择理由；可用轻量 ADR，通常含 context、decision、consequences、alternatives considered，作为设计文档子页面。团队常写不可变 ADR；决定要改时标 superseded，并新建一条含新决定的 ADR。ADR 评审期通常 10 天，截止日提前告知利益相关者，到期决定并合并。DRI 负最终责任，必须咨询相关利益相关者但拥有最终决定权；DRI 在 epic 中是 assignee、在设计文档中是 author。区分只能咨询、不能阻塞的角色与可否决的角色（例如安全事项的 App Sec）。提案一出来就通知利益相关者，将其加为 MR reviewer；所有决定和理由写入 ADR；反馈即使不采纳也要确认收到。设计文档状态为 proposed、accepted、ongoing、implemented、rejected。</td><td class="align-left">这是手册规定，不等于各团队实际照做；无依从率、评审超时情况、查阅量或效果数据。设计文档状态定义不是 ADR 状态机，不能与 S06 的 ADR 状态混用。内容以 GitLab 的工程组织为背景，不能直接当所有团队的标准流程。</td></tr><tr><td class="align-left">S12</td><td class="align-left"><a href="https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/spec_driven_development/decision_log/" rel="noopener noreferrer">GitLab Handbook, Decision log (Spec-Driven Development)</a>（页面显示最后修改 2026-12-16）</td><td class="align-left">产品与工作流设计稿；页面明确标 <code>Maturity: Still defining</code></td><td class="align-left">它设计的是附着在工作项上的 decision log：记录关于某个 work item 的决策，把理由放在工作项旁边，供人与 agent 读写；第一版中决策的必需字段为 decision、who decided、context，可选 reasoning 与 source link；现有状态为 active、resolved、archived；该迭代的 decision log <strong>不是长期保存的工件，生命周期与 work item 绑定</strong>；审批生命周期扩展（含 negative decisions）、负责人、从子工作项向上汇总、分类、排序及 superseding a decision 都 deferred 到后续迭代。</td><td class="align-left">这是“仍在定义中”的设计页，不是 GitLab 已普遍实行的实践，也不是 ADR 最佳实践；它的工作项日志寿命有限且 supersede 尚未实现，不能拿来证明“旧记录替代机制已经在 GitLab 落地”或“决策日志应随工作项删除”。</td></tr></tbody></table></div>
+<p><strong>未进入证据清单</strong>：S01–S04 本步未打开。它们最多可作为会议与 live doc 的背景线索，不能支撑独立决策日志、复审机制或效果判断。</p>
+<hr>
+<h2>4. 可引用的推论与边界</h2>
+<p>&gt; 下表中的“可用表述”可以写进成稿，但必须按右列限定。除明确标为原文事实的内容外，均是<strong>条件化建议或综合推论</strong>，不得改写成“研究表明”“业界公认”。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">主题</th><th scope="col" class="align-left">可用表述（建议措辞）</th><th scope="col" class="align-left">文本依据</th><th scope="col" class="align-left">必须附的边界</th></tr></thead><tbody><tr><td class="align-left">起步方式</td><td class="align-left">先选一类高后果、容易反复争论、受影响者不止一人的决策做小范围试点，先写清纳入与排除清单，再决定是否推广。</td><td class="align-left">S07 建议先小范围试点、建模板与评审周期；S06、S08、S11 的门槛思路；具体维度为综合建议</td><td class="align-left">没有来源证明这是唯一或最优推广路径；没有试点成效数据；“高后果、易反复、跨人”是本地校准维度，不是已验证量表。</td></tr><tr><td class="align-left">记录粒度</td><td class="align-left">默认一条记录只放一个决策，控制在一页上下；超过一页时先检查是否混入了多个决策，必要时拆分。</td><td class="align-left">S06“一条 ADR 记一个重大决策”、一到两页；S07“一份 ADR 只做一个决策”；S10“超过一页就检查是否应拆”；S11“必要时拆分”</td><td class="align-left">这是多源同向的经验与流程建议，不是“一页一定提高质量或采用率”的实证结论；S06 的“一到两页”与 S10 的“一页”口径略有差异，不要合并成精确行业标准。</td></tr><tr><td class="align-left">最小骨架</td><td class="align-left">一条最小记录至少交代：背景与约束、决定、备选方案及未选理由、后果，以及状态或替代关系。日期、文档负责人、评审截止、知会对象按团队需要加入。</td><td class="align-left">背景、决定见 S06–S11；后果见 S06、S08、S10、S11；备选见 S07、S09、S10、S11；状态或替代见 S06、S07、S09、S10、S11；日期仅 S10 明确列为字段；负责人、知会对象、重开条件见 S05；文档所有权见 S07、S11</td><td class="align-left">不存在唯一标准字段集；字段多不等于有效；S05 的 <code>By when</code> 是决定执行或复核的截止时间，不是决策日期；<code>文档负责人</code> 与 <code>最终决定者</code> 不是一回事。</td></tr><tr><td class="align-left">写入时机</td><td class="align-left">默认在决定形成时或决定后尽快写；对已经存在但从未记录的决策，可以补记，但建议注明“补记”。</td><td class="align-left">S09 主张在决策当下写；S10 主张尽快写并自述延迟补记更难；S08 把补写既有未记录决策列为合法触发；“默认当下写、补记例外”是综合操作化</td><td class="align-left">S09 明确不主张事后补，S08 承认补记情形；没有来源比较补记与当下记录的质量差异；“注明补记”是本地建议，不是原文共同要求。</td></tr><tr><td class="align-left">旧记录与替代</td><td class="align-left">旧记录不删除；新决定形成新记录，旧记录标记为被取代并指向新记录；新记录是否回链旧记录，可作为本地补充。</td><td class="align-left">旧记录保留并标 superseded：S06、S07、S09、S10、S11；回链旧记录是综合建议</td><td class="align-left">多源同向的是“保留旧记录并建立替代指向”，不是已验证的维护效果；没有来源证明团队会长期维护链接、后来者会读，或替代链不会断；S12 的 supersede 仍属 deferred，不能当落地案例。</td></tr><tr><td class="align-left">存放位置</td><td class="align-left">按工作流选择：与代码或具体工程产物紧密相关时，优先考虑随代码仓库存放；需要跨团队、跨部门持续评审时，考虑版本化设计文档加 MR；读者主要在仓库外时，再增加中心索引或中心库，并指定同步责任人。</td><td class="align-left">仓库或同目录：S06、S10；MR 与版本化设计文档：S11；中心位置：S07；条件分支是综合推论</td><td class="align-left">没有来源比较仓库、中心库、MR 设计文档的查阅率、更新质量或决策效果；不要写成“必须集中存放”或“必须放代码仓库”；若建议中心索引，必须同时说明同步责任，否则会制造第二份过期版本。</td></tr><tr><td class="align-left">权责安排</td><td class="align-left">团队至少要明确：谁负责把记录写完整并维护链接；讨论不能达成一致时谁做最终决定；哪些角色只能咨询、哪些角色在特定事项上可否决；评审窗口多长、反馈如何闭合。</td><td class="align-left">文档所有权与评论闭合：S07；DRI 最终决定权、咨询与否决角色：S11；上述四问是综合整理</td><td class="align-left">S07 没有规定分歧无法达成一致时谁最终裁决；S11 的 DRI 模式是 GitLab 的做法，不是唯一正确答案；不能把 S07 与 S11 合并成同一种“负责人制”。</td></tr><tr><td class="align-left">决定后的复审</td><td class="align-left">决定前的评审不等于决定后的复审。团队需要另行规定：哪些已采纳决策要回看、由谁负责、出现什么新信息时重开、重开后是新建替代记录还是追加修正。</td><td class="align-left">证据空白；S05 只提供“何种新信息下可重开”的会议决策栏模板，并建议保留重开规则</td><td class="align-left">S06–S11 都没有给出决定后的定期复审机制；S05 是实践者指南，非实测；任何具体复审周期、触发条件或责任人都是<strong>本地制度设计，待实践检验</strong>，不能写成来源结论。</td></tr><tr><td class="align-left">试点度量</td><td class="align-left">可把决策耗时、团队满意度、架构返工减少、跨团队协作改善作为候选观察指标；同时看记录是否容易找到、读者能否识别当前有效版本。</td><td class="align-left">候选指标：S07；后两项本地检查是综合建议</td><td class="align-left">S07 只是提出指标，没有报告任何实际前后数据；不能承诺 ROI、效率提升或返工下降；记录数量不是“真的在用”的充分证据。</td></tr><tr><td class="align-left">适用范围</td><td class="align-left">非技术团队可以借用背景、决定、备选、后果、状态这套结构，但应视为待验证的借用。</td><td class="align-left">核心来源为软件架构、工程或技术设计；S10 扩展到一个研究团队</td><td class="align-left">对产品取舍、招聘、预算、组织调整、战略等一般管理决策，没有直接证据；成稿不得写“同样适用”或“普遍适用”。</td></tr><tr><td class="align-left">预期收益</td><td class="align-left">来源自述的收益方向主要是保存语境：后来者理解理由与后果、入职读决策历史、组织调整或系统移交时减少语境流失、跨办公室引用同一 ADR、避免重复讲解或盲目修改。</td><td class="align-left">S06、S07、S08、S09、S10</td><td class="align-left">全部是实践者自述或经验判断，不是已量化、已归因的效果；收益何时显现也无比较数据（S10 称积累很多条后才看到，S06 称约三个月即获正面反馈）。</td></tr></tbody></table></div>
+<h3>4.1 必须并列呈现的冲突</h3>
+<p>以下分歧不能在成稿中被悄悄抹平，更不能择一写成“正确做法”。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">议题</th><th scope="col" class="align-left">一方</th><th scope="col" class="align-left">另一方或其他方</th><th scope="col" class="align-left">成稿处理</th></tr></thead><tbody><tr><td class="align-left">什么算“值得记”</td><td class="align-left">S06 只记架构重要决策；S11 列出跨团队、稳定性/可用性/性能、新服务等触发项，并排除小重构、小幅性能改进、依赖升级</td><td class="align-left">S08 说“significant impact”由各团队自行对齐，并称小改动可直接写 ADR；“Almost always!”是作者心智模型</td><td class="align-left">三源都设门槛，但刻度不同；S08 与 S11 对“小改动”字面冲突，现有材料无法判定谁覆盖谁。成稿应给本地校准方法，而非伪共识。</td></tr><tr><td class="align-left">记录放在哪里</td><td class="align-left">S06：项目仓库 <code>doc/arch/adr-NNN.md</code>；S10：与源代码同仓同目录</td><td class="align-left">S07：所有项目成员可访问的中心位置；S11：版本化设计文档加 MR，轻量 ADR 作为子页面</td><td class="align-left">这些安排并非绝对互斥，但默认载体和可见范围不同；无来源比较效果。应给条件分支，不给唯一答案。</td></tr><tr><td class="align-left">文档所有权与最终决定权</td><td class="align-left">S07：作者必须拥有文档，定稿前收集所有受影响团队反馈，所有评论要么修改、要么讨论达成一致</td><td class="align-left">S11：DRI 必须咨询相关利益相关者，但拥有最终决定权；并区分咨询角色与可否决角色</td><td class="align-left">两源都要求明确责任，但权责重心不同：S07 未写最终裁决机制，S11 明确最终裁决者。不要合并成同一种“负责人制”。</td></tr><tr><td class="align-left">评审形式与节奏</td><td class="align-left">S07：30–45 分钟同步 readout，先静默阅读 10–15 分钟，书面评论，通常 1–3 次</td><td class="align-left">S11：通常 10 天异步 MR 评审窗口，到期决定并合并，MR 为主沟通渠道、Slack 为辅</td><td class="align-left">同步短会与异步窗口并列；没有来源比较决策速度、参与质量或超时率。成稿可按团队条件给选项，但不能说哪种普遍更优。</td></tr><tr><td class="align-left">何时写</td><td class="align-left">S09：在决策发生的当下写，不是事后补</td><td class="align-left">S08：把“已有被认可方案但未文档化”的既有决策补写出来，作为三条触发之一</td><td class="align-left">可操作化为“默认当下写、补记作例外”，但这是综合推论，不是两源共同原文；补记时应保持诚实标注。</td></tr></tbody></table></div>
+<h3>4.2 证据空白：不得补写成事实</h3>
+<ol><li><strong>效果与因果证据缺失</strong>。所有核心来源要么是实践者自述，要么是组织流程规定或设计稿；没有对照实验、前后测、采用率、查阅量、决策周期或返工率数据。S07 只是提出指标，没有报告结果。</li><li><strong>决定后的复审缺失</strong>。S06–S11 只覆盖决定前的评审、readout 或评论闭合；没有规定已接受决策多久复审、由谁触发、何种新信息可以重开、复审后如何记录。S05 仅有模板级线索。</li><li><strong>一般团队决策证据很窄</strong>。核心来源集中在软件架构、工程或技术设计；S10 扩展到一个研究团队；不能直接推出产品、招聘、预算、组织调整等场景的通用做法。</li><li><strong>长期依从与维护未知</strong>。没有来源报告实际有多少团队持续写、谁读、链接是否维护、旧记录是否真的被 supersede；S11 是手册规定，不等于执行。</li><li><strong>载体缺乏比较证据</strong>。仓库、同目录、中心库、版本化设计文档、MR 各有主张，但没有查阅率、更新质量、权限或跨团队可见性的比较数据。</li><li><strong>失败模式只有零散线索</strong>。已知线索包括：大而全文档会过期、没人读（S06）；一条 ADR 记多个决策时更难写，延迟补记更难（S10）；超过三次 readout 应重审范围（S07）；常规小改动不需要进入流程（S11）。缺少对“记录过多、记录过旧、无人维护、评审拥堵”的系统证据。</li><li><strong>S12 不是实践证据</strong>。它明确是 <code>Still defining</code> 的设计页，生命周期绑定 work item，且 supersede 仍 deferred；只能作为“工作项内决策日志”这一形态的设计动向，不能作为成熟案例。</li></ol>
+<hr>
+<h2>5. 逐条写作约束</h2>
+<ol><li><strong>先给答案，再给依据</strong>。开头两到三段内说清“最小可执行起点”和全文路线，不要从 ADR 历史、定义辨析或工具清单开场。可用的主旨：先选一类决策，用一页骨架和明确责任人在小范围跑通，再按工作流定载体与复审。</li></ol>
+<ol><li><strong>用一条主线组织全文</strong>：范围（什么值得记）→ 记录（怎么写、一条一个决策）→ 运行（何时写、谁写、谁定、放哪、怎么替代）→ 消费（怎么找、怎么识别当前有效）→ 试点（怎么判断是否继续）。每一节尽量给出可交付的产出物：边界清单、模板、责任表、入口或索引、试点复盘问题。</li></ol>
+<ol><li><strong>事实、推论、空白必须分层</strong>。凡是“某机构/某作者说”，给出名称、日期或页面时间、链接；凡是综合建议，用“建议”“一种可操作的做法是”“综合来看”；没有来源支持的地方直接写“证据不足”或“需团队自行决定”。不要用“业界公认”“研究表明”“最佳实践是”掩盖证据性质。</li></ol>
+<ol><li><strong>不得承诺效果</strong>。不写“实施 ADR 后决策效率提升”“返工减少多少”“团队满意度提高多少”。尤其不要把 S07 的“20–30% 时间用于跨团队协调”写成 ADR 的收益——那是作者对实施前问题的自报估计，不是干预效果。</li></ol>
+<ol><li><strong>所有数字必须带归属和性质</strong>。例如：30–45 分钟 readout、10–15 分钟静读、通常 1–3 次 readout 来自 S07 的顾问经验；10 天评审窗口来自 S11 的 GitLab 流程；一到两页来自 S06，一页拆分法来自 S10；6–10 名开发者、约三个月来自 S06 的作者自述；200+ 份 ADR 来自 S07 的自报；6–12 个月来自 S09 的经验表述。不要把这些写成行业标准或硬阈值。</li></ol>
+<ol><li><strong>范围门槛写成条件，不写成绝对规则</strong>。可以介绍 S06 的“架构重要”、S11 的触发与排除清单、S08 的“团队自行对齐”，但必须同时说明三者刻度不同，并给团队本地校准的维度。可提“影响范围、可逆性、跨团队协作需求、后续返工成本”，但要标明这是综合建议，不是来源共识。</li></ol>
+<ol><li><strong>模板保持最小，不要做成字段大全</strong>。核心写“背景 / 决定 / 备选方案与未选理由 / 后果 / 状态与替代关系”；日期、文档负责人、评审截止、知会对象、重开条件按需增加。说明“一条只记一个决策；超过一页先检查是否应拆”。不要把 S05 的会议决策栏、S11 的设计文档章节和 S12 的工作项字段硬拼成一套“标准模板”。</li></ol>
+<ol><li><strong>状态体系不要混用</strong>。S06 的 ADR 状态是 proposed、accepted、deprecated、superseded；S11 的 proposed、accepted、ongoing、implemented、rejected 是<strong>设计文档</strong>状态定义。成稿若要给状态示例，必须说清你描述的是 ADR 记录、设计文档还是工作项日志。</li></ol>
+<ol><li><strong>权责必须拆开写</strong>。至少分别回答：谁起草并维护记录、谁做最终决定、谁必须被咨询、谁可否决、评审窗口多长、评论如何闭合。可以把 S07 的“文档所有权与评论闭合”和 S11 的“DRI 最终决定权”作为两种可选安排并列，也可以提本地混合；但不要把它们合并成同一个“负责人制”，也不要暗示 S07 已解决最终裁决问题。</li></ol>
+<ol><li><strong>载体只给条件分支，不给唯一答案</strong>。说明 S06、S10 的仓库存放，S07 的中心存放，S11 的 MR 设计文档各自适合什么工作流；明确没有来源比较其效果。若建议“中心索引 + 原始记录”双层结构，必须同时写同步责任；若建议“当前设计文档与不可变决策记录分开”，标明这是综合推论，不是所有来源的原文规定。</li></ol>
+<ol><li><strong>复审单独成段，并明确标为补缺</strong>。先区分“决定前的评审”与“决定后的复审”，再指出 S06–S11 在后一处是空白；S05 的 <code>Can be reopened if</code> 只能作模板级参考。任何复审频率、触发条件、责任人或“重开后用新记录还是追加修正”的方案，都必须写成“本地设计、待检验”，不能写成有来源背书的结论。</li></ol>
+<ol><li><strong>对非技术团队降级表述</strong>。明确核心证据来自软件架构、工程或技术设计；S10 也只是一个研究团队。对产品、招聘、预算、组织调整、战略等场景，只能写“可以借用这套结构，但需要试点验证”，不能写“同样适用”。</li></ol>
+<ol><li><strong>来源使用规则</strong>：成稿正文不要保留 <code>S05</code>、<code>S06</code> 这类内部编号，改用“机构或作者（年份）+链接”。S12 只能按“GitLab 仍在定义中的工作项决策日志设计”提及，不能写成既有实践、不能写成 ADR 标准；S01–S04 不引用具体做法。文末可加简短“资料说明”，交代来源多为实践者经验、组织手册或设计稿，缺少独立效果数据。</li></ol>
+<ol><li><strong>示例必须诚实</strong>。如果为了示范格式而写一条示例记录，必须标“示例，非真实案例”，不要编造公司名、团队名、实施数据或“某团队实施后如何如何”。引用 S08 的 React Hooks、S10 的 Codespaces 等案例时，要说明它们是作者自述，不是独立核验的案例研究。</li></ol>
+<ol><li><strong>文风与篇幅</strong>：中文写作，术语首次出现给英文全称，例如“架构决策记录（Architecture Decision Record，ADR）”；少用口号、堆砌工具名和命令式说教。不要写文献综述；来源与边界放文末或脚注，主体以“读者能照着启动”为准。每个重要建议尽量落到一个动作或产出物，例如“列出纳入/排除清单”“选一个存放位置并写入口”“指定文档负责人和最终决定者”“为已采纳决策规定一次本地复审”。</li></ol>
+<hr>
+<h2>6. 成稿建议骨架</h2>
+<p>以下仅作为写作步骤的结构参考，不是成稿正文：</p>
+<ol><li><strong>导语</strong>：一句话给出主线——先小范围跑通“范围、模板、权责、载体、替代与复审”的闭环，再决定是否推广；同时说明答案的适用边界与证据性质。</li><li><strong>先定什么值得记</strong>：条件化门槛、团队本地校准方法、明确不记的例子；并列呈现 S08 与 S11 的刻度差异。</li><li><strong>一条最小记录</strong>：模板骨架、一条一个决策、一页左右的拆分检查；说明日期、负责人、评审截止等字段按需加入。</li><li><strong>让记录跑起来</strong>：何时写（当下写为默认、补记为例外）；谁起草维护、谁最终决定、谁咨询、谁能否决；用什么评审节奏；放在哪里；决定改变时如何新建记录并标记 supersede。</li><li><strong>让后来者找得到、不被误导</strong>：入口或索引、当前有效版本的标识、旧记录保留与替代链接、决定后复审的本地补缺设计。</li><li><strong>先试点，再决定推广</strong>：试点范围、模板与评审周期；候选观察指标及其“只是建议、未报告结果”的性质；不要以记录数量论成败。</li><li><strong>常见坑与边界</strong>：模板过长、一条塞多个决策、延迟补记、只记结果不记理由、有负责人无最终裁决、旧状态长期不更新、工具先行；每一点都区分来源线索与综合建议。</li><li><strong>文末资料说明</strong>：来源清单、访问/核验日期、证据类型与主要缺口。</li></ol>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

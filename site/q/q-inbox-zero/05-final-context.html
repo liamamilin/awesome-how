@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么建立一套不让收件箱失控的邮件处理流程？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么建立一套不让收件箱失控的邮件处理流程？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：交给成稿步骤</h1>
+<p>&gt; <strong>用途</strong>：本文件是成稿步骤的上下文包，包含读者画像、问题界定、证据清单、可引用推论及边界，以及逐条写作约束。成稿步骤可据此直接写作，不必回读 01–04。
+&gt;
+&gt; <strong>核验状态声明</strong>：上游 03 记录称，其于 2026-12-22 以只读方式打开过下列公开页面；本步没有重新打开任何页面，因为联网读取被运行环境拒绝。因此，本文件中凡是归于具体来源的“主张、做法、自述、数字”，均为<strong>未核实（转引）</strong>。链接仅供成稿阶段回溯；若成稿阶段实际打开原文并定位到支撑句，才可将该条改为“已核验”并记录新访问日期，否则必须保留“未核实”。</p>
+<hr>
+<h2>一、读者画像（编辑假设）</h2>
+<p>以下画像是为了确定写作对象而做出的<strong>编辑假设，不是调查结果或研究结论</strong>。成稿不得写成“大多数人都……”或“读者调查显示……”。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">维度</th><th scope="col" class="align-left">设定</th><th scope="col" class="align-left">对成稿的要求</th></tr></thead><tbody><tr><td class="align-left">主要读者</td><td class="align-left">一名靠电子邮件推进日常工作的知识工作者；自己负责一个主要工作邮箱，邮件量已足以造成持续积压或漏事担忧。</td><td class="align-left">全文以“一个人、一个主要工作邮箱”为默认场景；多账户、共享邮箱只作扩展条件出现。</td></tr><tr><td class="align-left">次要读者</td><td class="align-left">邮件量明显偏高的人、需要同时处理多个语境或账户的人、团队负责人；以及有注意力差异或无障碍需求的读者。</td><td class="align-left">让他们能自行判断哪些部分适用、哪些不适用；不假设所有人都有相同精力、设备或权限。</td></tr><tr><td class="align-left">典型处境</td><td class="align-left">可能试过“一次清空”或“全部已读”，但很快回弹；已使用文件夹、标签或规则，但担心漏掉重要邮件；在手机和电脑之间频繁切换查看。</td><td class="align-left">不嘲笑失败，不归因于“自律不够”；先承认现实约束，再给可选做法。</td></tr><tr><td class="align-left">已有认知</td><td class="align-left">可能听说过 Inbox Zero、GTD，但容易把“收件箱空”等同于“邮件都读完了”“事情都做完了”。</td><td class="align-left">开篇必须区分“收件箱空”“已读”“已处理”“已安排下一步”。</td></tr><tr><td class="align-left">核心诉求</td><td class="align-left">想要一套能开始、能维持、能根据结果调整的安排；想知道不同做法何时冲突、如何取舍。</td><td class="align-left">给判断规则、流程组件、复查问题和失败模式，不只罗列大师观点。</td></tr><tr><td class="align-left">阅读情境</td><td class="align-left">时间碎片化，可能在手机上快速浏览，也可能收藏后细读。</td><td class="align-left">标题清楚、段落短、要点可扫读；关键结论与证据状态就近标注，不放漫长铺垫。</td></tr><tr><td class="align-left">阅读后应能</td><td class="align-left">①写出自己对“受控”的标准；②选择处理窗口和逐封判断动作；③安排过滤流与积压的处理；④知道自己该观察什么、何时调参；⑤分清哪些是经验、哪些是推论、哪些没有证据。</td><td class="align-left">成稿以“读者能形成自己的本地规则”为完成标准，不以“读完觉得有道理”为标准。</td></tr></tbody></table></div>
+<p><strong>重要提醒</strong>：画像只用于校准语气与深度，任何关于读者比例、普遍痛点、效果预期的句子都不能从画像推出。</p>
+<hr>
+<h2>二、问题界定（成稿必须守住）</h2>
+<h3>1. 核心问题</h3>
+<p>原问题问的是：<strong>一个邮件使用者能否建立并维持一套稳定的来信处理安排，使收件箱及其背后的待办事项不持续处于失控状态。</strong></p>
+<p>它包含三问：</p>
+<ul><li><strong>对象</strong>：邮件处理流程指个人惯例、客户端功能、人工判断与自动化的组合，以及复查和异常处理。</li><li><strong>目标</strong>：“受控”不等于收件箱数量少，更不等于收件箱为空。</li><li><strong>建立</strong>：不只是某次清空，而是包括设计、采用、维持和调整。</li></ul>
+<h3>2. “受控”的工作定义</h3>
+<p>以下五个维度是<strong>候选观察维度，不是经验证的指标或量表，也没有通用阈值</strong>：</p>
+<ol><li><strong>积压可控</strong>：未处理邮件的数量与停留时间处于使用者可接受的范围内。</li><li><strong>承诺可控</strong>：需要回复、转交或跟进的事项没有因邮件流转而遗漏。</li><li><strong>时间可控</strong>：处理邮件占用的时间与造成的中断可以预期。</li><li><strong>负担可控</strong>：处理邮件带来的压力与认知负担不持续累积。</li><li><strong>安排可持续</strong>：上述状态经过一段时间仍能维持，而不是一次清理后的短暂结果。</li></ol>
+<p>成稿必须明确：<strong>收件箱为空只是可能表象之一，不等于受控；收件箱不空也不等于失控。</strong></p>
+<h3>3. “建立”的三层含义</h3>
+<ul><li>这套安排由哪些部分组成（设计）；</li><li>使用者是否真的采用并维持（采用与维持）；</li><li>换一个情境、邮件量或职责后是否仍然适用（迁移与调整）。</li></ul>
+<h3>4. 范围边界</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">在范围内</th><th scope="col" class="align-left">不在范围内</th></tr></thead><tbody><tr><td class="align-left">个人主要工作邮箱的来信处理安排</td><td class="align-left">团队共享邮箱、客服工单系统、组织级邮件治理（仅作外部条件提及）</td></tr><tr><td class="align-left">对来信的判断、处理、延后、跟进、留存或删除、通知与复查</td><td class="align-left">邮件写作质量、沟通礼仪、说服技巧、营销邮件送达率</td></tr><tr><td class="align-left">主流邮件客户端的原生功能及其限制（只作为流程约束）</td><td class="align-left">自建插件、开发邮件系统、服务器与反垃圾运维、产品购买建议</td></tr><tr><td class="align-left">流程的设计、采用、维持与测量</td><td class="align-left">一次性“清空收件箱”大扫除</td></tr><tr><td class="align-left">流程的效果、成本、风险与适用条件</td><td class="align-left">对所有人有效的保证、具体效率承诺、通用耗时</td></tr><tr><td class="align-left">隐私、留存、无障碍、组织政策等约束的识别</td><td class="align-left">具体法律意见、公司制度制定</td></tr><tr><td class="align-left">邮件与任务、日历的交接边界</td><td class="align-left">完整的任务管理、时间管理或项目管理体系</td></tr></tbody></table></div>
+<p>额外边界：本问题<strong>不假设个人流程可以替代工作量治理</strong>。通过增加人手、减少总邮件量或改变组织沟通文化来解决超负荷，不在本文解决方案内；若根源在这些方面，必须如实说明个人流程的作用有限。</p>
+<h3>5. 子问题覆盖情况（用于提醒成稿哪些不能写满）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">子问题</th><th scope="col" class="align-left">现有材料能支持的程度</th></tr></thead><tbody><tr><td class="align-left">C1 受控的定义与测量</td><td class="align-left">只有实践者的零散定义与经验指标；<strong>没有</strong>经过验证的测量工具、效度或普遍阈值。证据不足。</td></tr><tr><td class="align-left">C2 邮件类型与决策点</td><td class="align-left">有逐封判断的分支描述；<strong>没有</strong>实证分类研究，不能声称“邮件通常分为几类”。部分。</td></tr><tr><td class="align-left">C3 方案组件与冲突</td><td class="align-left">多个来源描述了组件与立场；可整理为“来源主张”，不能比较优劣。部分。</td></tr><tr><td class="align-left">C4 客户端功能与限制</td><td class="align-left"><strong>没有</strong>官方文档笔记；具体功能、平台、版本、套餐、地区限制均未核验。证据不足。</td></tr><tr><td class="align-left">C5 流程效果</td><td class="align-left"><strong>没有任何独立效果评估</strong>；不能给出效果幅度、持续时间或因果结论。证据不足。</td></tr><tr><td class="align-left">C6 成本与维持</td><td class="align-left">只有经验数字、轶事和第一人称自述；没有纵向随访或脱落数据。证据不足。</td></tr><tr><td class="align-left">C7 风险与合规</td><td class="align-left">只有零散风险提示；没有安全、监管或标准文本笔记。证据不足。</td></tr><tr><td class="align-left">C8 适用条件</td><td class="align-left">只有情境差异的零散提及；没有亚组分析或跨情境比较。证据不足。</td></tr><tr><td class="align-left">C9 目标冲突与取舍</td><td class="align-left">有多组并列立场和直接张力；<strong>没有裁决数据</strong>，属于价值选择与情境判断。</td></tr></tbody></table></div>
+<hr>
+<h2>三、可用证据清单（带链接）</h2>
+<h3>1. 状态与编号说明</h3>
+<ul><li>03 的正文编号与文末索引自 GTD 积压页面起存在错位；<strong>成稿不要使用 S 编号</strong>，一律使用作者、机构与标题。</li><li>本文件另设来源代号：<strong>F</strong> = 43 Folders，<strong>G</strong> = Getting Things Done 官方博客，<strong>N</strong> = Cal Newport。子问题仍用 C1–C9，二者不混用。</li><li>以下所有来源都只是<strong>实践者自述、机构教学文本或评论文章</strong>，不是独立效果评估；它们最多只能证明“该来源确实这样主张或这样做”，不能证明做法普遍有效。</li><li>下表“03 记录”描述的是 03 笔记中的可读性与内容，不代表本步重新核验。</li></ul>
+<h3>2. 可引用来源（按 03 笔记范围）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">代号与来源</th><th scope="col" class="align-left">链接</th><th scope="col" class="align-left">03 记录要点（可支持什么）</th><th scope="col" class="align-left">状态与限制</th></tr></thead><tbody><tr><td class="align-left"><strong>F01</strong> 43 Folders（Merlin Mann），《Inbox Zero》系列开篇，2006-03-13</td><td class="align-left"><a href="https://web.archive.org/web/20060315160411id_/http://www.43folders.com/2006/03/13/inbox-zero/" rel="noopener noreferrer">https://web.archive.org/web/20060315160411id_/http://www.43folders.com/2006/03/13/inbox-zero/</a></td><td class="align-left">把邮件过载部分归因于缺少连贯系统，把消息转换成适当行动；称没有万灵药、没有唯一正确方法；系列目标是“到零并保持”。</td><td class="align-left">存档全文可读；本步未核实。只有作者经验判断，无样本、指标或效果数据。</td></tr><tr><td class="align-left"><strong>F02</strong> 43 Folders，《Inbox Zero: Articles of faith》，2006-03-13</td><td class="align-left"><a href="https://web.archive.org/web/20060315155709id_/http://www.43folders.com/2006/03/13/philosophy/" rel="noopener noreferrer">https://web.archive.org/web/20060315155709id_/http://www.43folders.com/2006/03/13/philosophy/</a></td><td class="align-left">邮件不等重；不可能读完并详尽回复全部邮件；短回复不失礼；愧疚无助于处理；“20 分钟到零”按作者对“空”的定义，不等于全部已读已回。</td><td class="align-left">存档全文可读；本步未核实。价值判断与经验，无测量；与 Forte“100% 来信可处理”形成张力，而 Forte 原文未读。</td></tr><tr><td class="align-left"><strong>F03</strong> 43 Folders，《Inbox Zero: Where filters will and won’t help》，2006-03-13</td><td class="align-left"><a href="https://web.archive.org/web/20061018184203id_/http://www.43folders.com/2006/03/13/filters/" rel="noopener noreferrer">https://web.archive.org/web/20061018184203id_/http://www.43folders.com/2006/03/13/filters/</a></td><td class="align-left">过滤器适合高频、噪音大、不紧急、可批量处理的内容；过滤太多会把有用更新藏起来；发现漏信就调低过滤；“智能过滤是过程，不是一次性事件”；举例每周约 2–3 次清理过滤流。</td><td class="align-left">存档全文可读；本步未核实。频率是举例，不是研究阈值；没有漏信率或误过滤率。</td></tr><tr><td class="align-left"><strong>F04</strong> 43 Folders，《Quick tips on processing your email inbox》，2005-02-18</td><td class="align-left"><a href="https://web.archive.org/web/20061018180022id_/http://www.43folders.com/2005/02/18/quick-tips-on-processing-your-email-inbox/" rel="noopener noreferrer">https://web.archive.org/web/20061018180022id_/http://www.43folders.com/2005/02/18/quick-tips-on-processing-your-email-inbox/</a></td><td class="align-left">处理应是离散阶段，最多每 1–2 小时一次，“不要住在收件箱里”；逐封五类动作：删除、归档、延后回复、生成行动、立即回复；立即回复限于“字面上不到 2 分钟”或“惊天动地、不能等”；评论中强调同一事项绝不同时保留在行动文件夹与任务系统两处，并以“5 封邮件冲刺”集中处理。</td><td class="align-left">存档全文可读；本步未核实。均为作者经验规则；“每分钟检查 = 每小时 60 次、每天近 500 次潜在干扰”是算术示例，不是中断研究数据。</td></tr><tr><td class="align-left"><strong>F05</strong> 43 Folders，《Fresh Start: The Email DMZ》，2006-01-04</td><td class="align-left"><a href="https://web.archive.org/web/20060316134752id_/http://www.43folders.com/2006/01/04/email-dmz/" rel="noopener noreferrer">https://web.archive.org/web/20060316134752id_/http://www.43folders.com/2006/01/04/email-dmz/</a></td><td class="align-left">大面积积压时先“停止继续挖坑”；把旧邮件移入 DMZ 可切断“已经落后所以不看新邮件”的循环，但这不解决积压，仍需处理 DMZ；个人建议超过 21 天可归档；评论称教过收件箱 5000 封的人这样做，结果只是第二天不再增加，并说这不是万灵药。</td><td class="align-left">存档全文可读；本步未核实。单源、轶事；无长期效果、无高价值旧邮件筛选规则；21 天是个人建议。</td></tr><tr><td class="align-left"><strong>F06</strong> 43 Folders，Inbox Zero 系列总目页</td><td class="align-left"><a href="https://web.archive.org/web/20060315161054id_/http://www.43folders.com/izero/" rel="noopener noreferrer">https://web.archive.org/web/20060315161054id_/http://www.43folders.com/izero/</a></td><td class="align-left">系列目录与篇目摘要。</td><td class="align-left">仅作目录；未逐篇打开的文章不能从摘要提取具体做法或结论。</td></tr><tr><td class="align-left"><strong>G01</strong> Getting Things Done 官方博客，《How to weed wack your inbox down to zero》，2009-06-14</td><td class="align-left"><a href="https://gettingthingsdone.com/2009/06/how-to-weed-wack-your-inbox-down-to-zero/" rel="noopener noreferrer">https://gettingthingsdone.com/2009/06/how-to-weed-wack-your-inbox-down-to-zero/</a></td><td class="align-left">逐封套用 GTD 工作流：不可行动则删除、存入 Reference、放入 Someday/Maybe；可行动且多步则记期望结果与项目；下一步行动：少于 2 分钟就做、可交办就交办（必要时记 Waiting For）、否则延后到 Next Action 或文件夹并保存邮件至可快速找回处。</td><td class="align-left">原站全文可读；本步未核实。官方方法说明，无效果数据；2 分钟是该体系规则，不是实验结论。</td></tr><tr><td class="align-left"><strong>G02</strong> Getting Things Done 官方博客，《What’s your standard for email?》，2012-07-02</td><td class="align-left"><a href="https://gettingthingsdone.com/2012/07/whats-your-standard-for-email/" rel="noopener noreferrer">https://gettingthingsdone.com/2012/07/whats-your-standard-for-email/</a></td><td class="align-left">称维持零收件箱比维持 300 或 3000 封更省力；人有潜在“舒适标准”，标准不变则行为回弹；每封留在收件箱的邮件意味着下一步未决定，每次注意到又未处理都消耗能量。</td><td class="align-left">原站全文可读；本步未核实。“更省力”“几天内回到舒适区”等是断言与思想实验，无数据；与 G03 构成内部张力。</td></tr><tr><td class="align-left"><strong>G03</strong> Getting Things Done 官方博客，《Getting to inbox zero》，2018-10-10（回答者 GTD 教练 Kelly Forrister）</td><td class="align-left"><a href="https://gettingthingsdone.com/2018/10/getting-to-inbox-zero/" rel="noopener noreferrer">https://gettingthingsdone.com/2018/10/getting-to-inbox-zero/</a></td><td class="align-left">每天清零是“很好的目标”，但要与厘清工作、已预定工作、临时出现的工作平衡；高邮件量下每日清零不现实；“2 分钟内完成”的小事也可能吃掉一天；至少每周回顾时应把事项归零；给出“平均邮件数 ÷ 2 = 所需分钟数”的启发式，并称多数人每天约需 1–2 小时专注处理。</td><td class="align-left">原站全文可读；本步未核实。教练经验，无样本或测量；÷2 公式、1–2 小时均不能当普遍标准；“高邮件量”未量化。</td></tr><tr><td class="align-left"><strong>G04</strong> Getting Things Done 官方博客，《Processing email with GTD》，2017-01-18</td><td class="align-left"><a href="https://gettingthingsdone.com/2017/01/processing-email-with-gtd/" rel="noopener noreferrer">https://gettingthingsdone.com/2017/01/processing-email-with-gtd/</a></td><td class="align-left">引语称越熟悉 GTD 模型处理新邮件越快；处理就是决定“Done（结果）”和“Doing（下一步行动）”；软件不会替你做这些思考；页面提到“多数人处理一件事约需 30 秒”。</td><td class="align-left">原站正文可读，但只有一段引语，其余主要为图片；“30 秒”无方法、样本或数据。仅作辅助，不能支撑完整步骤。</td></tr><tr><td class="align-left"><strong>G05</strong> Getting Things Done 官方博客，《Can GTD help with too much email volume?》，2009-06-16</td><td class="align-left"><a href="https://gettingthingsdone.com/2009/06/can-gtd-help-with-too-much-email-volume/" rel="noopener noreferrer">https://gettingthingsdone.com/2009/06/can-gtd-help-with-too-much-email-volume/</a></td><td class="align-left">当问题变成“纯数量”时看两件事：处理速度与输入量；建议退出不相关群组、对垃圾或不需要的邮件用规则转入 Junk/Trash、退订根本不读的列表、设置“不错但可稍后读”文件夹并定期清理；称培训班上工程师每天接近 800 封；称退订可能反而向垃圾发送者验证地址。</td><td class="align-left">原站全文可读；本步未核实。“800 封/天”是轶事；退订与垃圾发送者的说法没有证据，不能当事实；“稍后读”文件夹也需清理。</td></tr><tr><td class="align-left"><strong>G06</strong> Getting Things Done 官方博客，《Resolving email backlog》</td><td class="align-left"><a href="https://gettingthingsdone.com/insights/resolving-email-backlog/" rel="noopener noreferrer">https://gettingthingsdone.com/insights/resolving-email-backlog/</a></td><td class="align-left">仅见题注，提示需允许统计 Cookie 才能看视频；视频未加载、未观看、无文字实录。</td><td class="align-left"><strong>证据不足</strong>。不得从中提取任何步骤或结论。</td></tr><tr><td class="align-left"><strong>N01</strong> Cal Newport，《Why I Changed My Email Setup》，2021-12-16</td><td class="align-left"><a href="https://calnewport.com/why-i-changed-my-email-setup/" rel="noopener noreferrer">https://calnewport.com/why-i-changed-my-email-setup/</a></td><td class="align-left">第一人称：此前把多个邮箱转发到一个 Gmail 并用过滤器分标签；典型工作日只安排一个 30–60 分钟收件箱时间块；因家人、学生、广告商等语境混杂导致回复耗竭；后改为按语境分开的 Google Workspace，并把查看邮箱安排到相关工作块旁。</td><td class="align-left">原站全文可读；本步未核实。单源第一人称；无前后处理时长、错误率或心理量表；书中研究引用未在此页给出完整出处；作者有相关书籍与商业利益。</td></tr></tbody></table></div>
+<h3>3. 不能作为证据使用的条目</h3>
+<p>以下条目出现在 03 的索引或标题中，但<strong>没有可用笔记、正文被截断或未逐篇打开</strong>，成稿不得引用其中任何观点作为依据，也不得编造其内容：</p>
+<ul><li>Cal Newport，《Deep Habits: Write Your Own E-mail Protocols》：<a href="https://calnewport.com/deep-habits-write-your-own-e-mail-protocols/" rel="noopener noreferrer">https://calnewport.com/deep-habits-write-your-own-e-mail-protocols/</a>（03 正文在标题处截断，无可用笔记）</li><li>Cal Newport，《Beyond the inbox: rules for reducing email》：<a href="https://calnewport.com/beyond-the-inbox-rules-for-reducing-email/" rel="noopener noreferrer">https://calnewport.com/beyond-the-inbox-rules-for-reducing-email/</a>（无笔记）</li><li>Cal Newport，《Inbox pause: how about an inbox reset》：<a href="https://calnewport.com/inbox-pause-how-about-an-inbox-reset/" rel="noopener noreferrer">https://calnewport.com/inbox-pause-how-about-an-inbox-reset/</a>（无笔记）</li><li>Matt Cutts 三篇：<a href="https://www.mattcutts.com/blog/gmail-inbox-zero/" rel="noopener noreferrer">https://www.mattcutts.com/blog/gmail-inbox-zero/</a>、<a href="https://www.mattcutts.com/blog/changing-how-i-handle-emails/" rel="noopener noreferrer">https://www.mattcutts.com/blog/changing-how-i-handle-emails/</a>、<a href="https://www.mattcutts.com/blog/email-backlog/" rel="noopener noreferrer">https://www.mattcutts.com/blog/email-backlog/</a>（均无笔记）</li><li>Forte Labs，《One Touch to Inbox Zero》：<a href="https://fortelabs.com/blog/one-touch-to-inbox-zero/" rel="noopener noreferrer">https://fortelabs.com/blog/one-touch-to-inbox-zero/</a>（无笔记；Forte 的“100% 来信可处理”只能从 F02 的转述得知，未读原文，属未核实）</li><li>Email Charter：<a href="https://emailcharter.info/" rel="noopener noreferrer">https://emailcharter.info/</a>（无笔记）</li><li>索引末尾页面：<a href="https://www.43folders.com/" rel="noopener noreferrer">https://www.43folders.com/</a>、<a href="https://bucket.contiguous.me/parked/index.html" rel="noopener noreferrer">https://bucket.contiguous.me/parked/index.html</a>、<a href="https://inboxzero.com/" rel="noopener noreferrer">https://inboxzero.com/</a>（无笔记，且 03 称 43folders 现站已停放）</li></ul>
+<p><strong>处理规则</strong>：这些链接只能作为“后续可检索线索”，不得写成“某某也主张……”；若成稿阶段确实打开并读到原文，应单独记录为新核验来源，而不是假装其一直在证据清单内。</p>
+<hr>
+<h2>四、可引用推论及其边界</h2>
+<h3>1. 来源明示与综合推论的区分</h3>
+<ul><li><strong>来源明示</strong>：只能说“据 F03（未核实），该文主张……”或“据 G03（未核实），该教练称……”。这是“该来源这样写”，不是“事实如此”。</li><li><strong>综合推论</strong>：本批材料没有单一来源原样提出、也未被这些来源检验的判断；必须明确标注“综合推论”“可本地试行的假设”或“本文建议”。</li><li><strong>价值判断</strong>：例如“漏回重要邮件比未读数更不可接受”“是否值得为清零牺牲其他工作”，必须写明是目标选择，不能包装成数据结论。</li></ul>
+<h3>2. 可写入成稿的推论（附边界）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">可写入成稿的判断（措辞上限）</th><th scope="col" class="align-left">依据</th><th scope="col" class="align-left">标签与强度</th><th scope="col" class="align-left">边界与禁用延伸</th></tr></thead><tbody><tr><td class="align-left"><strong>I1</strong></td><td class="align-left">处理邮件的第一步是逐封决定“它去哪里、下一步是什么”，而不是逐封读完或做完。</td><td class="align-left">F01、F04、G01</td><td class="align-left">来源处方重合；未核实；不是效果证据</td><td class="align-left">不得说“这样最快”“最不会漏”；没有分类准确率或耗时数据。</td></tr><tr><td class="align-left"><strong>I2</strong></td><td class="align-left">把邮件处理安排为有边界的阶段，而不是全天驻留收件箱。</td><td class="align-left">F04、F03、N01、G03</td><td class="align-left">原则重叠；具体节奏不互证；未核实</td><td class="align-left">“每 1–2 小时”“30–60 分钟块”“每天 1–2 小时”“过滤流每周 2–3 次”都是不同对象、不同人的经验举例，不得当通用建议或推荐频率。</td></tr><tr><td class="align-left"><strong>I3</strong></td><td class="align-left">用规则分流高频、噪音大、不紧急、可批量处理的来信，同时保留复查和调低过滤的路径。</td><td class="align-left">F03、G05</td><td class="align-left">部分互证；未核实</td><td class="align-left">F03 无漏信率、误过滤率；G05 的“退订可能验证垃圾发送者”无证据，不能写成事实；不得给具体客户端规则配置。</td></tr><tr><td class="align-left"><strong>I4</strong></td><td class="align-left">大面积积压时，可先把旧邮件移入暂存区以停止“越积越不看”的循环；移走不等于解决，暂存区仍需处理。</td><td class="align-left">F05</td><td class="align-left">单源经验；未核实</td><td class="align-left">无长期效果；高价值旧邮件如何筛出未说明；21 天是个人建议，5000 封是轶事；不得写“归档旧邮件就等于处理完”。</td></tr><tr><td class="align-left"><strong>I5</strong></td><td class="align-left">若主要困扰是语境混杂而非数量，可试验按语境拆分账户或标签，并把查看安排到相关工作块旁。</td><td class="align-left">N01</td><td class="align-left">单源第一人称；未核实；待检验假设</td><td class="align-left">只有自述，无前后指标；书中“认知切换有成本”研究未给完整引用；不可写成“研究证明分账户有效”；需考虑管理成本、组织政策与无障碍。</td></tr><tr><td class="align-left"><strong>I6</strong></td><td class="align-left">“收件箱空”必须先定义；是否每日清零是节奏选择，不是已证事实。</td><td class="align-left">F02、G02、G03</td><td class="align-left">定义差异 + 规范性冲突；未核实</td><td class="align-left">不得裁决“每日清零不可能”或“每日清零最好”；G03 的“至少每周归零”也是教练经验，不是验证阈值。</td></tr><tr><td class="align-left"><strong>I7</strong></td><td class="align-left">“2 分钟内能做完就立即做”只能作为带时间预算保护的可选规则，不能当无条件规则。</td><td class="align-left">F04、G01 支持；G03 警告</td><td class="align-left">处方冲突；未核实</td><td class="align-left">不得写“最佳实践”；G03 警告不是实验因果；加“不挤占原定工作”的限定属于综合推论，需标明。</td></tr><tr><td class="align-left"><strong>I8</strong></td><td class="align-left">入口减量（退出无关群组、退订不读的列表）是降低处理负荷的一个着手点。</td><td class="align-left">G05、F03</td><td class="align-left">来源建议；未核实</td><td class="align-left">无减量幅度数据；不保证退订成功或减少垃圾；不能替代组织层面的工作量治理；“退订风险”不可当事实。</td></tr><tr><td class="align-left"><strong>I9</strong></td><td class="align-left">建立流程应包含“选一小套做法—记录本地观察—定期复查—调参”的循环，而不是一次性清空。</td><td class="align-left">综合 01 的“建立”定义与上述缺口</td><td class="align-left">综合推论；无验证</td><td class="align-left">漏事、最老积压、处理耗时、主观负担只是自选观察，不是经验证量表；不设通用阈值；不要求读者交出真实邮件内容。</td></tr><tr><td class="align-left"><strong>I10</strong></td><td class="align-left">同一待办只保留一个“主位置”（邮件事项或任务系统二选一），避免两处重复。</td><td class="align-left">F04 评论</td><td class="align-left">单源经验；未核实</td><td class="align-left">只作可选细节；不同工具和团队可能有别的交接方式，未比较优劣。</td></tr><tr><td class="align-left"><strong>I11</strong></td><td class="align-left">个人邮件流程有边界：它不能替代减少总量、增加人手或改变组织沟通文化。</td><td class="align-left">01 范围界定；G05 区分速度与输入</td><td class="align-left">范围与规范判断</td><td class="align-left">这是范围声明，不是实证效果；既不夸大个人流程，也不因此否定个人能做的改进。</td></tr></tbody></table></div>
+<h3>3. 不能推出的结论</h3>
+<ul><li>不得说 Inbox Zero、GTD、DMZ、时间块、过滤、分账户、每周回顾等做法“被证明有效”“能减少焦虑”“能防止漏信”或“适合多数人”。</li><li>不得说“每日清零不可能”或“必须每日清零”；G02 与 G03 的判断不同，材料没有裁决标准。</li><li>不得由“没有找到研究”推出“证明无效”；也不得由“某教练有经验”推出“对所有人有效”。</li><li>不得把 2 分钟、21 天、2–3 次/周、1–2 小时、30–60 分钟、÷2 公式、800 封/天、30 秒等数字当作推荐标准；只能作为来源中的经验值、举例或轶事，并就近说明。</li><li>不得把 Forte 的“100% 来信可处理”当已核实主张；只能标注“据 F02 转述，未核实，未读原文”。</li><li>不得写具体客户端的功能是否存在、版本差异、套餐限制、价格或地区可用性；C4 没有可读官方文档笔记。</li><li>不得给出法律、留存、取证或医疗结论；只能提示读者向组织或专业人士确认。</li><li>不得声称流程能长期维持；没有来源追踪数月或更长时间的结果。</li></ul>
+<hr>
+<h2>五、成稿内容骨架（建议）</h2>
+<p>&gt; 以下骨架是编辑建议，不是来源明示。成稿可调整顺序，但必须覆盖全部要点。</p>
+<ol><li><strong>开头：先把问题问对</strong><ul><li>从“收件箱一直堆着、总怕漏事、反复查看”切入。</li><li>指出“把邮件清空”和“让来信不失控”不是同一件事。</li><li>声明证据基础：来源都是实践者自述与机构教学文本，没有独立效果评估；本文给可试行框架，不承诺效果。</li></ul></li></ol>
+<ol><li><strong>定义“受控”与“建立”</strong><ul><li>五个候选维度：积压、承诺、时间、负担、可持续。</li><li>“建立”包括设计、维持、调整；一次性清空不算证明。</li><li>明确没有通用阈值，读者需形成自己的本地标准。</li></ul></li></ol>
+<ol><li><strong>流程骨架：六个可选环节（全部标为综合建议）</strong><ul><li>①先定义“处理完”，再选清零节奏：区分收件箱空、过滤流已复查、积压已暂存。</li><li>②入口减量与分流：退订、退出群组、对噪音建规则；保留复查路径，不要无差别按发件人或单一主题过滤。</li><li>③设置固定处理窗口：不驻留收件箱；窗口内完整执行逐封分流。</li><li>④窗口内逐封判断去向：不可行动（删除、归档、参考、将来也许）；可行动且多步（记结果与项目，明确下一步）；下一步（小于 2 分钟且不挤占原定工作才做、可交办就交办并记等待、否则延后并保留可取回的邮件）。</li><li>⑤积压先止损、再单独处理：暂存不等于解决；自行补充高价值旧邮件的优先规则。</li><li>⑥定期复查并据本地结果调参：过滤流、稍后读文件夹、暂存区；至少留一个完整回顾窗口（注明这也是教练经验）。</li><li>每一环都要写“适用前提 / 怎么做 / 何时该调整 / 不适用情形”。</li></ul></li></ol>
+<ol><li><strong>有争议的选择：并列呈现，不替读者裁决</strong><ul><li>用表格并列：每日清零 vs 每周归零 vs 按语境成块；2 分钟规则的支持与警告；过滤强度与退订风险；瓶颈诊断（方法、数量、语境、积压循环）。</li><li>每格标注来源代号与“未核实”，并说明冲突为何可能源于定义、对象或情境不同。</li></ul></li></ol>
+<ol><li><strong>如何开始与调整（明确标为综合推论）</strong><ul><li>先选对“受控”的自定义标准；只挑一两个环节开始，不必一次全套上马。</li><li>可自行观察：漏掉的要事、最老积压的停留时间、一次处理的实际耗时、主观负担；用纸笔或本地记录即可，不必交出邮件内容。</li><li>触发调整的例子：反复发现重要内容被过滤遗漏 → 先检查并收窄过滤；经常感觉被邮件追着跑 → 检查处理窗口与入口量；暂存区长期无人处理 → 为它单独安排时间或重新设计。</li><li>不设“观察几天”“几次算达标”的通用数字；由读者按自己的周期决定。</li></ul></li></ol>
+<ol><li><strong>风险与边界</strong><ul><li>过度过滤、暂存区变成“永久遗忘区”、两处重复记录、逐封处理被小事吃掉整天、按语境拆分的切换收益不确定且管理成本增加。</li><li>隐私、留存、取证、无障碍与组织政策：只提示核对，不给法律意见；不建议把真实邮箱交给未核实工具。</li><li>若问题主要是总邮件量、人员配置或组织沟通方式，个人流程作用有限。</li></ul></li></ol>
+<ol><li><strong>证据说明与来源</strong><ul><li>列出实际使用的来源、链接、访问日期与状态；说明哪些条目因缺笔记未纳入。</li><li>加一句“本文把来源主张、综合推论与价值判断分开标注”。</li></ul></li></ol>
+<hr>
+<h2>六、逐条写作约束</h2>
+<ol><li><strong>来源归因</strong>：凡写“某人说/主张/建议某做法”，必须写明来源名称、给出链接，并标注“未核实（转引）”，除非成稿阶段实际打开原文并定位到支撑句后才改为“已核验”。</li><li><strong>禁用“研究表明”</strong>：不得出现“研究表明”“实验证明”“心理学证明”“数据显示”等措辞；本批材料没有独立研究。</li><li><strong>不编造来源</strong>：不得虚构作者、标题、日期、引语、样本、机构、研究或 URL；不得把 03 索引中没有笔记的页面补写成有内容。</li><li><strong>引语纪律</strong>：成稿阶段未实际核对原文前，只用转述；不得用引号伪造英文原句。使用 03 已记录的短语（如“不要住在收件箱里”“20 分钟到零”“停止继续挖坑”）时注明是摘译/转述且未核实。</li><li><strong>数字纪律</strong>：所有数字必须就近标注性质（个人经验、举例、算术示例、轶事、无依据），并说明不能当通用标准；不得新增任何频率、天数、分钟数、保留数量或效果幅度。</li><li><strong>标签显式</strong>：至少使用四类标注——“来源主张（未核实）”“综合推论”“价值判断”“证据不足”；不得把它们混写成同一语气。</li><li><strong>效果声明</strong>：只能写“该来源主张/自述”，不能写“这样做能……”“效果是……”“可降低焦虑/减少遗漏”；没有效果证据。</li><li><strong>冲突不裁决</strong>：每日清零、2 分钟规则、过滤力度、瓶颈诊断必须并列呈现，说明各自适用对象与理由，不评分、不宣布赢家。</li><li><strong>Forte 的处理</strong>：若提及“100% 来信可处理”，只能写“据 F02 转述，未核实，未读 Forte 原文”；不得给 Forte Labs 链接冒充已读证据。</li><li><strong>弱来源处理</strong>：G06 视频页不得使用；G04 只可作辅助引语，不得用来支撑步骤；F06 只是目录；F05 必须标明单源与无长期证据。</li><li><strong>工具不越界</strong>：不得写具体邮件客户端的菜单路径、功能有无、版本、套餐、价格、地区限制；可泛称“规则、过滤器、标签、独立账户”，并提醒以自己客户端的官方帮助为准。</li><li><strong>范围不漂移</strong>：默认单使用者、一个主要工作邮箱；共享邮箱、多账户只作扩展条件；不扩展到完整任务管理、时间管理或项目管理体系；不评价邮件写作与沟通礼仪。</li><li><strong>工作量边界</strong>：必须写清个人流程不能替代减少总邮件量、增加人手或改变组织文化；不得把系统性问题化约为“个人不够自律”。</li><li><strong>隐私与合规</strong>：不要求读者提供真实邮件内容、联系人或账户；不推荐连接账户到未核实工具；涉及留存、法律保留、无障碍或组织政策时只提示“向组织或专业人士确认”，不给法律意见。</li><li><strong>不医疗化</strong>：讨论压力与负担时用日常语言，不诊断焦虑症、不宣称邮件导致心理疾病，也不宣称流程能治疗或预防心理问题。</li><li><strong>读者画像不当证据</strong>：不得写“大多数人”“很多读者”“调查显示”；画像只用于决定语气、结构和例子。</li><li><strong>可操作性</strong>：每个主要环节至少给出“判断问题、可选动作、复查信号、适用限制”；不能只介绍概念或复述流派。</li><li><strong>开头与结尾</strong>：开头先重构问题而非立刻列工具；结尾给“本地开始与调整”的步骤和证据边界，不做效果保证、不喊口号。</li><li><strong>语言风格</strong>：平实、克制、不羞辱读者、不造神、不卖焦虑；避免“高手都……”“真正的效率达人……”等措辞。</li><li><strong>术语处理</strong>：首次出现 Inbox Zero、GTD、DMZ、语境切换等术语时用一句白话解释；中文术语可附英文原名，之后统一使用一种译法。</li><li><strong>结构与可扫读</strong>：多用提问式小标题、短段落、对照表与检查清单；表格不要替代边界说明。</li><li><strong>引用格式</strong>：文末来源表至少含：代号、作者/机构、标题、日期（若有）、完整 URL、03 记录访问日期 2026-12-22、状态“未核实（转引，本步未重新打开）”。</li><li><strong>引用位置</strong>：正文出现来源主张处就近给出代号或内联链接；不要只在文末堆链接而让正文看起来像无来源断言。</li><li><strong>不得反向拔高</strong>：不得把“没有找到研究”写成“证明无效”；也不得把“有实践者支持”写成“被广泛验证”；不得虚构争议或虚构共识。</li><li><strong>不得乱用“每周回顾”</strong>：G03 的“至少每周”和 F03 的“过滤流每周 2–3 次”对象不同，都是经验；不得合并成“研究建议每周……”。</li><li><strong>不得把示意当研究</strong>：F04 的“每天近 500 次潜在干扰”是算术示例；G02 的“300/3000 封”是断言；G03 的“200 封约需 100 分钟”是启发式；G05 的“800 封/天”是轶事；N01 的“30–60 分钟”是个人安排。全部不得当研究数据或推荐标准。</li><li><strong>不得给“正确做法”唯一答案</strong>：全文立场应是“给出一套可组合、可复查、可调整的选项和边界”；来源之间本身没有唯一正确方法。</li><li><strong>成稿前如无法联网</strong>：保留全部“未核实（转引）”标注，并在文末说明“本文来源信息转引自上游调研记录，成稿阶段未重新打开原文”。</li></ol>
+<p><strong>可直接使用的措辞示例</strong>：</p>
+<ul><li>✅ “Merlin Mann 在《Quick tips on processing your email inbox》中主张把处理邮件当成离散阶段（据 03 记录，本步未核实原文）。”</li><li>✅ “把上述要素组合成一套流程、设定复查与调参机制，是本文的综合推论，不是任何来源已经验证的方案。”</li><li>✅ “这些数字只是来源中的个人经验或举例，不能当作通用标准。”</li><li>❌ “研究表明，每 1–2 小时查看一次邮件效率最高。”</li><li>❌ “按本文做，你就能在两周内告别邮件焦虑。”</li><li>❌ “Gmail 的过滤器和标签可以……”（未核验具体功能，禁止）</li></ul>
+<hr>
+<h2>七、成稿交付前自检</h2>
+<ul><li>[ ] 开篇是否明确区分“收件箱空”与“受控”，并声明证据基础？</li><li>[ ] 是否覆盖“受控”五维与“建立”三层，且未预设普遍阈值？</li><li>[ ] 是否守住单使用者、单主要工作邮箱的范围，并说明个人流程不能替代工作量治理？</li><li>[ ] 每一条“某人说/主张”是否都有来源名、链接与“未核实（转引）”或实际核验后的“已核验”？</li><li>[ ] 是否完全没有“研究表明”“实验证明”等措辞，也没有虚构的数字、引语或来源？</li><li>[ ] 所有经验数字是否都标注了性质与不可移植性？</li><li>[ ] 每日清零、2 分钟规则、过滤力度、瓶颈诊断的冲突是否并列呈现、未裁决？</li><li>[ ] Forte、G06、G04、未读条目是否按约束处理，没有越级引用？</li><li>[ ] 是否没有写具体客户端功能、版本、价格、地区或配置步骤？</li><li>[ ] 综合推论是否全部标明，未被写成来源结论？</li><li>[ ] 是否包含风险与适用边界（过度过滤、暂存区悬置、重复记录、隐私/留存/无障碍、组织政策）？</li><li>[ ] 是否给出读者可自行执行的开始与调整方式，且不要求提供真实邮件内容？</li><li>[ ] 文末来源表是否完整列出所用来源、URL、访问日期与状态，并说明未纳入条目？</li><li>[ ] 删掉任何一句效果承诺；全文是否仍成立？</li></ul>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

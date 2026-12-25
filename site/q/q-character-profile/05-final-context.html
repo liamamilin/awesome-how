@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么写出一份立体的人物小传？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么写出一份立体的人物小传？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：交给成稿步骤</h1>
+<p>&gt; 本文件是成稿依据，不是成稿本身。成稿只使用本文件列出的来源、推论与约束；凡本文件标为“未核实”“证据不足”之处，不得在成稿中补写成确定事实。</p>
+<h2>1. 读者画像</h2>
+<p>以下为成稿默认读者设定；若发布平台另有明确读者，可在不改变准确性的前提下微调。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">维度</th><th scope="col" class="align-left">默认画像</th><th scope="col" class="align-left">对成稿的要求</th></tr></thead><tbody><tr><td class="align-left">核心读者</td><td class="align-left">正在写或准备写一篇人物小传的中文写作者。场景可能是非虚构人物稿、新闻人物特写、写作课作业、小说或剧本角色设定、自媒体人物介绍。</td><td class="align-left">不假设读者读过写作理论；从常见失败场景切入；步骤要能直接照做。</td></tr><tr><td class="align-left">次要读者</td><td class="align-left">编辑、写作教师、内容策划，用文章审稿或教学。</td><td class="align-left">提供可复核的检查项；术语稳定；边界清楚，便于判断哪些不能写。</td></tr><tr><td class="align-left">主要困惑</td><td class="align-left">为什么写出来像履历表或百度百科；为什么只有形容词没有人物；不知道该问什么、找什么材料；分不清真实人物和虚构角色；不知道怎么判断“立体”。</td><td class="align-left">文章开头先回应这些困惑；每节给出可操作动作，不只讲原则。</td></tr><tr><td class="align-left">可能的误解</td><td class="align-left">“立体＝缺点多”“立体＝细节多”“立体＝反转多”“模板越全越好”“照做就一定立体”。</td><td class="align-left">在开头、方法和结尾分别纠偏；用“工作假设”“建议”“候选工具”，不用定律式承诺。</td></tr><tr><td class="align-left">阅读偏好</td><td class="align-left">时间有限；偏好短段落、小标题、对照表、清单和短例子；反感空话、学术黑话、营销腔和绝对化承诺。</td><td class="align-left">例子要短且标明“真实案例／虚构示例／假设例子”；表格适量；避免堆砌术语。</td></tr></tbody></table></div>
+<p><strong>写作启示</strong>：成稿应是一篇“拿去就能用”的方法文章，而不是研究综述。读者最需要的是：先分清自己写的是哪类小传，再拿到一套从定焦、取材、成文到复核的流程，最后知道哪些做法有依据、哪些只是经验、哪些不能做。</p>
+<h2>2. 问题界定</h2>
+<h3>2.1 成稿要回答的问题</h3>
+<p>原问题：<strong>“怎么写出一份立体的人物小传？”</strong></p>
+<p>成稿任务：写一篇面向上述读者的中文方法文章，回答“如何写出不扁平、不空洞的人物小传”。主交付是<strong>方法</strong>，辅以短例说明；不代写任何具体人物的小传，也不写完整传记示范。</p>
+<h3>2.2 三组必须处理的歧义</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">歧义</th><th scope="col" class="align-left">本步处理</th><th scope="col" class="align-left">成稿写法</th></tr></thead><tbody><tr><td class="align-left">写真实人物还是虚构角色</td><td class="align-left">两类都覆盖，但必须分轨。两类在材料来源、事实要求、结构重点上差别很大，不能共用一个“万能模板”。</td><td class="align-left">先讲共通原则，再分“真实人物”和“虚构角色”两条路线；每条流程和例子标明适用轨道。</td></tr><tr><td class="align-left">要方法还是要示范</td><td class="align-left">以可复用方法为主，不写某个人物的完整小传。</td><td class="align-left">用短例解释动作，不把文章写成单一人物传记。</td></tr><tr><td class="align-left">写哪一种“小传”</td><td class="align-left">主要覆盖：可采访、可观察的真实人物小传或人物特写；虚构角色档案或角色小传。营销公关稿、族谱或纪念短文、长篇传记、回忆录、访谈实录、历史人物考证，不展开操作指导。</td><td class="align-left">在“边界”一节说明不覆盖哪些体裁，以及为什么。</td></tr></tbody></table></div>
+<h3>2.3 “立体”的工作定义</h3>
+<p>“立体”是读者感受层面的评价，没有公认量表。成稿不能把它写成客观标准，只能采用以下<strong>工作假设</strong>：</p>
+<p>&gt; 一篇人物小传之所以让人感到“立体”，可以从四个方向去检查和修改：
+&gt; 1. <strong>表层与内在／背景的关联</strong>：外在事实、行为与内在感受、经历、处境之间有关系；
+&gt; 2. <strong>时间上的变化</strong>：写出转折或岔路，以及它对人物后续的持续影响；
+&gt; 3. <strong>核心张力</strong>：人物内部或处境中存在拉扯，不一定是“缺点”，但能解释其选择；
+&gt; 4. <strong>具体场景与可复述细节</strong>：用能说明人物关系的场景、动作、物件或语言，而不是只有概括。</p>
+<p>这四个方向不是来源公认的定义，也不是必须平均用力的四条标准，只是本步提出的修改工具。<strong>“他者视角”</strong>是多个来源提到的取材手段，但它可以服务于上述关联与张力，不单列为硬性标准。</p>
+<h3>2.4 成稿边界与成功标准</h3>
+<p><strong>不覆盖</strong>：具体人物小传正文；长篇传记、回忆录、访谈实录；历史人物或逝者的可靠考证方法；族谱或纪念短文；营销公关人物稿；法律、隐私、授权、心理诊断或治疗意见；对“立体感”的客观评分、排名或及格线。</p>
+<p><strong>成稿应达到</strong>：</p>
+<ul><li>读者能判断自己属于真实人物轨道还是虚构角色轨道；</li><li>能复述“立体”的四个工作支撑及其局限；</li><li>能按一条建议流程从定焦走到复核；</li><li>能拿到一份可勾选、但不评分的检查表；</li><li>明确知道哪些话不能写、哪些来源未核实、哪些体裁不覆盖。</li></ul>
+<h2>3. 可用证据清单（带链接）</h2>
+<h3>3.1 核验状态</h3>
+<p><strong>本步对 4 个目标页的访问请求均被运行环境拒绝，实际打开 0 页。</strong> 03 记录称其已打开并读取正文；04 与本步均未取得正文。因此，下文所有页面信息、署名、日期和主张，均为对 03 记录的二次转引，统一标注为<strong>未核实（本步）</strong>。04 原文因上下文限制缺失 1859 字符；03 原文末尾缺失 56 字符（检索停止说明的结尾）；缺失部分不用于推断，相关细节标为<strong>证据不足</strong>。</p>
+<h3>3.2 来源表</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">链接与页面</th><th scope="col" class="align-left">页面性质与核验状态</th><th scope="col" class="align-left">可支持到哪一步</th><th scope="col" class="align-left">关键限制</th></tr></thead><tbody><tr><td class="align-left">S01</td><td class="align-left"><a href="https://www.poynter.org/archive/2002/hearts-and-guts-writing-the-personal-profile/" rel="noopener noreferrer">Poynter 存档：Hearts and Guts: Writing the Personal Profile</a></td><td class="align-left">页面标注 By: Bill Mitchell、2002-08-22；正文开头标注 By SUSAN AGER、Synopsis by BINH HONG。<strong>是 Ager 讲话的摘要整理，不是亲笔原文或完整讲稿。未核实（本步）；据 03 转引。</strong></td><td class="align-left">真实人物特写：内部履历、内外履历合起来构成情节；找转折点、怪癖、轶事；多次采访；找旁人从不同角度谈；写场景和可复述细节；用核稿清单复查。</td><td class="align-left">摘要属二次整理；原演讲场合与完整内容未核实；依赖采访与观察，对历史人物、逝者不直接适用；未讨论事实核查、隐私、授权。</td></tr><tr><td class="align-left">S02</td><td class="align-left"><a href="https://reedsy.com/blog/character-profile/" rel="noopener noreferrer">Reedsy：How to Create the Ultimate Character Profile [+ Template]</a></td><td class="align-left">Dario Villirilli 撰文；页面标注 Last updated on Dec 11, 2026；含 Reedsy 编辑答复与模板推广。<strong>未核实（本步）；据 03 转引。</strong></td><td class="align-left">虚构角色：外表—背景—心理三层档案；大量人物字段；用故事目标与动机收束；同页编辑提醒不要过早做完整档案。</td><td class="align-left">平台内容并推广其模板／工具；无完整填好的示范；无实证数据；编辑答复属个人意见。</td></tr><tr><td class="align-left">S03</td><td class="align-left"><a href="https://blog.reedsy.com/character-profile/" rel="noopener noreferrer">blog.reedsy.com/character-profile/</a></td><td class="align-left">原地址打开后跳转至 S02，<strong>与 S02 为同一页面</strong>。<strong>未核实（本步）；据 03、04 转引。</strong></td><td class="align-left">同 S02。</td><td class="align-left"><strong>不独立计数，不构成第二份独立来源。</strong></td></tr><tr><td class="align-left">S04</td><td class="align-left"><a href="https://litreactor.com/columns/character-flaws/" rel="noopener noreferrer">LitReactor：Character Flaws: The Secret Sauce of Relatable Writing</a></td><td class="align-left">Martin Cavannagh 撰文；页面标注 Published on July 24th, 2024；页面含 Reedsy Studio 推广位。<strong>未核实（本步）；据 03 转引。</strong></td><td class="align-left">虚构角色：缺陷与优点相对且常同源；区别小缺陷、大缺陷、悲剧性缺陷；缺陷是内在品质，不天然等同才能或技能；缺陷需既具体又普遍。</td><td class="align-left">单一来源给分类；例子是对他人作品的解读，不是效果实验；平台推广，作者与 Reedsy 的关系未核实；不能用于给真实人物编造或贴“缺陷”标签。</td></tr><tr><td class="align-left">S05</td><td class="align-left"><a href="https://www.journalism.cuny.edu/courses/profile-writing/" rel="noopener noreferrer">Newmark J-School：Profile Writing 课程页</a></td><td class="align-left">课程介绍；无作者、无发布日期；页面标注 Spring 2027 — 51748；西班牙语授课。<strong>未核实（本步）；据 03 转引。</strong></td><td class="align-left"><strong>仅能证明</strong>该课程把以下内容列为课程内容：识别特写焦点、分层采访、收集一手与语境材料、用时间线辅助、用感官化具体细节草拟场景与总体结构、工作坊朗读互评与修改。</td><td class="align-left">仅是课程目录式介绍；无讲义、作业样例、评分标准或授课实录；无法核对“分层采访”的具体方法；<strong>不能证明实际教法或效果</strong>。</td></tr></tbody></table></div>
+<p><strong>有效公开页面为 4 个</strong>：S01、S02（S03 同页）、S04、S05，不是 5 个。</p>
+<h3>3.3 多个来源同向的方向（可写，但只能写成“方向同向”）</h3>
+<p>以下均据 03 转引，<strong>未核实（本步）</strong>：</p>
+<ul><li><strong>先定焦</strong>：S01 先问“为什么是这个人、为什么现在、做哪一种人物特写、读者为什么在意”；S05 把识别焦点列为课程内容。可写“有来源把定焦放在前面”，不能写“所有来源都采用同一步骤”。</li><li><strong>多层取材</strong>：S01 强调外部履历加内心履历；S02 分外表、背景、心理三层；S05 提到一手材料与语境材料。抽象层同向，但各自“层”的划分不同，不能互证同一套字段。</li><li><strong>他者视角</strong>：S01 明确建议找了解对象的人、找会用不同眼光看对象的人；S02 列出在不同关系中的形象；S05 只提到“分层采访”，未展开。只能算 S01、S02 明确同向，S05 弱同向。</li><li><strong>具体场景与细节</strong>：S01 要求让读者看见场景、用有说明力的轶事与细节；S05 提到带感官细节的场景；S02 只提供“可观察细节”的字段，未直接要求写成场景。</li><li><strong>变化、转折或内在动力</strong>：S01 找转折点并核对持续影响；S02 用故事目标与动机收束；S04 用缺陷与成长弧解释动力；S05 用时间线辅助。方向相近，但概念不同，不能互相替代。</li><li><strong>反复修改</strong>：S01 的多次采访、S02 编辑对过早定型的提醒、S05 的工作坊互评，只能算弱同向，尚未形成统一流程的互证。</li></ul>
+<p><strong>共同缺口</strong>：以上来源均停留在实践主张、经验总结、编辑个人意见或课程介绍层；没有任何来源提供对照实验、盲测、信度或效度数据。多个来源同向不等于被独立验证。</p>
+<h3>3.4 证据不足项</h3>
+<ul><li>“立体”的操作化标准、量表或读者盲测结果：<strong>证据不足</strong>。</li><li>真实人物写作中的事实核查、隐私、授权、名誉边界：<strong>证据不足</strong>；本步不提供法律意见。</li><li>历史人物或逝者的考证型小传方法：<strong>证据不足</strong>；S01 依赖采访与观察，不能直接迁移。</li><li>不同体裁、中文语境下的篇幅、语气、事实密度差异：<strong>证据不足</strong>。</li><li>S01 的完整讲稿、原演讲场合；S05 的讲义、作业、评分标准；S02、S04 的完整示范案例：<strong>证据不足</strong>。</li><li>03、04 的截断部分：<strong>缺失，不补写</strong>。</li></ul>
+<h2>4. 可引用的推论及其边界</h2>
+<p>以下均为综合推论（I），不是任何来源的原话，也不是已证结论。成稿中只能用“可以这样理解”“一个可操作的建议是”引出，不能写成“研究证明”或“某专家指出”。</p>
+<h3>I1 “立体”的四个工作支撑</h3>
+<ul><li><strong>可用推论</strong>：把“立体”拆成表层与内在／背景的关联、时间变化、核心张力、具体场景与可复述细节四个修改方向。</li><li><strong>依据</strong>：S01 的内外履历、转折、场景；S02 的三层与目标动机；S04 的张力；S05 的细节与场景。</li><li><strong>边界</strong>：不是定义，不是量表，不要求四条同时满分；不同体裁、读者、篇幅可能侧重不同。不能写“做到这四点就立体”。</li><li><strong>可写入成稿的表述</strong>：“可以把‘立体’暂时拆成四个修改方向……这是工作假设，不是公认标准，也不保证效果。”</li></ul>
+<h3>I2 真实人物轨道的迁移用法</h3>
+<ul><li><strong>可用推论</strong>：写可采访、可观察的真实人物时，可用 S01、S05 的路线作骨架，把 S02 的字段改造成采访问题库，把 S04 的“优点—缺陷同源”当作待验证的提问角度。</li><li><strong>依据</strong>：S01 的真实人物做法；S02 的丰富提问字段；S04 的可操作分类。</li><li><strong>边界</strong>：S02、S04 主要面向虚构，向真实人物迁移的效果没有来源验证；不得为“立体”给真人编造缺陷、冲突或心理活动；S01 未讨论事实核查与伦理程序。</li><li><strong>可写入成稿的表述</strong>：“可以把角色档案字段当作采访问题库；把‘优点与缺陷同源’当作提问角度，而不是给对象下结论。”</li></ul>
+<h3>I3 三层模板与“不要过早定型”的协调</h3>
+<ul><li><strong>可用推论</strong>：把字段表当问题库或素材库；先定焦并保留少量核心属性，随采访和起草逐步补全，不必开工前一次填满。</li><li><strong>依据</strong>：S02 同页内部张力；S01、S05 的“先定焦”。</li><li><strong>边界</strong>：这是本步提出的协调办法，来源未如此规定，也未经测试；对必须提交完整人物档案的项目未必适用。</li><li><strong>可写入成稿的表述</strong>：“一个工作性的协调办法是先定焦、把字段当问题库，随写作补全；这不是来源规定。”</li></ul>
+<h3>I4 历史人物或逝者的方法缺口</h3>
+<ul><li><strong>可用推论</strong>：本轮不能把“采访型人物特写”可靠地迁移为“考证型小传”；历史人物或逝者需要另补档案、书信、口述史、多传记互证等方法。</li><li><strong>依据</strong>：S01 依赖采访与观察；S02、S04 是虚构写作；S05 是新闻课程。</li><li><strong>边界</strong>：本步没有检索到相关公开一手方法，<strong>不得在成稿中写具体考证步骤</strong>，只能说明本文不展开、证据不足。</li><li><strong>可写入成稿的表述</strong>：“本文方法主要面向可采访、可观察的真人；写历史人物或逝者需要另补史料考证方法，本轮证据不足，本文不展开。”</li></ul>
+<h3>I5 来源独立性的折扣</h3>
+<ul><li><strong>可用推论</strong>：S02 与 S03 是同一页面；S04 页面在推广 Reedsy Studio，作者与平台关系未核实。因此不能把 S02、S04 的同向说成“多项独立研究证实”。</li><li><strong>依据</strong>：03 记录的页面信息。</li><li><strong>边界</strong>：关系未核实不等于主张错误；只是“互证”的独立性有限，只能视为经验主张的汇聚。</li><li><strong>可写入成稿的表述</strong>：“两份虚构写作来源方向相近，但独立性有限，只能视为经验主张的汇聚。”</li></ul>
+<h3>I6 对真实人物使用“缺陷”视角的边界</h3>
+<ul><li><strong>可用推论</strong>：“优点—缺陷同源”对真人只能作为采访问题或待核对假设，不能直接贴“悲剧性缺陷”“自我欺骗”等标签。</li><li><strong>依据</strong>：S04 是虚构角色框架；S01 强调动机与具体处境。</li><li><strong>边界</strong>：真实人物事实准确、隐私、名誉优先；不诊断、不治疗；涉及心理议题时只做一般性写作讨论，必要时建议寻求专业服务。</li><li><strong>可写入成稿的表述</strong>：“对真人，把‘优点—缺陷同源’当作提问角度；不贴标签，不诊断。”</li></ul>
+<h2>5. 推荐成稿骨架与核验说明</h2>
+<h3>5.1 建议结构</h3>
+<ol><li><strong>开头</strong>：一个“像履历表”的小传片段或常见失败场景（标明示例）→ 引出问题。</li><li><strong>先分流</strong>：真实人物还是虚构角色；两类小传的材料与判断标准不同。</li><li><strong>“立体”可以怎么理解</strong>：四个工作支撑，明确是假设不是标准。</li><li><strong>一条建议流程</strong>：定焦 → 分层取材 → 找变化与张力 → 写场景与细节 → 复核修改；每一步注明来自哪条轨道或属于综合建议。</li><li><strong>真实人物轨道</strong>：多轮采访、观察、旁人视角、时间线、场景与轶事、事实与伦理边界。</li><li><strong>虚构角色轨道</strong>：三层档案、故事目标与动机、优点—缺陷同源、角色弧线、不要把字段表当必填考卷。</li><li><strong>常见扁平症状与修改</strong>：如履历表式罗列、形容词标签、无变化、无场景、无动机；标明这是按工作框架整理的清单，不是研究结论。</li><li><strong>候选自检表</strong>：可勾选，不评分。</li><li><strong>边界与核验说明</strong>：不保证效果、不覆盖历史人物考证、不提供法律或心理建议、来源未核实。</li><li><strong>参考来源</strong>：S01、S02、S04、S05 的链接与页面性质；S03 注明同 S02。</li></ol>
+<p>若篇幅受限，可合并第 5、6、7 节的部分内容，但<strong>“分流”“核验说明”“来源链接”三项不得删除</strong>。</p>
+<h3>5.2 可直接放入成稿的核验说明</h3>
+<p>&gt; 核验说明：本文所引来源的页面信息与观点，依据前期调研记录转述；本文写作时未能在当前环境中重新打开原页逐字复核，故统一标注为“未核实（本步）”。链接附后，引用前请以原页为准。文中方法为写作建议与工作假设，不是经过实证检验的效果承诺。</p>
+<h3>5.3 可直接采用的三句降调表述</h3>
+<ul><li>“立体不是单一指标，下面四个方向只是修改用的工作假设。”</li><li>“这些来源提供的是实践建议、编辑意见和课程介绍，不是对照实验或读者测试数据。”</li><li>“写真人，准确与不伤害优先于好看；写虚构角色，一致性与动机优先于堆设定。”</li></ul>
+<h2>6. 逐条写作约束</h2>
+<h3>A. 交付形态与结构</h3>
+<ol><li>成稿必须是一篇面向读者、独立可读的 Markdown 方法文章；不写成调研日志，不把“01／03／04”等内部编号当论据；如用来源编号，须在文末统一说明。</li><li>开头从读者熟悉的失败场景或痛点进入，不先写传记史、学术综述或抽象定义。</li><li>全文必须显式分轨：真实人物与虚构角色各有独立小节；共通原则可以合用，但每条流程、例子和检查项都要让读者知道适用于哪一轨。</li><li>成稿必须包含：分流、四个工作支撑、建议流程、常见扁平症状与修改、候选检查表、边界与核验说明、来源链接。标题可按平台调整，这些要素不能删。</li><li>不设硬性字数；优先完整、可操作、不重复。若平台有篇幅限制，优先保留两轨差异、检查表边界和核验说明。</li></ol>
+<h3>B. 证据与引用</h3>
+<ol><li>本步未实际打开任何来源页面，所有页面信息均为<strong>据 03 记录转引，未核实（本步）</strong>。成稿必须保留核验说明；禁止写“已逐一核实原文”“经查证”“原页显示”等暗示亲见原文的表述。</li><li>原则上只使用本文件列出的 4 个有效页面；S03 不独立计数。若要新增来源、数据、案例或专家引语，必须先实际打开核对；否则不得写入。</li><li><strong>不直接引用 S01—S05 的英文原句。</strong> 如必须引用，只能以“据前期记录转引，原文未核实”呈现，不得加引号伪装成亲见原文；优先改写成概括转述并附链接。</li><li>不使用“研究显示”“科学证明”“实验表明”“读者测试证明”等表述；可说“本轮来源未提供实证数据”“来源只提供了实践建议或课程介绍”。</li><li>不使用“保证立体”“必然”“最有效”“三步搞定”“照做就立体”“100%”等承诺；使用“建议”“可以”“可能有助于”“一个可操作的做法”。</li><li>S01 必须写成“Poynter 存档页上的一篇讲话摘要整理”，不能写成 Ager 亲笔文章或完整讲稿；S02 必须注明平台在推广模板／工具；S04 必须注明页面含 Reedsy Studio 推广、作者与平台关系未核实；S05 必须注明仅是课程介绍，只能证明“把某些内容列为课程内容”。</li><li>S02 中“不要过早做完整档案”只能作为同页编辑 Mitchell G. 的个人意见，与同页完整模板<strong>并列呈现</strong>；不得硬说二者一致。I3 的协调办法必须标为综合工作建议，不是来源规定。</li><li>不把 S04 的缺陷框架写成“好人物必须有缺陷”；不把 S01 的核稿清单写成“已验证量表”；所有来源主张归给来源，不写成普遍定律。</li></ol>
+<h3>C. 真实人物轨道</h3>
+<ol><li>写真实人物时，事实准确、隐私、名誉优先于“好看”。不得为了立体感编造缺陷、冲突、转折、引语、心理活动或旁人评价；不能确定的写“待核实”或不写。</li><li>写真实人物流程时，必须说明它依赖采访与观察，不直接适用于无法采访的历史人物或逝者；对后者只能说明“本轮证据不足，本文不展开”，不得硬套采访法。</li><li>不把“优点—缺陷同源”直接贴给真人；只能作为采访问题或待核对假设；禁止使用“悲剧性缺陷”“自我欺骗”等诊断式标签；不诊断、不治疗。</li><li>不提供法律意见；涉及授权、隐私、名誉时，只说明“需另行核实，必要时寻求专业意见”；不编造伦理规范或核查步骤。</li></ol>
+<h3>D. 虚构角色轨道</h3>
+<ol><li>三层档案与故事目标／动机只能归给 S02，以“该文建议”呈现；不得写成唯一标准。字段表不是必填考卷，不要求开工前一次填满；可采用 I3 的协调办法，但须标明是综合建议。</li><li>缺陷分类只用于虚构角色；如用 S04 中的作品例子，必须写明“据 S04 作者解读，本步未核实原文”，或改用自己明确标注的“虚构示例”；不得编造作品情节或引文。</li><li>虚构角色也不能写成字段堆砌；应说明每个字段如何转化为行动、选择、关系或冲突。这是写作建议，不是来源结论。</li></ol>
+<h3>E. 语言、检查表与边界</h3>
+<ol><li>不把“立体”等同于“信息多、字数多、缺点多、反转多”；每个细节、转折、缺陷都要服务于焦点或人物逻辑，不能堆砌。</li><li>检查表必须标为“候选自检表／修改工具”，不是经验证量表；不评分、不分级、不排名、不设及格线。可含：焦点是否清楚；表面信息与内在／背景是否有关联；有无转折及持续影响；有无核心张力；有无具体场景或可复述细节；是否呈现他者视角；对象与同处境者的异同；动机是否清楚；读者能否复述。必须注明“命中不等于立体”。</li><li>不展开长篇传记、回忆录、访谈实录、族谱或纪念短文、营销公关稿、史料考证、心理诊断或治疗；只作边界说明，不顺手给出未经核实的做法。</li><li>术语首次出现时给中文解释，如故事目标／动机、分层采访、人物档案；语言平实，避免学术黑话、营销腔和空泛排比；例子标明“真实／虚构／假设”。</li><li>文末必须附来源：S01、S02、S04、S05 的链接与页面性质；S03 注明与 S02 同页。所有“某人说／某来源主张”必须带链接；无法核实就写“未核实”。</li></ol>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么制作不靠死记的抽认卡？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么制作不靠死记的抽认卡？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：怎么制作不靠死记的抽认卡？</h1>
+<p>&gt; 用途：交给成稿步骤。核对基准日：<strong>2026-12-22</strong>。本文件只规定读者、问题、证据与写作边界，不直接成文。以下外部链接和阅读范围沿用本轮上游工作已经实际打开并核对的记录，不把未核实信息写成结论。</p>
+<h2>一、成稿定位与读者画像</h2>
+<h3>1.1 成稿定位</h3>
+<p>成稿是一篇<strong>面向中文读者的实用长文</strong>：在缺少具体学科、目标和媒介信息的前提下，给出一套可操作、可检查、可调整的制卡流程，同时说明这些做法主要来自实践传统，而不是已经被对照实验证明的最优方案。</p>
+<ul><li><strong>文章气质</strong>：像认真、克制的实践指南，不是“学习秘籍”或“科学揭秘”。</li><li><strong>不是</strong>：系统综述、软件评测、学科教学法论文、保证提分的教程。</li><li><strong>读完应能做到</strong>：<ol><li>说清“不靠死记”不等于“不记忆、不重复”；</li><li>用一套流程改造自己的卡片，而不只是换一种问法；</li><li>识别哪些建议是实践者经验、哪些只是待验证的综合推论；</li><li>用延迟保持和迁移任务自测，而不只看“复习时觉得熟”。</li></ol></li></ul>
+<h3>1.2 默认读者画像（编辑假设，不是用户已确认信息）</h3>
+<p>上游没有获得用户对学科、目标、时间预算或卡片媒介的确认。以下画像是为成稿设定的默认服务对象；成稿不得把它写成对真实用户的断言。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">维度</th><th scope="col" class="align-left">默认画像</th></tr></thead><tbody><tr><td class="align-left">身份</td><td class="align-left">有自主学习需求的中文读者，学段不限；可能是大学生、研究生、备考者或职场自学者</td></tr><tr><td class="align-left">学习任务</td><td class="align-left">正在或准备用抽认卡学习需要理解的材料，如专业概念、论文、课程笔记、程序性知识；纸卡或软件皆可</td></tr><tr><td class="align-left">典型痛点</td><td class="align-left">卡片越做越多；背得出定义却不会解释或举例；看到题面觉得熟，换问法或做题就不会；不确定哪些内容该做成卡，担心做成“死记”</td></tr><tr><td class="align-left">已有基础</td><td class="align-left">接触过抽认卡或间隔重复；未必了解 retrieval practice、transfer、cloze 等研究或工具术语</td></tr><tr><td class="align-left">阅读动机</td><td class="align-left">想要能马上试用的流程、判断规则和例子；同时希望知道证据靠不靠谱，不希望被夸大宣传说服</td></tr><tr><td class="align-left">阅读场景</td><td class="align-left">可能在手机或电脑上读长文，需要短段落、小标题、步骤清单和对照例子</td></tr><tr><td class="align-left">非目标读者</td><td class="align-left">只想要现成牌组、软件横评、“不用复习也能记住”或完整课程大纲的人</td></tr></tbody></table></div>
+<h3>1.3 成稿必须用条件句处理的变量</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">变量</th><th scope="col" class="align-left">成稿处理方式</th></tr></thead><tbody><tr><td class="align-left">学科与材料</td><td class="align-left">不假设用户学什么；用“如果你学的是概念/事实/程序……”分支。来源中的例子集中在烹饪、论文阅读、命令行和一般事实，其他学科未核实</td></tr><tr><td class="align-left">目标</td><td class="align-left">区分“能解释”“能用于新例”“长期保留”“省时间”；不默认读者的目标是考试</td></tr><tr><td class="align-left">现有水平</td><td class="align-left">不假设读者是新手还是专家；未核实的“专家反转效应”等概念不展开</td></tr><tr><td class="align-left">时间成本</td><td class="align-left">不把效果与成本分开谈；提醒读者记录制卡和复习耗时，不给出未经核实的统一上限</td></tr><tr><td class="align-left">卡片媒介</td><td class="align-left">纸卡、软件均可；只把媒介当作条件变量，不做工具评价</td></tr></tbody></table></div>
+<h2>二、问题界定</h2>
+<h3>2.1 原始问题与暂定定义</h3>
+<p>原问题：<strong>“怎么制作不靠死记的抽认卡？”</strong></p>
+<p>本稿的暂定工作定义：</p>
+<p>&gt; “不靠死记”不是完全不记忆、完全不重复，而是不把逐字复述、孤立重复或对题面句式的模式匹配当作掌握的证据；目标是让卡片服务于解释、联系、判断和迁移，同时承认必要的基础记忆与重复仍有位置。</p>
+<p>这只是暂定定义，不是替用户裁决“不靠死记”只能有一种含义。至少需要分开五种可能的目标：</p>
+<ul><li><strong>A. 不逐字复述</strong>；</li><li><strong>B. 能用自己的话解释、举例</strong>；</li><li><strong>C. 能解新题、迁移到新情境</strong>；</li><li><strong>D. 过程不枯燥、少重复</strong>；</li><li><strong>E. 更省时间</strong>。</li></ul>
+<p>五者不等价，甚至可能互相冲突。成稿以 A、B、C 所描述的表现作为主要质量目标，把 D、E 作为体验与成本约束；不能把“感觉轻松、更有信心、看起来更快”直接当作学习效果。</p>
+<h3>2.2 成稿要回答的核心问题</h3>
+<p>&gt; 在学科、目标和媒介未给定的情况下，哪些制卡与用卡做法有理由帮助学习者从逐字或模式匹配式提取，转向解释、联系和迁移？这些做法各自来自哪里、不能证明什么？</p>
+<p>成稿必须同时回答三件事：</p>
+<ol><li>什么是所谓“不靠死记”的卡；</li><li>从材料到卡片怎么做，做出来后如何改；</li><li>怎么判断有没有用，以及在哪些情况下要收手或改造。</li></ol>
+<h3>2.3 范围</h3>
+<p><strong>纳入：</strong></p>
+<ul><li>制卡前的材料理解、选材与取舍；</li><li>提示与答案的设计，包括事实、概念、程序等不同知识类型；</li><li>例子、来源、条件、不确定性的处理；</li><li>制卡后的自检、修订，以及用错误信息判断是否该改卡；</li><li>使用中的提取、反馈和迁移验收；间隔、交错、反馈只作必要的范围提醒。</li></ul>
+<p><strong>不纳入：</strong></p>
+<ul><li>Anki、Quizlet、RemNote 等具体工具的功能、价格、数据政策或操作教程；</li><li>学习科学的系统综述、偏倚评估或效应量比较；</li><li>语言词汇、医学、法律、数学证明、编程等具体学科的完整教学方案；</li><li>与学习效果无关的版权、账号、设备等问题；</li><li>“完全不用记忆”“任何材料都能做成理解型卡”“照着做就保证提分”之类的承诺。</li></ul>
+<h3>2.4 三个关键区分</h3>
+<ol><li><strong>“死记”与“记忆”不同。</strong> “死记”是本问题里的口语标签；本稿关注的是逐字复述、孤立重复和句式模式匹配，而不是否认记忆。</li><li><strong>“卡面设计”与“制作流程、使用安排、评估”不同。</strong> 只改措辞，可能解决不了选材过多、知识碎片化或复习安排不当造成的问题；但本稿也不把三篇实践文本冒充为完整的学习计划。</li><li><strong>“理解型抽认卡”只是工作简称。</strong> 它不是已确立的研究类别；本轮没有核实到直接比较“理解型卡片”与“死记型卡片”的卡片级对照实验或系统综述。</li></ol>
+<h2>三、可用证据清单（带链接）</h2>
+<h3>3.0 证据身份与分级</h3>
+<p>本文使用以下标记：<strong>原文事实、文本趋同、单源经验、综合推论、未核实</strong>。按上游证据标准，三篇核心实践文本属于 D 级（专家经验/做法线索）；Roediger 与 Karpicke（2006）摘要属于 B 级（单篇实验，摘要级）；Wikipedia 摘要属于 C 级（术语/背景）。“未核实”不是“无效”，只是本轮不能进入结论。</p>
+<h3>3.1 核心实践文本</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">代号</th><th scope="col" class="align-left">来源与链接</th><th scope="col" class="align-left">类型与本次读到层级</th><th scope="col" class="align-left">可用于</th><th scope="col" class="align-left">不可用于</th></tr></thead><tbody><tr><td class="align-left"><strong>A</strong></td><td class="align-left"><a href="https://andymatuschak.org/prompts/" rel="noopener noreferrer">Andy Matuschak, “How to write good prompts: using spaced repetition to create understanding” (2020-12)</a></td><td class="align-left">实践者文章/个人规则；本轮打开 HTTP 200，正文读到文末；交互练习未作答，所引论文未重开</td><td class="align-left">好提示的属性；先定义“掌握意味着什么”；按事实、概念、程序写题；概念提问透镜；第一遍 5–10 条；误报/漏报检查；是/否题的风险；复制型 cloze 的风险；迭代修订</td><td class="align-left">不能证明效果；不是对照研究；具体数字是单源经验；跨学科适用性未核实；“写数千条提示”等自述未独立复核</td></tr><tr><td class="align-left"><strong>N</strong></td><td class="align-left"><a href="https://augmentingcognition.com/ltm.html" rel="noopener noreferrer">Michael Nielsen, “Augmenting Long-term Memory” (2018-07；页尾更新 2018-07-04)</a></td><td class="align-left">个人随笔/非正式规则；读到 Part I 主体、反模式与 Part II 开头；Part II 其余与附录未逐字读</td><td class="align-left">记忆是理解与创造的基础；论文阅读流程；原子问答与高阶整合问题；孤儿问题；来源限定；浅读提取 5–20 题；避免是/否；自己制卡；cloze 用于部分场景</td><td class="align-left">不是受控研究；卡片数量、每日时间等是自述或粗略估算；未读部分不能引用；技能训练、跨学科效果未核实</td></tr><tr><td class="align-left"><strong>W</strong></td><td class="align-left"><a href="https://www.supermemo.com/en/blog/twenty-rules-of-formulating-knowledge" rel="noopener noreferrer">Piotr Wozniak, “Effective learning: Twenty rules of formulating knowledge” (署名 1999-02 并称更新；页面另显示 1999-12-06)</a></td><td class="align-left">实践规则/作者经验；读完规则 1–5、12–14 细则及全部 20 条标题；其余细则未逐条读</td><td class="align-left">先理解再记忆；先整体后细节；最小信息原则；规则 5 称 cloze “容易且有效”；例子、联系、来源、日期、优先级；死海材料拆分案例及其信息损失</td><td class="align-left">不是实验验证；“规则按重要性排序”是作者主张；cloze 高效不是三源共识；未读细则不能展开；署名日期与页面日期不一致，版本关系未核实</td></tr></tbody></table></div>
+<p><strong>共同脉络提醒：</strong> 这三篇不是彼此独立的实验证据。A 致谢 N，并链接 W 的 incremental reading；N 说受 SuperMemo 文章影响，并引用 W 的间隔算法。它们处在同一引用、反馈与实践传统中，因此“三篇都这样说”更准确的含义是<strong>同一传统的文本趋同，不是三次独立复现</strong>。</p>
+<h3>3.2 间接实验证据</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">代号</th><th scope="col" class="align-left">来源与链接</th><th scope="col" class="align-left">类型与读到层级</th><th scope="col" class="align-left">可用于</th><th scope="col" class="align-left">不可用于</th></tr></thead><tbody><tr><td class="align-left"><strong>R&amp;K</strong></td><td class="align-left"><a href="https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:16507066&amp;resultType=core&amp;format=json" rel="noopener noreferrer">Roediger &amp; Karpicke (2006), Test-enhanced learning（Europe PMC 记录，PMID 16507066）</a></td><td class="align-left">同行评审实验，摘要级；两项实验；散文段落、自由回忆任务；重复测试对比重复学习</td><td class="align-left">摘要报告：5 分钟后重读组回忆更好，延迟到 2 天或 1 周时先前测试组保持更好；重复学习提高了信心，但未转化为延迟保持优势；摘要未报告效应量</td><td class="align-left">不是抽认卡研究；不是理解型卡片与死记型卡片的比较；不是系统综述；摘要无效应量与样本细节；不能外推到所有材料或所有卡片设计</td></tr></tbody></table></div>
+<h3>3.3 定义与背景</h3>
+<p>以下 Wikipedia 条目均通过公开 REST summary 接口读取<strong>摘要而非全文</strong>，属 C 级来源。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">条目</th><th scope="col" class="align-left">链接</th><th scope="col" class="align-left">仅可用于</th></tr></thead><tbody><tr><td class="align-left">Rote learning</td><td class="align-left"><a href="https://en.wikipedia.org/wiki/Rote_learning" rel="noopener noreferrer">https://en.wikipedia.org/wiki/Rote_learning</a></td><td class="align-left">术语入口：“死记”被描述为以重复为基础的记忆技术；条目还列出 meaningful learning、spaced repetition、active learning 等条目；不能证明抽认卡等于死记</td></tr><tr><td class="align-left">Flashcard</td><td class="align-left"><a href="https://en.wikipedia.org/wiki/Flashcard" rel="noopener noreferrer">https://en.wikipedia.org/wiki/Flashcard</a></td><td class="align-left">定义：双面信息卡，用于练习或辅助记忆，可虚拟或实体；不能证明某类卡片有效</td></tr><tr><td class="align-left">Testing effect</td><td class="align-left"><a href="https://en.wikipedia.org/wiki/Testing_effect" rel="noopener noreferrer">https://en.wikipedia.org/wiki/Testing_effect</a></td><td class="align-left">提取练习与长期记忆的术语入口；不能给出效应量、适用条件或制卡细节</td></tr><tr><td class="align-left">Elaborative interrogation</td><td class="align-left"><a href="https://en.wikipedia.org/wiki/Elaborative_interrogation" rel="noopener noreferrer">https://en.wikipedia.org/wiki/Elaborative_interrogation</a></td><td class="align-left">“为什么”促发解释的检索线索；不是卡片级证据</td></tr><tr><td class="align-left">Generation effect</td><td class="align-left"><a href="https://en.wikipedia.org/wiki/Generation_effect" rel="noopener noreferrer">https://en.wikipedia.org/wiki/Generation_effect</a></td><td class="align-left">自己生成的信息更易记住的检索线索；不是具体卡片操作规则</td></tr><tr><td class="align-left">Desirable difficulty</td><td class="align-left"><a href="https://en.wikipedia.org/wiki/Desirable_difficulty" rel="noopener noreferrer">https://en.wikipedia.org/wiki/Desirable_difficulty</a></td><td class="align-left">部分费力条件可能有利于长期表现，但并非所有困难都有益；不能推出“越难越好”</td></tr><tr><td class="align-left">Spacing effect</td><td class="align-left"><a href="https://en.wikipedia.org/wiki/Spacing_effect" rel="noopener noreferrer">https://en.wikipedia.org/wiki/Spacing_effect</a></td><td class="align-left">分散学习优于集中学习的术语入口；不是抽认卡制作或具体间隔方案</td></tr></tbody></table></div>
+<h3>3.4 不得进入结论的未核实项</h3>
+<ul><li>直接比较“理解型抽认卡”与“死记型抽认卡”的卡片级对照实验、系统综述或元分析：<strong>未核实</strong>；不能写成“已有研究证明……”或“学界没有研究”。</li><li>卡片设计特征的效应量、延迟保持、迁移效果、放弃率、时间成本：<strong>未核实或证据不足</strong>。</li><li>self-explanation、interleaving、dual coding、cognitive load、question generation、worked examples、expertise reversal、medical education flashcards 等：本轮只列为检索词，未打开专门来源核对，<strong>未核实</strong>。</li><li>中文数据库、中文语境下的实践与研究：<strong>未核实</strong>；本轮只核对英文公开页面。</li><li>不同学科、年龄、学习水平、语言、时间预算下的适用性：<strong>未核实</strong>。</li><li>cloze、最短措辞、原子化程度、整合题数量、是/否题各自的适用条件：<strong>未裁定、未核实</strong>。</li><li>制卡时间、总复习时间与真实迁移表现之间的权衡：<strong>缺证</strong>。</li><li>Anki、Quizlet、RemNote 等工具的功能、价格、数据政策：<strong>未评价</strong>。</li><li>A 的交互练习、所引论文，N 的 Part II 与附录，W 的若干规则细则：<strong>未读或未复核</strong>。</li><li>W 的页面日期与署名日期关系：<strong>未核实</strong>。</li></ul>
+<h2>四、可引用的推论及其边界</h2>
+<p>&gt; 下表“可用写法”是可供成稿改写的表述或写作方向，不是原文逐字引语；成稿不得加引号冒充作者原话。每条主张都要在上下文中体现其证据身份，不能只把限定藏在文末参考文献。</p>
+<h3>4.1 可引用主张</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">可用写法</th><th scope="col" class="align-left">证据身份与依据</th><th scope="col" class="align-left">必须保留的边界</th></tr></thead><tbody><tr><td class="align-left"><strong>I1</strong></td><td class="align-left">“不靠死记”不是不记忆，而是不让卡片停留在逐字复述、孤立重复或对句子形状的模式匹配上；记忆是理解与应用的基础。</td><td class="align-left">三源同向＋综合表述：N 明确说记忆不是理解的敌人、是创造性工作的基础；W 规则 1 要求“不理解就不要学”，并把理解置于记忆之前；A 把提取练习视为可强化记忆与理解的工具。</td><td class="align-left">这是概念界定与价值判断，不是三篇证明的因果结论；不要写成“研究表明不背也能学会”；三篇都不反对记忆，反对的是无理解硬背和把记忆当终点。</td></tr><tr><td class="align-left"><strong>I2</strong></td><td class="align-left">先建立最低限度的整体理解，再通过制卡暴露和修补缺口；不必等到“完全懂”才开始，也不能用制卡代替第一遍理解。</td><td class="align-left">综合推论：W 规则 1–2；N 认为制卡本身就是理解行为；A 要求先定义“掌握意味着什么”、第一遍少量再迭代。</td><td class="align-left">三源没有逐字给出同一个“最低限度”；没有实验比较“先学后卡”与“边学边卡”；不要写成唯一正确顺序。</td></tr><tr><td class="align-left"><strong>I3</strong></td><td class="align-left">好提示一般应聚焦、精确、答案一致、可提取且有适度努力；避免太宽、太碎、歧义或送分题。</td><td class="align-left">A 直接列出；N 的原子化、W 的最小信息与优化措辞同向。</td><td class="align-left">完整属性与“需要努力”的表述主要来自 A，是单源规则，不是三源共识；“适度”没有统一标准；不等于“越难越好”。</td></tr><tr><td class="align-left"><strong>I4</strong></td><td class="align-left">按知识类型写题：事实题打底；概念题不止问定义，可用属性与倾向、异同、部分与整体、因果、意义与推论等透镜；程序题问步骤、条件与理由，并配合真实练习。</td><td class="align-left">A 的知识类型与概念透镜；N 从基础问题走向整合问题、程序知识需实操；W 的先整体后细节同向。五类透镜是 <strong>A 的单源框架</strong>。</td><td class="align-left">不要把透镜数量或命名说成研究共识；“配合真实练习”是 N 的经验与综合建议；对非 A 原文的分类不要加引号冒充原文。</td></tr><tr><td class="align-left"><strong>I5</strong></td><td class="align-left">一个知识单元可只考一个点，但最好挂在至少一条解释、比较、因果或应用的联系上；暂时接不上的孤立事实，先别急着做成卡。</td><td class="align-left">综合推论：N 的原子问答＋整合问题＋防孤儿规则；A 的概念透镜；W 的最小信息同时承认拆分可能丢失信息。</td><td class="align-left">粒度和“至少一条联系”未验证最优；N 的“至少两三条、最好三条以上”是单源经验，不是共同阈值；W 偏最小信息、N 额外要求防孤儿，操作重心不同，不能写成三人同意同一粒度。</td></tr><tr><td class="align-left"><strong>I6</strong></td><td class="align-left">写卡时做三道自检：<strong>误报</strong>——是否可能靠句式、固定搭配或二选一答对但没真正掌握；<strong>漏报</strong>——是否知道却因歧义或语境不足被误判；<strong>联系</strong>——是否与其他卡或真实任务相连。</td><td class="align-left">误报、漏报来自 A；联系来自 N；三道自检的合并流程是综合推论。</td><td class="align-left">不是三源共同验证过的工具；自检只能用来改卡与提出假设，不等于学习效果本身。</td></tr><tr><td class="align-left"><strong>I7</strong></td><td class="align-left">把是/否、二选一题尽量改写成开放解释题：如何影响、为什么、在什么条件下、与什么相似或不同。</td><td class="align-left">A 与 N 明确反对是/否题；A 还提醒二选一风险；W 页面检索未见明确 yes/no 立场。属于<strong>两源主张＋综合建议</strong>。</td><td class="align-left">绝不能写成“三人都反对是/否题”；开放不等于没有答案标准；A 同时要求答案一致、可判定，不能改成“怎么说都行”的题。</td></tr><tr><td class="align-left"><strong>I8</strong></td><td class="align-left">cloze 可以用，但不宜当默认；若遮住的词能靠固定搭配、句式或上下文猜出，就改成解释、比较或应用题；若目标本身是逐字提取的引文或术语，cloze 未必与目标冲突。</td><td class="align-left">W 规则 5 称 cloze “容易且有效”；A 警告从文本复制改写的 cloze 容易模式匹配；N 在部分场景用 cloze，未将其提升为普遍规则；冲突未裁定；“分岔规则”是综合推论。</td><td class="align-left">不得说“cloze 一定高效”或“一定有害”；不得把分岔规则说成 W/A/N 共识；W 规则 8、10 等未读细则不要展开；该规则是待检验方案。</td></tr><tr><td class="align-left"><strong>I9</strong></td><td class="align-left">给有争议、会更新或依赖条件的知识加来源、日期与限定；把“某文声称 X”与“X 为真”分开。</td><td class="align-left">N 的 Jones 2011 例子；W 规则 18–19 的来源与日期；A 也有同向示例；综合。</td><td class="align-left">不是三源逐字一致；W 的来源/日期规则只能按已读标题和段落使用，不补写未见细则；引用版本与日期时要保留 W 日期不一致的说明。</td></tr><tr><td class="align-left"><strong>I10</strong></td><td class="align-left">答错或答得怪，先检查卡：太宽就拆，太碎就合并或补整合题，语境不足就补语境，能靠模式匹配就改成解释、比较或应用题，争议内容就补来源和条件。</td><td class="align-left">A 的修订与误报/漏报；N 的拆分、整合与来源限定；W 的优化措辞与补问题同向；具体诊断清单是综合推论。</td><td class="align-left">不是所有错误都来自卡片，先备知识、复习安排、状态等也可能有影响，但本轮未核实；不要把“改卡”写成万能诊断。</td></tr><tr><td class="align-left"><strong>I11</strong></td><td class="align-left">具体数字只能当经验参照：A 的第一遍 5–10 条；N 的浅读 10–60 分钟、提取 5–20 题、每天 15–20 分钟、1 万多张卡；W 的遗忘次数等，不能拼成统一处方。</td><td class="align-left">单源经验与作者自述；N 明确自称个人、非正式、印象式规则，不是受控研究。</td><td class="align-left">不是三源共识，不是研究阈值；N 的时间估算也自称粗略、依赖假设；W 的记忆次数无数据表。篇幅有限时宁可不写数字，或明确标注为作者自述。</td></tr><tr><td class="align-left"><strong>I12</strong></td><td class="align-left">要知道卡片有没有用，不能只看复习时的熟悉感、即时正确率或信心；应看一段时间后的保持、能否解释/举例，以及换新例或真实任务的表现。</td><td class="align-left">R&amp;K 摘要提供“测试对比重读、延迟保持与信心”的间接证据；延迟与迁移验收是上游证据标准和综合推论；三篇实践文本没有对照数据。</td><td class="align-left">R&amp;K 不是抽认卡研究，只是摘要，且无效应量；“隔多久”“成功阈值是多少”没有统一答案；2 天或 1 周是研究条件，不是通用卡片计划。</td></tr><tr><td class="align-left"><strong>I13</strong></td><td class="align-left">这三篇实践文本处在同一引用与实践传统中，文本趋同不等于三次独立复现。</td><td class="align-left">来源脉络判断：A 致谢 N 并链接 W 的 incremental reading；N 受 SuperMemo 文章影响并引用 W 的间隔算法。</td><td class="align-left">这是来源关系，不是效果判断；仍可作为实践传统的共同倾向，但不能当一手实验证据；若写入正文，宜简写为“这三篇实践文本”，不必展开内部代号。</td></tr><tr><td class="align-left"><strong>I14</strong></td><td class="align-left">间隔、交错、反馈和先测后学等安排可能影响学习，但本稿不把它们作为已核实的制卡结论；成稿可提醒“卡面设计”和“复习安排”不是一回事，但不应给出未经验证的详细调度方案。</td><td class="align-left">上游范围说明；三篇主要讨论制卡与间隔重复背景，没有提供这些变量的对照比较；相关子任务本轮未完成。</td><td class="align-left">“未核实”不等于“无效”；不要用 R&amp;K 冒充间隔或交错研究；具体间隔算法、间隔天数、交错频率等不写，除非明确标为未核实且只作提醒。</td></tr></tbody></table></div>
+<h3>4.2 评估建议：综合推论，不是三篇验证过的标准</h3>
+<p>如果成稿要回答“怎么知道我的卡有没有用”，可以给读者下面这个轻量自测，但必须标注为<strong>综合建议</strong>：</p>
+<ol><li><strong>先写下目标</strong>：选一段材料，写出 3 个“不看卡也能做”的任务，例如解释一个概念、比较两个相近概念、把一条规则用于新例子。</li><li><strong>做前测并记录成本</strong>：先不看材料或卡片尝试完成任务；记下大概的制卡与复习时间。</li><li><strong>按流程制卡并复习</strong>：不必把材料所有内容都做成卡，先做少量最重要的点。</li><li><strong>做后测</strong>：包括即时测试、间隔一段时间后的延迟测试，以及换问法、新例子或真实任务的迁移测试。延迟多久没有统一答案；R&amp;K 的 2 天或 1 周只是研究示例。</li><li><strong>按预先写下的标准判断</strong>：若延迟或迁移任务没有改善、只在看到卡片题面时答得出、对连续错误分不清“不会”还是“卡写得差”，或时间成本高到无法坚持，就减小范围、改卡或重新检查先备知识。</li></ol>
+<p>这只是个人自检，不是有对照、有样本量的实验；不能把结果当成普遍规律。至少应能识别这些失败模式：</p>
+<ul><li><strong>表层理解</strong>：卡面会答，换问法、举例或解释因果就不行；</li><li><strong>熟悉感幻觉</strong>：看到题目就认得，遮住答案或隔期后答不出；</li><li><strong>碎片化/孤儿</strong>：单点会答，却讲不清整体主线或联系；</li><li><strong>卡量膨胀、成本失控</strong>：越做越多，复习做不完；</li><li><strong>cloze 猜词</strong>：空格可按搭配或句式猜出，并未测到目标知识；</li><li><strong>歧义漏报</strong>：本来知道，却因题目缺语境而被判错。</li></ul>
+<h3>4.3 不能写成的结论</h3>
+<ul><li>“三篇（或三项研究）证明理解型卡片优于死记型卡片。”</li><li>“研究一致表明，只要用开放题就能迁移。”</li><li>“所有学科、年龄、学习水平都适用。”</li><li>“不靠死记就是不要记忆、不要复习。”</li><li>“cloze 一定高效”或“cloze 一定有害”；“原子化越短越好”；“是/否题一定没用”。</li><li>“照着这三篇做法就能保证迁移、保证省时间。”</li><li>“Anki/Quizlet 等工具最佳，或具有某种未经核对的功能。”</li><li>“本领域没有研究。”只能说“本轮未核实到”“三篇未提供”，不能把检索不到写成不存在。</li></ul>
+<h2>五、逐条写作约束</h2>
+<h3>5.1 建议骨架（可按平台调整，但核心内容不得缺）</h3>
+<ol><li><strong>标题与导语</strong>：从一个常见失败场景切入——背得出定义，却不会解释、举例或换问法；同时说明“不靠死记≠不记”。</li><li><strong>问题界定</strong>：区分“不逐字复述、能解释、能迁移、不枯燥、省时间”这些不同目标，给出条件化处理。</li><li><strong>证据底座</strong>：简短说明三篇实践文本的性质与边界，以及 R&amp;K 只能算间接证据；不要把这一节写成冗长文献综述。</li><li><strong>制作流程</strong>：可用 10 步，也可合并为 6 个动作，但必须覆盖：定义掌握、搭主线、限量选点、按知识类型写题、三道自检、开放问法、谨慎使用 cloze、来源与不确定性、错误改卡、迁移验收。</li><li><strong>正反例与改写</strong>：至少两个正例、两个反例，并逐张说明为什么。</li><li><strong>使用与验证</strong>：给出轻量自测方案与至少三类失败模式。</li><li><strong>收尾</strong>：回到适用边界，告诉读者下一步可拿一段材料试做少量卡片，而不是宣布“万能方案”。</li><li><strong>参考资料</strong>：列出实际使用的链接与核对日期。</li></ol>
+<h3>5.2 硬性写作约束</h3>
+<ol><li><strong>只写回答问题的文章</strong>：不要写成系统综述、软件评测、课程大纲或学术论文；不要回答“怎样完全不用记忆或复习”。</li><li><strong>先澄清，再给方法</strong>：开头必须让读者看到“不靠死记≠不记忆”，并说明因缺少用户学科、目标、媒介信息，文章给的是条件化流程。</li><li><strong>覆盖制作、使用、验证三个层面</strong>：不能只讲卡面措辞；但也不要展开成完整的间隔重复课程。间隔、交错、反馈只作范围提醒，具体调度方案不写。</li><li><strong>覆盖三类知识</strong>：至少说明事实、概念、程序三类内容如何区别对待。语言词汇、数学证明、医学等只能作为条件化提醒，不能冒充已核实结论。</li><li><strong>给流程，不只给原则</strong>：必须含可执行步骤，每一步说明“做什么、为什么、证据身份是什么”。</li><li><strong>正反例各至少两个</strong>：优先使用已核对来源中的例子；自拟例子必须标“示意”。例子要说明改前问题与改后理由，不能只贴卡面。</li><li><strong>必须写到三类自检和改卡动作</strong>：误报、漏报、联系检查，以及拆分、合并、补语境、改开放题、补来源等动作；同时说明这些是经验或综合推论，不是已验证算法。</li><li><strong>cloze 必须并列冲突</strong>：写清 W 的推崇、A 的复制型模式匹配风险、N 的有限使用；不裁定谁对。若给出决策规则，标为综合推论。</li><li><strong>是/否题的归属必须准确</strong>：只归给 A 与 N；不得写成三人都反对；若提及 W，应说明其页面未见明确表态。</li><li><strong>所有具体数字必须降级并归属</strong>：5–10 条、5–20 题、10–60 分钟、15–20 分钟/天、1 万多张卡、至少两三条、W 的遗忘次数等，都是作者经验或自述，不是研究阈值，也不是三源共识；篇幅有限时可省略数字。</li><li><strong>不得制造“三源共识”</strong>：区分原文事实、文本趋同、单源经验和综合推论；三篇有引用与影响关系，不是独立实验。写“三人都强调”时，必须说明是“这三篇实践文本的共同倾向”。</li><li><strong>R&amp;K 只能作间接证据</strong>：写明其材料是散文段落、任务是自由回忆、比较的是重复测试与重复学习、本文只读到摘要、摘要未报告效应量，且不是抽认卡研究。可用于延迟保持与信心的提醒，不可证明卡片设计优劣。</li><li><strong>Wikipedia 只作术语定义</strong>：如引用，标注“百科条目摘要/三级来源”；不得用其证明效果，也不得用其证明“抽认卡=死记”。</li><li><strong>未核实项必须显式处理</strong>：self-explanation、interleaving、dual coding、cognitive load、question generation、worked examples、expertise reversal、医学抽认卡、中文数据库与中文语境、跨学科与跨人群适用性等，要么不写，要么标“未核实/证据不足”。</li><li><strong>区分“未核实”与“无效”</strong>：不能写“没有研究”或“已被证明无效”；应写“本轮未核实到”“三篇未提供”。</li><li><strong>不编造任何数据或文献</strong>：不得添加效应量、样本量、百分比、DOI、页码、作者年份、研究名称；所有外部主张必须能对应清单中的链接和阅读层级。</li><li><strong>不评价具体工具</strong>：不评 Anki、Quizlet、RemNote 的功能、价格或数据政策，不写软件操作教程；纸卡或软件只作为媒介变量。</li><li><strong>引文就近归属</strong>：使用“Matuschak 认为/建议”“Nielsen 自述”“Wozniak 在规则 X 中主张”等写法；避免“研究表明”“科学家发现”这类无主句。</li><li><strong>把成功自述当自述</strong>：A 的厨房应用、N 的论文阅读与节省时间、W 的记忆次数，都不能当作效果数据；若引用，必须标明是个人自述、无对照或未独立复核。</li><li><strong>评估建议要标明综合推论</strong>：给出前测—后测—延迟后测—迁移任务的自测时，说明它未获三篇验证；不设无来源的“最佳间隔”“最优天数”。R&amp;K 的 2 天或 1 周只能作研究示例。</li><li><strong>至少写三个失败模式</strong>：如表层理解、熟悉感幻觉、碎片化/孤儿、卡量膨胀/时间成本、cloze 猜词、歧义漏报；每个都要有识别信号和应对动作。</li><li><strong>必须有适用边界</strong>：结尾或文中明确说明何时可能不适用或需要改造，包括学科差异、目标差异、时间成本、先备知识；不得以“万能”收尾。</li><li><strong>禁止夸张结论</strong>：不用“彻底告别死记”“保证迁移”“最有效”“唯一正确”“科学证明”等词；改用“有理由”“可能”“在这三篇实践文本中”“值得试”“尚待验证”。</li><li><strong>不要把理解与记忆写成二元对立</strong>：避免“完全不用背”“理解就不需要记忆”；应写“记住必要基础，同时用解释、联系和应用来检验是否真正掌握”。</li><li><strong>开放题也要有判定标准</strong>：开放解释题仍应有可判定的答案要点，允许不同表述但不能“怎么说都行”；可引用 A 的“答案一致、可提取”原则。</li><li><strong>首次术语给中文和英文</strong>：如提取练习、填空删除、迁移、延迟后测；用一句人话解释，不要堆砌术语。</li><li><strong>结构适合移动阅读</strong>：短段落、清晰小标题、步骤清单，至少有一个对照表或例子块；建议正文约 3000–4500 汉字，若平台限制更短，优先保留流程、正反例和边界。</li><li><strong>参考资料只列实际使用的来源</strong>：至少包含 A、N、W；若引用 R&amp;K 或 Wikipedia，一并列出并标注“摘要级/百科”；注明“网页核对至 2026-12-22”。不得列出未实际打开或未引用的文献。</li><li><strong>不泄露内部流程</strong>：正文不出现“05/04/03/01”“上游产物”“本上下文”“A/N/W 代号”等内部标记；作者名可正常出现。不要写“本步只做澄清”之类的过程旁白。</li><li><strong>交稿前逐项自检</strong>：每个归属是否有链接；是否把文本趋同写成研究共识；是否把 R&amp;K 写成卡片研究；是/否题与 cloze 的归属是否准确；未核实内容是否被偷偷写成结论；正反例是否各有至少两个；是否明确告诉读者如何验证以及何时不该继续硬做。</li></ol>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

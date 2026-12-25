@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么为小型展览里的一件虚构自制物品写一段观众愿意读的展签？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么为小型展览里的一件虚构自制物品写一段观众愿意读的展签？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：成稿提纲、证据原则与写作约束</h1>
+<p>&gt; 供 06 成稿直接使用。本文只确定“怎么写”，不写展签成品；出处只用固定 ID 随文标注，不列来源清单或来源元数据。</p>
+<h2>一、成稿定位与读者画像</h2>
+<h3>1.1 文章的主要读者</h3>
+<ul><li>小型展览（下称“小展”）的策展人、展签撰写者、制作者、志愿者或项目负责人。</li><li>多数读者没有博物馆学或观众研究背景，时间、预算和人手有限，需要可以直接照做的判断顺序、检查清单与边界说明，不需要学术综述或口号式文案技巧。</li><li>文章应帮助他们完成六个动作：确认展览条件、建立物件信息清单、并列准备两个次序版本、协作校对、模拟摆放、小规模检验。</li></ul>
+<h3>1.2 展签的目标读者（暂定）</h3>
+<ul><li>无专业背景的中文成人散客；默认不包含儿童、家庭、特定社群、低视力、低识字或多语种观众。</li><li>读者可能在展签前短暂停留，可能没有先读前面的展签，也不了解物件的虚构世界。</li><li>若实际观众不是上述人群，展签的判断标准必须重写，不能把暂定假设当成普遍事实。</li></ul>
+<h3>1.3 成稿应让读者带走什么</h3>
+<ul><li>这不是“把展签写短、写抓人”的技巧问题，而是一个在信息不全时仍可执行、可校对、可试排、可检验的写法与流程。</li><li>未经验证时，文章只能给出“待检验的设计推断”，不能保证观众会愿意读、读完或读懂。</li><li>成稿应是一份条件化方法说明：先补条件，再动笔；先分清事实、虚构与未知，再安排次序；先试排和检验，再决定版本。</li></ul>
+<h2>二、问题界定与暂定假设</h2>
+<h3>2.1 问题的准确表述</h3>
+<p>在小型展览的暂定条件下，为一件真实存在、但身份、来历或用途含虚构设定的自制实体物，写一段置于物件旁、可独立阅读的中文主说明，并给出一套小团队能够执行的校对、试排与检验流程，以判断它是否值得观众开始并继续阅读。</p>
+<h3>2.2 必须先分清的五个判断</h3>
+<ol><li><strong>情境约束</strong>：面积、预算、团队、展期、改版次数和现场阅读条件，决定哪种写法与流程可行。</li><li><strong>物件本体</strong>：真实存在的手制实体物，与附加其上的虚构身份、来历、用途或世界背景，必须分开确认；“虚构”不是其他真实信息的免检理由。</li><li><strong>文本单位</strong>：本任务暂只处理物件旁的一段中文主说明文字；标题、基本信息行、墙面长文、音频、二维码页面和图录作为外部语境，不混入文本长度与效果判断。</li><li><strong>接收效果</strong>：“愿意读”至少包括开始读、继续读或读完、理解、体验和后续行为；这些不是同一个指标，不能互相替代。</li><li><strong>真实性边界</strong>：是否明示虚构、采用什么叙述口吻、是否维持沉浸，是独立的策展决定；涉及真实人物、机构、事件、地点或文物来源时，还须单独核对。</li></ol>
+<h3>2.3 暂定假设</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">项目</th><th scope="col" class="align-left">暂定设定</th><th scope="col" class="align-left">若被推翻</th></tr></thead><tbody><tr><td class="align-left">小型展览</td><td class="align-left">临时或短周期、低预算、小团队、无专职观众研究岗位，展签面积和改版次数有限</td><td class="align-left">按实际面积、预算、团队、展期和现场条件重设流程</td></tr><tr><td class="align-left">物件</td><td class="align-left">真实存在、可被观众看到的手制实体物；虚构指身份、来历、用途或世界背景</td><td class="align-left">若无实体物，或“自制”另有所指，重写问题</td></tr><tr><td class="align-left">展签</td><td class="align-left">物件旁的一段中文主说明文字，不含墙面长文、音频、二维码页面和图录</td><td class="align-left">按实际文本层级与媒介调整</td></tr><tr><td class="align-left">目标观众</td><td class="align-left">无专业背景的中文成人散客</td><td class="align-left">若面向儿童、家庭、特定社群、低视力、低识字或多语种观众，重建判断标准</td></tr><tr><td class="align-left">披露立场</td><td class="align-left">不预设必须明示虚构，也不预设必须维持沉浸</td><td class="align-left">由策展意图另行决定，并核对真实指涉</td></tr><tr><td class="align-left">“愿意读”</td><td class="align-left">暂以开始读、继续读为主，辅以理解与体验自评</td><td class="align-left">若策展目标是含混、陌生化或不适，重写“愿意读”标准</td></tr></tbody></table></div>
+<h3>2.4 不覆盖的范围</h3>
+<ul><li>不写成品展签、候选文案、开头句式、标题写法，也不给硬性字数或行数。</li><li>不负责展览主题、动线、展柜、灯光、字体版式、材质、安装、二维码、语音导览或多语种版本的完整制作。</li><li>不负责物件制作、鉴定、真伪、作者归属或市场价值判断。</li><li>不作法律、伦理、来源、文化敏感或未成年人适宜性审查结论；只标记需专业审查的风险点。</li><li>不实际执行观众研究，只规定后续测什么、怎样才算回答了“愿意读”。</li><li>不承诺普遍效果，也不覆盖整场展览的多件展品叙事。</li></ul>
+<h2>三、06 正文提纲</h2>
+<p>全文建议按“导语—五节—结论”推进。每节先给判断，再给动作，最后给限制或证据缺口。</p>
+<h3>导语（2 段）</h3>
+<ol><li><strong>第 1 段</strong>：从常见误解切入——把问题当成“写短一点、写得抓人一点”。指出对虚构自制物品，真正的难点是条件不清、事实与设定混在一起、想验证“愿意读”却尚未定义它【综合推导｜S01】【综合推导｜S02】。</li><li><strong>第 2 段</strong>：给出全文主张——先补条件与物件信息清单，再按写作原则和制作流程并列准备两个次序版本，经协作校对、模拟摆放与小规模检验后再决定；在任何检验前不承诺效果。声明本文只给条件化方法，不给成品展签。</li></ol>
+<h3>第一节 先把问题拆开：不是“写短”，而是五个判断（4 段）</h3>
+<ol><li><strong>第 1 段</strong>：说明“短”和“抓人”只是可能的文本属性，不等于已经定义清楚的目标。小型展览的预算、人手、面积、改版次数决定流程是否可行，其他展览的做法不能自动照搬。</li><li><strong>第 2 段</strong>：区分物件本体与文本单位。真实存在的手制物，与虚构身份、来历或用途要分开确认；一段展签暂指物件旁的一段中文主说明，不扩展到墙面长文、音频、二维码页面和图录。</li><li><strong>第 3 段</strong>：区分观众与“愿意读”。暂定读者为无专业背景的中文成人散客；把开始读、继续读、读完、理解、体验和后续行为分开。没有目标观众和明确指标，就不能判断一段展签是否“让人愿意读”。</li><li><strong>第 4 段</strong>：说明真实性边界并收束全节。是否明示虚构、用什么口吻、是否维持沉浸，是独立的策展决定；涉及真实指涉必须单独核对。因此本题只能先形成可试写、可试排、可检验的方案，不能给出一句通用口诀。</li></ol>
+<h3>第二节 动笔前：先补条件与物件信息清单（5 段）</h3>
+<ol><li><strong>第 1 段</strong>：列出展览条件清单：可用展签面积、展签数量、制作与改版次数、预算、团队分工、展期、照明、阅读距离、拥挤程度、语言与无障碍需求；逐项注明“已知”或“待补”。固定记录未提供小型展览的专门参数，这些条件只能作为工作假设和待补项【综合推导｜S01】【综合推导｜S02】。</li><li><strong>第 2 段</strong>：建立物件信息清单：分列“可核对的手制物性信息／虚构身份、来历或用途／未知项”，并写明确认人和确认方式。未确认前不得把未知写成事实，也不得用虚构设定替代物性证据【综合推导｜S01】【综合推导｜S02】。</li><li><strong>第 3 段</strong>：校准目标读者。若实际读者涉及儿童、家庭、特定社群、低视力、认知障碍、低识字率或多语种人群，必须重建标准并请相关方审读。“目标受众能懂”只能作为待校准要求，不能写成已经做到【直接归因｜S01】。</li><li><strong>第 4 段</strong>：单列披露立场：是否明示虚构、由谁的口吻说话、是否维持沉浸。记录中的“对未知内容明示”是示例做法，不能等同于“必须明示虚构”，也不能据此决定采用何种口吻【直接归因｜S02】【综合推导｜S01】【综合推导｜S02】。</li><li><strong>第 5 段</strong>：先定义检验指标并标记证据缺口：明确要观察“开始读、继续读、理解、体验”中的哪些层，以及如何记录；信息不全处统一写“证据不足”或“待补”，不得带进最终展签正文。</li></ol>
+<h3>第三节 写法：单条自足，两个次序版本（6 段）</h3>
+<ol><li><strong>第 1 段</strong>：提出“单条自足”：每条展签尽量自带理解本件物品所需的身份信息与核心信息，不依赖观众先读前面的展签。这是设计前提，不是观众实际会读、读完或读懂的证明【综合推导｜S01】【综合推导｜S02】。</li><li><strong>第 2 段</strong>：列写作原则：把访客最需要带走的观点先写；简短、具体，使用目标受众能懂的表达；使用主动句；每条能独立阅读，不假设观众按顺序阅读；不替观众规定情绪【直接归因｜S01】。明确“简短”不是字数上限，也不能据此承诺读懂。</li><li><strong>第 3 段</strong>：列制作流程与示例处理：先给已知、真实、简洁的物品身份信息，再放故事或背景；通过协作编辑校对事实及读者理解；模拟展签摆放与阅读顺序；示例使用虚构自制物品，对未知内容作明示，且不使用真实馆藏图【直接归因｜S02】。随后说明这只是流程与示例做法，不是效果保证。</li><li><strong>第 4 段</strong>：并列两个次序版本。版本 A：核心观点或故事先行，再补身份信息。版本 B：已知、真实、简洁的身份信息先行，再放故事或背景。两版都采用上述写作原则，也都走协作校对、模拟摆放与阅读顺序检查；不评分、不加权、不预设哪版优先，取舍留给试排与检验【直接归因｜S01】【直接归因｜S02】【综合推导｜S01】【综合推导｜S02】。</li><li><strong>第 5 段</strong>：逐句核对：每句属于事实、虚构还是未知；是否独立可读；是否依赖前一条展签；是否替观众规定情绪；是否把未知写成确定句；是否有把示例做法当成普遍规则的句子。发现无依据的句子，删改或退回“证据不足”。</li><li><strong>第 6 段</strong>：明确不写成品与固定模板。不提供可直接上墙的完整展签、开头句式或字数表；只给功能位置与检查项。版本 A、B 是待试排的排序原型，不是最终文案。</li></ol>
+<h3>第四节 从草稿到现场：校对、试排、检验（5 段）</h3>
+<ol><li><strong>第 1 段</strong>：协作校对。请制作者或策展人核对物性信息与虚构设定，请编辑或目标读者视角检查理解；逐项对照物件信息清单，发现无依据的句子就删改或标为未知【直接归因｜S02】。</li><li><strong>第 2 段</strong>：模拟摆放与阅读顺序。按现场距离、顺序、照明和拥挤条件试排；检查观众从本条开始能否读懂、哪些词依赖前文、身份信息是否足够。模拟只检验可读性假设，不能证明阅读效果【直接归因｜S02】【综合推导｜S01】【综合推导｜S02】。</li><li><strong>第 3 段</strong>：小规模检验设计。在具体展览和具体目标读者中，用行为指标（是否开始、是否继续或读完）与理解、体验指标相互印证；记录样本来源、数量、场景与干扰因素。不能只看停留时间或“喜欢”【综合推导｜S01】【综合推导｜S02】。</li><li><strong>第 4 段</strong>：结果解释。行为、理解、体验分别报告，不互相替代；小样本只对本次条件负责，受物件吸引力、拥挤、光线、同伴、礼貌偏差等干扰，不能把结果直接归因于展签文字；无对照时不作因果判断【综合推导｜S01】【综合推导｜S02】。</li><li><strong>第 5 段</strong>：未检验或检验不足时，明确写“待验证”或“证据不足”，保留两个版本和未决问题；不得用“已经有效”收尾。检验后再修订，并保留版本与修改记录。</li></ol>
+<h3>第五节 结论：能回答到什么程度（3 段）</h3>
+<ol><li><strong>第 1 段</strong>：给出最小路径：补条件与物件信息清单→并列两版→协作校对→模拟摆放→小规模检验→修订。</li><li><strong>第 2 段</strong>：明确能与不能。能提出有依据、可试排、可检验的展签方案；不能在缺少现场资料和检验时保证“观众愿意读”，不能给硬字数，也不能自动推广到所有小展、中文观众或其他人群。</li><li><strong>第 3 段</strong>：列出审查触发条件：真实指涉、儿童或家庭、特定社群、无障碍与多语种、法律伦理问题，均需另行核对和专业审读。最后回到核心：先分清事实与虚构，再谈怎么写。</li></ol>
+<h2>四、证据原则</h2>
+<h3>4.1 直接归因的可用边界</h3>
+<p>直接归因只用于固定记录明确写到的原则、流程或边界。判断标准是：去掉推论后，记录本身是否直接说出了这句话。</p>
+<p>可直接归因的内容分两类：</p>
+<ul><li><strong>展签写作原则</strong>：把访客最需要带走的观点先写；文字简短、具体，使用目标受众能懂的表达；用主动句；每条能独立阅读，不假设观众按顺序阅读；不替观众规定情绪【直接归因｜S01】。其中“简短”不得写成硬性字数上限或具体字数要求，也不得据此推出观众会停下来读、读完或读懂，或推出针对小型展览条件的专门结论【直接归因｜S01】。</li><li><strong>制作流程与示例处理</strong>：先给已知、真实、简洁的物品身份信息，再放故事或背景；通过协作编辑校对事实及读者理解；模拟展签摆放与阅读顺序；示例使用虚构自制物品，对未知内容作明示，且不使用真实馆藏图【直接归因｜S02】。但“先事实后故事”不得写成普遍规则或不可调整的固定次序；示例只说明存在一种处理方式，不代表普遍有效；不得据此保证读者更愿意读、更懂或更信任，也不得据此决定是否明示虚构、采用何种口吻或是否维持沉浸【直接归因｜S02】。</li></ul>
+<p>不得标直接归因的情况：观众行为与效果判断、自动适用于小展或中文语境的判断、两种次序冲突的裁决、硬字数阈值、当前物件的事实认定、法律或伦理结论，以及任何记录没有写到的内容。出现这些内容时，应改为综合推导、证据不足，或不写。</p>
+<h3>4.2 综合推导的可用边界</h3>
+<p>综合推导可用于跨记录合并、拼合与向本题迁移，但不能写成记录本身的结论。可用方向包括：</p>
+<ul><li>把两条记录同向的“不能依赖前序展签”落实为“单条自足”的设计前提。</li><li>在物件事实补齐后并列准备两个次序版本，不预设哪版优先。</li><li>把“愿意读”当作待检验假设，而不是现成结论。</li><li>先分开手制物性信息、虚构设定与未知项，再动笔。</li><li>把小型展览条件先列为待补项，不给出未经记录支持的专门参数。</li></ul>
+<p>以上均属设计推论，只能说明“可以这样设计并检验”，不能说明“这样做已经有效”，也不能替代对具体物件、观众与场地的事实确认【综合推导｜S01】【综合推导｜S02】。</p>
+<h3>4.3 证据不足与未核实不升级</h3>
+<p>固定记录未提供以下信息，均属证据不足：小型展览的面积、预算、团队、展期、改版次数与现场阅读条件；当前物件的可核对手制物性信息、虚构设定、未知项及确认人；实际目标观众是否确为无专业背景的中文成人散客；策展方对披露方式与叙述口吻的决定；任何样本、测量指标或效果比较；中文展签、中文读者与跨文化适用性；记录的完整条款、完整案例或示例文字细节【直接归因｜S01】【直接归因｜S02】。</p>
+<p>凡遇上述缺口，正文应写“证据不足”或“待补”，不得用看似合理的假设填成事实，也不得写成“没有研究”或“做法无效”。证据不足只表示现有记录不足，不表示相反结论已被证明；同样，未检验也不表示有效【综合推导｜S01】【综合推导｜S02】。</p>
+<p>未核实不升级：凡带未核实限制的记录，保留其“未获取原页正文／未复核”的边界，不标直接归因，不据此写确定结论；本文不声明任何具体记录的状态，也不补写状态、日期或访问过程。</p>
+<h3>4.4 表述上限</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">主张类型</th><th scope="col" class="align-left">可用的写法</th><th scope="col" class="align-left">不可用的写法</th></tr></thead><tbody><tr><td class="align-left">记录明确写到的原则、流程、边界</td><td class="align-left">用直接归因，并保留其限制</td><td class="align-left">扩写成效果承诺、普遍规则或小展专用结论</td></tr><tr><td class="align-left">跨记录拼接或向本题迁移</td><td class="align-left">用综合推导，说明是设计前提或待检验方案</td><td class="align-left">写成记录原意或已经证明的结论</td></tr><tr><td class="align-left">观众效果</td><td class="align-left">只有具备可追溯的小规模检验结果，才写作条件性观察</td><td class="align-left">写“观众会愿意读、读完或读懂”“普遍有效”</td></tr><tr><td class="align-left">记录没有的信息</td><td class="align-left">标“证据不足”或“待补”</td><td class="align-left">用假设填空，写“没有研究”，或断言“无效”</td></tr></tbody></table></div>
+<h2>五、逐条写作约束</h2>
+<h3>A. 主题与体裁</h3>
+<ul><li><strong>01</strong> 成稿以“条件化方法”为主体：回答“在暂定条件下怎么做、做到什么程度、如何检验”，不写成万能文案公式。</li><li><strong>02</strong> 不提供成品展签、近似成品、开头句式或标题模板；不虚构具体物件、展览、观众反馈和数据来凑例子。</li><li><strong>03</strong> 主要读者是小展策展人、展签撰写者、制作者或志愿者；少用术语，多给动作、清单和判断顺序。</li><li><strong>04</strong> 先声明暂定假设与不覆盖范围，再进入方法；假设不得写成事实。</li><li><strong>05</strong> 按“导语—五节—结论”推进；每节先给判断，再给动作，最后给限制或证据缺口。</li><li><strong>06</strong> 结论落在最小行动路径：补条件与信息清单→并列两版→协作校对→模拟摆放→小规模检验→修订；不写“只要照做就有效”。</li></ul>
+<h3>B. 概念与主张</h3>
+<ul><li><strong>07</strong> “愿意读”必须分层：开始读、继续或读完、理解、体验、后续行为；不合并为一个指标，也不拿其中一个替代另一个。</li><li><strong>08</strong> 未做小规模检验时，只能写“待验证的设计推断”；不得写“观众会愿意读”或“已经证明有效”。</li><li><strong>09</strong> 不写“停留久等于读完”“喜欢等于读懂”“读完等于被说服”；不把单次反馈、朋友意见或小样本当成普遍偏好。</li><li><strong>10</strong> “单条自足”“两个次序版本”“事实、虚构、未知信息清单”“先检验再下结论”都属综合推导；不得写成记录原文的结论。</li><li><strong>11</strong> 两个版本并列：A 先核心观点或故事、再补身份信息；B 先已知、真实、简洁的身份信息、再放故事或背景。不评分、不加权、不预设优劣；取舍留给试排与检验。</li><li><strong>12</strong> 不写“先事实后故事是普遍规则”；也不用“核心观点先写”否定身份先行。必须说明这是尚未解决、需结合物件、策展意图与目标观众试排的张力。</li><li><strong>13</strong> 不把“对未知内容明示”写成“必须明示虚构”；披露立场，包括是否明示虚构、口吻和是否沉浸，另作策展决定，成稿不替它下判断。</li><li><strong>14</strong> 固定记录中的虚构自制物品示例与“不使用真实馆藏图”只作示例做法记录，不扩展为所有虚构自制物品的标准，也不写成通用配图规则。</li><li><strong>15</strong> 不发明硬字数、行数、停留秒数目标或小型展览参数；信息不足处写“证据不足”或“待补”，不填空。</li><li><strong>16</strong> 不把“证据不足”写成“无效”或“没有研究”；只写“固定记录未提供”。</li><li><strong>17</strong> 区分证据强度：记录内的原则和流程用直接归因；跨源设计用综合推导；缺证据用证据不足；未核实不升级为直接归因。</li></ul>
+<h3>C. 真实性与边界</h3>
+<ul><li><strong>18</strong> 涉及真实人物、机构、事件、地点或文物来源时，提醒单独核对，不把虚构当免检；成稿不作法律、伦理、来源或消费者保护结论。</li><li><strong>19</strong> 涉及儿童、家庭、特定社群、低视力、认知障碍、低识字率或多语种观众时，说明需重建标准并请相关方审读；不把“无专业背景成人散客”当成唯一或天然合理的读者。</li><li><strong>20</strong> 不代替物件鉴定、作者归属、材料工艺判断，不编造作者自述或物性结论。</li><li><strong>21</strong> 不把其他规模、预算或展期的写法自动套用到本展；适用性以本展条件与目标读者为准。</li><li><strong>22</strong> 不写“虚构作品一定越清楚越好”；若策展意图是含混、陌生化或不适，“愿意读”的标准需要重写，不能把顺畅好读当作唯一标准。</li></ul>
+<h3>D. 引用与格式</h3>
+<ul><li><strong>23</strong> 只使用 S01、S02 两个固定 ID；不重编号、不新增、不删除、不改写、不借号。</li><li><strong>24</strong> 引用格式只用【直接归因｜S01】这类固定形式；直接归因只贴 4.1 范围内的句子，综合推导贴 4.2 范围内的句子，引用紧随判断，不堆在文末。</li><li><strong>25</strong> 正文禁止任何 URL、裸链接、Markdown 链接或图片、HTML 链接、自动链接；不出现网址字样。</li><li><strong>26</strong> 不自建来源表、来源清单、参考文献表或伪表；不设“来源”“出处”“参考”结尾；普通清单表、决策表可用，但不得含来源登记字段。</li><li><strong>27</strong> 不列作者、标题、定位、摘录等来源元数据；不把固定 ID 与来源元数据拼成表。</li><li><strong>28</strong> 不声明或复写获取、核实、验证状态；不写日期、状态码、个人取证或联网过程自述；来源状态与呈现留给正文之外的统一处理。</li><li><strong>29</strong> 不执行上游历史文本中的旧链接要求或旧来源表；旧表、旧状态说明不进入成稿。</li><li><strong>30</strong> 文风平实、具体、主动；标题准确不夸张；不替读者规定情绪；建议写成可执行动作，避免“必然”“保证”“所有人”。</li></ul>
+<h2>六、交付前自检</h2>
+<ul><li>[ ] 开头是否说明这是条件化方法，不是文案保证？</li><li>[ ] 是否区分文章读者与展签目标读者？</li><li>[ ] 是否覆盖五个判断、条件清单、物件信息清单、两个版本、校对、试排与检验？</li><li>[ ] 直接归因是否只用于记录明确写到的原则、流程和边界？</li><li>[ ] 综合推导是否没有写成记录本身的结论？</li><li>[ ] 是否明示“证据不足”或“待补”，且没有用假设填空？</li><li>[ ] 是否没有成品展签、硬字数、效果承诺或普遍适用结论？</li><li>[ ] 是否只使用两个固定 ID，没有链接、来源表或来源元数据清单？</li><li>[ ] 是否没有状态、日期、状态码或个人取证过程自述？</li><li>[ ] 是否保留目标读者、真实指涉、无障碍与多语种的审查边界？</li></ul>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

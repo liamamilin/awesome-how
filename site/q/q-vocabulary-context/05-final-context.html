@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么在语境中积累真正会用的词汇？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么在语境中积累真正会用的词汇？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：在语境中积累真正会用的词汇</h1>
+<p>&gt; 本文件是交给成稿步骤的交接底稿，不是成稿。范围限定为普通外语自学中利用例句与上下文学习词汇。</p>
+<h2>0. 交接摘要</h2>
+<p><strong>一句话主旨（成稿可围绕此展开）</strong></p>
+<p>&gt; 对普通外语自学者来说，值得追问的不是“怎样再多背一个释义”，而是“怎样让一个词在句子里被理解、被留下、被重新提取，并在之后换个语境由自己说出或写出”。实践者页面提供了若干可辨做法和一个大致交集，但没有提供能证明哪一种做法更有效的对照结果，所以本文只能给出一条有边界的可尝试路径，不能给标准答案。</p>
+<p><strong>成稿应回答</strong></p>
+<ol><li>在例句与上下文学习里，“会用”至少应包含哪些不同结果，不能只用什么来代替。</li><li>现有实践者页面分别提出了哪些做法，哪里方向接近，哪里说法不同。</li><li>把这些做法并排看，可以收束出什么可尝试的最小假设，它的依据和边界是什么。</li><li>这些材料没有回答哪些问题，读者应怎样理解本文结论的强度。</li></ol>
+<p><strong>成稿不得假装回答</strong></p>
+<ul><li>哪一种做法最有效、最省时或适合所有人。</li><li>每天应练多少分钟、间隔几天、做多少张卡的最佳剂量。</li><li>对零基础、儿童、某一特定语言或某一考试人群的适配结论。</li><li>能否保证长期保持、流利度、语法正确性或真实对话中的迁移。</li></ul>
+<p><strong>证据状态（必须带入成稿的硬边界）</strong></p>
+<ul><li>本步尝试以只读方式打开下列 7 个来源链接，均被环境拒绝，<strong>实际打开 0 页</strong>。因此本文件没有任何“本步已核对原文”的来源事实。</li><li>所有页面内容均转引 <code>03-research.md</code> 与 <code>04-synthesis.md</code> 的上游记录，而 04 又明确为转引 03、未独立核实。本步同样未独立核实。</li><li>02 步产物未出现在输入中；03 原文缺失 2906 字符，04 原文缺失 1046 字符，Refold 的逐页原始笔记不在上下文。凡涉及这些缺口，一律写“证据不足”，不得补写。</li><li>这 7 个页面只能作为“实践者或机构如何描述做法”的样本，<strong>不能作为做法有效的证据</strong>。成稿只能给条件性假设，不能给已被验证的最优方法。</li></ul>
+<hr>
+<h2>1. 读者画像</h2>
+<ul><li><strong>主要读者</strong>：以中文阅读的青少年与成人外语自学者；有基本读写能力，正在学习或曾自学过一门外语，不是研究者，也不 assumed 有教师、语伴或付费工具。</li><li><strong>典型处境</strong>：背过词表、用过闪卡，复习时认得单词，但放到整句、整段、说话或写作里就调用不出来；或能看懂例句，却不确定自己是否真的会用。</li><li><strong>常见误解</strong>：把“记住词形—释义”“看懂这一句例句”“再认正确率”当作“会用”；把“有例句”直接等同于“在真实语境中”；把“接触得多”直接等同于“学得会”。</li><li><strong>阅读动机</strong>：想知道例句和上下文到底该怎么用，能不能少走弯路，以及怎样判断一个词是否真的掌握；不需要完整课程或宏大理论。</li><li><strong>阅读偏好</strong>：愿意读有依据的实话，反感“一个月速成”“科学证明”“最有效”式承诺；需要短段落、清楚结论、可理解的例子。</li><li><strong>成稿应带来的变化</strong>：读者能把“会用”拆成理解、产出、延迟后仍能提取、换语境仍能用等不同问题；能分清页面主张、综合推论与效果证据；最后拿走一个可尝试但非保证的框架。</li></ul>
+<hr>
+<h2>2. 问题界定</h2>
+<h3>2.1 核心问题</h3>
+<p>&gt; 在普通外语自学中，利用例句和上下文积累词汇时，怎样才算“真正会用”？哪些条件<strong>可能</strong>有助于从理解走向延迟后的、可迁移的理解与产出？现有公开实践者资料能说明到什么程度？</p>
+<p>三个子问题：</p>
+<ol><li><strong>结果问题</strong>：“会用”应如何拆开，哪些指标只能测到其中一部分？</li><li><strong>做法问题</strong>：现有来源具体提出哪些可观察的动作，彼此哪里一致、哪里冲突？</li><li><strong>证据问题</strong>：这些来源能证明什么，不能证明什么，哪些只是推论或缺口？</li></ol>
+<h3>2.2 必须分开的四个概念</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">概念</th><th scope="col" class="align-left">本文的处理</th><th scope="col" class="align-left">不能混淆为</th></tr></thead><tbody><tr><td class="align-left"><strong>语境</strong></td><td class="align-left">至少分四层：句内搭配、篇章前后文、任务情境、真实交际场景。正文主要讨论前两层，尤其是句级与邻近篇章语境。</td><td class="align-left">“有例句”不等于“真实语境”；“真实材料”也不自动等于任务情境或真实交际。</td></tr><tr><td class="align-left"><strong>会用</strong></td><td class="align-left">多维结果：理解时能提取、产出时能提取、搭配与语域恰当、延迟后保持、迁移到新语境。至少区分理解/产出、即时/延迟、原语境/新语境。</td><td class="align-left">不只是词表正确率、即时再认、自评或词汇量分数。</td></tr><tr><td class="align-left"><strong>积累</strong></td><td class="align-left">包括接触、记录、复现、使用等不同环节；研究上应分开看。</td><td class="align-left">不能把“接触次数”直接当作学习效果。</td></tr><tr><td class="align-left"><strong>学习单位</strong></td><td class="align-left">单词以及短语、搭配、语块等多词单位都包括在内。</td><td class="align-left">不能把所有词项都当成同一种“单词”，也不能把“语块”说成是已被验证的万灵单位。</td></tr></tbody></table></div>
+<h3>2.3 纳入与排除</h3>
+<p><strong>纳入</strong>：普通青少年与成人外语自学；句级、篇章级上下文中的例句、搭配、短语和语块；理解、产出、保持、迁移等不同结果；免费可访问的实践者或机构页面；对证据边界的说明。</p>
+<p><strong>排除</strong>：课堂教学设计、课程政策、教师培训、教材编写；儿童母语习得、临床语言障碍、特殊教育；应试技巧与词汇量分数；商业产品、课程或 APP 的评测推荐；泛泛的“多接触语言”或所有词汇学习法；未经核对的研究转述。</p>
+<h3>2.4 结论的可允许形态</h3>
+<p>成稿的结论应是：<strong>“在这组实践者记录中，可以辨认出若干方向；把它们并排后可提出一个待检验的最小尝试；但不能据此断定哪一种做法更有效。”</strong> 不能写成：“研究表明，这样做最能让人真正会用词汇。”</p>
+<hr>
+<h2>3. 可用证据清单（含链接，全部未核实）</h2>
+<p><strong>核对状态：</strong> 以下链接仅用于定位来源。本步未能打开任何一页，故全部标注“未核实”；表内“据上游记录”只表示 03/04 如此记录，不表示本步读到了原文。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">链接与页面性质（据上游记录）</th><th scope="col" class="align-left">记录到的做法或主张</th><th scope="col" class="align-left">可用于成稿的部分</th><th scope="col" class="align-left">不能用于证明</th></tr></thead><tbody><tr><td class="align-left">S01</td><td class="align-left"><a href="https://www.antimoon.com/about/about.htm" rel="noopener noreferrer">Antimoon：About</a>。个人学习者网站介绍；创建缘起、创建者英语学习经历为自述。</td><td class="align-left">站点背景、学习者自述经历；未见独立测量。</td><td class="align-left">说明来源是个人学习者网站，不是研究论文。</td><td class="align-left">不能把自述的语言水平、学习年限或助人经历当作方法有效的证据。</td></tr><tr><td class="align-left">S02</td><td class="align-left"><a href="https://www.antimoon.com/how/usingsm-makeitems-sentence.htm" rel="noopener noreferrer">Antimoon：Sentence items (cards) in SRS</a>。句子卡方法页。</td><td class="align-left">句子卡；例句可来自书、词典、电视等；有些句子需要前一句才能看清用法；复习重在理解整句中的词义、搭配、介词、冠词和结构；可选“想象情境并说出句子”。未规定词数和间隔，未报告产出或延迟测试。</td><td class="align-left">句级语境承载用法的具体样例；“重说”被视为可选或有限产出动作。</td><td class="align-left">不能证明句子卡比别的方法有效；不能把可选重说说成严格产出训练。</td></tr><tr><td class="align-left">S03</td><td class="align-left"><a href="https://blog.thelinguist.com/how-to-expand-your-vocabulary/" rel="noopener noreferrer">The Linguist：How to Expand Your Vocabulary Without Memorization</a>。第一人称实践文章，托管于 LingQ 官方博客，页面有产品导流。</td><td class="align-left">大量读听，区分精读与泛读；保存词和短语；把新词刻意用于口语、写作；让导师或朋友记录“想说却不会”的词；不依赖闪卡。未报告产出评分、延迟后测或对照结果。</td><td class="align-left">“使用”是独立于读听的动作；重视短语而非只收单词；须同时说明商业关系。</td><td class="align-left">不能证明“大量读听加说写”有效；不能把作者自述的语言数量或年限当证据；不能把页面导流当作产品功效证明。</td></tr><tr><td class="align-left">S04</td><td class="align-left"><a href="https://blog.fluent-forever.com/how-to-learn-vocabulary/" rel="noopener noreferrer">Fluent Forever：How To Learn Vocabulary in Your Target Language More Efficiently</a>。署名创始人的第一人称品牌文章，页面推广应用、闪卡资源与订阅。</td><td class="align-left">相似词同时学习可能互相干扰；用主题“故事词群”而非同类词堆叠；图片加目标语句；围绕生词扩展句子链；闪卡与间隔重复作为组件。正文证据主要落在记忆速度、干扰和保持。</td><td class="align-left">选词分组、图片加例句、故事链的实践样例；说明其并非以长篇真实材料为主。</td><td class="align-left">不能证明能提高对话或写作产出；不能把页面转述的 Waring 研究或“少约 10% 重复次数”当已核实结论。</td></tr><tr><td class="align-left">S05</td><td class="align-left"><a href="https://www.lucalampariello.com/why-i-dont-use-anki/" rel="noopener noreferrer">Luca Lampariello：Why I Don’t Use Anki (and What I Do Instead)</a>。第一人称实践文章，含日语样例；页面带课程入口并标注联盟链接。</td><td class="align-left">从喜欢的、大致理解的真实材料中抽约 12 个语块；用半句语块加自己补完；连续几天做脱稿迷你演讲，录音、看少量修正后再说。页面称问题在把学习交给卡片应用，不在间隔本身。未报告延迟后测、流利度评分或对照结果。</td><td class="align-left">最具体的产出样例；可说明“间隔”与“卡片应用”可以分开看。</td><td class="align-left">不能把约 12 个语块、三天流程或每日时长当成固定剂量；页面自身时长口径不一致；不能证明口头迷你演讲优于卡片复习。</td></tr><tr><td class="align-left">S06</td><td class="align-left"><a href="https://refold.la/roadmap/library/sentence-mining" rel="noopener noreferrer">Refold：Sentence Mining</a>。机构路线图页面。</td><td class="align-left">从沉浸材料选只有 1–2 个生词的句子；回看片段并间隔复习；03 总览未记载明确产出任务。</td><td class="align-left">“低生词密度”句子的选材思路；只能作为机构方法论的描述。</td><td class="align-left">逐页细节、适用范围和具体执行因 03 截断而<strong>证据不足</strong>；不能补写为完整流程，也不能当作个人实践者的一手记录。</td></tr><tr><td class="align-left">S07</td><td class="align-left"><a href="https://refold.la/about-us" rel="noopener noreferrer">Refold：About Us</a>。机构介绍页。</td><td class="align-left">使命与方法介绍；据 03 记录，未见创始人或团队姓名，也未见第一人称学习记录；页面带付费、卡组和课程入口。</td><td class="align-left">用于判断其性质为机构方法论资料，不作为个人学习效果证据。</td><td class="align-left">不能当成实践者亲测记录；不能证明其付费产品有效。</td></tr></tbody></table></div>
+<p><strong>跨来源负面观察（据 03/04 记录，未核实）：</strong> 这 7 个页面均未报告对自身方法的延迟后测、产出评分、真实对话中的迁移，或与别的做法对照的结果。页面中的“更有效”“最有效”“记得牢”等，属于实践者判断或对第三方研究的转述。此点只能限定为“在这 7 个页面中未见”，不能扩大为“研究界没有”或“该方法无效”。</p>
+<h3>证据分级：每种写法最多能到哪一步</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">用途</th><th scope="col" class="align-left">可以写到什么程度</th><th scope="col" class="align-left">不能写到什么程度</th></tr></thead><tbody><tr><td class="align-left">描述来源</td><td class="align-left">“据上游记录，该页面呈现了……”</td><td class="align-left">“本步核对原文发现……”“页面原文明确写道……”</td></tr><tr><td class="align-left">描述做法</td><td class="align-left">“这是一个实践者页面提出的做法”</td><td class="align-left">“研究证明”“专家一致认为”“被验证的方法”</td></tr><tr><td class="align-left">判断效果</td><td class="align-left">“这些页面没有报告……”“不能据此判断有效”</td><td class="align-left">“这个方法有效/无效”“比另一种方法更好”</td></tr><tr><td class="align-left">综合推论</td><td class="align-left">“并排阅读后，可以提出一个待检验假设……”</td><td class="align-left">“五个来源共同验证了……”</td></tr><tr><td class="align-left">外部研究</td><td class="align-left">不引用；标为未核实线索</td><td class="align-left">把 Waring、Krashen、Khatzumoto 等转述当作已核实文献</td></tr></tbody></table></div>
+<h3>不得当作证据的线索</h3>
+<ul><li>Waring 1997、2008 年课堂研究：只见于 Fluent Forever 页面的博客转述，原文未打开，<strong>不得引用</strong>。</li><li>“主题故事词群少约 10% 重复次数”：依据是上述未核实研究，<strong>不得写进正文或当作剂量依据</strong>。</li><li>Khatzumoto 用句子卡“18 个月学会日语”：只见于 Antimoon 页面的外部案例转述，<strong>未核实，不得引用</strong>。</li><li>Krashen 或其他第三方研究：页面提及不等于原文已核对，<strong>不得写成“研究表明”</strong>。</li><li>“学语言 50 余年、20 多门语言”“30 余年、15 门语言”等自述：未独立核验，也不构成方法有效的理由，<strong>建议省略</strong>。</li><li>任何产品的功效、免费层与付费层差异、课程效果：<strong>无证据，不得评价或推荐</strong>。</li><li>S05 的“约 12 个语块、三天、每天 10–15 分钟”等细节：只能作为单一实践者的示例描述，不能当作推荐剂量或最佳节奏；若写入，必须同时注明页面时长口径不一致。</li></ul>
+<p><strong>最大证据结论：</strong> 本步可用于成稿的，不是“哪些方法被证明有效”，而是“这些页面如何描述做法、哪些说法在表面上有交集、哪些问题没有被回答”。</p>
+<hr>
+<h2>4. 可引用的推论及其边界</h2>
+<h3>4.1 可以写进成稿的命题</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">可写命题</th><th scope="col" class="align-left">性质与把握</th><th scope="col" class="align-left">边界与依据</th></tr></thead><tbody><tr><td class="align-left">P1</td><td class="align-left">“会用”不能只用再认、词表正确率或自评代表；至少要分别看理解、产出、延迟后保持、新语境迁移，以及搭配和语域是否恰当。</td><td class="align-left">分析前提、本文的定义</td><td class="align-left">这不是某套已验证测量模型的结论，也不能声称这些维度已被证明彼此独立；依据是 01 的界定与 A、B、D 对“理解/产出”的区分记录。</td></tr><tr><td class="align-left">P2</td><td class="align-left">“语境”至少分句内、篇章、任务情境、真实交际四层；有例句不等于在真实语境中。</td><td class="align-left">概念定义</td><td class="align-left">没有任何来源证明“越真实越好”，也没有来源完成四层语境的对照比较；不得写“真实语境一定优于例句”。</td></tr><tr><td class="align-left">P3</td><td class="align-left">据上游记录，五个入口都把某种句级或短语级上下文放在中心；但它们所指的“语境”并不是同一种东西。</td><td class="align-left">描述性判断，有限且未核实</td><td class="align-left">只能写到“在‘语境重要’这一宽泛层面方向接近”；不能把完整例句、大量读听、图片故事链、抽取语块、低生词密度句子合并成同一种干预。</td></tr><tr><td class="align-left">P4</td><td class="align-left">明确设置产出动作的主要是 B 与 D；A 只是可选或有限地鼓励重说；C、E 在可见记录中没有同等明确的产出流程。</td><td class="align-left">描述性判断，有限且未核实</td><td class="align-left">“未见”不等于“不存在”；不能写成“所有来源都要求产出”，也不能把 D 的三日口头流程说成五个来源的共识。</td></tr><tr><td class="align-left">P5</td><td class="align-left">据上游记录，这 7 个页面没有报告延迟后测、产出评分、真实对话迁移或对照结果。</td><td class="align-left">负面观察，有限且未核实</td><td class="align-left">只能限定为“这 7 个页面未见”；不代表整个研究领域没有，也不代表这些做法无效。03 存在截断，不能排除缺失部分有更多信息。</td></tr><tr><td class="align-left">P6</td><td class="align-left">并排这些做法，可以收束出一个“取语境—留句子或语块—遮住复现—换自己的话再用”的最小假设闭环。</td><td class="align-left">综合推论，弱，未经检验</td><td class="align-left">这不是任何一个来源共同验证过的方案；各环节的来源支持并不均等，A、C、E 在产出环节尤其有限。必须写成“可尝试的假设”，不能写“标准答案”。</td></tr><tr><td class="align-left">P7</td><td class="align-left">“间隔安排”和“必须使用卡片应用”可以拆开看；反对把学习交给卡片应用，不等于反对间隔本身。</td><td class="align-left">单源实践区分与推论</td><td class="align-left">主要来自 D；A、C、E 仍把卡片或间隔复习列为组件，B 也不主张完全不用卡。不能写成“所有来源都反对闪卡”，也不能断定某种安排更有效。</td></tr><tr><td class="align-left">P8</td><td class="align-left">来源在卡片位置、开口时机、材料形态、选词标准和剂量上存在冲突；目前不能合成唯一最优流程。</td><td class="align-left">描述加推论</td><td class="align-left">这些是不同实践立场，不是同条件比较后的胜负结果；不得擅自宣布哪一方被证明更优。</td></tr><tr><td class="align-left">P9</td><td class="align-left">反馈与正确性是共同薄弱处：录音、自我观察、导师记录“想说却不会”的词，都不等于独立核对学习者说出的句子是否准确、得体。</td><td class="align-left">证据缺口观察</td><td class="align-left">不能说“反馈没有用”或“自学一定无法纠错”；只能说这些页面没有提供可核对的独立评分或纠错结果。</td></tr><tr><td class="align-left">P10</td><td class="align-left">现有材料不足以判断这些做法对谁最有效；水平、年龄、母语、目标语、任务类型等调节作用均未核实，尤其不能默认适合零基础学习者。</td><td class="align-left">范围判断</td><td class="align-left">不得虚构“初学者这样做、高级学习者那样做”的实证结论；B 对精读/泛读有阶段区分，D、E 有材料门槛，但都未检验其普遍性。</td></tr></tbody></table></div>
+<h3>4.2 最小假设闭环：写法、依据与缺口</h3>
+<p>若要把这些页面收束为一条具体但不夸大的尝试路径，可写成以下四步。<strong>四环合起来没有被任何一个来源测试过。</strong></p>
+<ol><li><strong>取一小块语境</strong>：从自己感兴趣、大致能理解的材料或例句中，截取一句或一小段。<ul><li>相关方向：A 取例句；B 取略高于当前水平的内容；C 用图片加目标语句；D 从大致理解的真实材料取语块；E 强调低生词密度。各家的选材标准不同，不能视为同一标准已被验证。</li></ul></li><li><strong>以句或语块留下它</strong>：记录完整句、半句语块或短语，保留理解用法所需的上下文，而不是只抄“单词—释义”。<ul><li>相关方向：A 用整句承载语法和搭配；B 保存词与短语；D 用可自行补完的半句语块；C 用故事链；E 用句子。句级或短语级单位是较明显的交集，但没有效果比较。</li></ul></li><li><strong>遮住目标语再提取</strong>：利用提示或答案面回想整句或语块，而不是只背定义。<ul><li>相关方向：B、D 有明确描述；A 的“想象情境并说出句子”属于可选或鼓励动作；C、E 在可见记录中没有同等明确的产出安排。</li></ul></li><li><strong>换成自己的话再用</strong>：在之后的不同日期，用自己的话口头或书面用一次，而不只是复述原句。<ul><li>相关方向：D 最明确，有连续几天的脱稿迷你演讲、录音和修正；B 明确要求把新词用于口语和写作，但未给频次或评分；A 未规定跨日产出；C、E 没有同等流程。</li></ul></li></ol>
+<p><strong>可直接化用的三句主旨：</strong></p>
+<p>&gt; “会用”不是一个分数，而是能在理解、产出、延迟之后和新的语境里分别站得住。</p>
+<p>&gt; 实践者页面在“句级或短语级语境重要”上有宽泛交集，但在语境是什么、何时开始说、卡片放在哪里、练多少上并不一致。</p>
+<p>&gt; 把这些做法收束起来，可以提出一个“取语境—留句子或语块—遮住复现—换自己的话再用”的尝试方向；它只是有来源依据的假设，不是已经被验证的标准流程。</p>
+<h3>4.3 可用的非标准化自检</h3>
+<p>成稿结尾可以给读者三个判断问题，但必须说明：<strong>这不是任何来源提供的标准化测验，也不能代替对语法、搭配和语域的核对。</strong></p>
+<ol><li>换一个没见过的句子，还能读懂这个词的用法吗？</li><li>遮住目标语，过一两天还能从提示想起并说出或写出吗？</li><li>能自己造一句并使用吗；这句的语法、搭配和语域是否有人或可靠工具帮助核对？</li></ol>
+<p>第三个问题尤其重要：这些页面没有解决“自己说出的句子是否正确、是否得体”的反馈问题。没有核对时，只能算“尝试用过”，不能算“已经掌握”。</p>
+<hr>
+<h2>5. 建议成稿结构</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">板块</th><th scope="col" class="align-left">内容</th><th scope="col" class="align-left">建议篇幅</th></tr></thead><tbody><tr><td class="align-left">1. 开头</td><td class="align-left">从“复习时认得、放到句子里用不出”的具体困境切入；提出本文问题，不作速成承诺。</td><td class="align-left">200–300 字</td></tr><tr><td class="align-left">2. 重新界定“会用”与“语境”</td><td class="align-left">用白话和表格说明多维结果、四层语境、“有例句≠真实语境”。</td><td class="align-left">600–800 字</td></tr><tr><td class="align-left">3. 做法与分歧</td><td class="align-left">围绕“记什么、怎么记、何时用、卡片的位置”组织，而不是逐个来源写摘要；说明宽泛交集和具体冲突。</td><td class="align-left">800–1000 字</td></tr><tr><td class="align-left">4. 条件性最小闭环</td><td class="align-left">四步假设路径；每一步标明来源支持与缺口；明确“不是五源验证过的流程”。</td><td class="align-left">600–800 字</td></tr><tr><td class="align-left">5. 证据边界与收束</td><td class="align-left">7 个页面没有效果对照，没有独立反馈，不能给最优剂量或普适人群；以条件性判断收束。</td><td class="align-left">400–500 字</td></tr></tbody></table></div>
+<p>总字数建议 <strong>2500–3500 字</strong>，不为凑字数加入未核实文献或产品评论。</p>
+<p><strong>标题方向</strong>：可以用“在语境里记单词，怎样才算真的会用？”或“从例句到会用：一条可尝试的路径，以及证据的边界”。避免“科学证明”“最有效”“一个月见效”等标题。</p>
+<hr>
+<h2>6. 逐条写作约束</h2>
+<h3>A. 主张与证据</h3>
+<ol><li>全文只回答“如何理解‘会用’、现有实践者页面提出了什么、能收束出什么假设、证据边界在哪”；不扩展为完整外语学习体系。</li><li>所有与效果有关的句子必须是条件性的：使用“可能有助于”“提供了一个实践样例”“可尝试的假设”；不得出现“证明”“科学验证”“最有效”“保证”“一定”。</li><li>不得把实践者页面写成研究证据；不得写“专家研究显示”“五个来源一致证明”。</li><li>每处具体做法、人物主张、研究、数字或案例，都必须附来源编号和链接，并标注“据上游记录，本步未核实”；不允许出现无法追溯的人名、数据或引文。</li><li>不得声称本稿已核对原文、页面原文如此，或“本次打开后确认”；本步实际未打开任何页面。</li><li>不得把五个入口合并成一种方法。最多写“据上游记录，它们在‘某种句级或短语级语境重要’这一宽泛层面方向接近”，紧接着说明具体所指不同。</li><li>不得写“所有来源都反对闪卡”“所有来源都要求产出”“所有来源都主张真实材料”：必须保留 A、C、E 的反例或差异，并保留 B 对卡片“仅作补充”的复杂态度。</li><li>不得引用 Waring 1997/2008、Krashen、Khatzumoto、“少约 10% 重复次数”等未经核实线索；如果必须提及它们是页面转述，也只能放在“证据不足、不可引用”的说明中。</li><li>不得用“自述会多门语言”“学了几十年”“亲测有效”等光环替代证据；这类信息即使出现，也只能标为自述、未核实，不能作为论据。</li><li>负面发现必须限定为“这 7 个页面（据上游记录）未见延迟后测、产出评分、真实对话迁移或对照结果”；不能扩大成“研究界没有证据”或“这些做法无效”。</li><li>不得把“页面没有报告”写成“该方法没有效果”；不得把“未见产出流程”写成“该来源一定不产出”。</li><li>关于 Refold，只能写到上游总览明确记载的“低生词密度句子、回看片段、间隔复习、未见明确产出任务”等层面；不得补写创始人、团队、完整流程或适用范围，必须标注明细证据不足。</li><li>S05 的约 12 个语块、三天样例、每日 10–15 分钟等只能作为单一实践者示例；若写入，必须说明页面内部时长口径不一致，且不得当成推荐剂量。</li><li>自造例句、改写示例或想象的对话，必须标“示意”，不得伪装成来源原文。</li></ol>
+<h3>B. 概念与范围</h3>
+<ol><li>开篇或第一部分必须区分“看懂/再认”与“会用”；“会用”至少提到理解、产出、延迟或新语境，不能把词汇量、考试分数、自评当作充分证据。</li><li>使用“语境”时必须分层，至少提醒“有例句不等于真实交际语境”；正文聚焦句级和邻近篇章语境，不扩展成课堂教学法或教材编写。</li><li>“积累”不能写成“接触次数越多越好”；不得把曝光量直接写成学会，也不得暗示重复本身保证掌握。</li><li>首次出现“语块/多词单位”时给简短解释；不把单词、搭配、语块混为一谈，也不宣称多词单位已被证明优于单词。</li><li>不制定固定学习计划、每日流程或时间表；四步闭环只能作为条件性假设，不得写成“照着做就行”的课程方案。</li><li>不比较、不推荐、不测评任何产品、课程、APP 或付费服务；提到 LingQ、Fluent Forever、Lenguia、Refold 的商业入口时，只作利益关系说明，不作效果评价。</li><li>不扩展到儿童母语习得、临床语言障碍、特殊教育、应试技巧、课堂教学设计、教师培训或课程政策。</li><li>不默认读者只学英语；例子与措辞避免暗示英语研究的结论可以无条件迁移到所有语言。</li></ol>
+<h3>C. 结构与表达</h3>
+<ol><li>围绕读者的疑问组织文章，不写成逐来源摘要的文献综述；每节先给可读的结论句，再给依据和边界。</li><li>术语第一次出现时要解释：如“延迟后测”“迁移”“搭配”“语域”“构念”，用白话说明，不堆砌学术词。</li><li>必须单独设有“证据到哪、现在还不能说什么”的部分，不能把关键限制藏进文末一行小字。</li><li>必须明确四步闭环是“综合假设”，至少举出一个缺口说明不是每个来源都提出全部环节；不得称之为标准答案或验证过的方法。</li><li>必须写清反馈缺口：录音、自我观察或导师记录“想说却不会”的词，不等于核对产出是否正确、得体；给出自检问题时必须声明其非标准化性质。</li><li>结尾给读者一个条件性收束，而不是鸡汤或保证；收束可落在“为词保留可复现的语境，并另设一次自己用的动作值得尝试，但其效果尚未被这些材料证明”。</li><li>语气平实、明确，不用“真正的”“母语级”“地道到像本地人”等绝对化或营销化词语；标题不夸大，正文不恐吓读者“不这样做就学不会”。</li><li>所有链接集中列在“来源与核对说明”中，并写明：“以下来源及其做法描述转引上游记录，本稿未独立打开核对；仅用于说明实践者如何表述，不作为效果证据。”每条具体引用仍应在行内保留来源编号和“未核实”提示。</li></ol>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么写一份可评审的产品需求文档？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么写一份可评审的产品需求文档？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：交给成稿步骤的写作包</h1>
+<p>本文件是 01 澄清 → 03 调研 → 04 综合之后的最后一环，只做一件事：<strong>把成稿步骤需要知道的一切固定下来</strong>，包括读者是谁、问题边界在哪、哪些链接可用、哪些话可以说到什么程度、成稿必须遵守哪些逐条约束。成稿步骤应把本文件当作唯一事实来源和约束来源。</p>
+<hr>
+<h2>0. 本文件的用法与效力</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">项</th><th scope="col" class="align-left">说明</th></tr></thead><tbody><tr><td class="align-left">性质</td><td class="align-left">写作包 / 交接规格；不是答案本身，不直接面向最终读者</td></tr><tr><td class="align-left">上游依据</td><td class="align-left">01-clarify.md（澄清）、03-research.md（调研，原文 10375 字符，可见 8000）、04-synthesis.md（综合，原文 8194 字符，可见 8000）</td></tr><tr><td class="align-left">截断处理</td><td class="align-left">03 缺失尾部 2375 字符（含第四节多源对照表后半段）；04 缺失尾部 194 字符（结论段结尾）。<strong>缺失部分一律不得引用、不得推测补全</strong>；本文件涉及的多源对照表以 04 可见的第三节为准</td></tr><tr><td class="align-left">编号效力</td><td class="align-left">以本文件第 3 节表格为唯一编号与链接来源（见 3.1 的编号冲突警告）</td></tr><tr><td class="align-left">核验口径</td><td class="align-left">来源页面由 03 与 04 于 <strong>2026-12-23</strong> 以只读方式打开核对；本步未新增任何来源、未新增任何未经核验的主张，所有&quot;某人说某做法&quot;均随附当时记录的状态与边界</td></tr><tr><td class="align-left">读者不可见</td><td class="align-left">最终读者看不到 01/03/04/本文件。成稿必须<strong>自包含</strong>：不得出现&quot;上游&quot;&quot;本步&quot;&quot;01 阶段&quot;等流程词</td></tr></tbody></table></div>
+<hr>
+<h2>1. 读者画像</h2>
+<p>&gt; 01 第六节开放问题 2（目标读者）未获用户回答；以下为本步<strong>默认设定</strong>，并要求成稿在开头用一段&quot;适用前提&quot;公开声明，而非隐含假设。</p>
+<h3>1.1 主读者</h3>
+<p><strong>中文软件 / 互联网团队的产品经理，约 1–5 年经验，写过或被评审过 PRD。</strong></p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">维度</th><th scope="col" class="align-left">画像</th></tr></thead><tbody><tr><td class="align-left">正在做的任务</td><td class="align-left">下周要交一份 PRD 上评审会；或手上这份被评审打回、被说&quot;看不明白要决定什么&quot;；或想推动团队把 PRD 评审从&quot;签字会&quot;改成能收敛意见的机制</td></tr><tr><td class="align-left">已有认知</td><td class="align-left">知道 PRD 常见栏目名（背景、目标、用户故事、范围、验收标准等）；知道敏捷、用户故事、DoD 这些词；大概率见过若干&quot;模板&quot;</td></tr><tr><td class="align-left">真实缺口</td><td class="align-left">①没有&quot;可评审&quot;的判据，只能凭感觉写&quot;完整&quot;；②分不清需求与方案，常被工程说&quot;你在替我设计&quot;；③验收标准写成&quot;体验流畅&quot;这类不可判定的话；④不会写&quot;不做什么&quot;；⑤评审会上意见发散，会后不知谁改什么；⑥把 PRD 当成 PR/FAQ 或立项提案，用错文体</td></tr><tr><td class="align-left">认知误区（成稿必须正面纠正）</td><td class="align-left">①&quot;栏目齐了就可评审&quot;；②&quot;有一份权威标准 PRD 模板&quot;；③&quot;写得越细越专业&quot;；④&quot;评审通过了就没事了&quot;；⑤&quot;PRD 是产品经理一个人的文档&quot;</td></tr></tbody></table></div>
+<h3>1.2 次读者</h3>
+<ul><li><strong>跨职能评审者</strong>：设计、工程、测试、业务/运营负责人。他们的问题不是&quot;怎么写&quot;，而是&quot;拿到这份文档我该问什么、判什么&quot;。成稿中的&quot;评审问题清单&quot;与&quot;逐条验收抽查法&quot;直接服务于他们。</li><li><strong>文档规范制定者</strong>：要给团队定 PRD 要求或评审流程的人。他们需要知道哪些要求有来源支撑、哪些只是本稿建议，以免把单源做法写成&quot;公司标准&quot;。</li></ul>
+<h3>1.3 读者不在场时的阅读场景</h3>
+<ul><li>场景：工位上、评审会前一晚、或评审会现场被要求解释&quot;你这份为什么不通过&quot;。</li><li>因此：成稿必须<strong>可跳读</strong>（结论先行、小标题即结论）、<strong>可当场引用</strong>（判定规则、问题清单可直接念出来）、<strong>不依赖任何前置阅读</strong>。</li></ul>
+<h3>1.4 读者读完应能带走的东西（成稿验收）</h3>
+<ol><li>一段能说清&quot;这次评审请谁决定什么&quot;的开头写法；</li><li>一张&quot;可评审性&quot;的自检问题清单（可直接用）；</li><li>一条&quot;这句话是需求还是方案&quot;的判定规则，带正反例；</li><li>一条&quot;这条需求拿什么证据判定已满足&quot;的抽查法；</li><li>一套写&quot;范围与不做什么&quot;的最小写法；</li><li>一个评审前 / 评审中 / 评审后的最小机制，含意见冲突的裁决与留痕产物；</li><li>一份&quot;哪些常见说法其实只是单源主张、别当行业标准&quot;的清醒清单；</li><li>一条明确的适用前提：本文适用于软件/互联网产品团队，其他语境适用性未核实。</li></ol>
+<h3>1.5 读者反感什么</h3>
+<ul><li>空话：&quot;要清晰、要完整、要沟通到位&quot;&quot;在当今快速迭代的时代&quot;。</li><li>模板崇拜：给一张栏目表就宣称&quot;照此即可&quot;。</li><li>伪造权威：&quot;某大厂内部模板&quot;&quot;业界公认&quot;。</li><li>AI 味：工整排比、每段三词并列、emoji 营销体、无信息量的加粗金句。</li><li>过度流程：为了写文档再发明三层审批。</li></ul>
+<hr>
+<h2>2. 问题界定</h2>
+<h3>2.1 最终回答的问题</h3>
+<p>&gt; <strong>&quot;怎么写一份可评审的产品需求文档？&quot;——在给定证据条件下，能给出一份可操作、且不夸大证据强度的回答：什么样的 PRD 能被逐条评审，以及从模糊需求到成文要写哪几块、每块用什么判据自检、评审现场拿什么收敛意见。</strong></p>
+<h3>2.2 原问题的四个维度及本稿处理</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">维度</th><th scope="col" class="align-left">本稿是否回答</th><th scope="col" class="align-left">处理方式</th></tr></thead><tbody><tr><td class="align-left">产出物结构（一份可评审 PRD 由哪些部分组成）</td><td class="align-left">是，但有保留</td><td class="align-left">给&quot;七块工作骨架&quot;，<strong>明确标注为综合推论</strong>，不是标准答案；S08 八部分作为唯一直接 PRD 来源并列呈现</td></tr><tr><td class="align-left">写作方法（逐段怎么产出内容）</td><td class="align-left">是</td><td class="align-left">给动笔顺序、每块的最少写法与判据；不提供成品代写</td></tr><tr><td class="align-left">可评审性（判据与验收）</td><td class="align-left"><strong>是，为主轴</strong></td><td class="align-left">以&quot;文档自身可逐条判定&quot;为主，&quot;评审现场可收敛&quot;为辅（默认取值，需声明）</td></tr><tr><td class="align-left">落地机制（评审会、意见收敛、版本）</td><td class="align-left">是，但限&quot;最小机制&quot;</td><td class="align-left">只给评审前/中/后最小动作与留痕产物；不展开会议主持技巧、组织制度、工具选型</td></tr></tbody></table></div>
+<h3>2.3 01 六个开放问题的默认取值（成稿须在开头声明）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">开放问题</th><th scope="col" class="align-left">本步默认取值</th><th scope="col" class="align-left">声明方式</th></tr></thead><tbody><tr><td class="align-left">Q1</td><td class="align-left">&quot;可评审&quot;按文档可逐条验证，还是评审会可收敛？</td><td class="align-left"><strong>以可逐条验证为主，以现场可收敛为辅</strong>，二者都要落到判定条件</td><td class="align-left">写成&quot;本文采用的读法&quot;，并说明另一种读法的差别</td></tr><tr><td class="align-left">Q2</td><td class="align-left">读者定位</td><td class="align-left">中文软件/互联网团队 PM（主）+ 跨职能评审者（次）+ 规范制定者（兼顾）</td><td class="align-left">开头&quot;适用前提&quot;</td></tr><tr><td class="align-left">Q3</td><td class="align-left">是否覆盖非软件产品</td><td class="align-left"><strong>不覆盖</strong>硬件、服务、强监管流程；适用性待定</td><td class="align-left">显式声明并附&quot;如需迁移须自行验证&quot;</td></tr><tr><td class="align-left">Q4</td><td class="align-left">子任务 F 是否纳入</td><td class="align-left"><strong>纳入最小机制</strong>（评审前中后最小动作 + 意见收敛 + 留痕），不扩展到组织制度</td><td class="align-left">作为第七块及专门一节</td></tr><tr><td class="align-left">Q5</td><td class="align-left">论证形式：判定规则 + 反例，还是模板清单</td><td class="align-left"><strong>判定规则 + 反例 + 最小骨架</strong>，不给模板代写</td><td class="align-left">体例声明</td></tr><tr><td class="align-left">Q6</td><td class="align-left">来源语言</td><td class="align-left">英文来源为主（本批全部为英文页面）；<strong>中文来源为零 → 标注证据不足</strong></td><td class="align-left">在来源说明中承认语言与地域偏差</td></tr></tbody></table></div>
+<h3>2.4 明确不覆盖（沿用 01 边界，成稿不得越界展开）</h3>
+<ol><li>具体业务领域的字段级 PRD 范例（电商、金融、B 端 SaaS 等），仅可作标注清楚的示例；</li><li>PRD 之外的文档类型（MRD、BRD、技术设计、测试用例、OKR、复盘），仅在接口处提及；</li><li>工具与模板选型（Notion / Confluence / Jira / Figma 等对比、模板下载与套用）；</li><li>组织与人事议题（谁该写、能力模型、岗位职责、绩效）；</li><li>评价任何具体公司、产品、个人的真实 PRD 质量；不引用未核实的&quot;某大厂内部模板&quot;；</li><li>成品 PRD 代写（不提供可直接抄用的完整 PRD）；</li><li>AI 生成 PRD 的提示词工程。</li></ol>
+<h3>2.5 回答形态</h3>
+<ul><li>中文；关键术语首次出现附英文原词；</li><li>结论先行；小标题写成结论句；</li><li>允许表格；</li><li>三类陈述全程分离并可见标注：<strong>事实（有来源）/ 推论（明示逻辑）/ 建议（作者立场）</strong>。</li></ul>
+<hr>
+<h2>3. 可用证据清单（带链接）</h2>
+<h3>3.1 编号冲突警告（成稿必读）</h3>
+<p>03 与 04 的附录里 <strong>S 编号不一致</strong>，同一编号指向不同页面：</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">03 编号（唯一有效）</th><th scope="col" class="align-left">页面</th><th scope="col" class="align-left">04 附录中的错位编号</th></tr></thead><tbody><tr><td class="align-left">S01</td><td class="align-left">Working Backwards PR/FAQ</td><td class="align-left">S01（一致）</td></tr><tr><td class="align-left">S04</td><td class="align-left">SVPG Discovery vs. Documentation</td><td class="align-left">S02</td></tr><tr><td class="align-left">S05</td><td class="align-left">Shape Up 第六章 Write the Pitch</td><td class="align-left">S03</td></tr><tr><td class="align-left">S08</td><td class="align-left">Atlassian PRD</td><td class="align-left">S04</td></tr><tr><td class="align-left">S09</td><td class="align-left">Mountain Goat 验收标准</td><td class="align-left">S05</td></tr></tbody></table></div>
+<p><strong>强制规则</strong>：成稿一律使用 <strong>03 编号（S01–S13）</strong>，链接以本文件 3.2 表格为准；<strong>禁止</strong>沿用 04 附录编号。引用格式建议：<code>[S08] Atlassian，What is a Product Requirements Document (PRD)?，链接（核验 2026-12-23）</code>。</p>
+<h3>3.2 核心来源（5 篇，全部于 2026-12-23 经 03/04 只读核验，HTTP 200）</h3>
+<h4>[S01] Working Backwards：PR/FAQ Instructions &amp; Template</h4>
+<ul><li>链接：<a href="https://workingbackwards.com/resources/working-backwards-pr-faq/" rel="noopener noreferrer">https://workingbackwards.com/resources/working-backwards-pr-faq/</a></li><li>作者/日期：Working Backwards LLC（Amazon 前高管团队的教学站点，见 <a href="https://workingbackwards.com/about/" rel="noopener noreferrer">https://workingbackwards.com/about/</a> ）；<strong>页面无发布日期</strong>；页脚 © 2021–2026；末尾有付费课程与模板推销。</li><li>可用内容：PR/FAQ 定位（先写新闻稿和 FAQ 再决定做不做）；Press Release 组成部分（Heading、Subheading、Summary、Problem、Solution、Quotes &amp; Getting Started）；FAQ 分 External / Internal，Internal 覆盖技术、财务、法律、运营风险、市场评估、成功与失败条件、考虑过的其他方案；写作过程（PM 数小时初稿、允许空洞再研究补齐、经理→跨职能→约 10 人评审组与决策者→高管、多轮）；评审会（开场发文档，<strong>15–20 分钟静读批注</strong>，约 <strong>40 分钟</strong>讨论，逐人或逐页，作者团队回应并记录）；&quot;truth-seeking vs. selling&quot;&quot;improving vs. deciding&quot;；评审者检查问题（客户是否清晰、问题是否清晰、方案是否解决问题、客户是否改变行为、在哪维度比替代方案更好/更便宜/更快、TAM 与回报、各类约束）；go/no-go 及失败原因清单；案例：AWS 2004 识别机会、S3/EC2 到 2006 推出、花一年多写改辩论；Fire Phone 被作者举为&quot;技术强但没解决重要客户问题&quot;；Fulfillment By Amazon 分卖方/买方两份。</li><li><strong>不能支撑</strong>：PRD 字段清单；&quot;评审必须静读 15–20 分钟&quot;作为 PRD 标准；任何效果结论。<strong>同源重复页 S02 不另计独立证据</strong>；模板文件未下载未核对；&quot;Most of Amazon&#x27;s major products since 2004&quot;为页面主张，<strong>未独立核实</strong>；Fire Phone 未经独立核实，只能写&quot;该来源作者举的例子&quot;。</li></ul>
+<h4>[S04] SVPG：Discovery vs. Documentation</h4>
+<ul><li>链接：<a href="https://www.svpg.com/discovery-vs-documentation/" rel="noopener noreferrer">https://www.svpg.com/discovery-vs-documentation/</a></li><li>作者/日期：Marty Cagan，<strong>2021-08-25</strong>（页面署名与日期可见）。</li><li>可用内容：PRD 不是天然有害；发现完成后记录构建细节可视为 &quot;a necessary tax&quot;；真正的问题是 PRD 被写成产品发现的<strong>替代品</strong>；三个关键点（尽早处理价值/可用性/可行性/商业可行性风险；产品-设计-工程协作而非串行；关注结果而非只交付功能）；PRD 的&quot;重力&quot;——一旦成文，人们更易把要求当既定前提、不再质疑，用户故事反因只是占位符而有用；评审启示：区分有证据的结论与未验证假设。</li><li><strong>不能支撑</strong>：PRD 结构、模板、逐步操作法；&quot;nearly every case I see&quot;等概括无法复核；无具名项目或效果数据；2021 年评论，工具环境是否仍适用未更新。</li></ul>
+<h4>[S05] Shape Up：Write the Pitch（第六章）</h4>
+<ul><li>链接：<a href="https://basecamp.com/shapeup/1.5-chapter-06" rel="noopener noreferrer">https://basecamp.com/shapeup/1.5-chapter-06</a> （全书目录 <a href="https://basecamp.com/shapeup" rel="noopener noreferrer">https://basecamp.com/shapeup</a> ；作者页 <a href="https://basecamp.com/shapeup/4.6-appendix-07" rel="noopener noreferrer">https://basecamp.com/shapeup/4.6-appendix-07</a> ）</li><li>作者/日期：Ryan Singer / Basecamp；<strong>章节页未标日期或版本</strong>，页脚 © 1999–2026。</li><li>可用内容：pitch 目的是让安排项目的人作 <strong>informed bet</strong>，不是描述全部实现细节；五要素 <strong>Problem / Appetite / Solution / Rabbit holes / No-gos</strong>；Problem 最好是具体客户故事；Appetite 是时间上限、约束方案而非估工期；Solution 用 fat marker sketches，不用高保真线框图框死后续设计；rabbit holes 例：Payment Form v1 不做自定义域名；No-gos 例：不做 WYSIWYG 表单编辑；&quot;shaped work&quot;——问题、appetite、方案须同时出现，只有问题没有方案是 &quot;unshaped work&quot;，应退回 shaping；评审方式：先发到利益相关者可异步阅读，评论目的是 &quot;poke holes or contribute missing information&quot;，决定在 <strong>betting table</strong>；Basecamp 具体做法（Pitch 分类、Product Strategy 团队、iPad 手绘草图截图入正文、CTO 直接评论）。</li><li><strong>不能支撑</strong>：PRD 的验收标准、字段级规格、测试；该做法嵌入 Basecamp 六周周期与 shaping/betting 制度，直接照搬的适用性未验证；无效果指标；完整 pitch 示例未逐一打开；当前 Basecamp 是否仍照此执行未核实。</li></ul>
+<h4>[S08] Atlassian：What is a Product Requirements Document (PRD)?</h4>
+<ul><li>链接：<a href="https://www.atlassian.com/agile/product-management/requirements" rel="noopener noreferrer">https://www.atlassian.com/agile/product-management/requirements</a></li><li>作者/日期：Dan Radigan（Atlassian Head of Technical Product Marketing）；正文未见发布日期；结构化数据 datePublished 2026-03-03 / dateModified 2026-12-17，<strong>日期待核实</strong>；页面推广 Confluence、Jira 与 PRD 模板，<strong>模板未下载未核对</strong>。</li><li>可用内容：PRD 描述产品目的、功能、行为与成功标准，是跨职能团队 &quot;single source of truth&quot;；敏捷语境下关注共享理解、客户需求与灵活性，避免过度详细规格；<strong>八部分</strong>：项目基本信息（Participants / Status / Target release）、团队与业务目标、背景与战略契合、假设、用户故事（链接客户访谈与截图、含成功指标）、交互与设计（链接设计探索与线框图）、问题（表格跟踪待决定/待研究事项）、What we&#x27;re not doing；<strong>反模式</strong>：工程开始前完成全部详细规格；要求所有团队彻底评审与 &quot;iron-clad sign-off&quot;；设计/开发不知道需求何时更新；需求从未更新；产品负责人独自写需求、团队不参与；协作做法：不要一个人写、&quot;you should always have a developer with you and write it together&quot;、分享评论提问、用链接按需展开细节、用户故事链到 Jira 显示工作项状态、接受文档会过时并讨论如何更新；自称收益（&quot;one-page dashboard&quot;、one page one source、just enough context）与承认的挑战（文档 stale、参与不足）。</li><li><strong>不能支撑</strong>：行业共识、独立研究结论、效果数据；这是 Atlassian 内容营销，有推广动机；&quot;At Atlassian, we use Confluence...&quot;为机构自述，内部当前是否仍按八部分执行未核实；仅适用软件与敏捷团队。</li></ul>
+<h4>[S09] Mountain Goat Software：Acceptance Criteria for User Stories</h4>
+<ul><li>链接：<a href="https://www.mountaingoatsoftware.com/agile/user-stories/acceptance-criteria" rel="noopener noreferrer">https://www.mountaingoatsoftware.com/agile/user-stories/acceptance-criteria</a></li><li>作者/日期：<strong>未署个人作者</strong>（站点介绍 Mike Cohn 为创办人，但不能据此认定本文署名）；页面标 &quot;Last updated August 7th, 2026&quot;。</li><li>可用内容：验收标准帮助确认故事是否 &quot;completed correctly&quot;，描述行为、规则、例子、约束或结果，不是完整测试计划；初期可故意模糊，接近实现时再补细节（&quot;Add Detail Progressively&quot;：拆小故事或补验收标准）；好验收标准回答：什么必须工作才算接受、哪些规则最重要、哪些例子会暴露误解、哪些边角情况重要、什么明确不在范围内；区分验收标准（针对单个故事）与 Definition of Done（跨工作质量要求）与测试；常见问题：过早写太多细节、把任务写成结果、混淆 AC 与 DoD、把标准当 &quot;gate&quot; 而非对话；轻量确认流程：先问&quot;什么会导致产品负责人拒绝这个 story&quot;，再要一两个例子，再问本故事不做什么，最后判断清单是否太长需拆故事。</li><li><strong>定性</strong>：<strong>补充来源</strong>，非 PRD 专文、未署个人作者 → 证据强度偏弱；<strong>只用于识别&quot;验收标准&quot;主题与缺口</strong>，不得作为&quot;PRD 标准写法&quot;依据。</li></ul>
+<h3>3.3 非独立 / 无效 / 失败地址（禁止充当新证据）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">链接</th><th scope="col" class="align-left">状态</th></tr></thead><tbody><tr><td class="align-left">S02</td><td class="align-left">https://workingbackwards.com/concepts/working-backwards-pr-faq-process/</td><td class="align-left">与 S01 <strong>同源重复页</strong>，只作交叉确认，不另计一份证据</td></tr><tr><td class="align-left">S03</td><td class="align-left">https://workingbackwards.com/about/</td><td class="align-left">作者身份页，非做法来源</td></tr><tr><td class="align-left">S10</td><td class="align-left">https://www.svpg.com/product-requirements-document/</td><td class="align-left">重定向到 SVPG 首页，<strong>未作为来源</strong></td></tr><tr><td class="align-left">S11</td><td class="align-left">https://workingbackwards.com/concepts/working-backwards/</td><td class="align-left">重定向到付费课程包页面，<strong>未作为来源</strong></td></tr><tr><td class="align-left">S12</td><td class="align-left">https://www.mountaingoatsoftware.com/blog/acceptance-criteria</td><td class="align-left">404</td></tr><tr><td class="align-left">S13</td><td class="align-left">https://www.mountaingoatsoftware.com/blog/investing-in-acceptance-criteria</td><td class="align-left">404</td></tr></tbody></table></div>
+<h3>3.4 来源等级与独立性</h3>
+<ul><li>按 01 第四节分级：本批<strong>无一级来源</strong>（无公开标准、规范、同行评议文献）；S01、S04、S05、S08 为二级（有署名、可核对的从业者方法论或官方文档），S09 二级偏弱（未署名、非 PRD 专文）。</li><li>商业动机须披露：S01 末尾推课程与模板；S08 推广 Confluence/Jira。</li><li>独立性：五篇来自五个不同机构，但均为英文互联网/敏捷圈实践；中文来源为零，传统行业与强监管场景为零。</li><li><strong>&quot;多源&quot;只表示至少两个独立来源直接表达了相近原则，不等于投票计数，也不等于&quot;更真&quot;</strong>。</li></ul>
+<h3>3.5 可引用的短语（均取自 03/04 记录的页面正文；成稿应少量使用、随引随注）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">短语</th><th scope="col" class="align-left">出处</th><th scope="col" class="align-left">使用限制</th></tr></thead><tbody><tr><td class="align-left">&quot;truth-seeking vs. selling&quot;；&quot;improving vs. deciding&quot;</td><td class="align-left">S01</td><td class="align-left">说明评审会议目的</td></tr><tr><td class="align-left">&quot;poke holes or contribute missing information&quot;</td><td class="align-left">S05</td><td class="align-left">说明异步评论的目的</td></tr><tr><td class="align-left">&quot;informed bet&quot;；&quot;good potential bet&quot;；&quot;unshaped work&quot;</td><td class="align-left">S05</td><td class="align-left">说明 pitch 定位</td></tr><tr><td class="align-left">&quot;a necessary tax&quot;；PRD 的&quot;重力&quot;</td><td class="align-left">S04</td><td class="align-left">说明文档边界；标注为评论文章的比喻</td></tr><tr><td class="align-left">&quot;single source of truth&quot;；&quot;just enough context&quot;；&quot;iron-clad sign-off&quot;；&quot;Never write a product requirements document by yourself&quot;</td><td class="align-left">S08</td><td class="align-left">标注为 Atlassian 页面表述</td></tr><tr><td class="align-left">&quot;Add Detail Progressively&quot;；验收标准是对话不是 gate（页面表述为把标准当 gate 属常见问题）</td><td class="align-left">S09</td><td class="align-left">标注为补充来源</td></tr><tr><td class="align-left">No-gos / Rabbit holes / Appetite / Problem / Solution</td><td class="align-left">S05</td><td class="align-left">标注为 pitch 五要素，非 PRD 字段</td></tr></tbody></table></div>
+<h3>3.6 证据缺口登记（成稿必须保留的&quot;不能说什么&quot;）</h3>
+<ol><li><strong>无效果证据</strong>：没有任何比较不同 PRD 结构/评审方式与项目结果的研究，无失败率、返工率、缺陷率、决策质量数据。</li><li><strong>直接针对 PRD 的来源只有 S08 一篇</strong>，且属厂商内容营销 → 不能用&quot;多源互证&quot;包装成&quot;多个 PRD 标准互证&quot;；多源互证只在<strong>原则层面</strong>成立。</li><li><strong>验收与可追溯性缺证</strong>：S08 未说明如何写可判定验收标准，也无需求→测试的追踪方法；S09 是唯一补充且偏弱 → 凡涉及&quot;验收标准怎么写&quot;，须显式标注证据不足 + 本文建议。</li><li><strong>模板与成品示例均未核对</strong>：S01、S08 模板未下载；S05 完整 pitch 示例未逐一打开；未审阅任何填写完成的真实 PRD → 不得声称某模板&quot;已被验证&quot;。</li><li><strong>关键冲突无裁决证据</strong>：独写 vs 共写、细节前置 vs 渐进、单一真相源 vs 必要税，均无证据说明在何种团队/行业/风险下选哪种。</li><li><strong>变更控制缺失</strong>：谁批准变更、如何版本化、评审后多久更新、过期内容如何标记，来源均未回答。</li><li><strong>适用语境有限</strong>：仅软件/敏捷/新产品；受监管行业、硬件、强合规、B2B 长周期未核实。</li><li><strong>时效与独立性有限</strong>：S01 无日期且带推销；S04 为 2021 年评论；S05 无日期/版本；S08 日期待核实且为营销内容；S09 未署名。</li><li><strong>上游截断</strong>：03 第四节多源对照表后半段、04 结论段结尾在上下文中缺失 → 成稿不得引用 03 被截断的对照表内容，多源对照只用 04 第三节可见表。</li></ol>
+<hr>
+<h2>4. 可引用的推论及其边界</h2>
+<p>&gt; 标 <strong>【证据级】</strong> 的可直接陈述为&quot;来源支持&quot;；标 <strong>【综合推论】</strong> 的是把来源拼接后的主张，必须写明是推论、不是原文结论、未经实证检验；标 <strong>【本步新增推论】</strong> 是本步在 01 判定形式基础上新增，同样必须标注。</p>
+<h3>4.1 核心判断（成稿的论证骨架）</h3>
+<ul><li><strong>【证据级】</strong> 在这批来源中，只有 S08 直接以 PRD 为对象给出成文结构；S01 的 PR/FAQ 是新产品筛选工具，S05 的 pitch 是下注前提案，S04 是边界警告与评论，S09 是验收标准补充页。<strong>不能合并成&quot;唯一正确的 PRD 模板&quot;。</strong></li><li><strong>【综合推论 I1 · 五问】</strong> 一份可评审的 PRD，关键不在栏目齐全，而在让评审者能核对五件事：<strong>要做什么决定；为谁解决什么问题、有何证据；范围与关键风险是什么；什么算可接受；评审后谁改什么。</strong> 边界：这是本稿综合，不是任何单一来源原话；不得写成&quot;可评审的定义&quot;或&quot;行业标准&quot;。</li></ul>
+<h3>4.2 五条多源互证原则及其边界（【证据级】原则层面成立）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">原则</th><th scope="col" class="align-left">支持来源</th><th scope="col" class="align-left">边界（不可延伸）</th></tr></thead><tbody><tr><td class="align-left">先写清客户或问题，再讨论方案</td><td class="align-left">S01、S04、S05、S08</td><td class="align-left">&quot;问题要写到什么程度才算清楚&quot;无共同标准，不得给唯一刻度</td></tr><tr><td class="align-left">明确写出不做什么，以及可能拖垮项目的坑</td><td class="align-left">S05（No-gos、Rabbit holes）、S08（What we&#x27;re not doing）、S01（Internal FAQ 列风险/约束/未解问题）、S04（区分证据与假设）</td><td class="align-left">&quot;Rabbit holes&quot;作为独立字段只来自 S05，属单源；不得说成 PRD 必备栏目</td></tr><tr><td class="align-left">评审是共同找漏洞，不是单方签字</td><td class="align-left">S01、S05、S08、S04、S09（补充）</td><td class="align-left">评审会、异步评论、持续更新是<strong>不同机制</strong>，不能合并成&quot;标准流程&quot;</td></tr><tr><td class="align-left">细节只要&quot;刚好够&quot;，并逐步增加</td><td class="align-left">S05、S08、S09（补充）、S04</td><td class="align-left">&quot;够&quot;的刻度、何时停、由谁补，来源无一致标准</td></tr><tr><td class="align-left">文档不能替代发现和验证</td><td class="align-left">S04、S01、S05、S08</td><td class="align-left">具体用原型、访谈、数据还是实验验证，来源无统一方案</td></tr></tbody></table></div>
+<h3>4.3 只有单源、只能写成&quot;某来源主张&quot;的项</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">主张</th><th scope="col" class="align-left">来源</th><th scope="col" class="align-left">写法要求</th></tr></thead><tbody><tr><td class="align-left">Atlassian 八部分 PRD 结构</td><td class="align-left">S08</td><td class="align-left">写成&quot;唯一直接以 PRD 为对象的成文结构，属单源候选&quot;；必须同时披露营销属性与模板未核对</td></tr><tr><td class="align-left">PR/FAQ 评审会：15–20 分钟静读 + 约 40 分钟讨论 + 作者记录 + go/no-go</td><td class="align-left">S01</td><td class="align-left">写成&quot;某来源对 Amazon 实践的教学化整理&quot;；可作&quot;可迁移机制&quot;但须声明 PR/FAQ 非 PRD</td></tr><tr><td class="align-left">Shape Up pitch 五要素、手绘草图、异步评论、betting table</td><td class="align-left">S05</td><td class="align-left">声明 pitch 非 PRD、嵌入 Basecamp 六周与 shaping 制度、无效果指标</td></tr><tr><td class="align-left">PRD 的&quot;重力&quot;与 &quot;necessary tax&quot;</td><td class="align-left">S04</td><td class="align-left">声明是 2021 年个人反思评论，不能当&quot;PRD 普遍抑制质疑&quot;的发生率证据</td></tr><tr><td class="align-left">&quot;Most of Amazon&#x27;s major products since 2004&quot;</td><td class="align-left">S01</td><td class="align-left">页面主张，<strong>未独立核实</strong>；不可作为事实句使用</td></tr><tr><td class="align-left">验收标准渐进补充、AC ≠ DoD ≠ 测试</td><td class="align-left">S09</td><td class="align-left">声明补充来源、未署个人作者、非 PRD 专文</td></tr></tbody></table></div>
+<h3>4.4 七块最小工作骨架（【综合推论 I2】）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">板块</th><th scope="col" class="align-left">最少写什么</th><th scope="col" class="align-left">来源拼接</th></tr></thead><tbody><tr><td class="align-left">1 决策请求与文档状态</td><td class="align-left">本次请谁决定什么（立项/范围/排期/构建理解）；作者与贡献者、版本、日期、下次评审时间</td><td class="align-left">S01 go/no-go + S05 betting + S08 participants/status；组合属推论</td></tr><tr><td class="align-left">2 客户与问题</td><td class="align-left">具体客户群、现状与替代办法、问题场景、不解决的成本；附访谈/数据/原型测试及日期</td><td class="align-left">S01、S04、S05、S08</td></tr><tr><td class="align-left">3 证据、假设与未知</td><td class="align-left">每条主张的证据来源与时效、有无反证；哪些仍是假设、如何验证、谁负责、何时完成</td><td class="align-left">S04 + S08 assumptions/questions + S01 Internal FAQ；表格化属推论</td></tr><tr><td class="align-left">4 方案、范围与不做什么</td><td class="align-left">方案具体到能判断是否解决该问题；in scope、No-gos、rabbit holes/保护性约束；考虑过的替代方案与未选原因</td><td class="align-left">S05 + S08 + S01；合并属推论</td></tr><tr><td class="align-left">5 投入约束、风险与依赖</td><td class="align-left">时间胃口或目标发布；技术/财务/法律/运营风险；关键外部依赖</td><td class="align-left">S05 Appetite + S08 target release + S01 Internal FAQ</td></tr><tr><td class="align-left">6 需求、验收与成功指标</td><td class="align-left">需求或用户故事；每条的可判定示例/验收标准；成功指标；设计探索与线框图链接；细节允许渐进补齐</td><td class="align-left">S08 + S09（补充）；具体验收写法属推论，须标注证据不足</td></tr><tr><td class="align-left">7 未决问题与评审/变更记录</td><td class="align-left">问题、负责人、何时必须回答；评审意见、决定、修改内容、遗留分歧；版本变化</td><td class="align-left">S08 Questions + S01 作者记录 + S05 异步评论；变更记录属推论</td></tr></tbody></table></div>
+<p>边界：<strong>不是 S08 原模板，不是已验证标准答案</strong>；成稿须在表格前后各说明一次。</p>
+<h3>4.5 评审现场七个问题（【综合推论 I3】）</h3>
+<ol><li>本文请评审者做哪一种决定？谁有权决定？——推论（S01/S05/S08 拼合）</li><li>客户是谁？问题有何证据？客户是否会因此改变行为？——接近 S01 评审者检查问题</li><li>哪些是事实，哪些是假设？证据来自哪里、是否过时、有无反证？——S04 + S08</li><li>与现有替代方案相比，在哪个维度更好、更便宜或更快？——S01</li><li>明确不做什么？有哪些可能拖垮项目的坑、风险、约束和依赖？——S05 + S08 + S01</li><li>每条需求怎样才算可接受？对应什么成功指标？——S08 + S09</li><li>评审后谁改什么、何时再评、如何记录遗留分歧？——推论</li></ol>
+<p>边界：成稿应把每个问题对应到来源标注，不能整张清单标为&quot;多源共识&quot;。</p>
+<h3>4.6 评审输出三分（【综合推论 I4】）</h3>
+<ul><li><strong>【证据级】</strong> 评审可能产出&quot;决定&quot;（S01 go/no-go、S05 betting）、&quot;补充信息/找漏洞&quot;（S05）、&quot;修改文档并持续更新&quot;（S08、S01 作者回应并修改）三类不同结果；来源不支持用笼统的&quot;评审通过&quot;覆盖全部。</li><li><strong>【综合推论】</strong> 文档开头应写明本次评审要哪一种输出，并给出对应落地产物（结论、遗留问题清单、版本差异）。</li><li>边界：此推论与 01 子任务 F 的&quot;可检查产物&quot;要求一致；不得写成&quot;评审必须产出三件套&quot;的行业规范。</li></ul>
+<h3>4.7 按评审目的选参考文体（【综合推论 I5】，以并列方式呈现）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">评审要做的事</th><th scope="col" class="align-left">更贴近的参考</th><th scope="col" class="align-left">证据状态</th></tr></thead><tbody><tr><td class="align-left">新想法要不要立项/继续投入</td><td class="align-left">PR/FAQ（S01）或 pitch（S05）</td><td class="align-left">单源，均非 PRD</td></tr><tr><td class="align-left">要不要给团队排期下注</td><td class="align-left">Shape Up pitch + betting table（S05）</td><td class="align-left">单源，嵌入 Basecamp 制度</td></tr><tr><td class="align-left">构建团队对需求理解一致、后续如何更新</td><td class="align-left">Atlassian 式持续更新 PRD（S08）</td><td class="align-left">单源，唯一直接 PRD 来源，营销内容</td></tr><tr><td class="align-left">客户价值与可行性是否已被验证</td><td class="align-left">discovery-first 质疑清单（S04）</td><td class="align-left">单源评论，无操作模板</td></tr><tr><td class="align-left">每条故事做到什么算可接受</td><td class="align-left">渐进补充的验收标准（S09）</td><td class="align-left">补充来源，非 PRD，未署个人作者</td></tr></tbody></table></div>
+<p>边界：这是<strong>选文体的提示</strong>，不是&quot;PRD 分五种&quot;的行业分类。</p>
+<h3>4.8 四组冲突的并列处理（【证据级】冲突存在；不得调和）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">冲突</th><th scope="col" class="align-left">各方立场</th><th scope="col" class="align-left">成稿写法</th></tr></thead><tbody><tr><td class="align-left">PRD 承担什么角色</td><td class="align-left">S08 单一真相源持续页面；S04 发现之后记录/必要税且有&quot;重力&quot;；S05 pitch 是下注提案；S01 PR/FAQ 是立项筛选</td><td class="align-left">并列 + 结论&quot;四种文本服务不同决定，现有来源未证明一份 PRD 能同时最优承担全部&quot;</td></tr><tr><td class="align-left">独写还是共写</td><td class="align-left">S01 初稿可个人数小时完成再迭代；S08 &quot;Never write...by yourself&quot; 与开发一起写；S05 shapers 备完整 pitch 后异步评论；S04 三方协作而非串行</td><td class="align-left">并列 + &quot;可能对应首稿与全过程不同阶段，但来源未划定阶段边界，<strong>不能宣称已达成&#x27;先独写再协作&#x27;共识</strong>&quot;</td></tr><tr><td class="align-left">细节前置还是渐进</td><td class="align-left">S01 最终 PR/FAQ 需足够完整支撑 go/no-go；S05 方案停在合适抽象层；S08 just enough context，反对开工前完成全部规格；S09 初期模糊、接近实现再补</td><td class="align-left">并列 + &quot;分别面对下注/构建对齐/故事验收不同时点，无来源证明总体最优节奏&quot;</td></tr><tr><td class="align-left">评审产出什么</td><td class="align-left">S01 go/no-go 与修改后复审；S05 评论只为补漏洞、决定另在 betting table；S08 反对 iron-clad sign-off；S09 验收标准是对话非闸门</td><td class="align-left">并列 + 推论 I4（开头写明要哪种输出）</td></tr></tbody></table></div>
+<h3>4.9 本步新增推论（沿用 01 子任务 C/D 的&quot;判定规则 + 反例&quot;要求）</h3>
+<ul><li><strong>【本步新增推论 I6 · 需求 vs 方案判定规则】</strong>：一句话若<strong>在描述用户可观察的行为/结果/约束</strong> → 属需求；若<strong>在指定实现手段、技术选型、界面布局细节或内部结构</strong> → 属方案（除非该手段本身就是不可协商的约束，此时须写明&quot;这是约束，不是方案&quot;并给出约束来源）。<ul><li>判别问题：把这句话换一种实现方式，需求是否仍成立？成立→需求；不成立→方案/约束。</li><li>反例须由成稿自行构造并标注为示例（不引用真实公司）。</li><li>边界：这是本步提出的判定规则，01 要求其&quot;用反例检验&quot;，<strong>无来源直接给出该规则</strong>；成稿须标注为本文建议，并说明灰色地带（性能/合规数字常同时是需求与约束）。</li></ul></li><li><strong>【本步新增推论 I7 · 可判定验收抽查法】</strong>：抽任一条需求，连续追问三步——&quot;拿什么可观察证据判定它已满足？谁来观察？证据不出现时算不算未满足？&quot;三步都能答→可判定；只能答出形容词→不可判定，须改写或标为&quot;待验证假设&quot;。<ul><li>边界：与 S09 的&quot;什么必须工作才算接受 / 哪些例子会暴露误解&quot;方向一致，但三步式为本步综合；S09 证据弱，须标注&quot;验收标准写法证据不足，以下为本文建议&quot;。</li></ul></li></ul>
+<h3>4.10 推论边界总表</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">推论</th><th scope="col" class="align-left">可以写</th><th scope="col" class="align-left">不可以写</th></tr></thead><tbody><tr><td class="align-left">I1 五问</td><td class="align-left">&quot;本文用五问作为可评审的操作定义&quot;</td><td class="align-left">&quot;可评审就是这五问&quot;&quot;行业标准要求&quot;</td></tr><tr><td class="align-left">I2 七块骨架</td><td class="align-left">&quot;最小工作骨架，综合推论&quot;</td><td class="align-left">&quot;PRD 必须包含这七块&quot;&quot;替代 Atlassian 模板&quot;</td></tr><tr><td class="align-left">I3 七问清单</td><td class="align-left">&quot;评审可逐条问，来源对应见标注&quot;</td><td class="align-left">&quot;评审委员会标准提问清单&quot;</td></tr><tr><td class="align-left">I4 输出三分</td><td class="align-left">&quot;评审前先声明要哪种输出&quot;</td><td class="align-left">&quot;评审必须产出一决定两清单&quot;</td></tr><tr><td class="align-left">I5 文体分工</td><td class="align-left">&quot;按目的选参考文体&quot;</td><td class="align-left">&quot;PRD 分五类&quot;&quot;PR/FAQ 可替代 PRD&quot;</td></tr><tr><td class="align-left">I6 需求/方案规则</td><td class="align-left">&quot;判定规则与换实现检验法，本文建议&quot;</td><td class="align-left">&quot;业界判定标准&quot;&quot;所有数字都是约束&quot;</td></tr><tr><td class="align-left">I7 验收抽查法</td><td class="align-left">&quot;三步追问，本文建议&quot;</td><td class="align-left">&quot;标准验收标准格式&quot;</td></tr><tr><td class="align-left">S08 八部分</td><td class="align-left">&quot;唯一直接 PRD 来源的单源候选&quot;</td><td class="align-left">&quot;PRD 标准结构&quot;&quot;八部分缺一不可&quot;</td></tr><tr><td class="align-left">S01 静读流程</td><td class="align-left">&quot;可迁移的评审机制，单源，非 PRD&quot;</td><td class="align-left">&quot;PRD 评审标准流程&quot;</td></tr><tr><td class="align-left">S05 pitch</td><td class="align-left">&quot;下注前提案的参考，单源，嵌入 Basecamp&quot;</td><td class="align-left">&quot;PRD 应含 Appetite/Rabbit holes&quot;</td></tr><tr><td class="align-left">S04 重力</td><td class="align-left">&quot;评论文章的观点，提醒评审者追问证据&quot;</td><td class="align-left">&quot;研究表明 PRD 抑制质疑&quot;</td></tr></tbody></table></div>
+<hr>
+<h2>5. 逐条写作约束（成稿必须全部满足，可逐条打勾）</h2>
+<h3>A. 开头与适用前提</h3>
+<ul><li><strong>C01</strong> 开头 300 字内直接给出回答主线（可评审的关键是让评审者核对五问），不写时代背景、不写&quot;本文将介绍&quot;。</li><li><strong>C02</strong> 开头必须有一段&quot;适用前提&quot;：适用软件/互联网产品团队与敏捷/持续交付语境；读者默认是中文 PM 与跨职能评审者；不覆盖硬件、服务、强监管；非软件与强监管场景&quot;适用性待定&quot;。</li><li><strong>C03</strong> 开头必须声明&quot;可评审&quot;的读法（以文档可逐条判定为主、现场可收敛为辅），并承认另一种读法存在。</li><li><strong>C04</strong> 开头必须声明本稿的证据口径：来源为五篇公开从业者文档/评论，无一级来源，无效果数据，编号与链接来自 2026-12-23 核验记录。</li></ul>
+<h3>B. 证据与引用</h3>
+<ul><li><strong>C05</strong> 全文统一用 03 编号 S01/S04/S05/S08/S09（及无效地址 S02/S03/S10–S13，如需提及），<strong>禁止</strong>沿用 04 附录的错位编号。</li><li><strong>C06</strong> 每个&quot;某人说/某来源主张&quot;后紧跟链接与来源名；无法核实的一律标&quot;未核实&quot;；页面主张（如 &quot;Most of Amazon&#x27;s major products since 2004&quot;）须原样标注为页面主张。</li><li><strong>C07</strong> 每处来源首次出现时标注：站点/作者、页面标题、链接、核验日期 2026-12-23、来源等级（二级或二级偏弱）、以及必要的利益披露（S01 课程推销、S08 营销内容、S04 2021 年评论、S05 制度嵌入、S09 未署名）。</li><li><strong>C08</strong> 禁止出现&quot;行业公认&quot;&quot;业界标准&quot;&quot;最佳实践&quot;&quot;权威模板&quot;&quot;研究表明&quot;&quot;数据显示&quot;等无证据升级词；允许&quot;某来源主张&quot;&quot;多源在原则层面互证&quot;&quot;本文建议&quot;&quot;综合推论&quot;。</li><li><strong>C09</strong> 不得把 S02 计为独立证据；不得把 404/重定向地址当来源。</li><li><strong>C10</strong> 不得引用 03 截断的多源对照表后半段或 04 被截断的结论结尾；不得补写缺失内容。</li><li><strong>C11</strong> 不得声称任何模板、示例、PRD 成品&quot;已核对&quot;或&quot;已验证&quot;；不得虚构公司案例；Fire Phone、AWS、Payment Form 等只能写&quot;某来源作者举的例子&quot;，且注明未独立核实（Payment Form 的例子仅依据章节正文摘要）。</li></ul>
+<h3>C. 事实 / 推论 / 建议三分</h3>
+<ul><li><strong>C12</strong> 全文可见地标注三类陈述：事实（有来源）、推论（明示逻辑）、建议（作者立场）。可用标签如【来源】【推论】【建议】或等效写法，但必须一致。</li><li><strong>C13</strong> 五问、七块骨架、七问清单、输出三分、文体分工、需求/方案规则、验收抽查法，全部标为推论/建议，不得写成来源原话。</li><li><strong>C14</strong> S08 八部分只能写成&quot;唯一直接以 PRD 为对象的成文结构，单源候选，来自厂商内容营销&quot;；不得写成&quot;PRD 标准结构&quot;。</li><li><strong>C15</strong> 多源互证只能宣称在<strong>原则层面</strong>成立，且不得用投票式措辞（&quot;四个来源都支持所以更真&quot;）。</li></ul>
+<h3>D. 冲突处理</h3>
+<ul><li><strong>C16</strong> 四组冲突（角色、独写共写、细节节奏、评审产出）必须并列呈现双方立场与来源，<strong>不得强行调和</strong>；可提出&quot;可能对应不同阶段&quot;的解释，但须立即说明&quot;来源未划定阶段边界，不构成共识&quot;。</li><li><strong>C17</strong> 每组冲突后须给出读者可执行的处置建议，并标注为推论（如&quot;动笔前声明本文服务哪种决定&quot;&quot;开头写明要哪种评审输出&quot;）。</li></ul>
+<h3>E. 可操作性（回答&quot;怎么写&quot;）</h3>
+<ul><li><strong>C18</strong> 必须给出七块最小工作骨架，并注明是综合推论、非模板代写；每块给出&quot;最少写什么&quot;和来源拼接说明。</li><li><strong>C19</strong> 必须给出需求 vs 方案的判定规则（换实现检验法）+ 至少两个自造反例（一个需求、一个方案，可加一个灰色地带如&quot;响应时间 &lt; 2 秒&quot;），标为本文建议。</li><li><strong>C20</strong> 必须给出验收可判定性的三步抽查法，并<strong>显式声明验收标准部分证据不足</strong>（S08 未讲验收，S09 弱且非 PRD 专文）。</li><li><strong>C21</strong> 必须给出范围与&quot;不做什么&quot;的最小写法：至少包含 in scope、No-gos/不做清单、已知风险或可能拖垮项目的坑、考虑过的替代方案与未选原因；并说明 Rabbit holes 作为独立字段仅来自 S05。</li><li><strong>C22</strong> 必须给出评审前 / 评审中 / 评审后最小机制，以及意见冲突的裁决依据与留痕产物（评审结论、遗留问题清单、版本差异）；注明这属最小机制、推论为主，并承认变更控制与可追溯性存在缺口（谁批准变更、如何版本化、需求→测试追踪均无来源回答）。</li><li><strong>C23</strong> 必须明确：评审前先声明本次要哪一种输出（决定 / 补信息 / 改文档），不得用&quot;评审通过&quot;笼统覆盖。</li><li><strong>C24</strong> 必须给出动笔顺序（至少体现&quot;先声明决策请求与问题证据，再写方案与范围，再写验收与未决问题&quot;），并说明该顺序是综合推论、可按团队调整。</li></ul>
+<h3>F. 清醒清单与边界声明</h3>
+<ul><li><strong>C25</strong> 必须有一节&quot;哪些常见说法只是单源主张或未核实&quot;，至少覆盖：八部分结构、PR/FAQ 静读流程、pitch 五要素、&quot;PRD 重力&quot;、验收渐进补充、Amazon 广泛使用 PR/FAQ。</li><li><strong>C26</strong> 必须有一节证据缺口，至少覆盖 04 第七节的八项缺口 + 03 截断与本步未新增核验。</li><li><strong>C27</strong> 必须说明语言与来源偏差：本批来源全为英文、互联网/敏捷语境，中文与受监管行业证据不足。</li><li><strong>C28</strong> 结尾不得承诺&quot;按此写一定能通过评审&quot;；须写明&quot;可评审的最终检验是真实评审现场，文档判据只能提高概率&quot;。</li></ul>
+<h3>G. 不越界</h3>
+<ul><li><strong>C29</strong> 不提供可直接抄用的成品 PRD；不写具体业务领域字段级规格；不做工具对比与模板推荐（提到 Confluence/Jira 仅限 S08 页面自述语境）。</li><li><strong>C30</strong> 不讨论谁该写 PRD、能力模型、组织制度、绩效；不评价任何真实公司/产品/个人的 PRD 质量。</li><li><strong>C31</strong> 不涉及 MRD/BRD/技术设计/测试用例/OKR/复盘，仅在与 PRD 接口处提及；不写 AI 生成 PRD 的提示词工程。</li><li><strong>C32</strong> 不出现内部流程词（&quot;上游&quot;&quot;本步&quot;&quot;01 阶段&quot;&quot;03 调研&quot;）与文件引用；成稿自包含。</li></ul>
+<h3>H. 语言与体例</h3>
+<ul><li><strong>C33</strong> 中文写作；关键术语首次出现附英文原词：PRD、acceptance criteria、Definition of Done、No-gos、rabbit holes、appetite、betting table、go/no-go、discovery、shaping、fat marker sketch、single source of truth。</li><li><strong>C34</strong> 结论先行；小标题尽量写成结论句；层级不超过三级；优先用表格承载对照与清单。</li><li><strong>C35</strong> 禁止 AI 味套话、空泛排比、无信息金句、emoji 营销体、机械三段式；每段至少含一个可核对的信息点（来源、判据、反例或步骤）。</li><li><strong>C36</strong> 每个可操作建议尽量附&quot;何时不适用/失效条件&quot;，至少覆盖：七块骨架不适用于一次性小改动、pitch 式轻提案不适用于需要验收细节的构建阶段、heavy review 流程不适用于低风险实验。</li><li><strong>C37</strong> 数字引用须与核验记录一致：初稿数小时、约 10 人评审小组、静读 15–20 分钟、讨论约 40 分钟、AWS 2004→2006、Basecamp 六周周期、Cagan 文章 2021-08-25、S09 页面标&quot;Last updated August 7th, 2026&quot;；S01/S05 无日期、S08 日期待核实必须照实说明。</li><li><strong>C38</strong> 篇幅建议：正文 3500–6000 字（不含链接与来源表），保证可一次读完；超出时优先压缩背景，不删判定规则、反例与验收抽查法。</li><li><strong>C39</strong> 引用格式统一：<code>来源名，标题，链接（核验 2026-12-23）</code>；列表编号与本文第 3 节一致。</li><li><strong>C40</strong> 如成稿需要新增任何 04 之外的结论或例子，须标为新推论/示例，并检查是否与 C08、C11、C13 冲突；无法确认来源的内容宁可不写。</li></ul>
+<hr>
+<h2>6. 成稿交稿前自检清单</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">检查项</th><th scope="col" class="align-left">判据</th><th scope="col" class="align-left">对应约束</th></tr></thead><tbody><tr><td class="align-left">开头</td><td class="align-left">300 字内有主线 + 适用前提 + 读法声明 + 证据口径</td><td class="align-left">C01–C04</td></tr><tr><td class="align-left">编号</td><td class="align-left">全文只用 S01/S04/S05/S08/S09（及非证据地址），无 04 错位编号</td><td class="align-left">C05</td></tr><tr><td class="align-left">引用</td><td class="align-left">每个&quot;某人说&quot;带链接、日期、等级、利益披露；页面主张标未核实</td><td class="align-left">C06–C07、C11</td></tr><tr><td class="align-left">措辞</td><td class="align-left">无&quot;行业标准/公认/最佳实践/研究表明&quot;</td><td class="align-left">C08</td></tr><tr><td class="align-left">标签</td><td class="align-left">事实/推论/建议可辨认；I1–I7 全部标推论/建议</td><td class="align-left">C12–C13、C15</td></tr><tr><td class="align-left">单源</td><td class="align-left">八部分、静读流程、pitch 五要素、重力、验收渐进均注明单源</td><td class="align-left">C14、C25</td></tr><tr><td class="align-left">冲突</td><td class="align-left">四组冲突并列不调和；每组有推论型处置建议</td><td class="align-left">C16–C17</td></tr><tr><td class="align-left">可操作</td><td class="align-left">七块骨架 + 换实现检验 + 三步抽查 + 范围/不做 + 评审最小机制 + 动笔顺序齐全</td><td class="align-left">C18–C24</td></tr><tr><td class="align-left">缺口</td><td class="align-left">效果数据、验收细节、模板未核对、冲突无裁决、变更控制、适用语境、语言偏差、截断均声明</td><td class="align-left">C20、C22、C26–C28</td></tr><tr><td class="align-left">边界</td><td class="align-left">无成品 PRD、无工具对比、无组织议题、无内部流程词</td><td class="align-left">C29–C32</td></tr><tr><td class="align-left">体例</td><td class="align-left">术语附英文；层级≤3；无 AI 味；含失效条件；数字准确；篇幅适中</td><td class="align-left">C33–C39</td></tr><tr><td class="align-left">新增内容</td><td class="align-left">04 之外的内容均标新推论/示例且无来源冲突</td><td class="align-left">C40</td></tr></tbody></table></div>
+<hr>
+<h2>7. 一页速记（成稿可直接贴在眼前）</h2>
+<ul><li><strong>读者</strong>：下周要交/被评审打回的中文软件团队 PM；评审者是设计、工程、测试、业务；还有定规范的人。</li><li><strong>回答范围</strong>：可逐条判定为主、现场收敛为辅；只限软件/互联网、敏捷语境；不写模板代写、不写工具、不写组织。</li><li><strong>核心结论</strong>：【证据级】无权威标准、无效果数据，只有 S08 是直接 PRD 单源结构，其余是相邻文体与评论；【推论】可评审 = 让评审者核对五问（要什么决定 / 为谁解决什么问题且有证据 / 范围与关键风险 / 什么算可接受 / 评审后谁改什么）。</li><li><strong>可写的</strong>：五条多源原则（原则层面）、七块骨架（推论）、七问自检（推论）、输出三分（推论）、文体分工表（推论）、需求/方案换实现检验（本步推论）、验收三步抽查（本步推论）、四组冲突并列。</li><li><strong>不能写的</strong>：八部分是标准结构 / 静读流程是 PRD 标准评审 / pitch 五要素是 PRD 字段 / 重力是研究结论 / Amazon 广泛使用 PR/FAQ 已核实 / 任何模板已验证 / 按此写必过评审。</li><li><strong>必须先声明的缺陷</strong>：无效果数据、验收细节缺证、模板与示例未核对、冲突无裁决、变更控制缺失、仅英文来源与软件语境、03/04 尾部截断未补。</li><li><strong>格式</strong>：中文、结论先行、标签三分、链接随引随注、3500–6000 字。</li></ul>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

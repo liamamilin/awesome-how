@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么用日历时间块把待办变成真正执行的计划？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么用日历时间块把待办变成真正执行的计划？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：交给成稿步骤</h1>
+<p>&gt; <strong>交接摘要</strong>：成稿要回答的是“怎样让日历上的预留在现实中发生”，而非“怎样把待办填进日历”。建议主线为：<strong>筛选与分组 → 写清动作 → 预留缓冲 → 偏离后接续 → 周复盘 → 检查总负荷</strong>。这条主线是四篇实践者材料的交集与本步综合推论，不是已被实证验证的效果结论。
+&gt;
+&gt; <strong>来源口径</strong>：本步不重新抓取网页；来源标题、日期与可读范围沿用 03/04 于 2026-12-22 的只读核对记录。04 文末有 278 字符截断，可见部分止于参考链接；本文件只使用可见正文与附录索引，不补写未见内容。成稿不得扩大本清单已核对的来源粒度。</p>
+<h2>一、读者画像</h2>
+<p>以下是依据 01 的默认场景推导出的<strong>编辑假设画像</strong>，不是用户调研结论；成稿中不得写成“大多数人都……”。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">维度</th><th scope="col" class="align-left">默认设定</th></tr></thead><tbody><tr><td class="align-left">身份</td><td class="align-left">使用待办清单和可编辑数字日历的个人，如知识工作者、自雇者、学生等；对工作日有中等以上自主权，不是完全由系统排班或他人指派。</td></tr><tr><td class="align-left">现状</td><td class="align-left">待办不断滚动、越积越多；日历有空白时段，但常被会议和临时请求切碎；试过“把待办排进日历”，却因排得太满、估时不准或错过一块而放弃。</td></tr><tr><td class="align-left">目标</td><td class="align-left">在 1—2 周内，把少数重要待办变成能启动、能判断结果、偏离后可恢复的安排；不追求日历全满。</td></tr><tr><td class="align-left">痛点</td><td class="align-left">不知道哪些待办该进日历、块该怎么写；被打断或超时后产生内疚；容易把失败归咎于“不够自律”；被大量效率建议淹没，想要一套不过度承诺、可立即试用的做法。</td></tr><tr><td class="align-left">阅读期待</td><td class="align-left">要具体方法、例子和适用条件；不要空泛鸡汤、术语炫技或工具广告。</td></tr><tr><td class="align-left">不适用</td><td class="align-left">团队排期、会议协调、轮班排程；需要软件教程或产品选型的人；以及需要临床评估与治疗帮助的严重拖延、注意力或情绪问题。</td></tr></tbody></table></div>
+<p><strong>成稿需要纠正的读者预设：</strong></p>
+<ul><li>时间块等于“待办加时间”，所以所有待办都该排进日历。</li><li>日历排得越满越算执行，忙碌就等于有产出。</li><li>错过一个时间块就是失败，必须当天补回来。</li><li>存在一套通用的最优比例、模板或最佳复盘时长。</li><li>时间块已经被“科学证明”能提高效率。</li><li>守不住时间块主要是自律或心态问题，与工作自主权、照护责任和健康无关。</li><li>时间块可以消除临时事件和反应性工作。</li></ul>
+<p><strong>读完后，读者应能：</strong></p>
+<ol><li>说清时间块真正解决的是选择、承诺与恢复，而非简单排程。</li><li>区分哪些待办值得排块、哪些应放进管理块或备份槽、哪些不应进入本周日历。</li><li>对打断、估时错误、错过时间块有可执行的应对规则。</li><li>选择一个主要指标做周复盘，并判断该调整计划还是检查总负荷。</li><li>知道当前证据只支持到哪一步，哪些效果主张不能相信。</li></ol>
+<h2>二、问题界定</h2>
+<h3>2.1 核心问题</h3>
+<p>&gt; 对拥有一定日程自主权的个人，如何借助日历上的时间预留，把待办清单中的事项转化为“在具体时间发生、完成与否可判断、偏离后可处理、现实中可继续使用”的执行计划？</p>
+<p>三层边界：</p>
+<ul><li><strong>对象</strong>：默认是个人待办，不是团队任务池、多人项目或会议安排。过大、无法判断完成、必须依赖他人推进的事项，不在默认范围内。</li><li><strong>手段</strong>：在日历上为任务预留明确起止时段，并在该时段内执行或尝试执行。它可能与番茄工作法、敏捷 timebox、团队排班有交叉，但不等同于这些概念。</li><li><strong>结果</strong>：关注“真正执行”，而不是“日历看起来排满了”。</li></ul>
+<h3>2.2 “真正执行”的操作性定义</h3>
+<p>&gt; 在 1—2 周的观察窗口内，待办被安排进日历并在对应时段启动；时段结束时能记录为“完成”“部分完成且有明确剩余”或“未执行并改期/取消”之一，并记录未执行、改期或部分完成的剩余原因。默认关注启动率、按计划完成率、改期率和未执行原因；日历被填满、忙碌感、勾掉多少待办，都不能单独等同于执行。</p>
+<p>这是本任务的工作定义，不是经过检验的测量工具。成稿中应把它呈现为“建议记录口径”，不得称为“科学指标”或“标准量表”。</p>
+<h3>2.3 覆盖与不覆盖</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">覆盖</th><th scope="col" class="align-left">不覆盖</th></tr></thead><tbody><tr><td class="align-left">单人使用可编辑数字日历与待办清单；对工作日有一定自主权；任务以个人可推进事项为主；1—2 周试跑与即时调整；与“待办→时段→执行/偏离→复盘”直接相关的方法、证据边界和失败模式。</td><td class="align-left">日历或待办软件教程、产品对比、提醒或同步设置；团队排期、会议协调、轮班、敏捷 timebox；完整 GTD、OKR 或项目管理方法论；临床诊断与治疗；保证效率提升或给出提升百分比；系统性文献综述；绕过付费墙、登录墙或访问非公开资料；长期人格或习惯改变。</td></tr></tbody></table></div>
+<h3>2.4 建议中心论点</h3>
+<p>&gt; 日历时间块的作用，不是把待办清单机械地搬进日历，而是把少量值得推进的待办转化为具体时段内的承诺，并用反应块、管理块、备份槽或缓冲、偏离后的接续规则和周复盘，让计划在被打断后仍可继续。现有四篇实践者材料支持这套设计思路，但没有提供它提高完成率或对所有人有效的效果证据。</p>
+<p>可拆为三个分论点：</p>
+<ol><li>时间块先解决“选择与承诺”，不是记录所有想做的事。</li><li>可执行性来自“动作写法 + 缓冲 + 偏离后的恢复”。</li><li>持续使用依赖“周复盘 + 总负荷检查”，而不仅是更精巧的日历排版。</li></ol>
+<h2>三、可用证据清单（带链接）</h2>
+<p>截至上游核对日 2026-12-22，可完整读取并纳入的来源只有以下四篇，<strong>全部为 C 级实践者资料，不是效果研究</strong>。本批材料中没有可用的 A 级直接实证或 B 级邻近实证；不能写成“研究证明”。这不等于该领域不存在相关研究，只表示本次核对范围未纳入。</p>
+<h3>S01 · Cal Newport</h3>
+<ul><li><strong>原文</strong>：<a href="https://calnewport.com/deep-habits-the-importance-of-planning-every-minute-of-your-work-day/" rel="noopener noreferrer">Deep Habits: The Importance of Planning Every Minute of Your Work Day</a></li><li><strong>日期</strong>：发布 2013-12-21；页面修改 2023-01-26。</li><li><strong>性质</strong>：C 级；作者个人做法自述与单页计划示例；无对照、基线、追踪或完成率数据。</li><li><strong>可写入成稿</strong>：<ul><li>每晚用 10—20 分钟安排次日，并对照任务清单、日历、周计划和季度计划决定块内容。</li><li>一天按小时划块，左侧写具体任务，右侧留备注空间；块旁另留空白，供当天临时修正。</li><li>为难以预知的外部请求设开放式反应时段，可给时段设置次要用途，例如“处理客户请求；如有空档，推进项目 X”。</li><li>如果一天大部分时间都在响应外部请求，仍在日程边缘保留小块时间，用于更深入的事项。</li><li>作者观点：预先把重要事项排进日程有助于按节奏推进，控制日程不一定压制创造力。</li></ul></li><li><strong>不能写成</strong>：<ul><li>不能写“每晚 10—20 分钟最合理”，或“必须同时对照周计划和季度计划”。</li><li>不能把作者自估的“40 小时块状工作约等于 60 小时以上无结构工作”当作效果数据、样本结果或效率提升比例。</li><li>不能称纸本计划优于数字日历；原文没有说明任务如何拆分、完成标准如何写、时长如何估计。</li></ul></li></ul>
+<h3>S02 · Laura Vanderkam</h3>
+<ul><li><strong>原文</strong>：<a href="https://lauravanderkam.com/2019/10/tranquility-by-tuesday-time-blocking-back-up-slots-and-big-questions/" rel="noopener noreferrer">Tranquility by Tuesday: Time blocking, back-up slots, and big questions</a></li><li><strong>日期</strong>：发布 2019-10-16。</li><li><strong>性质</strong>：C 级；单一个案、一周记录；无对照组、基线或后续追踪；作者材料属于其内容与服务体系的一部分。</li><li><strong>可写入成稿</strong>：<ul><li>个案 Catherine 是策略咨询顾问，同时在家教育五个孩子；上午安排在家教育，约 12:00—18:00 集中做付费咨询工作，下午幼儿由丈夫或外援照看。</li><li>她较严格地守住工作块后，把周六保留给写作和作家小组。被记录的一周里，她计费工作 32 小时、运动六天，并完成若干个人活动与写作时段。</li><li>作者建议为可能溢出的额外工作预设非周六“备份槽”，把溢出工作导向那里，而不是自动占掉受保护时段。</li><li>作者给出的经验例子：目标运动 3 次，可以占 4 个时段；目标做 10 小时副业，可以占 12—15 小时。</li><li>个案因忘带作业送到学校，周四损失约 30 分钟；文末讨论收入压力，以及这套安排能否长期持续。</li></ul></li><li><strong>不能写成</strong>：<ul><li>不能证明备份槽提高了完成率，也不能把“3 次占 4 个时段”“10 小时占 12—15 小时”写成通用公式。</li><li>不能脱离 Catherine 的职业、照护安排、配偶或外援支持、收入压力与职业阶段作普遍外推。</li><li>不能说“照顾孩子的人也能照做”，更不能把她的周六安排当成标准答案。</li></ul></li></ul>
+<h3>S03 · Nir Eyal</h3>
+<ul><li><strong>原文</strong>：<a href="https://www.nirandfar.com/timeboxing/" rel="noopener noreferrer">Timeboxing: Why It Works and How to Get Started in 2025</a></li><li><strong>日期</strong>：发布 2021-07-11；页面修改 2026-07-17；标题仍写 “in 2025”。</li><li><strong>性质</strong>：C 级；实践者建议与概括性读者、客户经验；页面带有可订阅的日程模板和联盟营销披露。</li><li><strong>可写入成稿</strong>：<ul><li>把 timeboxing 与 time blocking 视为近义做法，主张把一天划为明确任务时段，一个时段对应一个任务，并用严格时限对抗“工作会膨胀到填满可用时间”的倾向。</li><li>新手从较小范围开始，如每周试一天，甚至只试一个下午，持续几周后再增加。</li><li>成功标准是“是否按自己的意图做事且没有分心”，不是勾掉多少待办。</li><li>即使分心，也尽量回到日程里的下一件事；记下分心发生的情况，供下次调整。</li><li>每周留一个 15 分钟的时间块回看上一周、安排下一周；若总是偏离，就把时间盒当作实验来调整。</li><li>面对“太死板”的抵触，作者用“心理抗拒”解释，并建议提醒自己：“我今天不是必须遵守它，而是可以选择遵守我自己的安排。”</li></ul></li><li><strong>不能写成</strong>：<ul><li>不能写“最被研究”“最有效”“证据堆积如山”——页面没有给出研究引文。</li><li>不能写“马斯克和比尔·盖茨也在使用”——页面没有给出处。</li><li>不能把“执行意图”“心理抗拒”写成已经核实的机制；只能说是该文作者的解释，且未提供研究引文。</li><li>不能把 15 分钟周复盘或“先试一天”说成最佳剂量或必经阶段；商业模板与联盟披露不能作为效果证据。</li></ul></li></ul>
+<h3>S04 · Nir Eyal</h3>
+<ul><li><strong>原文</strong>：<a href="https://www.nirandfar.com/scheduling-for-surprises/" rel="noopener noreferrer">Scheduling for Life’s Surprises: When Timeboxing is Toast</a></li><li><strong>日期</strong>：发布 2023-08-14；页面修改 2026-07-17。</li><li><strong>性质</strong>：C 级；个人经验与实践建议；与 S03 为同一作者，不能算两项独立证据；无对照或结果数据。</li><li><strong>可写入成稿</strong>：<ul><li>区分真正不可预测的意外（事故、急病等）与反复出现、可以预判的“意外”（会议惯性超时、客户临时来电、照护中断等）。</li><li>为反复出现的打断准备应急安排：常超时的会议多留半小时、设固定可联系时段或轮值、每天留 30 分钟缓冲、照护责任预先建立互助网络。</li><li>给任务安排比“自己认为需要的”多 20% 甚至 50% 的时间。</li><li>不要把每个小任务都塞进日历；作者自述每周安排 3 次、每次 90 分钟的 admin 块，块内再从非紧急待办中挑选。</li><li>错过一块就结束它、接下一块，避免引发连锁反应；每隔几周留出处理积压的溢出时间。若感到不堪重负，作者会先从容易的任务开始。</li></ul></li><li><strong>不能写成</strong>：<ul><li>不能把 20%—50%、每天 30 分钟、3×90 分钟 admin 块、每几周一次溢出时间写成标准处方或验证过的参数。</li><li>不能把“经常守不住时间块就是做法错了”当成普遍结论；该文没有讨论低自主权、照护责任、健康等结构性约束。</li><li>页面提到的“2022 年 10 月有超过 10 万美国人因育儿问题缺勤”未给出来源，本步不采用；“生活忙不是不断破坏时间盒的借口”不能当事实判断使用。</li></ul></li></ul>
+<h3>总体证据限制</h3>
+<ul><li>四篇均为 C 级；<strong>没有 A/B 级实证材料</strong>。因此不能得出“时间块能提高多少完成率”“对谁一定有效”的结论。</li><li>S03 与 S04 为同一作者，只能算一条作者线索；不得写成“多位专家一致证明”或“多项研究互证”。</li><li>HBR 的 timeboxing 文章仅能读到标题与导语，Getting Things Done 的 next action 页面正文位置为视频占位；两页均未取得可读正文，<strong>不得引用来填补上述缺口</strong>。搜索引擎结果页仅用于定位，也不作来源。</li><li>四篇均未检验数字日历的提醒、同步、共享或自动改期是否帮助执行；S01 展示纸本流程，S03 的 app 或模板提及与商业推广相邻，不能据此推断功能有效。</li><li><strong>不采用清单</strong>：“40 小时≈60+ 小时”“最被研究、最有效”“马斯克和盖茨也在用”“2022 年 10 月超 10 万美国人因育儿缺勤”，以及没有引文的“执行意图”“心理抗拒”机制主张。</li></ul>
+<h2>四、可引用的推论及其边界</h2>
+<p>以下 D1—D8 均为<strong>综合推论（D 级）</strong>，可写成成稿骨架，但不得包装成原文直接结论或实证发现。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">可写入成稿的结论（须标为综合推论）</th><th scope="col" class="align-left">依据</th><th scope="col" class="align-left">边界与失败模式</th></tr></thead><tbody><tr><td class="align-left">D1</td><td class="align-left">时间块的核心不是把待办逐条搬进日历，而是先筛选、分组，再变成具体时段的承诺。</td><td class="align-left">S01 对照多份计划筛选；S02 按功能分大块并设备份槽；S03/S04 反对把所有待办都排进日历。</td><td class="align-left">不能据此说时间块比清单更有效或提高完成率；筛选标准、优先级判断规则没有证据。</td></tr><tr><td class="align-left">D2</td><td class="align-left">可把安排分为专属块、反应块、admin 块、备份槽或溢出时间四类容器；不服务当前重点的事项不排入本周日历。</td><td class="align-left">S01 反应时段；S02 备份槽；S03 单任务时段；S04 admin 块与周期性溢出时间。</td><td class="align-left">“四类容器”是本步归纳，不是原文统一模型；不要求所有任务都归类；分类过细会增加维护成本，判断标准缺证。</td></tr><tr><td class="align-left">D3</td><td class="align-left">专属块写成可启动的动作：动词 + 对象 + 可见产出或停止条件；一个块服务一个主任务；零散事务放 admin 块批量处理。</td><td class="align-left">S01 块旁写具体任务；S03 一个时段对应一个任务；S04 admin 块。</td><td class="align-left">写法是操作建议，不是研究结论；没有最佳任务颗粒度；拆得过细可能反而更难启动。</td></tr><tr><td class="align-left">D4</td><td class="align-left">缓冲按打断来源选择：可预期请求用反应块或应急安排；估时误差给任务加时；额外工作溢出用备份槽；当天临时改动靠留白。不要机械叠加所有比例。</td><td class="align-left">S01 留白与反应时段；S02 候选时段与备份槽；S04 可预测事件与多种缓冲。</td><td class="align-left">20%—50%、30 分钟等只是实践者建议，没有比较数据；缓冲本身占用执行时间；不能保证不超时。</td></tr><tr><td class="align-left">D5</td><td class="align-left">错过一块先结束、接下一块；当天无法消化的溢出转入备份槽、admin 块或周期性溢出时间，不自动牺牲受保护时段；记录原因供复盘。</td><td class="align-left">S02 备份槽；S03 分心后回到下一件事并记原因；S04 阻断多米诺效应、留溢出时间。</td><td class="align-left">没有结果数据证明哪种恢复规则更有效；不是“永远不允许失败”；同一类打断反复出现时，可能提示需要改安排或检查负荷。</td></tr><tr><td class="align-left">D6</td><td class="align-left">周复盘用来调整系统，而不是自我审判：选一个主口径，检查未启动或未完成、反复打断、缓冲是否够用，再调整计划。</td><td class="align-left">S01 每日修正；S02 保护时段；S03 每周 15 分钟回看与调整；S04 按实际用时调整估时。</td><td class="align-left">15 分钟不是最佳时长；记录表是本步推论；自评有记忆和印象偏差；不要同时用“清空待办、零分心、最长工时”考核自己。</td></tr><tr><td class="align-left">D7</td><td class="align-left">加上缓冲和复盘仍长期守不住时，应检查总承诺量、照护支持、工作自主权和健康条件，而不是只改日历或责怪自己。</td><td class="align-left">S02 个案中的收入、照护与家庭变化，对照 S03/S04 偏个人计划与心理的解释。</td><td class="align-left">属条件性推论；S02 单一个案不能证明结构解释普遍成立，但足以反对“一切失败都是个人计划或心理问题”；不是医疗建议。</td></tr><tr><td class="align-left">D8</td><td class="align-left">判断“真正执行”至少区分启动、完成、部分完成、未执行并改期或取消，并记录原因；日历排满、感觉很忙不算执行。</td><td class="align-left">01 的操作性定义与本步归纳。</td><td class="align-left">不是已验证量表；自评可能存在记忆与社会赞许偏差；适用于 1—2 周试跑，不能外推长期习惯改变。</td></tr></tbody></table></div>
+<p><strong>推论使用规则：</strong></p>
+<ul><li>原文事实用直陈句转述；D1—D8 用“可能、更可能、可尝试、在……条件下”等限定语。</li><li>只有单一来源支持的具体数字、做法或机制，不得写成跨来源共识。例如：前晚规划次日 10—20 分钟主要见 S01；15 分钟周复盘明确见 S03；20%—50% 加时见 S04。</li><li>若成稿新增 D1—D8 之外的推论，必须明确标为“推断”或“可以尝试”，并写出适用条件与失败模式；否则删除。</li></ul>
+<h2>五、逐条写作约束</h2>
+<h3>A. 定位、结构与体量</h3>
+<ol><li><strong>写成面向读者的完整文章，不是本文件的复述。</strong> 开篇尽快给出现象、误解与重新定义，不要先用大段“证据等级说明”开场。</li><li><strong>主线固定为六个环节</strong>：筛选与分组 → 写清动作 → 预留缓冲 → 偏离后接续 → 周复盘 → 检查总负荷。步骤名称可压缩，顺序和后三步不能省略；首次出现时标明这是综合推论。</li><li><strong>必须给出“最小起步”</strong>：在 1—2 周内先选一天或一个下午，只排少量重点块，配一个管理块、收尾记录和一次短复盘，再决定是否扩展。此方案标注为“综合推论/可以尝试”，不要把“每周一天”“15 分钟”写成唯一标准。</li><li><strong>至少给一个完整示例，并明确标注“虚构示例”。</strong> 示例应展示专属块、反应块、admin 块、缓冲或备份槽与收尾；不得把 Catherine 的个案包装成通用模板，也不要把每个小任务都排成独立块。</li><li><strong>不写软件教程、产品对比、提醒设置或同步功能。</strong> 不展开 GTD、OKR、敏捷 timebox、番茄钟、团队排班。若使用“时间盒”一词，需注明 S03 将 timeboxing 与 time blocking 视为近义，不宣称存在学界统一定义。</li><li><strong>体量与标题保持克制。</strong> 建议 2000—3000 汉字；标题避免“最有效”“科学证明”“彻底改变”。可用“把待办放进日历，不等于它会执行”“时间块不是带时间的待办清单”这类反常识方向，但正文必须兑现限定。</li><li><strong>结尾完成三件事</strong>：回到一句话主张；承认效果证据不足；给读者一个具体而有限的下一步或停止条件。不要用“从明天开始规划每一分钟”之类口号收尾。</li></ol>
+<h3>B. 证据与引用</h3>
+<ol><li><strong>首次引入证据时交代性质</strong>：本次可核对的四篇材料均为有署名的实践者资料，不是效果研究；本次只纳入这些实践者材料，未纳入直接检验时间块效果的随机对照试验、现场实验或元分析。不得写“没有研究”或“研究表明”。</li><li><strong>统一引用格式</strong>：首次出现给“作者 + 原文标题链接 + 发布或修改日期”；后文用 [S01]—[S04]；文末列链接清单与“来源核对日期 2026-12-22（沿用 03/04 核对记录）”。S03 标题中的“2025”与发布日期、修改日期不一致，引用时应保留说明。</li><li><strong>不扩大来源粒度</strong>：本步未重新打开网页，成稿只能使用本清单列出的做法、数字和范围。不得补写直接引语、页码、样本量、效应量、DOI、研究名称或实验细节；若必须新增直接引语或页面细节，先重新打开原链接核对，否则删除或标注“未核实”。</li><li><strong>禁用效果话术</strong>：研究证明、科学表明、最有效、最被研究、必读、保证、彻底、一定、效率提升若干百分比。不得用“马斯克或盖茨也在用”作论据，不得写“时间块已被证实有效”。改用“在……条件下，可能……；主要失败模式是……”。</li><li><strong>所有“某人说”“某专家建议”“有研究显示”都必须落到 S01—S04 的具体文章和链接。</strong> 无法核实的说法删除或标“未核实”。Nir Eyal 的两篇只能写“同一作者的两篇实践文章”，不得写成“多项独立研究”或“多方验证”。</li><li><strong>机制词要降级处理。</strong> 不把“执行意图”“心理抗拒”写成已证实机制；如保留，只能写“Nir Eyal 用这一概念解释，但未给出研究引文，本步未核实”。没有 A/B 级材料，不得写某机制“已被实验证实”。</li></ol>
+<h3>C. 数字、案例与冲突</h3>
+<ol><li><strong>数字只能来自清单，并带性质标签</strong>：S01 的 10—20 分钟属个人做法；S02 的“3 次→4 个时段”“10 小时→12—15 小时”属单一个案中的作者经验；S03 的 15 分钟周复盘属实践建议；S04 的 20%—50%、30 分钟、3×90 分钟属个人建议，30 分钟损失属个案细节。不得把它们写成通用标准或相互换算。</li><li><strong>不采用的说法和数字</strong>：不写“40 小时≈60+ 小时”“最被研究/最有效”“马斯克和盖茨使用”“2022 年 10 月超 10 万美国人因育儿缺勤”。若必须讨论其可信度，只能写“页面未给出处，本步不采用”，不要复述成事实。</li><li><strong>写 S02 必须带条件标签</strong>：仅一个案例、一周记录；Catherine 的咨询职业、在家教育五个孩子、丈夫或外援照看、收入压力、家庭对可持续性的讨论，都是边界的一部分。S01 是个人流程演示，不是论文；不得写成“研究显示”或“所有人适用”。</li><li><strong>必须并列三处冲突，不作单方面裁决</strong>：<ul><li>“规划每一分钟”（S01 标题；S03 说“要”）与“不要过度排程”（S04；S01 自己也留白）并列。可提出“可能是规划粒度不同”的解释，但必须标为综合推论，并说明原文未解决该分歧。</li><li>缓冲形式并列：纸面留白、候选时段或备份槽，与按比例加时、固定日缓冲，没有比较数据，不判高下。</li><li>失败归因并列：S03/S04 偏个人计划与心理的解释，与 S02 个案呈现的收入、照护、家庭支持等结构条件，不站队、不责怪。</li></ul></li><li><strong>明确写出证据缺口</strong>：无效果对照；无经过验证的任务拆分、估时与完成标准规则；无缓冲参数比较；无数字日历功能证据；人群与结构条件有限；长期性与习惯改变未知。不得把“未找到证据”写成“证明无效”。</li></ol>
+<h3>D. 定义、语气与安全</h3>
+<ol><li><strong>文章前半必须交代“真正执行”的操作口径</strong>：启动 + 完成/部分完成且有明确剩余/未执行并改期或取消 + 原因记录。按计划完成率、启动率、改期率只是建议记录口径，不是验证过的量表。不得把日历排满、忙碌感或勾完待办等同于执行。</li><li><strong>成功口径可以多元，但复盘时只选一个主口径</strong>：可按意图行动且少分心（S03 的作者标准）、推进重点（S01 取向）或保护某类时段（S02 个案取向），三者在文中并列说明即可；不要把它们叠加成必须全部达标的三重考核。</li><li><strong>语气冷静、具体、给读者保留选择。</strong> 不羞辱，不写“你只是不够自律”“生活忙不是借口”式判断；不把结构性约束心理化。可使用“不是必须遵守，而是可以选择遵守自己的安排”这类赋权表达，但需补充它不能解决低自主权、照护责任或健康问题。</li><li><strong>每条主要建议都配条件与停止规则。</strong> 例如：先试 1—2 周；若反复超时，先调整缓冲、管理块或溢出安排；若加缓冲和复盘后仍长期守不住，检查总负荷与支持条件；出现明显健康或情绪困扰时，不继续加码计划。</li><li><strong>守住医疗边界。</strong> 不诊断或治疗拖延症、注意力缺陷、焦虑、抑郁；只可写“若严重拖延、注意力或情绪问题已明显影响生活，应寻求专业评估或帮助”。不得把时间块说成治疗手段。</li><li><strong>交付前逐项自检</strong>：□ 是否有 A/B 级效果暗示？□ 每个“某人说”是否给了链接与日期？□ 每个数字是否都标了性质？□ 是否并列了冲突？□ “真正执行”是否定义？□ 是否标明虚构示例与单一个案？□ 是否给出停止或调整条件？□ 是否把推论误写成原文事实？任一项不满足，不得交付。</li></ol>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么安排交错练习提升解题迁移能力？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么安排交错练习提升解题迁移能力？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：交错练习与解题迁移</h1>
+<p><strong>用途</strong>：作为成稿步骤的唯一上下文，供其组织正文、选择证据、控制结论强度。
+<strong>上游完整性</strong>：01 完整；03 原文 9427 字符，保留 8000 字符，缺失 1427 字符；04 原文 12311 字符，保留 8000 字符，缺失 4311 字符。缺失部分内容未知，不得推测补写。
+<strong>本步核对状态</strong>：本步没有实际打开任何网页；04 记录其尝试打开 3 个页面均被拒绝。以下来源信息全部来自 03、04 的转述。03 记录其访问日期为 2026-12-22，并称若干页面可打开；这不等于本步已独立核对。凡成稿写“某人说”“某研究发现”“某做法”，必须附来源链接并保留“未核实（本步未打开）”；只有成稿步骤自行打开原文并记录访问信息后，才能改为“已核对”。</p>
+<h2>1. 读者画像</h2>
+<p>上游未指定读者。以下是成稿的默认画像；若实际发布渠道或读者不同，需相应调整。</p>
+<ul><li><strong>主读者</strong>：中学数学教师、教研员、教学设计者，以及需要安排数学练习的教育工作者。</li><li><strong>次读者</strong>：对学习科学、练习设计有兴趣的教师教育者或内容编辑。</li><li><strong>先备知识</strong>：熟悉分块练习、集中练习、题海训练等常见做法；可能听说过“间隔效应”“提取练习”，但未必能区分交错、间隔与变式，也未必知道“延迟测验”不等于“解题迁移”。</li><li><strong>阅读动机</strong>：想知道“明天怎么改练习安排”，同时希望知道哪些建议有证据、哪些只是经验、哪些问题还没有答案。</li><li><strong>主要风险</strong>：把“交错”当成万能方法；把练习时更流畅、当堂正确率更高误当作迁移；把作者自述或杂志转引当成已验证结论；期待一个统一比例、题量或排课表。</li><li><strong>阅读后应能带走</strong>：一组可操作的安排线索；对效果证据和迁移证据的准确边界；对比例、题量、反馈时机、机制和外推范围的“证据不足”判断。</li><li><strong>语气</strong>：面向实践者，术语首次出现时解释；条件性、克制、可执行，不用“神效”“必做”“最佳”一类措辞。</li></ul>
+<h2>2. 问题界定</h2>
+<h3>2.1 主问题</h3>
+<p>&gt; 在限定的学习者、学科、题目类型与时间范围内，与明确对照安排相比，交错练习中的哪些安排特征会提高哪一类解题迁移，效果受哪些条件调节，证据确定性有多高？</p>
+<p>“提升”默认指：在总练习时间、练习机会或学习条件可比或明确建模的前提下，相对特定对照安排的结果差异，而非“练得更多所以更好”。</p>
+<h3>2.2 工作定义</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">术语</th><th scope="col" class="align-left">工作定义</th><th scope="col" class="align-left">成稿必须区分的点</th></tr></thead><tbody><tr><td class="align-left">交错练习</td><td class="align-left">在同一练习序列中，把不同但相关的题型、概念、程序或技能混合呈现，而非一种类型全部练完再练下一种</td><td class="align-left">交错对象、交错单位、顺序、比例、随机与否，是否跨课时</td></tr><tr><td class="align-left">解题迁移</td><td class="align-left">先前练习对解决未练习过的新题目的影响；新题可在表面特征、情境、数字、图形或步骤组合上不同</td><td class="align-left">近迁移与远迁移；保持不是迁移；即时表现不是迁移；有提示的表现不等于独立解答</td></tr><tr><td class="align-left">安排</td><td class="align-left">对练习序列的可设计特征，包括交错对象、组块大小、顺序、比例、间隔、反馈、支架与自适应规则</td><td class="align-left">哪些特征可独立操纵，哪些总是捆绑出现</td></tr><tr><td class="align-left">提升</td><td class="align-left">相对明确对照条件的结果优势</td><td class="align-left">对照是分块、集中、间隔分块、变式、自由选择，还是练习时间更少的安排</td></tr></tbody></table></div>
+<h3>2.3 范围与不覆盖事项</h3>
+<ul><li>证据主要落在<strong>数学练习</strong>，尤其是<strong>七年级数学</strong>；不能自动推广到其他学科、学段、年龄或特殊教育场景。</li><li>最终成稿应回答：现有材料能支撑哪些安排线索、这些线索的证据性质是什么、哪些参数和效果仍缺证。</li><li>最终成稿不应给出：跨学科通用最优方案；精确交错比例、题量、组块长度、顺序或反馈时机的“标准答案”；对具体学生是否应采用交错练习的个体化诊断。</li><li>不处理特殊教育、学习障碍鉴别、临床诊断；不评价商业产品、AI 自适应系统、教材、学校政策或考试方案；不系统评估教师培训与成本效益。</li><li>教师负担、学生体验、公平性与时间成本属于实施可行性问题，不能用学习效果或测验分数替代价值判断。</li></ul>
+<h3>2.4 建议的中心句</h3>
+<p>在现有材料能支撑的范围内，较稳妥的中心句是：</p>
+<p>&gt; <strong>据上游转述，多组数学教育实践来源在做法上方向一致：不增加题量，重排现有题目；混排表面或概念相关、但需要不同解题策略的题；新技能初期保留少量分块；让旧题跨课时回访；练习后尽快反馈、对答案、改错。这些是待检验的安排线索，不是已被证明能普遍提升解题迁移的方案。现有材料中最可追溯的一条效果线索，是同一作者团队自述的 54 个七年级班研究：主要交错组在一个月后的突击测验中为 61%，主要分块组为 38%。但原始论文、效应量、区间、流失与评分信息均未核实，测验是否属于严格的新题迁移也不明确。因此，现有材料不足以写成“交错练习提升解题迁移”；近迁移、远迁移、最佳比例、题量、顺序和反馈时机均属证据不足。</strong></p>
+<h2>3. 可用证据清单</h2>
+<h3>3.1 编号、计数与链接规则</h3>
+<p>03 正文与文末索引编号不一致，04 索引又出现重复与错位。为避免循环编号，本上下文统一使用 <strong>C01–C10</strong> 稳定键，并注明对应关系。</p>
+<ul><li>03 与 04 均把 <code>https://www.aft.org/node/18340</code> 当作独立条目；03 正文说明它是 C02 的短链跳转。<strong>C03 是 C02 的别名，不独立计数、不单独引用。</strong></li><li>C08 与 C09 是同一作者团队，并描述同一项 54 个七年级班研究；<strong>不能算两项独立证据。</strong></li><li>C01 转引的“近 800 名七年级学生一个月后 61% 对 38%”与 C08、C09 的 54 班研究数字相同，<strong>可能指向同一研究</strong>；这是 04 的综合推论，尚未核实。若同源，不得把 C01 当作第二项独立研究。</li><li>C10 在保留的上下文中没有对应笔记，无法确认是否抓取、内容为何；<strong>证据不足，不得引用其内容来填补空白。</strong></li><li>因此，有内容记录的唯一页面为 8 个，实际归属 <strong>3 组作者</strong>：AFT 一组、Penfound 一组、Rohrer 与 Hartwig 一组。不是 10 项独立证据。</li></ul>
+<h3>3.2 逐来源表</h3>
+<p>下表中的所有来源内容均为上游转述；核对状态统一说明为：<strong>未核实（05 未打开；03 称可打开或可读）</strong>。03 另注明部分页面图片、图表或 PDF 版式未完整转录，不能把未读到的部分当作已核对。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">键与链接</th><th scope="col" class="align-left">身份与上游编号</th><th scope="col" class="align-left">可用于成稿的内容</th><th scope="col" class="align-left">不能支持与关键限制</th><th scope="col" class="align-left">核对状态</th></tr></thead><tbody><tr><td class="align-left"><a href="https://www.aft.org/ae/spring2020/agarwal_agostinelli" rel="noopener noreferrer">C01</a></td><td class="align-left">AFT《Interleaving in Math》，Agarwal 与 Agostinelli，2020 年春季；03 S01；04 S01</td><td class="align-left">交错是把多个概念的题混合排列；关键在混排相似概念，让学生辨别用哪种策略；无关学科混排没有这种辨别价值；例子为八年级每周 5 题作业，前 2 题本周内容，另 3 题来自上周、上个月、去年；同题量只改顺序；先教基本程序再交错；交错可能降低即时表现，但延迟表现可能更好；文内转引“24 小时后 77% 对 38%”“一个月后 74% 对 42%”“近 800 名七年级学生一个月后 61% 对 38%”</td><td class="align-left">每周 2+3 题是实践示例，没有对该安排本身做对照评估；题图未完整转成文本；所引研究未打开；无效应量、置信区间、流失或评分信息；“延迟测验”是否属于严格的新题迁移不明；61% 对 38% 可能与 C08、C09 同源</td><td class="align-left">未核实（05 未打开；03 称可打开）</td></tr><tr><td class="align-left"><a href="https://www.aft.org/ae/spring2020/agarwal_agostinelli_sidebar" rel="noopener noreferrer">C02</a></td><td class="align-left">AFT《Powerful Interleaving Strategies》，同作者附文；03 S02；04 S02</td><td class="align-left">认为“交错对分块”是伪二分；混合式安排可能更合适：先放一小块当天所学题，再接前面课程的交叉题；交错活动应低风险或无风险；可参考从三本教材章节各取第 5 题；骰子、抽签、快速轮答等活动示例</td><td class="align-left">没有报告任何课堂结果或迁移数据；没有频率、剂量或持续时间证据；不能说明这些游戏优于常规交错练习；活动设计不等于效果证据</td><td class="align-left">未核实（05 未打开；03 称可打开）</td></tr><tr><td class="align-left"><a href="https://www.aft.org/node/18340" rel="noopener noreferrer">C03</a></td><td class="align-left">AFT 短链；03 S03；04 索引 S07、S10 重复列出</td><td class="align-left">03 称其跳转到 C02</td><td class="align-left">同一页面的短链别名；不独立计数、不单独作为来源；04 把它与 C02 分列属于编号重复</td><td class="align-left">别名，不独立核对</td></tr><tr><td class="align-left"><a href="https://bryanpenfound.wordpress.com/about/" rel="noopener noreferrer">C04</a></td><td class="align-left">Penfound 博客 About 页；03 S04；04 S09</td><td class="align-left">确认 Bryan Penfound 是 Okanagan College 的数学教师，并有数学教学与认知科学相关背景</td><td class="align-left">只用于作者身份；不含交错练习的结果数据</td><td class="align-left">未核实（05 未打开；03 称可读）</td></tr><tr><td class="align-left"><a href="https://bryanpenfound.wordpress.com/2017/01/20/journey-to-interleaved-practice-1/" rel="noopener noreferrer">C05</a></td><td class="align-left">Penfound《Journey to Interleaved Practice #1》，2017-01-20；03 S05；04 S11</td><td class="align-left">项目背景与假设：按章节分块练题可能让学生依赖“这是哪一节”的线索；目标是让学生在综合测验中自己辨别策略；作者明确声明这不是实证研究</td><td class="align-left">无样本、无结果、无对照；不能单独支持任何效果判断</td><td class="align-left">未核实（05 未打开；03 称可读）</td></tr><tr><td class="align-left"><a href="https://bryanpenfound.wordpress.com/2017/02/03/journey-to-interleaved-practice-2/" rel="noopener noreferrer">C06</a></td><td class="align-left">Penfound《Journey to Interleaved Practice #2》，2017-02-03；03 S06；04 S05</td><td class="align-left">实施设计示例：把积分学教材整理成六条主题链；有意把重要概念分散到不同时间；原本规划工具输出“每次测验的主题”，作者改为每节课后 4 题作业；作业含当前主题和旧主题；只检查完成，课堂上集中讲困难题</td><td class="align-left">“4 题”是作者选择，没有说明为何不是 3 题或 5 题；规划表与作业 PDF 未打开；交错、间隔、课程顺序调整同时发生，无法分离；当时尚无测验结果</td><td class="align-left">未核实（05 未打开；03 称可读）</td></tr><tr><td class="align-left"><a href="https://bryanpenfound.wordpress.com/2017/04/19/journey-to-interleaved-practice-3/" rel="noopener noreferrer">C07</a></td><td class="align-left">Penfound《Journey to Interleaved Practice #3》，2017-04-19；03 S07；04 S06</td><td class="align-left">初步观察：共 14 名学生；作者反复强调成绩起伏很可能来自随机因素，未必是交错练习；更肯定的是学生更愿意尝试不同策略、考前临时抱佛脚减少；主要困难是课堂讲题占用时间，部分内容被挤到实验课或压缩</td><td class="align-left">无对照组、无统计检验、无双盲评分；成绩图为图片，数值未逐点核对；交错与间隔、授课顺序、课堂讲题时间、测验形式同时变化；没有未练习题迁移测量；不能作为效果证据</td><td class="align-left">未核实（05 未打开；03 称可读）</td></tr><tr><td class="align-left"><a href="https://researchingeducation.com/hartwig_rohrer/" rel="noopener noreferrer">C08</a></td><td class="align-left">Researching Education《Interleaved Practice Improves Mathematics Learning》，Hartwig 与 Rohrer，2021-04-02；03 S08；04 S03</td><td class="align-left">主张交错只重排已有题，不增加题量或改写课程；帮助学生先选策略再执行策略；新手初学某概念时一些分块练习可能有用；更适长期和累积性测验，不应期待只覆盖最近两三天的短测立刻提高；作者自述团队在 54 个七年级数学班随机分为主要分块组和主要交错组，数月内接近每周发练习，所有学生做同一批题只改顺序，教师讲解答并让学生改错，之后复习作业再突击测验；称交错组“以很大差距”超过分块组；称匿名教师调查中几乎所有教师支持交错；提出“至少三分之一”的练习题应被交错</td><td class="align-left">作者自述，不是独立评估；原页面未给出效应量、区间、缺失数据或评分者信息；原始论文未打开；测验题是否属于严格迁移任务未说明；“至少三分之一”与 C09 的“至少三分之二”口径冲突</td><td class="align-left">未核实（05 未打开；03 称可打开）</td></tr><tr><td class="align-left"><a href="https://www.unh.edu/teaching-learning-resource-hub/sites/default/files/media/2023-06/itow-spaced-and-interleaved-mathematics-practice-rohrer-hartwig.pdf" rel="noopener noreferrer">C09</a></td><td class="align-left">UNH 托管的书章 PDF《Spaced and Interleaved Mathematics Practice》，Rohrer 与 Hartwig，2023 年，共 11 页；03 S09；04 S04</td><td class="align-left">明确区分间隔与交错：间隔是同一类题分散到不同时间，交错是多种类型的题混合出现；交错通常同时带来间隔，但同一类题可以只间隔而不交错；称多数练习题应间隔并交错，同时承认初学新技能需要一些分块；称几乎每项被引研究中表现最好的安排都有“至少三分之二的题是间隔或交错的”，随即又说“没有神奇比例”，较弱学生可能需要更多分块；建议尝试后尽快看到每题解答，“也许不晚于下一个上课日”；建议相邻题不必完全无关，如同属正弦定理与余弦定理，或同一情境下的均值、中位数、极差、标准差；建议从分块作业各取一题，或利用综合复习题；描述 54 个七年级班研究：同样练习只改题序，复习作业后一个月做未事先通知的测验，交错组 61%，分块组 38%</td><td class="align-left">“强证据”“效果稳健”是作者评估；本轮未核对原始论文、独立复制或系统综述；图形和部分图注在文本读取中错位；61% 对 38% 测的是否为未练新题、属于近迁移还是远迁移、练习与测验的精确时间线，仅凭该页不能全部确认；对象集中在数学，尤其七年级；比例表述与 C08 冲突</td><td class="align-left">未核实（05 未打开；03 称 PDF 可打开、正文可读）</td></tr><tr><td class="align-left"><a href="https://www.learningscientists.org/blog/2021/10/28-1" rel="noopener noreferrer">C10</a></td><td class="align-left">Learning Scientists 博客；03 S10；04 S08</td><td class="align-left">保留的上下文中没有对应笔记，无法确认是否抓取、页面内容或作者、日期</td><td class="align-left">证据不足；不得引用其内容，不得用它补充证据链</td><td class="align-left">无笔记，不可用</td></tr></tbody></table></div>
+<h3>3.3 证据分组结论</h3>
+<ul><li><strong>可作“做法线索”的来源</strong>：C01、C02、C08、C09。三组作者在“不增加题量、重排现有题、混排相关而策略不同的题、初期保留小块分块、旧题回访、及时反馈、看延迟或累积测验”上方向一致。</li><li><strong>可作“效果线索”的来源</strong>：C08 与 C09 是同一团队、同一研究的自述；C01 另有若干转引数字。除此之外，没有独立团队的效果验证。</li><li><strong>可作“实施体验/背景”的来源</strong>：C05、C06、C07，均为实践者设计或课堂观察，不是效果证据；C04 只证明作者身份。</li><li><strong>不可用或不可单列</strong>：C03 是重复短链；C10 无内容记录。</li><li><strong>共同缺口</strong>：没有来源清楚报告严格的新题近迁移或远迁移测量；没有来源直接比较不同交错比例、题量、组块长度、顺序或反馈时机的安排变体；没有机制检验；实施保真度、成本、公平性和学生体验均无系统比较。</li></ul>
+<h2>4. 可引用的推论及其边界</h2>
+<p>以下“可写入”的表述，均是在上游转述基础上的保守归纳。标为 <strong>I</strong> 的是综合推论或问题假设，不是来源直接验证的事实。</p>
+<h3>4.1 可作“怎么做”的安排线索</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">可写入的表述</th><th scope="col" class="align-left">依据</th><th scope="col" class="align-left">边界与禁止延伸</th></tr></thead><tbody><tr><td class="align-left">I1</td><td class="align-left">可把现有分块练习重新排序，混排表面或概念相关、但需要不同策略的题目；保留少量当前内容作为起始块，再放入前面课时或单元的旧题</td><td class="align-left">C01、C02、C08、C09；三组作者方向一致</td><td class="align-left">这只是实践层面的做法共识，不是三次独立效果验证；相似性没有统一操作标准；不能写成“研究证明这样安排能提升迁移”</td></tr><tr><td class="align-left">I2</td><td class="align-left">新技能初学阶段可保留一些分块练习，再逐步增加交错；不是所有练习都应立即交错</td><td class="align-left">C01、C08、C09</td><td class="align-left">先分几题、分几天、练到什么标准，均无数据；不得给出“先练 X 题再交错”的固定规则</td></tr><tr><td class="align-left">I3</td><td class="align-left">练习后应尽快给出解答或反馈，让学生对答案、改错，并在遇到旧题卡住时能求助或查阅旧材料</td><td class="align-left">C08、C09、C01、C06</td><td class="align-left">没有直接比较反馈时机、形式与剂量；“不晚于下一个上课日”是作者建议，不是已确定最优值；Penfound 的“只查完成、课上讲评”与“尽快反馈”是否相容，材料未说明</td></tr><tr><td class="align-left">I4</td><td class="align-left">评价应看延迟或累积测验，不只当堂表现；来源提醒交错可能降低当时练习表现，而延迟表现可能更好</td><td class="align-left">C01、C08、C09</td><td class="align-left">“延迟测验”不等于“迁移”；没有材料证明长期远迁移；不能把“即时表现下降”写成普遍规律并据此承诺后续收益</td></tr><tr><td class="align-left">I5</td><td class="align-left">出题可从教材不同章节、不同分块作业各取一题，或使用综合复习题，以重排现有题为主，不靠增加题量</td><td class="align-left">C01、C02、C08、C09</td><td class="align-left">这是高度一致的操作线索，但不是效果验证；不能据此规定具体题量、每周次数或题源比例</td></tr></tbody></table></div>
+<h3>4.2 可作“有没有效”的效果线索</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">可写入的表述</th><th scope="col" class="align-left">依据</th><th scope="col" class="align-left">边界与禁止延伸</th></tr></thead><tbody><tr><td class="align-left">I6</td><td class="align-left">作者自述：54 个七年级数学班随机分为主要分块组和主要交错组，数月内使用同一批题、只改题序；复习作业后一个月进行未事先通知的测验，交错组 61%，分块组 38%</td><td class="align-left">C08、C09，同一团队、同一研究自述</td><td class="align-left">只能写成“作者自述的延迟测验结果”；不得写成“随机对照试验证明”；原始论文、效应量、区间、流失、评分者信息均未核对；测验是否包含未练新题、属于何种迁移不明；不能直接写成“提升解题迁移”</td></tr><tr><td class="align-left">I7</td><td class="align-left">AFT 文章另转引“24 小时后 77% 对 38%”“一个月后 74% 对 42%”“近 800 名七年级学生一个月后 61% 对 38%”</td><td class="align-left">C01；均为杂志转引</td><td class="align-left">原始研究未打开；前两个数字所属研究不确定；“近 800 名”可能与 I6 同源；不得把这些数字与 54 班研究并列成多项独立证据，不得据此计算合并效应或“提升幅度”</td></tr><tr><td class="align-left">I8</td><td class="align-left">交错效果可能与间隔、提取、变式、测试预期、练习时间等捆绑，现有材料无法把效果单独归因于“交错本身”</td><td class="align-left">C09 明确说交错通常同时带来间隔；C06、C07 同时改变间隔、课程顺序和讲题时间；01 的机制与边界清单</td><td class="align-left">只能说“无法分离”；不能写成“交错本身已被证明有效”，也不能把间隔练习或变式练习的证据直接归给交错</td></tr></tbody></table></div>
+<h3>4.3 冲突、机制与不可外推</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">可写入的表述</th><th scope="col" class="align-left">依据</th><th scope="col" class="align-left">边界与禁止延伸</th></tr></thead><tbody><tr><td class="align-left">I9</td><td class="align-left">比例表述冲突：博文版说“至少三分之一”的练习题应被交错；书章说表现最好的安排中“至少三分之二”的题是间隔或交错的，随后又说“没有神奇比例”</td><td class="align-left">C08 与 C09，同一作者团队的不同文本</td><td class="align-left">必须并列呈现，不选边、不平均、不折中；两者可能分母不同，但这只是 04 的综合推论（I），未核实；不得造出“三分之一规则”或“三分之二规则”</td></tr><tr><td class="align-left">I10</td><td class="align-left">“策略辨别”“间隔回访”“提取困难”“测试预期”“变式”“练习时间”等可能是解释机制</td><td class="align-left">01 的机制清单；C01、C09 的论述</td><td class="align-left">本批材料没有专门操纵或测量这些机制的因果证据；只能写“可能”“尚待检验”，不能写成“因为交错增加提取困难，所以提升迁移”</td></tr><tr><td class="align-left">I11</td><td class="align-left">现有材料集中在数学，尤其七年级；不能自动推广到其他学科、年龄、学段或迁移类型</td><td class="align-left">全部来源</td><td class="align-left">其他学科、其他年龄、特殊教育、远迁移、长期保持均需单独证据；不得给“全科通用”方案</td></tr><tr><td class="align-left">I12</td><td class="align-left">题量示例不可当剂量结论：八年级每周 5 题、每课 4 题作业、每周固定题量等，都是情境化实践示例</td><td class="align-left">C01、C06、C08、C09</td><td class="align-left">没有来源直接比较 3 题、4 题、5 题或不同频率；不得写“最佳题量”“推荐每周 X 题”</td></tr><tr><td class="align-left">I13</td><td class="align-left">实践者报告了学生更愿意尝试不同策略、考前临时抱佛脚减少、课堂讲题时间被占用等体验</td><td class="align-left">C06、C07；C08 的教师调查自述</td><td class="align-left">均为无对照观察或作者自述；不能当作学习效果证据；教师负担、学生体验、公平性需单独评估，不能用测验分数替代价值判断</td></tr></tbody></table></div>
+<h3>4.4 证据确定性口径</h3>
+<p>为避免把未核对材料虚高分级，本上下文<strong>不把任何一条标为 A 或 B</strong>。</p>
+<ul><li><strong>安排线索</strong>：多组实践来源方向一致，但按 01 的证据标准，尚不足以单独支撑“提升解题迁移”的安排建议；只能表述为“待检验的安排线索”。</li><li><strong>54 班结果</strong>：单一团队自述，原始论文未核；证据确定性低，且带“未独立核对”限制；只能作效果线索，不能作确定结论。</li><li><strong>近迁移与远迁移</strong>：证据不足（按 01 的规则属于 D 类：未核实/证据不足）；不能写成有效，也不能写成无效。</li><li><strong>比例、题量、组块、顺序、反馈时机</strong>：证据不足；只能写实践示例与观点差异，不能写推荐参数。</li><li><strong>机制</strong>：仅为假设；不得写成已证实因果。</li><li><strong>实施与价值判断</strong>：只有实践者经验或作者自述；无系统比较，不能用学习效果替代教师负担、学生体验与公平性判断。</li></ul>
+<h2>5. 逐条写作约束</h2>
+<ol><li><strong>先界定，再回答，最后交代缺口。</strong> 开头先给条件性、有限度的回答，不要先列“10 条妙招”再补免责声明。</li><li><strong>中心句不得超出证据。</strong> 可以写“现有实践来源一致建议……”“作者自述的延迟测验显示……”；不得写“交错练习能提升解题迁移”“研究证明交错有效”。</li><li><strong>三层必须分开写。</strong> 做法建议、效果证据、机制假设分开表述；实施可行性与价值判断另列，不能互相冒充。</li><li><strong>凡“某人说/某研究发现/某做法”，首次出现必须带链接并标注核对状态。</strong> 本步未打开网页，统一写成“据 [C01]（链接）（未核实：本步未打开）……”；若成稿步骤实际打开，则改为“据……（访问日期，已核对……）”。不得只有姓名、研究名或“有研究表明”而无链接。</li><li><strong>不得冒充本步已核对。</strong> 成稿不得写“我们打开并核对了原文”，除非成稿步骤确实打开并记录；否则只能写“据上游转述”“据作者自述”。</li><li><strong>数字使用从严。</strong> 任何比例、题量、时长、百分比、分数变化，都必须能追溯到实际打开核对的原文。本步未核对，因此 61% 对 38%、77% 对 38%、74% 对 42%、每周 5 题、每课 4 题、至少三分之一、至少三分之二等，都只能作为“转述/自述/示例”出现，并带链接与限制。</li><li><strong>不得自行加工效应量。</strong> 不得把 61% 与 38% 换算成效应量、相对提升、置信区间，或写成“提高 23 个百分点”来暗示精确效果；不得从百分比反推样本量、显著性或不显著。</li><li><strong>61% 对 38% 必须带足限定。</strong> 至少同时写明：同一作者团队、作者自述、54 个七年级数学班、主要分块与主要交错、只改题序的自述、复习作业后一个月突击测验、原始论文未核对、是否新题与迁移性质不明。不得简写成“随机试验证明交错组更好”。</li><li><strong>不得把延迟测验直接写成迁移。</strong> 统一写“延迟测验/累积测验表现”；凡涉及“解题迁移”“近迁移”“远迁移”，必须写“证据不足”或“尚不能确认”，除非成稿步骤找到并核对了直接测量新题迁移的原始研究。</li><li><strong>比例冲突必须并列。</strong> “至少三分之一”与“至少三分之二（间隔或交错）”要同时呈现；不得取平均、折中、只选一个，或写成统一建议。可以说明“可能分母不同”，但必须标明这是未核实的推论。</li><li><strong>题量示例不是剂量结论。</strong> 2+3 题、每课 4 题、每周 5 题等只能写成“某实践者的做法”；不得写成“推荐题量”“最佳题量”，也不得推断“题越多越有效”。</li><li><strong>区分交错、间隔、变式、分块。</strong> 不得把间隔练习、提取练习、变式练习的证据直接说成“交错”的证据；当练习序列同时改变间隔、课程顺序或讲题时间时，必须写明“无法单独归因”。</li><li><strong>不得把即时表现当学习结果。</strong> 可以转述 C01 的提醒“即时表现可能下降、延迟表现可能更好”，但不能写成普遍规律或对学习者的承诺；更不能把练习中更流畅、正确率更高当作迁移证据。</li><li><strong>迁移必须用未练新题来衡量。</strong> 没有新题、只有练过题目的测验，不得写成迁移证据；有提示的条件下表现更好，不得直接写成独立解题能力提升。</li><li><strong>机制只能写“可能”。</strong> 策略辨别、间隔回访、提取困难、测试预期、变式、练习时间等，只能作为假设或解释框架；不得写成已证实因果，不得写“交错通过……机制提升迁移”。</li><li><strong>不得给通用配方。</strong> 不得出现“所有学科都适用”“从小学到大学都有效”“最佳交错比例是……”“先分块 X 题再交错”等表述；所有建议都要加“在现有材料主要涉及的数学练习情境下”“可作为待检验线索”等限定。</li><li><strong>外推限制必须显式写出。</strong> 成稿至少要有一次明确说明：证据集中在数学，尤其七年级；其他学科、年龄、学段、特殊教育、远迁移与长期保持不能自动推出。</li><li><strong>价值判断独立。</strong> 教师时间、学生体验、公平性、课堂管理成本不能被测验分数替代；没有数据时不得称“低成本”“高效益”“学生都喜欢”。</li><li><strong>引用与计数规则。</strong> 推荐直接使用 C01–C10 稳定键或完整链接；C03 是 C02 的别名，不单列；C10 无笔记，不引用；C08 与 C09 同团队，不写成两项独立证据；C01 的 61/38 不得与 C08/C09 重复计数。</li><li><strong>允许与禁用的措辞。</strong><ul><li>可用：“现有实践来源一致建议……”“作者自述……”“这只能说明……”“原始论文未核对……”“迁移效果证据不足……”“尚不能确认……”。</li><li>禁用：“研究证明”“显著提升”“最佳比例”“通用方案”“必然有效”“已被证实”“随机对照试验表明”（除非原始论文已核对并足以支持）。</li></ul></li><li><strong>面向读者，不暴露内部流程。</strong> 成稿正文不要出现“01/03/04 步骤编号”“上下文截断”等内部语言；但要把资料限制转写成读者能理解的“现有材料未提供……”“本稿核对到的公开页面有限……”。若交付物本身是内部备忘录，可保留来源键以便追溯。</li><li><strong>缺失内容不得补写。</strong> 03 缺失的 1427 字符、04 缺失的 4311 字符，以及 C10 无笔记部分，均不得凭常识补全；需要这些内容时，只能写“证据不足/待补”。</li></ol>
+<h2>6. 建议成稿骨架</h2>
+<ol><li><strong>开头条件性回答</strong>：先说明现有材料能支持的是数学练习中的安排线索，而不是已被证实的迁移提升方案。</li><li><strong>概念与问题边界</strong>：区分交错、间隔、变式、分块；说明迁移、保持、即时表现的不同。</li><li><strong>可操作的安排线索</strong>：重排现有题、混排相关而策略不同的题、初期保留小块分块、旧题回访、及时反馈、用延迟或累积测验看结果；每条标注“实践建议，非效果验证”。</li><li><strong>效果线索与限制</strong>：呈现 54 班研究的 61% 对 38%，并完整写出同团队自述、原始论文未核、迁移性质不明等限制。</li><li><strong>冲突与缺口</strong>：并列三分之一与三分之二的口径冲突；说明比例、题量、反馈时机、机制、实施可行性均缺直接证据。</li><li><strong>外推与价值边界</strong>：说明证据集中在数学、尤其七年级；教师负担、学生体验与公平性需单独判断。</li><li><strong>结尾</strong>：回到“可以怎样开始改练习”，但用“可作为待检验的安排线索”“建议结合本地测验检查效果”收束，不给通用最优方案。</li></ol>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

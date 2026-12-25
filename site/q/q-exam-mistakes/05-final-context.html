@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么整理错题本才能真正减少重复犯错？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么整理错题本才能真正减少重复犯错？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：错题本整理与重复犯错</h1>
+<p>&gt; <strong>给成稿步的总提醒</strong>：最终文章要同时做到“诚实”和“有用”。诚实是指说明本任务现有材料不能证明哪种整理法能减少重复犯错；有用是指讲清来源中反复出现的做法、彼此冲突之处，以及一个可尝试但尚未验证的候选闭环。不要把“综合推论”写成“研究结论”。</p>
+<p><strong>核验声明</strong>：本步未打开任何外部网页，未读取本地文件。以下链接与来源信息均沿用上游 03 的只读查阅记录。03 记录的查阅日期为 2026-12-24。04 已报告，再次打开链接时联网工具被拒绝。因此，本步把下表中的链接全部标为“未核实”。成稿步若不能重新打开核对，不得写成“某人已说”“某研究已证明”，只能写“据上游调研记录，某页面描述了……（链接，未核实）”。</p>
+<h2>1. 读者画像</h2>
+<ul><li><strong>主要读者</strong>：正在自己整理错题、或准备开始整理的学习者，包括高中生、大学生和自学者；也包括少量想帮助他们的教师与家长。文章不面向教育研究者，也不做临床或个别化诊断。</li><li><strong>典型处境</strong>：读者可能已经抄过错题、改过答案，甚至做过分类，但同类错误仍然出现；也可能正被“学霸模板”“三栏法”“电子错题本”等说法吸引，想知道哪些值得试、哪些只是看起来整齐。他们时间有限，对空泛鼓励和夸大效果都较敏感。</li><li><strong>他们真正想获得</strong>：一个明确判断：现有材料能证明什么、不能证明什么；一套可以立刻尝试但不被包装成“标准答案”的整理思路；以及判断是否适合自己的边界。</li><li><strong>认知起点与易混点</strong>：读者通常知道“错题本”，但容易把“订正这道题”当成“以后不再错”，把“整理”当成“抄写加分类”，把“这次看懂了”当成“延迟后还会做”。文章要温和拆开这些等同，而不是训斥读者“假努力”。</li><li><strong>读完应能带走</strong>：第一，原问题不是“要不要有错题本”，而是“哪些行为在什么条件下可能减少哪类重复犯错”；第二，本任务材料不足以证明效果；第三，可把“说明错因、重新作答、指向下一步、隔时再用”等因素作为候选方向；第四，验收要看延迟后的同类新题，并同时看时间与情绪代价。</li><li><strong>表达要求</strong>：这是独立阅读的文章，不假设读者看过前文；首次出现的“延迟后测”“平行题”“迁移题”“效应量”等词要用平实中文解释。语气克制、具体、尊重读者自主判断，不写成教研报告，也不写成学习励志文。</li></ul>
+<h2>2. 问题界定</h2>
+<h3>2.1 必须保持的核心问题</h3>
+<p>&gt; 对哪类学习者、在哪类学科与错误类型中、在何种实施条件下，哪些“整理错题本”的行为，相对于何种替代做法，能以多大效果和多少代价，持续降低同类错误再次发生的概率，并促进新情境中的正确表现？</p>
+<p>这是一个<strong>有条件、有比较对象的因果与边界问题</strong>，不能压缩成“错题本有没有用”“哪种模板最好”或“要不要买某个产品”。写作时必须保留“谁、什么错误、什么条件、相对什么对照”这四个变量。</p>
+<h3>2.2 关键概念的操作化</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">概念</th><th scope="col" class="align-left">本任务中的操作化</th><th scope="col" class="align-left">必须区分、不能预设</th></tr></thead><tbody><tr><td class="align-left">错题本</td><td class="align-left">学习者保存并再次使用的错误材料集合，纸本、电子文档或其他可复用形式均可</td><td class="align-left">仅把试卷收起来不算“整理”；不预设纸质或电子更优</td></tr><tr><td class="align-left">整理</td><td class="align-left">围绕错题发生的一组行为，可能包括筛选、记录、错误归因、分类、订正、重做、安排回顾等</td><td class="align-left">不把“整理”当成不可分割的整体，不预设其中任何一项必然有效或必需</td></tr><tr><td class="align-left">重复犯错</td><td class="align-left">原题再次做错；同一错误类型在平行题、新题或延迟后测中再次出现</td><td class="align-left">两种结果不能互相替代；临时失误与稳定误解要分开</td></tr><tr><td class="align-left">减少</td><td class="align-left">相对基线或对照条件的变化；区分即时与延迟、绝对与相对、平均效果与特定人群效果</td><td class="align-left">不把“这次订正对了”当成“以后不再错”；不把统计显著等同于实际重要</td></tr><tr><td class="align-left">真正有效</td><td class="align-left">效果在合理延迟后仍存在，并尽可能迁移到新题；同时没有隐藏时间、情绪、回避等代价</td><td class="align-left">不把相关性、个案经验、即时进步或自我感觉变好当成因果证据</td></tr></tbody></table></div>
+<p>“真正”一词应拆掉预设：它不预先暗示常见做法都无效，也不预先暗示某种做法必然有效；它只表示不拿即时订正、原题短期记忆或笔记美观来替代延迟保持、迁移与代价的检查。</p>
+<h3>2.3 不覆盖的范围</h3>
+<ul><li>不提供具体模板、版式、软件操作或商业产品推荐；载体和格式只作为可能的调节条件。</li><li>不把整套做法的效果归因于某个细节，除非证据能区分该成分的独立作用。</li><li>不做所有学习者、所有学科通用的结论，也不做个别化学习方案或诊断。</li><li>不把睡眠、动机、手机管理、班级纪律、教师管理流程或家长监督方式本身混入核心问题；它们只在解释实施条件或混杂因素时出现。</li><li>不以名师、博主或“某研究说”充当效果证据；未经本任务核对的研究数量和效应大小，不作断言。</li></ul>
+<h3>2.4 本任务能回答与不能回答</h3>
+<p><strong>现有材料最多能回答</strong>：哪些具体做法被公开描述过；它们分别嵌在什么课堂安排中；哪些要素在多个来源中重复出现；有哪些尚未解决的冲突；哪些效果问题仍缺证。</p>
+<p><strong>现有材料不能回答</strong>：任何一种做法的效果大小；哪个成分独立起作用；哪种分类方式、间隔、次数或载体更好；对哪类学习者确定有效；时间与情绪代价有多大；能否外推到其他学科、学段或自学场景。</p>
+<h2>3. 可用证据清单</h2>
+<h3>3.1 来源清单：只能当作“做法线索”，不能当作效果证据</h3>
+<p>下表中的“能支持”仅限于“某页面描述了某种做法”；任何“能减少重复犯错”之类结论都<strong>不能</strong>由这些来源支持。所有行均为<strong>本步未核实</strong>。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">来源、身份与链接</th><th scope="col" class="align-left">03 记录的可用做法线索与读取状态</th><th scope="col" class="align-left">能支持什么、不能支持什么</th></tr></thead><tbody><tr><td class="align-left">S1</td><td class="align-left">Kathy Collier，2025-10-30，Edutopia，教师第一人称课堂实践。<a href="https://www.edutopia.org/article/using-error-analysis-boost-engagement-student-talk-math" rel="noopener noreferrer">链接</a>；<strong>本步未核实</strong></td><td class="align-left">据 03：从全班共同错误出发，学生先独立约 2 分钟，再同伴讨论约 2 分钟，回答“错在哪里、为什么会这样错、以后怎样避免”；随后全班分享，并建议尽快做一道类似题。另有教师巡堂发现共同误解后立即在纸上重写的变式。03 记录为完读。</td><td class="align-left">可说明“错因三问＋紧接类似题”的课堂做法。不能证明效果；不是“错题本研究”，没有对照、前后测、延迟结果或样本数据；原文对学生年级、人数等未提供。</td></tr><tr><td class="align-left">S2</td><td class="align-left">CMU Eberly Center，机构教学资源页，无清晰发布日期，页脚为 ©2026。<a href="https://www.cmu.edu/teaching/designteach/teach/examwrappers/" rel="noopener noreferrer">链接</a>；<strong>本步未核实</strong></td><td class="align-left">据 03：exam wrapper 是考试发回时填写的短反思单，目的包括识别学习强弱项、反思准备时间与策略、归纳错误性质、发现反复出现的模式。物理流程是首次考试后填写，教师收阅，到下次考试前再发回。03 记录为完读。</td><td class="align-left">可说明“隔时回看”的课堂实施例子。不能证明减少再犯；无使用率、评分方式、前后测或对照数据。</td></tr><tr><td class="align-left">S2a</td><td class="align-left">CMU 数学科学系抬头的 “Test Reflection Sheet” PDF。<a href="https://www.cmu.edu/teaching/designteach/teach/examwrappers/examwrappers-docs/MathExamWrapper.pdf" rel="noopener noreferrer">链接</a>；<strong>本步未核实</strong></td><td class="align-left">据 03：仅通过截图读取第 1 页。可见字段包括：学生自估失分中“没理解概念”“不够仔细”“无法形成解题思路”等各占多少百分比，以及准备时间分配。其余页面未读取。</td><td class="align-left">可说明“按失分原因自估”的表单设计。不能证明自估准确、可靠或有效；信度、效度未核实；其余内容证据不足。</td></tr><tr><td class="align-left">S3</td><td class="align-left">Sarah Carter，2015-08-08，Math = Love，高中数学教师个人博客。<a href="https://mathequalslove.net/error-analysis-sheet/" rel="noopener noreferrer">链接</a>；<strong>本步未核实</strong></td><td class="align-left">据 03：学生要获准重考 quiz，必须先完成 error analysis sheet；含“原错误”与“正确重做”两栏、错误描述、按教室海报给错误分类、写出以后避免的 game plan；单元末统计各次测验中每种错误出现次数。评论区有人提出重抄错误过程可能强化错误，作者回复赞同。03 记录为完读。</td><td class="align-left">可说明“重考门槛＋错误分析＋分类计数”的做法。不能证明效果；重考资格是强激励条件，不能推广为自愿自学；无使用后成绩或再犯率数据；“抄错会强化错误”只是担忧，未验证。</td></tr><tr><td class="align-left">S3a</td><td class="align-left">同作者配套文章，无清晰发布日期，评论区从 2015-07-30 开始。<a href="https://mathequalslove.net/types-of-errors-poster/" rel="noopener noreferrer">链接</a>；<strong>本步未核实</strong></td><td class="align-left">据 03：正文说错误分析单要求正确重做、指出首次错误、反思以后如何避免、判断错误类型；作者明确说错误应如何分类“还不完美”，某些例子归入哪类仍在争论。正文读取；海报图片未逐项转录。</td><td class="align-left">可说明分类体系仍在形成中。不能把分类当作已校准的诊断工具；海报完整类别未核实，证据不足。</td></tr><tr><td class="align-left">S4</td><td class="align-left">Scaffolded Math and Science，2018-09-08，数学教师博客。<a href="https://www.scaffoldedmath.com/2018/09/math-test-corrections-template.html" rel="noopener noreferrer">链接</a>；<strong>本步未核实</strong></td><td class="align-left">据 03：三栏订正单为“题号、正确答案、请解释”；教师先看答案栏，答案仍错不给分，答案正确后才看解释；学生可解释“原来错在哪里”或“现在为什么这样做对”，必须作出某种反思；通常每道正确订正给一半分数，有些年份、有些学生给全分；用于测验、任务卡和练习卷，所有学生可用。作者真实姓名、学校、资质未核实。03 记录为完读。</td><td class="align-left">可说明“较低要求的订正单＋学分激励”。不等同于完整错误分析，不要求写避免计划，也不要求同时写错因与正确理由；无效果数据；“用了多年”是个人经验，不是研究结果。</td></tr></tbody></table></div>
+<h3>3.2 证据状态判定：只对“效果问题”贴标签</h3>
+<p>按 01 的标签规则，本任务材料中<strong>没有任何一项效果判断可标为“证据支持”或“证据反对”</strong>；对下列效果问题，统一标为<strong>证据不足</strong>。这里的“证据不足”只表示本任务已收集的材料没有直接、可比较的效果证据，不等于“已经证明无效”，也不等于“世界上没有研究”。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">待判断问题</th><th scope="col" class="align-left">本任务证据状态</th><th scope="col" class="align-left">依据</th></tr></thead><tbody><tr><td class="align-left">使用错题本或上述任一做法，相对常规做法是否减少重复犯错</td><td class="align-left">证据不足</td><td class="align-left">四份核心来源均未报告对照条件、延迟后测、再犯率或效应量</td></tr><tr><td class="align-left">哪个成分独立起作用</td><td class="align-left">证据不足</td><td class="align-left">来源只描述整套课堂做法，没有多臂、析因或成分拆解设计</td></tr><tr><td class="align-left">哪种分类方式在延迟保持和迁移上更好</td><td class="align-left">证据不足</td><td class="align-left">没有不同分类方式的比较；S3a 自述分类尚不完善</td></tr><tr><td class="align-left">最佳间隔、次数、总时长或剂量</td><td class="align-left">证据不足</td><td class="align-left">只有“下次考试前”“单元末”等时间锚点，没有比较数据</td></tr><tr><td class="align-left">对谁、在什么条件下更有效</td><td class="align-left">证据不足</td><td class="align-left">只有数学为主、课堂场景等背景线索；不能外推到其他学段、学科或自学者</td></tr><tr><td class="align-left">纸本、电子、模板或栏位是否影响效果</td><td class="align-left">证据不足</td><td class="align-left">没有载体或格式比较</td></tr><tr><td class="align-left">时间、焦虑、回避、退出等代价</td><td class="align-left">证据不足</td><td class="align-left">来源未报告相关数据</td></tr><tr><td class="align-left">重抄错误过程是否会强化错误</td><td class="align-left">证据不足</td><td class="align-left">只有 S3 评论区的担忧与作者赞同，没有比较数据</td></tr></tbody></table></div>
+<h2>4. 可引用的推论及其边界</h2>
+<h3>4.1 可写的来源描述</h3>
+<p>以下内容只能作为“页面描述了……”来写，不能写成“研究表明……”：</p>
+<ul><li>四份核心来源不是同一种干预：S1 是全班公开错误分析；S2 是考试反思单；S3 是重考前的错题分析单；S4 是订正得分单。</li><li>多个来源都出现的做法要素是：说明错因、重新正确作答、指向下一步行动、隔时再用、寻找重复模式。但每个要素的具体操作差异很大，不能互相替代。</li><li>这些做法都嵌在外部条件中：S1 有同伴讨论和全班分享；S2 有教师收阅并隔时发回；S3 把完成分析单作为重考前提；S4 由教师检查并给分。</li><li>值得保留的争点包括：是否重写自己的错误过程，反思要写到什么深度，重做原题还是做类似题，错误分类是否可靠，回看时点和次数，以及个人订正与全班错误分析的差别。来源没有解决这些争点。</li></ul>
+<h3>4.2 可作为“综合推论”写入的内容</h3>
+<p>下表全部是<strong>综合推论</strong>，不是来源已经验证的结论。可以在文章中使用，但必须明确标注“可尝试”“候选”，并保留右栏边界。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">可写入的候选推论</th><th scope="col" class="align-left">依据与性质</th><th scope="col" class="align-left">不得越界写成</th></tr></thead><tbody><tr><td class="align-left">P1</td><td class="align-left">把错题本从“错误档案”改成“诊断—重做—规则—延迟迁移—模式复盘”的闭环</td><td class="align-left">04 将多来源要素合并而成，没有来源验证整套闭环</td><td class="align-left">不得写成“这就能真正减少重复犯错”“闭环已被证明有效”</td></tr><tr><td class="align-left">P2</td><td class="align-left">可优先收反复出现的错误、高频考点上的错误、当时完全没有思路的错误，以控制负担</td><td class="align-left">负担控制推论；来源没有比较“筛选”与“全收”</td><td class="align-left">不得写成“只收这些就够了”，也不得写成筛选有效证据</td></tr><tr><td class="align-left">P3</td><td class="align-left">可用一句话记“卡点”，不整段誊写错解</td><td class="align-left">保留 S1、S3 强调的错因信息，同时规避 S3 评论担忧的潜在风险；S4 也不要求重抄</td><td class="align-left">不得写成“重抄错误一定会强化错误”，也不得写成“只能用一句话，绝不留错解”</td></tr><tr><td class="align-left">P4</td><td class="align-left">先遮住答案重做原题，再隔一段时间做同类新题</td><td class="align-left">把 S3 的“重做原题”和 S1 的“紧接类似题”合并，并加入间隔；来源没有比较这套组合</td><td class="align-left">不得写成“原题＋新题一定优于只做一种”，也不得写成 S1、S3 已验证此顺序</td></tr><tr><td class="align-left">P5</td><td class="align-left">把下一步写成可观察的“如果—就”计划，例如“如果题目要求画图，就检查标题和坐标轴标签”</td><td class="align-left">对 S1“以后怎样避免”和 S3 game plan 的操作化细化；未检验“如果—就”句式本身的独立效果</td><td class="align-left">不得写成“必须用如果—就句式”“写了计划就有效”；它只是比“下次认真一点”更可观察的候选写法</td></tr><tr><td class="align-left">P6</td><td class="align-left">以下次测验前或单元末为回看锚点；回看时遮住解答重新做，仍错的题重点标记</td><td class="align-left">S2 的下次考试前发回、S3 的单元末统计和重考前重写目标是来源锚点；“遮答重做”为 04 的建议，不是来源测量</td><td class="align-left">不得写出最佳间隔、次数或总时长；不得把“安排了复习”写成“确实完成了复习”</td></tr><tr><td class="align-left">P7</td><td class="align-left">单元末按错误类型计数；分类拿不准时用平实描述，不硬套标签</td><td class="align-left">S3 的计数做法加上 S3a 的分类尚不完善；用描述替代硬标签是 04 的推论</td><td class="align-left">不得写成分类已经校准、可用于诊断；不得把分类整齐当成有效机制</td></tr><tr><td class="align-left">P8</td><td class="align-left">把“延迟一段时间后，同类新题是否还错”作为优先验收标准，而不是看笔记美观或即时订正</td><td class="align-left">04 提出的自我验收方式，不是来源使用过的效果测量</td><td class="align-left">不得写成“这就是科学测评”“能证明方法有效”或“这是唯一标准”；个人自检只是自我监控</td></tr></tbody></table></div>
+<p>04 的最小栏目可以作为“候选记录格式”改写，但必须标注为综合推论示例，不是来源验证过的模板，不得称为“最佳模板”。</p>
+<h3>4.3 统一边界</h3>
+<ul><li><strong>组合未验证</strong>：P1 至 P8 合成一套方案后，没有来源检验过这套完整方案；不能承诺减少再犯、提分或迁移。</li><li><strong>外部条件不能省略</strong>：这些做法都伴随教师、同伴、重考资格或学分激励。自学者若用自检、同伴抽查或教师反馈替代，属于外推建议，不能声称与课堂做法等效。</li><li><strong>代价未测量</strong>：来源没有整理耗时、教师批阅负担、焦虑、回避或退出数据；不能承诺“高效”“轻松”“无负担”。</li><li><strong>适用范围有限</strong>：核心材料集中在数学；S2 还涉及物理、生物等高校教学场景。不能泛化为所有学科、年龄和教育阶段。</li><li><strong>价值判断分开</strong>：证据只能帮助判断“是否可能有效、代价多大”，不能替读者决定时间是否值得投入、是否公平或是否符合自主选择。</li><li><strong>暂停条件只是风险提示</strong>：若整理变成反复抄写错误过程而没有重新解题、没有下一步动作，或错误标签和门槛带来明显回避，可以暂停并调整；这不是经来源验证的干预方案，也不构成个别化诊断。</li></ul>
+<h3>4.4 建议的总体结论</h3>
+<p>&gt; 就本任务现有材料看，不能证明哪一种错题本整理法能“真正”减少重复犯错；材料只提供了四种不同的课堂做法线索，它们共同出现说明错因、重新作答、指向下一步和隔时再用等要素。把这些要素组成以“延迟后同类新题是否还错”为优先验收标准的闭环，是一个可尝试但尚未验证的综合推论；整理时还应留意时间负担、回避和外部激励的影响。</p>
+<h2>5. 逐条写作约束</h2>
+<h3>5.1 证据与引用</h3>
+<ol><li><strong>先结论后展开</strong>：开头就说明“现有材料不足以证明某做法有效，只能给出候选闭环”，不要先铺陈方法，把限制藏到文末。</li><li><strong>四种内容分开</strong>：来源描述、跨来源事实、综合推论、证据缺口要分开写；不能用“有研究表明”把推论升级成证据。</li><li><strong>效果判断必须贴标签</strong>：使用 01 的四个标签——证据支持、证据有限或混合、证据不足、证据反对。本任务所有效果问题均为“证据不足”；没有“证据支持”或“证据反对”的项目。<strong>描述性句子</strong>（如“S3 描述了一种分析单”）不需要效果标签。</li><li><strong>不得伪造研究或数据</strong>：不得写“研究证明”“科学证实”“数据表明”“显著减少”“降低百分之多少”，也不得编造样本量、实验周期、对照组成绩或专家共识。</li><li><strong>“证据不足”不等于“无效”</strong>：不得写成“错题本没用”“这些方法都失败了”“学界已证明无效”，也不得写成“世界上没有研究”。准确说法是“在本任务已收集的材料中无法判断”。</li><li><strong>“某人说”规则</strong>：凡写“某教师说”“某页面建议”，必须给出实际打开核对过的公开链接，并说明身份、日期与体裁。本步未打开链接；成稿步若未复核，只能写“据上游记录，某页面描述了……（链接，未核实）”，不得直接引用原句或写成已核实事实。</li><li><strong>保留来源限定</strong>：S1 是教师第一人称课堂文章，不是研究报告；S2 是机构教学资源页，无清晰发布日期；S2a 仅第 1 页被截图读取，其余证据不足；S3a 的作者自述分类尚不完善；S4 的真实姓名、学校与资质未核实。不得补造缺失信息。</li><li><strong>不合并干预</strong>：S1、S2、S3、S4 分别是课堂公开错误分析、考试反思单、重考门槛下的错题分析单、订正得分单。不得统称为“错题本研究”，也不得因某一套做法被描述，就推断其中某个成分有效。</li><li><strong>“四个动作”只能写成做法要素</strong>：应写“多份来源都描述或出现了……”；不得写成“四个有效成分”“必要步骤”“被研究证实的关键”。可以解释“互证”，但必须说明“多份材料提到”不等于“多项研究验证”。</li></ol>
+<h3>5.2 概念、推论与边界</h3>
+<ol><li><strong>重抄错误过程只能写成争议</strong>：S3 评论区有人担忧重抄会强化错误，作者回复赞同；这只是担忧，不是比较研究结论。不得写成“抄错题会强化错误”或“绝对不能写错解”。可写“为降低风险而作的综合推论是只记一句卡点”。</li><li><strong>分类不得神圣化</strong>：不得写“按错因分类最科学”“分类越细越有效”。S2a 是学生自估，准确性未核实；S3a 明说分类还不完美。分类计数只能用于帮助自己发现反复模式，不能当作诊断工具。</li><li><strong>重做原题与做类似题不得互相冒充</strong>：S3 是重做原题，S1 是紧接类似题，S4 是订正到正确答案并附解释；来源没有比较哪种更能减少延迟后的同类错误。“先原题、后新题”只能标为综合推论。</li><li><strong>不得编造剂量与格式结论</strong>：没有最佳间隔、回看次数、总时长、每周题数或坚持天数的证据；不得搬用“第 1、3、7 天”“21 天”之类具体数字，也不得断言纸质优于电子或某种三栏格式最好。不得推荐具体商业错题本、扫描工具或 AI 产品。</li><li><strong>不得把课堂强激励直接外推到自学</strong>：S3 的重考资格、S4 的学分、S1 和 S2 的课堂安排，都可能影响完成率与解释深度。写给自学者时必须标明“这是外推或综合推论”，不能说“自己照做也一定有效”。</li><li><strong>相邻概念不能偷换</strong>：间隔复习、提取练习、反馈、成长型思维等不在本批直接证据内；如需提到，只能标为“相邻概念或间接线索”，并说明未核对，不能未经检索就当作“整理错题本”的直接证据。</li><li><strong>严格限定适用范围</strong>：材料以数学为主，S2 另涉及物理、生物等高校教学；不得写“适合所有学生”“从小学到大学都有效”“任何学科通用”，也不得做个别化诊断或学习障碍判断。</li><li><strong>代价与风险不能隐藏</strong>：不得写“高效”“不占时间”“不会有负担”。应提醒读者观察时间投入、完成情况、焦虑和回避；暂停条件只能作为审慎建议，不是验证过的方案，也不是临床建议。</li></ol>
+<h3>5.3 表达、语气与结构</h3>
+<ol><li><strong>建议必须用候选语气</strong>：对推论部分使用“可尝试”“作为候选”“如果目标是这样，可以考虑”；避免“必须”“最好”“唯一”“保证有效”“照做就行”。可以把候选步骤写得具体，但不能承诺结果。</li><li><strong>不做道德评判</strong>：不得把抄错题、分类整齐或使用模板嘲笑为“假努力”，也不得把某种整理法神化为“真学习”。读者需要的是判断依据，不是羞耻感。</li><li><strong>术语首次出现要解释</strong>：如“延迟后测”“平行题”“迁移题”“效应量”“执行保真度”，用一句平实中文说明；避免连续堆叠学术黑话。也不要用“元认知”“深度学习”等来源没有检验的机制词来包装推论。</li><li><strong>推荐结构</strong>：① 开头直接给结论与证据边界；② 改述问题并定义“错题本、整理、重复犯错、真正有效”；③ 用简表呈现来源做法与链接；④ 讲清来源冲突和外推限制；⑤ 给出候选闭环，并醒目标注“综合推论”；⑥ 写代价、暂停条件与价值判断边界；⑦ 用一句带边界的总体结论收束。可按编辑需要调整，但不得省略结论边界和推论标注。</li><li><strong>结尾不要励志式承诺</strong>：不要用“从今天开始照做就能逆袭”“坚持就能不再错”收尾。可给一个低负担的试行动作，例如选一道反复错的题，写一句卡点，独立重做，并安排一次延迟后的同类新题自检；这本身也要标明是候选尝试，不是已验证方案。</li><li><strong>引用格式</strong>：每个外部说法都给出 Markdown 链接；只有实际打开核对过才写查阅日期；未核对就写“未核实”；原文缺失、截断或未读取处写“证据不足”。来源列表放在首次引用处或文末，链接沿用上表，不新增未经核对的来源。</li></ol>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

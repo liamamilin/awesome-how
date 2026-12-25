@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么整理一份少而实用的胶囊衣橱？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么整理一份少而实用的胶囊衣橱？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：交给成稿步骤</h1>
+<p>&gt; <strong>用途</strong>：本文件是成稿步骤的直接上下文，整合 01 的问题界定、03 的原文调研与 04 的综合结论；<strong>不新增外部来源或事实</strong>。
+&gt;
+&gt; <strong>查阅记录与依据</strong>：上游 03/04 的记录显示，已于 2026-12-22 实际打开并核对下列 9 个公开页面（正文完整可读，无登录或付费墙）。下文所有“某作者如何说”的事实均承自该记录；本步未新增外部主张。
+&gt;
+&gt; <strong>标签约定</strong>：
+&gt; - <strong>【证据级】</strong>：来源正文直接出现的规则、作者自述或教学示例。只能证明“该来源如此表述”，不能证明做法有效、因果成立或可普遍化。
+&gt; - <strong>【综合推论】</strong>：把多个来源并置后得到的归纳或操作建议。它是本工作流的推论，不是任何来源的原话，也未经检验。
+&gt; - <strong>【未核实 / 证据不足】</strong>：现有查阅无法确认的说法或数据。
+&gt;
+&gt; <strong>截断说明</strong>：04 原文共 9089 字符，本上下文只见到前 8000 字符，末尾 1089 字符缺失。本文件只使用可见部分与所附 9 条链接索引，不引用或推测缺失内容。</p>
+<hr>
+<h2>一、读者画像</h2>
+<h3>1.1 主读者</h3>
+<p><strong>一位已有个人衣橱、想把它整理成一个“少而实用”核心集合的普通成年人。</strong> 中文阅读者，多半不是极简主义者或时尚从业者。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">维度</th><th scope="col" class="align-left">典型状态</th><th scope="col" class="align-left">对成稿的直接含义</th></tr></thead><tbody><tr><td class="align-left">起点</td><td class="align-left">已有衣物，不是从零购置；多数不愿先花钱买一整套新衣</td><td class="align-left">默认从现有衣物盘点开始；购买只用于补缺，且单独说明</td></tr><tr><td class="align-left">目标</td><td class="align-left">减少选择负担、衣物够穿、能互搭、换季和洗衣不乱、不浪费</td><td class="align-left">给可执行步骤和可观察判据，不只讲理念</td></tr><tr><td class="align-left">已有认知</td><td class="align-left">可能听过“33 件/37 件”、胶囊清单、基础款；可能被数字吸引，也可能觉得“不适合我”</td><td class="align-left">开头就回应数字迷思，讲清计数边界</td></tr><tr><td class="align-left">现实约束</td><td class="align-left">气候、工作着装、居家/运动/社交、洗衣晾干、预算、居住空间、身体需求、文化或宗教要求各不相同</td><td class="align-left">用条件句和可调参数；不假设标准人</td></tr><tr><td class="align-left">痛点</td><td class="align-left">怕扔错、怕不够穿、怕洗了没干、怕坚持不了、怕被消费主义或极简主义绑架</td><td class="align-left">给可逆试行、暂存、例外项与复盘规则；不强迫丢弃</td></tr><tr><td class="align-left">阅读方式</td><td class="align-left">希望先得到答案，再看理由、步骤与来源；能接受表格和清单</td><td class="align-left">开头直接回答；步骤化；来源可查</td></tr><tr><td class="align-left">可能的抵触</td><td class="align-left">“博主有钱、有空间、是造型师”“我工作需要正装/运动服”“我这里潮湿、洗衣不便”</td><td class="align-left">不把来源的个人条件普遍化；主动承认这些差异</td></tr></tbody></table></div>
+<h3>1.2 读者带着哪些问题来</h3>
+<ol><li>到底要留多少件？“33 件”“37 件”是标准答案吗？</li><li>怎么判断一件衣服该留、该暂存还是该处理？</li><li>只穿这些，上班、居家、运动、正式场合和天气突变够吗？洗了没干怎么办？</li><li>其余衣物必须扔吗？没有地方封存怎么办？</li><li>要不要先买“基础款”？要不要先做配色？</li><li>怎么换季、怎么长期维持？会不会后悔、会不会半途而废？</li><li>这些说法有什么证据？哪些是作者个人经验？</li></ol>
+<h3>1.3 对成稿的直接含义</h3>
+<ul><li><strong>先答“怎么做”，再答“为什么”和“证据到哪”。</strong></li><li>用“如果你……那么……”的条件句，不替读者做价值排序。</li><li>对“少”去道德化：不把衣物多写成浪费、不自律，也不把极简当身份标签。</li><li>把“暂存、封存、保留例外”写成合法且优先的选项，不把“扔”当默认结论。</li><li>不承诺省钱、省时、环保、幸福或坚持率；把不确定、未核实和证据不足明确写出来。</li><li>不把任何一位作者的方法包装成唯一正解；给读者可测试、可回退的路径。</li></ul>
+<h3>1.4 不面向的读者或情形</h3>
+<ul><li><strong>从零购置整套衣橱者</strong>：这是独立分支，需重设计数规则、预算与购买规则；S07–S09 的“从零构建”只是单源教学示例，不是本问题的默认路径。</li><li><strong>专门场景</strong>：旅行胶囊、孕产衣橱、儿童衣橱、工作制服、专业运动装备（S06 的孕产/哺乳内容只作情境说明，不构成通用方案）。</li><li><strong>求品牌、价格、渠道、促销、身材修饰、色彩季型或审美造型者</strong>。</li><li><strong>求医疗、康复、心理、身体形象或财务规划建议者</strong>。</li><li><strong>想论证“拥有更少必然更好”或做可持续影响核算者</strong>。</li></ul>
+<h3>1.5 读完应能达到</h3>
+<ul><li>能写出自己的<strong>计数边界</strong>（计什么、不计什么）和<strong>试行周期</strong>；</li><li>能从现有衣物开始第一轮筛选，知道“四分类”与“季末回看”两种入口；</li><li>能对每件保留物问“三关”：<strong>真的会穿吗？合身舒服吗？能和其他已留单品搭成真实组合吗？</strong></li><li>知道如何处理“也许”、过季、例外、封存与季末复盘；</li><li>能说清 33 与 37 只是两位作者的个人/阶段方案，计数边界不同，<strong>不能比较谁更“少”</strong>；</li><li>知道成稿的结论有条件、有时效，不保证任何效果；个人适配只能靠试穿、记录与一个完整季节或洗衣周期的验证。</li></ul>
+<hr>
+<h2>二、问题界定</h2>
+<h3>2.1 母问题与成稿任务</h3>
+<p>母问题可改写为：</p>
+<p>&gt; 在明确的使用条件下（气候、生活场景、着装规范、洗衣周转、预算、身体与偏好约束等），能否形成一个数量受控、彼此可组合、能覆盖主要需求并可长期维护的个人衣物集合？“少”应少到什么程度，“实用”应由哪些可观察指标判定，为此需要接受哪些取舍？</p>
+<p><strong>成稿只回答“怎么整理”，但必须带出上述条件、判定标准与取舍。</strong></p>
+<h3>2.2 工作定义（只用于限定范围）</h3>
+<p>&gt; 胶囊衣橱：在明确使用条件下，数量受控、彼此可组合、能覆盖主要生活场景、并可被持续维护的个人衣物集合。</p>
+<p>说明：</p>
+<ul><li>这是为研究设置的<strong>范围定义</strong>，不是权威定义；该术语是否有统一学理定义，上游未查明，术语史（如 Susie Faux、Donna Karan 的说法）【未核实】。</li><li>对象是<strong>现有个人日常衣橱中的核心集合</strong>，不预设其余衣物必须保留或丢弃。</li><li>“整理”包括取舍标准、需求覆盖、组合规则、维护与更新；补购只用于填补识别出的缺口，收纳只处理影响取用、可见性和护理的部分。</li><li>“一份”可以是清单，也可以是规则或流程；仅给清单不足以说明如何应对换季、损坏、洗衣延迟和需求变化。</li></ul>
+<h3>2.3 三个不能混同的层次</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">层次</th><th scope="col" class="align-left">要回答什么</th><th scope="col" class="align-left">成稿中的处理</th></tr></thead><tbody><tr><td class="align-left">定义问题</td><td class="align-left">什么叫“胶囊衣橱”“一件”“少”“实用”；对象是全部衣橱还是核心模块</td><td class="align-left">给出工作定义，说明是范围约定；不把某位博主版本当权威</td></tr><tr><td class="align-left">经验问题</td><td class="align-left">关于件数、搭配率、省时、省钱、减少闲置等说法，有哪些可靠证据、适用于什么条件</td><td class="align-left">只陈述四个来源的原文事实与自述；不把建议当效果证据</td></tr><tr><td class="align-left">适配问题</td><td class="align-left">对一个具体的人，在具体约束下，什么数量和组合才算够用、可用、可持续</td><td class="align-left">给条件式流程与个人验证方法；不代读者决定取舍</td></tr></tbody></table></div>
+<h3>2.4 成稿的中心论点（【综合推论】，写作时必须标注）</h3>
+<p>&gt; 把四个来源放在一起看，<strong>得不出“每个人应该有多少件”的答案</strong>。可归纳出的整理逻辑是：
+&gt; <strong>“少”</strong>：先限定一段时间的“当季可见、可调用集合”，不是把全部衣物永久削减到某个数字；计数边界、例外项、封存与换季办法必须一起说明。
+&gt; <strong>“实用”</strong>：至少同时检查三项——是否覆盖真实生活场景、是否合身舒适、是否能与集合内其他单品互搭。
+&gt; <strong>整理顺序</strong>：先定边界和场景；用现有衣物或上一季真实穿着来筛选；设一个试行期与季末复盘，再修正下一季的件数。<strong>件数应是试行后的结果，不能作为预先设定的固定标准。</strong></p>
+<p>以上三句是本工作流的<strong>综合推论</strong>，不是四文的共同原话；四文各自能直接证明什么，见第三节。</p>
+<h3>2.5 范围边界</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">纳入</th><th scope="col" class="align-left">不纳入</th></tr></thead><tbody><tr><td class="align-left">使用者目标、硬约束与偏好的区分</td><td class="align-left">通用最优件数、标准单品清单，或断言某方法对所有人有效</td></tr><tr><td class="align-left">衣物计数单位、场景覆盖、洗衣周转、组合互通、舒适与护理、成本与更换周期之间的关系</td><td class="align-left">具体品牌、商品、实时价格、购买渠道和促销判断</td></tr><tr><td class="align-left">现有衣物的筛选、暂留、修补、替换、换季与复盘规则</td><td class="align-left">以审美造型为主的穿搭、身材修饰、色彩季型分析</td></tr><tr><td class="align-left">“够用”“少而实用”的判断标准与证据质量</td><td class="align-left">医疗、康复、心理、身体形象或财务规划建议</td></tr><tr><td class="align-left"></td><td class="align-left">可持续影响核算、道德消费倡导，或论证“拥有更少必然更好”</td></tr><tr><td class="align-left"></td><td class="align-left">旅行胶囊、孕产衣橱、儿童衣橱、工作制服、专业运动装备等专门场景</td></tr><tr><td class="align-left"></td><td class="align-left">完整家居收纳改造、洗衣系统设计，或效果承诺</td></tr></tbody></table></div>
+<h3>2.6 证据与诚实边界（成稿必须继承）</h3>
+<ol><li><strong>区分三类陈述</strong>：定义/概念约定、经验事实与效果、规范性建议。三者不能互相代替；“某来源建议若干件”不等于“若干件被证明足够”。</li><li><strong>外部主张必须可追溯</strong>：只使用 S01–S09，写清来源、日期或更新状态、查阅日期（2026-12-22），区分原文事实、作者自述与转述。</li><li><strong>效果主张按证据强度处理</strong>：优先系统综述、同行评审的对照或纵向研究；本轮<strong>没有</strong>这类证据。四个来源都是个人博客或教学博客，只能说明“有人这样表述或实践”。<strong>“未找到”不等于“已被证明无效”。</strong></li><li><strong>数字必须带条件</strong>：任何件数、比例、成本或温差，都要写明出处、计数规则、样本或作者条件、时间范围。</li><li><strong>个人适配靠实际数据</strong>：舒适、合身、场景频率、洗衣周期、后悔与闲置，只能由使用者的记录、试穿和实际使用验证；公开资料不替代个人证据。</li><li><strong>冲突不抹平</strong>：来源矛盾时分别报告条件与做法，不取平均、不排名、不制造“共识”。</li><li><strong>不默认“标准人”</strong>：不假定气候、性别、年龄、职业、预算、洗衣条件、居住空间、家庭分工或身体状态。</li><li><strong>不做专业越界判断</strong>；涉及健康、身体、心理或财务需求时，应转介专业意见。</li><li><strong>结论有时效性</strong>：工作、居住地、身体状态、洗衣方式与审美都会变化；任何“够用”判断只对特定时间段和条件成立。</li><li><strong>证据范围有限</strong>：四个来源如何从 02 选出，本上下文未见细节；它们都是英文个人/教学博客，不是系统检索、不是学术综述、不代表“业界共识”或“多数来源”。</li></ol>
+<hr>
+<h2>三、可用证据清单（带链接）</h2>
+<h3>3.1 查阅口径</h3>
+<ul><li>查阅日期：2026-12-22。上游实际打开 9 个公开页面；核心正文均可直接阅读，无登录或付费墙。</li><li>未对图片内小字做 OCR；未逐条核验评论、品牌链接、外链去向、课程或佣金关系。</li><li>评论、导航、商品推荐不作为事实证据；个人故事与教学示例只用于说明“存在这种说法或做法”，不证明有效。</li><li>“互证”只指公开文本在限定命题上相互支持；多个来源一致，不等于效果已被独立验证；来源之间是否同源或相互借鉴，未核实。</li></ul>
+<h3>3.2 逐来源笔记</h3>
+<h4>A. Caroline Joy / Un-fancy</h4>
+<p><strong>S01 — “How to build a capsule wardrobe”</strong></p>
+<ul><li>链接：<a href="https://www.un-fancy.com/capsule-wardrobe-101/how-to-build-a-capsule-wardrobe/" rel="noopener noreferrer">https://www.un-fancy.com/capsule-wardrobe-101/how-to-build-a-capsule-wardrobe/</a></li><li>日期/状态：页面标注 2014-04-01；未见明确更新日期；正文完整可读，无付费墙。</li><li><strong>【证据级】直接记载</strong>：<ul><li><strong>37 件</strong>是作者试过不同数字后形成的<strong>个人方案</strong>，不是从需求模型推出的标准答案；原文说重点不是痴迷某个数字，如果 37 不合适，就找适合自己的数字。</li><li>她把“少”定义为：每个季节只使用这 37 件，配饰可在数量之外自由混搭；实用被具体化为季节适配、易搭配、减少选择负担。</li><li><strong>计数边界</strong>：37 件包括上衣、下装、连衣裙、外套和鞋；不包括运动服、首饰、配饰、包、泳衣、睡衣/家居服、内衣等。</li><li><strong>时间规则</strong>：每三个月一季，只穿这 37 件；当季不购物；季末一两周规划下一季的补充。</li><li><strong>筛选步骤</strong>：全部拿出衣橱；分成“喜欢且现在会穿 / 也许 / 不要 / 过季”四类；“也许”装箱，季末仍未取用再处理；“过季但喜欢”的另存。</li><li><strong>购买</strong>：作者自述通常每季添 4—8 件新衣，但明确说买多少由个人决定，是她的习惯，不是普遍标准。</li><li><strong>“为什么是 37”</strong>：想要 9 双鞋、9 件下装、15 件上衣，其余 4 件为 2 条连衣裙和 2 件夹克/外套；她形容为“宽裕但仍精简”。这是个人分配偏好，没有计算过程，也没有身体、气候或洗衣周期数据。</li></ul></li><li><strong>条件与缺口</strong>：没有长期依从性、穿着次数、取回“也许”箱比例、后悔率、闲置率或成本数据。页面有 Substack 迁移提示、LTK 购物入口、免费衣橱规划表链接；规划表内容与是否需留邮箱未测试。</li><li><strong>可证明到</strong>：该文提出上述规则与自述。<strong>不能证明</strong>：37 件对其他人足够，或此法省钱、省时、减少闲置。</li></ul>
+<p><strong>S02 — “about”</strong></p>
+<ul><li>链接：<a href="https://www.un-fancy.com/about/" rel="noopener noreferrer">https://www.un-fancy.com/about/</a></li><li>日期/状态：无明确日期；正文完整可读。</li><li><strong>【证据级】直接记载</strong>：About 页说明作者后来不再采用早期那么严格的规则，并更珍视时尚作为表达的一面，不再把任何一面看得过重；页面另列有 2023 春季、24 件秋季胶囊等内容；页面自述其职业身份。</li><li><strong>条件与缺口</strong>：没有系统数据。旧文不能直接代表其当前实践。</li><li><strong>用途</strong>：只用于提醒“S01 是 2014 年的规则，不等于作者当前做法”；不能据此推断作者“已放弃胶囊衣橱”。</li></ul>
+<h4>B. Courtney Carver / Be More with Less</h4>
+<p><strong>S03 — “Project 333 Challenge”（规则/介绍页）</strong></p>
+<ul><li>链接：<a href="https://bemorewithless.com/project-333-challenge/" rel="noopener noreferrer">https://bemorewithless.com/project-333-challenge/</a></li><li>日期/状态：未显示明确更新日期；正文完整可读，无付费墙。</li><li><strong>【证据级】直接记载</strong>：<ul><li>核心定义：<strong>用 33 件或更少衣物穿三个月</strong>；属于阶段挑战，不必然等于永久只留 33 件。</li><li>作者称“这不是受苦项目”；不合身或状况差的衣物可以替换；需要时可以做适合自己的版本。</li><li><strong>计数边界</strong>：33 件包括服装、配饰、首饰、外套和鞋；不计入婚戒或从不摘下的纪念首饰、内衣、睡衣、居家便服和运动服（运动服必须真的用于运动）。</li><li><strong>周期与操作</strong>：每三个月一轮，可随时开始；选出 33 件；其余封箱、封口并放到看不见的地方。</li><li><strong>初次开始</strong>：清点衣橱，从“我爱的”一堆开始，列纸面清单，考虑标志性单品。</li><li><strong>新一轮</strong>：从当前衣物中重选；按季节调整；未穿的考虑捐出；不带的装箱并做标记，供下一年参考。</li><li>作者自述首轮在盐湖城经历约 <strong>95°F 到 15°F</strong> 的气温变化，并认为项目可以应对这种温差。</li><li>作者还写道：过去梦想有大衣帽间，如今“不用衣橱也能收纳衣物，而且开心得多”；这是个人感受，不是效果证明。</li></ul></li><li><strong>条件与缺口</strong>：没有长期参与者的依从性、消费、时间、满意度、护理负担或衣物磨损数据；盐湖城个人温差经历不能证明对所有湿热、多雨、制服要求、洗衣不便或身体变化情境有效；规则页的“可调整”与挑战传播中的固定件数之间的张力未量化。页面有书籍、邮件通讯、课程和亚马逊购买入口。</li><li><strong>可证明到</strong>：该文提出上述规则。<strong>不能证明</strong>：33 件对所有人够用，或“别人不会发现、可能收到更多赞美”等个人观察（属作者陈述，无独立验证）。</li></ul>
+<p><strong>S04 — “Minimalist Fashion Project 333 Begins”（2010 年原始文章）</strong></p>
+<ul><li>链接：<a href="https://bemorewithless.com/minimalist-fashion-project-333-begins/" rel="noopener noreferrer">https://bemorewithless.com/minimalist-fashion-project-333-begins/</a></li><li>日期/状态：页面称原文写于 2010 年，正文有“自 2010 年写作以来”的更新说明；未见精确发布日期。</li><li><strong>【证据级】直接记载</strong>：<ul><li>2010 年原始文章列出作者本人的 <strong>33 项清单</strong>，包含牛仔裤、长裤、衬衫、毛衣、连衣裙、外套、包、首饰、围巾、帽子和多双鞋等。</li><li>原文将“<strong>一进两出</strong>”作为若购买 Project 333 衣物的建议，而非强制规则。</li></ul></li><li><strong>条件与缺口</strong>：清单只代表当时、当地、当时的个人选择；不代表作者当前衣橱；不是推荐购买清单。</li><li><strong>可证明到</strong>：该文曾给出该清单与建议。<strong>不能证明</strong>：“一进两出”有效或构成跨来源共识。</li></ul>
+<p><strong>S05 — “Project 333”（概览页）</strong></p>
+<ul><li>链接：<a href="https://bemorewithless.com/project-333/" rel="noopener noreferrer">https://bemorewithless.com/project-333/</a></li><li>日期/状态：概览页；无明确日期记录；正文完整可读。</li><li><strong>说明</strong>：本上下文未记录其独立于 S03/S04 的关键主张；可作为项目入口或背景，<strong>不单独用作新事实依据</strong>。</li></ul>
+<h4>C. Erin Boyle / Reading My Tea Leaves</h4>
+<p><strong>S06 — “growing a minimalist wardrobe: seasonal favorites”</strong></p>
+<ul><li>链接：<a href="https://readingmytealeaves.com/2017/09/growing-a-minimalist-wardrobe-seasonal-favorites.html" rel="noopener noreferrer">https://readingmytealeaves.com/2017/09/growing-a-minimalist-wardrobe-seasonal-favorites.html</a></li><li>日期/状态：2017-09-28；正文完整可读，无付费墙；页面含 32 条评论，未逐条核验。</li><li><strong>【证据级】直接记载</strong>：<ul><li>作者明确表示自己更擅长“向后看”：季初很难预知会最爱什么，季末回看更能发现真实高频和不适项。</li><li>她没有提出固定件数；甚至说自己的实践更像反复穿一个“胶囊搭配”，而不是标准意义上的完整胶囊衣橱。</li><li>“实用”在这里由实际穿着频率、舒适、方便和身体状态解释，而不是由清单数量决定。</li><li><strong>换季问题</strong>：这季穿得最多的是什么？哪些感觉最好？哪些这次不太好？有什么可带到下一季？</li><li><strong>下一季安排</strong>：优先延续高频、舒服的单品，根据天气变化加入层次；特别留意哪些衣服会在匆忙早晨被放回衣架。</li><li><strong>案例</strong>：前一年秋天怀孕时，同一件毛衣每周穿数次数月，轮换两条合身长裤和两件背心；该年夏天高频穿黑色连体裤和一条白裙；另有哺乳期需要的连衣裙，以及少数用于约会、工作会议的丝绸连体裤、搭配背心的裙裤和一条较正式的旧裙；八月底去俄勒冈时，穿连体裤上飞机，只带几件 T 恤、一件卫衣和睡衣，自述一周行程只用一个连体裤就解决了大部分行李规划；入秋后计划继续穿连体裤到天气变冷，再加入牛仔裤和毛衣，同时提醒冷天层次增加可能带来不适。</li></ul></li><li><strong>条件与缺口</strong>：只有单人、单季、回忆式叙述；没有件数、逐日穿着记录、洗衣周期或统计；怀孕、产后和哺乳是重要情境条件，不能外推到其他身体状态或生活场景；没有证据说明回顾法比预先定数更有效、更省时或更省钱。文中部分服饰链接指向品牌或礼物来源，商业属性未核实。</li><li><strong>可证明到</strong>：该文自述了一条“季末回看、不设固定件数”的替代路径。<strong>不能证明</strong>：该路径更优，或对普通人群普遍有效。</li></ul>
+<h4>D. Janice / The Vivienne Files</h4>
+<p><strong>S07 — “Start Here”</strong></p>
+<ul><li>链接：<a href="https://www.theviviennefiles.com/start-here/" rel="noopener noreferrer">https://www.theviviennefiles.com/start-here/</a></li><li>日期/状态：未见明确更新日期；正文完整可读，无付费墙。</li><li><strong>【证据级】直接记载</strong>：<ul><li>作者把衣橱问题表述为“多少才算够”“什么是经典单品”“每季必须有什么”，并明确反对照搬规则：“一定存在更好的购物和构建衣橱的方法。”</li><li>Start Here 将胶囊衣橱概括为：以少量经典单品组成可混搭的基础，再用少量强调色或配饰改变整体；重点是先选配色，再组合，而非追求固定总数。</li><li>她把胶囊衣橱同时视为购物工具、日常穿搭工具和减少过度购买的方式；并称胶囊衣橱有助少买、爱所买、对环境与钱包更好（属作者陈述，未见独立数据）。</li><li>文中提到 Susie Faux 于 1970 年代提出、Donna Karan 于 1985 年推广胶囊衣橱等术语史；<strong>本轮未另查原始文献，【未核实】</strong>。</li></ul></li><li><strong>条件与缺口</strong>：没有统一总数；没有个人实际穿着频率、总持有量、长期维护或后悔/闲置数据；页面显示模板/色彩规划产品与支持站点入口，商业关系未核实。</li><li><strong>可证明到</strong>：该文提出配色先行的胶囊定义与教学框架。<strong>不能证明</strong>：配色驱动更省时、省钱或更少闲置。</li></ul>
+<p><strong>S08 — “Starting from Scratch”（系列索引页）</strong></p>
+<ul><li>链接：<a href="https://www.theviviennefiles.com/starting-from-scratch/" rel="noopener noreferrer">https://www.theviviennefiles.com/starting-from-scratch/</a></li><li>日期/状态：未见明确更新日期；正文完整可读。</li><li><strong>【证据级】直接记载</strong>：<ul><li>系列先讲色彩方案，再逐步加入单品：裤装、鞋、开衫和 T 恤、牛仔裤和衬衫、配饰、强调色上衣、第二中性色基础款，最后检查整体平衡。</li><li>索引页列有 “A Brief Pause to Check the Map”“Clarifying Our Preferences”“Evaluating and Balancing our Neutrals” 等步骤。</li><li>作者强调个人优先级不同，不要求所有人从同一步开始。</li></ul></li><li><strong>条件与缺口</strong>：本次页面未提供她的实际穿着数据、衣橱总数、长期维护或季末使用记录。</li><li><strong>可证明到</strong>：该系列有配色与分步搭建的教学结构。<strong>不能证明</strong>：该路径有效或优于其他路径。</li></ul>
+<p><strong>S09 — “Starting from Scratch: Step One — A Nice Pair of Pants”</strong></p>
+<ul><li>链接：<a href="https://www.theviviennefiles.com/2014/06/starting-from-scratch-step-one-nice.html/" rel="noopener noreferrer">https://www.theviviennefiles.com/2014/06/starting-from-scratch-step-one-nice.html/</a></li><li>日期/状态：2014-06-18；正文完整可读，无付费墙。</li><li><strong>【证据级】直接记载</strong>：<ul><li>第一步先买“一条好裤子”：多试穿并改衣；选择少装饰、结构简单的款式；面料尽量能跨约 <strong>9 个月</strong>穿着；尽量避开过季很快的九分或脚踝长度。</li><li>配色来源可以是艺术、自然或围巾；同一色板贯穿基础款、外套、鞋和配饰，目的是提高互搭率。</li><li>第一步给出 <strong>6 条</strong>不同颜色的长裤示例：海军蓝、黑色亚麻、银灰、铜色斜纹、棕色斜纹和驼色，并列出品牌。</li><li>作者坦言这些“模拟衣橱”当时看起来很稀疏，但会随步骤逐步成形；她也说如果只能有一条长裤，自己会选其中简单、保形、经典且价格可接受的款式。</li></ul></li><li><strong>条件与缺口</strong>：这些是作者为不同“女主角”设计的选择题和示例，不是她本人逐日穿着的记录；示例品牌、当前可得性、价格、佣金关系均未核实。</li><li><strong>可证明到</strong>：该文提供从零搭建的配色与分步教学示例。<strong>不能证明</strong>：这些裤装值得购买，或配色法能提高实际穿着率。</li></ul>
+<h3>3.3 来源对照：有限互证与只能并列</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">命题</th><th scope="col" class="align-left">支持来源</th><th scope="col" class="align-left">可写到什么程度</th><th scope="col" class="align-left">必须注意</th></tr></thead><tbody><tr><td class="align-left">数字应允许调整，固定件数不是唯一或普适答案</td><td class="align-left">S01、S03、S06、S07、S09</td><td class="align-left">四源共同底线是“数字必须允许调整并说明条件”，不是“某数字最好”</td><td class="align-left">S01、S03 仍在规则中使用固定数字，不能说她们“反对设件数”</td></tr><tr><td class="align-left">计数边界改变件数的含义</td><td class="align-left">S01、S03</td><td class="align-left">最清楚的规则差异，可并列对照</td><td class="align-left">33 与 37 计数对象不同，33 不自动等于比 37“更少”或“更极端”</td></tr><tr><td class="align-left">真实使用与季节反馈应进入下一轮</td><td class="align-left">S01、S03、S06；S08 有步骤名称</td><td class="align-left">三个来源以不同方式承认衣橱要由使用反馈修正</td><td class="align-left">触发方式、时点、证据不同；不能据此判断哪条路径更有效</td></tr><tr><td class="align-left">“实用”同时受场景、合身/舒适、互搭约束</td><td class="align-left">S01、S03、S06、S09</td><td class="align-left">四源分别支持一部分；可归纳出“三关”</td><td class="align-left">四源未给出三关权重，也未验证这个模型</td></tr><tr><td class="align-left">当季集合可以小于全部持有量</td><td class="align-left">S01、S03</td><td class="align-left">两源明确：每季只使用核心集合，其余另存/封存</td><td class="align-left">S06 未设固定当季集合；S07–S09 未说明总持有量与季内活动量的关系；“少”只是当季可见集合之少</td></tr><tr><td class="align-left">先定数 vs 季末回看 vs 配色分步</td><td class="align-left">S01/S03 vs S06 vs S07–S09</td><td class="align-left">三条路径可并列陈述</td><td class="align-left">没有同条件对照，不能判断哪种更有效</td></tr><tr><td class="align-left">三个月周期</td><td class="align-left">仅 S01、S03 明确写出</td><td class="align-left">只能写成两位作者的做法</td><td class="align-left">不是被检验过的唯一或最佳周期</td></tr><tr><td class="align-left">购买/替换规则</td><td class="align-left">S01、S03、S04；S07 另持“购物工具”说</td><td class="align-left">各来源做法不同，必须并列</td><td class="align-left">不能把任一购买规则提升为普遍原则或跨来源共识</td></tr><tr><td class="align-left">配色先行、分步搭建</td><td class="align-left">仅 S07–S09</td><td class="align-left">单源教学工具，可作为可选的辅助入口</td><td class="align-left">示例是模拟衣橱，不是实际逐日数据</td></tr></tbody></table></div>
+<h3>3.4 证据不足与未核实清单</h3>
+<ol><li><strong>效果与因果【证据不足】</strong>：四个来源均为个人博客或教学博客；未见独立研究、机构统计、对照组或第三方评估。没有消费额、单次穿着成本、节省时间、满意度、后悔率、闲置率、转卖或捐赠比例、衣物磨损或洗衣负担等结果数据。S07 关于“对环境与钱包更好”、S03 关于“别人不会注意、可能收到更多赞美”的说法，均属作者陈述。</li><li><strong>长期执行与总持有量【证据不足】</strong>：没有长期依从性、退出率、跨季重复参与率、“也许”箱取回比例、替换率或衣橱总量变化数据。S01、S03 允许把过季或不带走的衣物装箱保存，因此“当季可见集合变小”不能推出“个人总持有量减少”；封存空间与最终去向未核实。</li><li><strong>情境外推【证据不足】</strong>：盐湖城温差是 S03 作者的个人经历；S06 的记录处在怀孕、产后与哺乳背景中；S02 显示作者职业身份与后续实践变化；S09 的示例是模拟方案。不能据此证明对湿热、多雨、制服要求、洗衣不便、预算紧、身体变化或不同职业场景同样适用。</li><li><strong>操作阈值与维护【证据不足】</strong>：没有说明“也许”箱应放多久、穿多少次才算高频、破损到什么程度应替换、洗衣延迟或层次增加时如何处理。“三个月”“季末处理”是 S01、S03 的做法；“被放回衣架”是 S06 的复盘信号，不是统一阈值。</li><li><strong>路径比较【证据不足】</strong>：预先设件数、季末回看、配色分步、按实际不适修正之间没有同条件比较。不能由 S06 的单季自述推出“回顾法更有效”，也不能由 S07–S09 推出“配色驱动更省钱或更少闲置”。</li><li><strong>时效、商业关系与术语史【未核实】</strong>：S01 标注 2014 年，S02 显示其后实践与内容已有变化；S09 为 2014 年示例；品牌、价格、当前可得性、课程、佣金或赞助关系均未核验；S07 中 Susie Faux 与 Donna Karan 的术语史未查原始文献。</li><li><strong>来源范围有限</strong>：9 个页面、4 位实践者、英文个人/教学博客；无学术文献、机构标准、独立测试或中文语境材料；不是系统综述，不能称“公开资料的共识”。</li></ol>
+<hr>
+<h2>四、可引用的推论及其边界</h2>
+<p>&gt; 以下均为写作可用的<strong>综合推论</strong>，必须明确标识；括号内说明其中哪部分是证据级。</p>
+<h3>I1. 没有通用件数；件数只有连同计数边界、周期与场景才有意义</h3>
+<ul><li><strong>依据</strong>：S01 的 37 件计入上衣、下装、连衣裙、外套、鞋，排除配饰、包、首饰等；S03 的 33 件计入配饰、首饰、包、外套、鞋，排除项另列；两者都允许调整；S06 不设固定件数；S07–S09 不给统一总数。</li><li><strong>可写</strong>：“与其问‘总共几件’，不如先问‘计入什么、不计什么、覆盖哪段时间和哪些场景’。”</li><li><strong>不可写</strong>：“33 比 37 更少/更极端/更严格”；“四位作者一致反对设件数”；“本文推荐 33 或 37 件”。</li><li><strong>证据性质</strong>：计数边界对照是【证据级】；由此归纳“件数不可脱离边界比较”是【综合推论】。</li></ul>
+<h3>I2. “少”可以只是当季可见集合变少，不等于总持有量减少</h3>
+<ul><li><strong>依据</strong>：S01 每季只穿 37 件，“也许”箱放在车库，过季但喜欢的另存；S03 其余封箱、封口并放到看不见处，做标记供来年参考；S06 没有提出固定当季集合；S07–S09 讨论从零搭建，未给出总持有量与季内活动量的关系。</li><li><strong>可写</strong>：“当季核心可见集合可以小于全部衣物；若想减少总持有量，需要另设目标并记录。”</li><li><strong>不可写</strong>：“胶囊衣橱就是只拥有几十件”；“按此法总持有量/闲置必然减少”；忽略封存所需的存放空间。</li><li><strong>证据性质</strong>：【综合推论】。</li></ul>
+<h3>I3. “实用”至少同时检查三项：场景覆盖、合身与舒适、互搭；三关没有统一权重</h3>
+<ul><li><strong>依据</strong>：S01 要求当季适配，并允许在 37 件外混搭配饰；S03 要求覆盖三个月的“生活、工作、娱乐”，不合身或状况差的衣物可替换；S06 把舒适、身体状态和“被放回衣架”作为信号；S09 强调试穿与改衣、简单结构、配色互搭。</li><li><strong>可写</strong>：“每件保留物至少能回答三个问题：这段时间真的会穿吗？合身舒服吗？能和已经保留的衣物搭成真实可穿的组合吗？”</li><li><strong>不可写</strong>：“四源已证明三关模型有效或缺一不可”；“百搭、经典、高级就是实用”；“耐久、易护理、单次成本已被这些来源验证”（这些只能作为读者自设约束，来源没有数据）；不要给三关编造固定权重或评分公式。</li><li><strong>证据性质</strong>：【综合推论】，四源分别支持一部分。</li></ul>
+<h3>I4. 至少有三条并列的整理入口，没有证据表明哪条更有效</h3>
+<ul><li><strong>三条入口</strong>：<ol><li><strong>先定数字/季度周期</strong>：S01 的 37 件、每三个月一季；S03 的 33 件或更少、每三个月一轮；</li><li><strong>季末回看真实使用</strong>：S06 不设固定件数，按上一季高频、舒适与不适修正下一季；</li><li><strong>配色先行、分步搭建</strong>：S07–S09 先选色板，再逐件加入，属于从零构建的教学示例。</li></ol></li><li><strong>可写</strong>：“可以先设一个暂定数，也可以先回看上一季，或先用配色板辅助；三种都只是来源中的实践或教学路径，可以混合，但混合效果未验证。”</li><li><strong>不可写</strong>：“季末回看更科学”；“配色先行更省时省钱”；“所有人都该先设 33 件”；“三个月是最佳周期”。</li><li><strong>证据性质</strong>：来源做法是【证据级】；并列与不可比较是【综合推论】。</li></ul>
+<h3>I5. 用真实使用信号修正下一季，是多位作者的共同方向；但信号与阈值未被验证</h3>
+<ul><li><strong>依据</strong>：S01 的“也许”箱季末未取用再处理、过季但喜欢另存；S03 新一轮从当前衣物重选、未穿考虑捐出、装箱标记供来年参考、不合身或状况差可替换；S06 季末回看高频、舒适、不适与“被放回衣架”；S08 列有暂停检查、澄清偏好、评估中性色平衡等步骤，但没有实际穿着数据。</li><li><strong>可写</strong>：“可留意的信号包括：穿过、不舒服、被放回衣架、需要加层或洗换。”其中“记录频率”和“判断阈值”应标为【综合建议】，来源没有统一标准。</li><li><strong>不可写</strong>：“放回衣架 3 次就该淘汰”；“也许箱能降低后悔率或闲置率”；“必须每三个月复盘一次”；“季末没穿的一定要扔”。</li><li><strong>证据性质</strong>：复盘方向为【有限互证】；具体阈值【证据不足】。</li></ul>
+<h3>I6. 可以把“预筛—试行封存—季末回看”串成一条可逆的整理流程；这只是综合建议</h3>
+<p>&gt; 以下对应 04 第六节的“工作稿”，<strong>全部属于【综合推论】</strong>，不是任一来源的原规则，也未被验证。</p>
+<ol><li><strong>先定试行期、场景与例外项</strong>：约定一个试行周期（如一个季节或三个月，S01/S03 有先例），同时写下工作、休闲、居家、运动、特殊场合等真实需求，以及气候与洗衣条件；逐项注明哪些计入、哪些不计入。</li><li><strong>先处理现有衣物，再考虑购买</strong>：若缺少历史记录，可照 S01 的方法清空衣橱，分“现在会穿 / 也许 / 不要 / 过季”，给“也许”设一个箱子，限定到季末再处理；若已有上一季记录，可先按 S06 的方法回看高频、舒适、不适和“被放回衣架”的单品。两种入口可并用，但不是已证哪一种更优。</li><li><strong>用“场景—合身/舒适—互搭”三关筛选</strong>：每件保留物都要回答是否真的会穿、是否合身舒适、是否能和已保留的其他单品组合。S07–S09 的配色板与分步搭建可作为可选的单源教学工具，不应写成效果保证。</li><li><strong>先试运行，不永久定案</strong>：如果需要数量，给当季可见集合设一个“暂定件数”，写明计数边界；其余暂时封存，不要第一天全部永久处理。试行中只记录少量信号：穿过、不舒服、被放回衣架、需要加层或洗换；记录频率与判断阈值是【综合建议】，来源没有给出统一标准。</li><li><strong>季末复盘，再修下一季</strong>：把高频、舒适项带入下一季；对不合身或破损项考虑修补或替换；整季未用的“也许”箱物品再决定去留；最后修正下一季的件数。复盘方向由 S01/S03/S06 共同支持，但把预筛、试行封存、季末回看串成一条流程是【综合推论】。</li><li><strong>分别输出“当季活动清单”和“例外、封存清单”</strong>：“少”只指当季核心可见集合，不把过季、特殊用途或例外物混入同一个总数。若还要减少总持有量，需要另设目标并记录；现有来源没有回答总衣橱减量问题。</li></ol>
+<ul><li><strong>不可写</strong>：“四个来源共同推荐这套六步法”；“照做必然够用、省钱或坚持”；“一个试行期就能证明永远够用”。</li><li><strong>缺口</strong>：若遇洗衣延迟、天气突变、场景变化、封存空间不足或存放条件潮湿，需要另行压力测试与个人验证，来源未回答。</li></ul>
+<h3>I7. 购买、替换与日常筛选应分开讨论；购买规则不是共识</h3>
+<ul><li><strong>依据</strong>：S01 当季不购物、季末一两周规划下一季、通常每季添 4—8 件（个人习惯）；S03 不合身或状况差的衣物可替换；S04 若为 Project 333 购物，原文建议“一进两出”；S06 没有购物或替换规则；S07–S09 把胶囊作为购物与分步搭建工具，但属于从零分支。</li><li><strong>可写</strong>：“从现有衣物出发时先筛选，补缺另议；不同来源的购买规则并列，不构成普遍原则。”</li><li><strong>不可写</strong>：“每季必须添 4—8 件”；“一进两出已证有效”；“胶囊衣橱必然少买或省钱”；不能把 S07 的作者主张当成已证效果。</li><li><strong>证据性质</strong>：【综合推论】+ 并列来源差异。</li></ul>
+<h3>I8. 配色先行只能作为可选辅助工具，不能写成胶囊衣橱的定义或效果优化</h3>
+<ul><li><strong>依据</strong>：仅 S07–S09；S09 的六条裤装是 2014 年的模拟衣橱示例，不是实际穿着记录，品牌与价格未核实；S08 的步骤名称未附使用数据。</li><li><strong>可写</strong>：“如果固定配色让你更容易判断互搭，可以把色板当作筛选辅助。”</li><li><strong>不可写</strong>：“胶囊衣橱的核心就是先选配色”；“配色能提高穿着率、减少闲置或省钱已被证明”。</li><li><strong>证据性质</strong>：单源教学示例【证据级】；效果外推【证据不足】。</li></ul>
+<h3>4.1 不能写进成稿的说法（快速对照）</h3>
+<ul><li>“研究显示 / 数据表明 / 专家一致认为 / 权威建议 / 业界共识”</li><li>“33 件比 37 件更少、更极简或更严格”</li><li>“每个人都该有 N 件”或任何未附条件的数字目标</li><li>“胶囊衣橱必然省钱、省时、省心、环保、幸福、提高效率或减少决策疲劳”</li><li>“照此法能减少后悔、闲置、过度消费或总持有量”</li><li>“三个月是最佳周期”“放回衣架 X 次就该淘汰”“季末没穿的一定要扔”</li><li>“季末回看 / 配色先行 / 先定数字是最有效的方法”</li><li>“Susie Faux 与 Donna Karan 的胶囊衣橱术语史”（未核实）</li><li>“Janice 的方法能让衣柜对环境或钱包更好”（作者陈述，非独立验证）</li><li>“Caroline 现在仍坚持 37 件”或任何作者当前实践断言</li><li>“某品牌、某裤装值得买”</li><li>“当季只穿 37 件 = 只拥有 37 件”</li></ul>
+<hr>
+<h2>五、逐条写作约束</h2>
+<p>&gt; 以下约束是成稿的硬性检查项；违反任一条，应视为需要返修。</p>
+<h3>A. 回答方式与主线</h3>
+<p><strong>C01.</strong> 成稿必须在开头 150 字内给出可执行的总答案；不能只做概念辨析，也不能只写“因人而异、没有答案”。</p>
+<p><strong>C02.</strong> 全文主线按“限定对象 → 判断标准 → 可执行步骤 → 证据与边界”推进；避免大段术语史、作者轶事或购物推荐。</p>
+<p><strong>C03.</strong> 不设通用件数，不把任何数字作为推荐目标；如以 33/37 为例，必须按第六节台账附条件，并明确“只是先例，不是推荐值”。</p>
+<p><strong>C04.</strong> 不写“必买清单 / 基础款清单 / 品牌 / 价格 / 购买链接 / 促销”；不以色彩季型、身材修饰为主。</p>
+<p><strong>C05.</strong> 任何流程都写成“可试的工作稿”，允许读者按气候、洗衣、场景与身体条件调整；不承诺“照做就够用、一定坚持”。</p>
+<h3>B. 来源、引注与数字</h3>
+<p><strong>C06.</strong> 凡“某人说 / 某文提出 / 某作者的做法”，一律使用“作者 + 文章 + 链接”的形式引用 S01–S09；不得只写“有博主认为”“有人建议”。</p>
+<p><strong>C07.</strong> 不引入 S01–S09 之外的新研究、机构、人物或统计数字；术语史（S07 提到的 Susie Faux、Donna Karan）如无确证，只能写【未核实】或直接省略。</p>
+<p><strong>C08.</strong> 四个来源都是个人博客或教学博客文本，不得写成“研究证明 / 数据表明 / 权威建议 / 多数来源 / 行业共识”；可写“这四位实践者的材料”“本次查阅的四个来源”。</p>
+<p><strong>C09.</strong> 效果主张一律不得写成已证，包括：省钱、省时、减压、少闲置、环保、幸福、提高自信、减少过度购买、减少决策疲劳。如提及，必须写“来源未提供数据 / 未核实”。S07 关于“对环境与钱包更好”、S03 关于“别人不会注意、可能收到更多赞美”，只能作为作者自述，或不用。</p>
+<p><strong>C10.</strong> 保留来源冲突与差异，不平均、不排名、不合并：33 与 37 不可比；先定数、季末回看、配色分步并列；购买规则不写成共识。</p>
+<p><strong>C11.</strong> 精确使用第六节“数字台账”中的数字并附条件；任何自算示例（如洗衣周期天数、件数核算、场景频次）必须标“示例 / 假设”，不得伪装成来源结论或实证发现。</p>
+<p><strong>C12.</strong> 日期与时效必须准确：S01 页面标注 2014-04-01，S06 为 2017-09-28，S09 为 2014-06-18，S04 原帖为 2010 年；S02、S03、S05、S07、S08 无明确日期或更新日，不得虚构。不推断作者当前实践；S02 的变化只能写成“该页自述其后来不再采用早期那么严格的规则，页面另列 2023 春季、24 件秋季胶囊等内容”。</p>
+<p><strong>C13.</strong> 不引用评论、导航、商品链接、课程入口、页面外链或未核实的商业关系作为证据；不要写“该站受赞助 / 有佣金”之类未核实判断。</p>
+<p><strong>C14.</strong> 04 原文末尾 1089 字符缺失：不引用、不推测缺失部分；若成稿需要其中内容，标【证据不足】并省略。</p>
+<h3>C. 概念与边界</h3>
+<p><strong>C15.</strong> 区分三类陈述：定义/概念约定、经验事实、规范性建议；不得用“某来源建议 N 件”证明“N 件够用”。</p>
+<p><strong>C16.</strong> 每次使用“少”都要限定是：当季核心可见集合之少 / 封存后总量 / 总持有量减少。禁止把“每季只穿 37 件”写成“只拥有 37 件”。</p>
+<p><strong>C17.</strong> “实用”至少写清三关：真实场景覆盖、合身与舒适、与已保留单品的互搭；并明确这是【综合推论】、来源未给权重。不把“百搭 / 经典 / 高级”当判据；不把三关说成来源共同验证的模型；耐久、护理、单次成本等可作读者自设约束，但不得写成已证标准或保证。</p>
+<p><strong>C18.</strong> 使用“综合推论”“证据级”“未核实 / 证据不足”等标签或等效措辞；04 第六节的流程必须标【综合建议 / 工作稿】，不能写成来源原规则。</p>
+<p><strong>C19.</strong> 明确“三个月 / 一季”只是 S01、S03 的先例，不是最优或唯一周期；试行与复盘最好覆盖一个季节与完整洗衣周转（后半句属适配要求与综合建议，须标为需个人验证）。</p>
+<p><strong>C20.</strong> 区分“筛选 / 替换 / 购买”：先从现有衣物出发，补购只补识别出的缺口；从零购置是另一道题，S07–S09 只能作为单源教学示例，不能作为默认路径。</p>
+<p><strong>C21.</strong> 配色法只作可选辅助，不作胶囊衣橱的定义，不作效果保证；若提及，注明仅来自 S07–S09，S09 示例是模拟衣橱且品牌、价格未核实。</p>
+<h3>D. 读者适配与安全</h3>
+<p><strong>C22.</strong> 不默认标准人：气候、性别、年龄、职业、着装规范、预算、洗衣/晾干条件、居住空间、家庭分工、身体状态都不能默认；使用“如果你……那么……”条件句。</p>
+<p><strong>C23.</strong> 不把“扔”当默认结论；保留暂存、封存、修补、例外项等可逆选项；承认没有存放空间、洗衣不便、预算紧时策略必须调整。</p>
+<p><strong>C24.</strong> 身体变化、孕期/产后/哺乳、残障/疼痛/慢性病、文化/宗教要求、制服或着装规范，应作为硬约束或一票否决约束；不将其降格为普通偏好。</p>
+<p><strong>C25.</strong> 不提供医疗、康复、心理、身体形象、色彩诊断或财务建议；涉及这些需求时，明确建议咨询相应专业人士。</p>
+<p><strong>C26.</strong> 不外推情境：S03 的盐湖城温差、S06 的孕产/哺乳背景、S02 的职业身份、S09 的模拟示例，均需带条件引用。</p>
+<p><strong>C27.</strong> 避免道德化与羞辱：不写“衣服多就是浪费 / 不自律 / 不极简”，也不暗示读者穷、懒或不会穿；不把“少”写成身份优越感。</p>
+<h3>E. 结构与自检</h3>
+<p><strong>C28.</strong> 必须回应读者常见疑问：会不会要扔很多？不够穿、洗了没干、天气突变怎么办？要不要先买？能不能长期坚持？想减少总持有量怎么办？——答案用条件式，并区分来源做法与综合建议。</p>
+<p><strong>C29.</strong> 文末必须有“来源与证据等级”和“适用边界 / 不保证”两节；来源只列实际引用的 S01–S09，附完整链接与日期。</p>
+<p><strong>C30.</strong> 交稿前逐项自检：无通用件数；无未标注的效果断言；33/37 均带边界；无“研究证明”；无品牌/价格/购物链接；无标准人假设；综合推论均有标识；所有人物做法有链接；术语史未核实或省略；未引用 04 缺失部分；未把“当季可见集合”等同“总持有量”。</p>
+<hr>
+<h2>六、数字台账与可直接改写的表述模板</h2>
+<h3>6.1 数字台账（所有数字必须按此附条件）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">数字/说法</th><th scope="col" class="align-left">来源</th><th scope="col" class="align-left">必须一起写的语境</th><th scope="col" class="align-left">禁止用法</th></tr></thead><tbody><tr><td class="align-left"><strong>37 件</strong></td><td class="align-left">S01</td><td class="align-left">作者试过不同数字后的<strong>个人方案</strong>；每三个月一季；计入上衣、下装、连衣裙、外套、鞋；不计运动服、首饰、配饰、包、泳衣、睡衣/家居服、内衣；作者称“宽裕但仍精简”</td><td class="align-left">当作普适标准；与 33 直接比“更少”；写成“只拥有 37 件”</td></tr><tr><td class="align-left"><strong>9 双鞋 / 9 件下装 / 15 件上衣 / 4 件（2 连衣裙 + 2 夹克或外套）</strong></td><td class="align-left">S01</td><td class="align-left">作者对 37 件的个人分配偏好；没有计算过程、气候、身体或洗衣数据</td><td class="align-left">当作“够用公式”或推给读者的配额</td></tr><tr><td class="align-left"><strong>3 个月 / 一季</strong></td><td class="align-left">S01、S03</td><td class="align-left">S01 每三个月一季；S03 每三个月一轮、可随时开始</td><td class="align-left">当作最佳或唯一周期</td></tr><tr><td class="align-left"><strong>当季不购物；季末 1—2 周规划；通常每季添 4—8 件</strong></td><td class="align-left">S01</td><td class="align-left">作者自述习惯；原文明确说买多少由个人决定</td><td class="align-left">写成建议、标准或必需步骤</td></tr><tr><td class="align-left"><strong>33 件或更少</strong></td><td class="align-left">S03</td><td class="align-left">每三个月一轮；计入服装、配饰（含包等）、首饰、外套、鞋；不计婚戒/从不摘下的纪念首饰、内衣、睡衣、居家便服、运动服（运动服须真的用于运动）；其余封箱封口放到看不见处；不合身或状况差可替换；可做适合自己的版本</td><td class="align-left">当作永久限额或普适答案；忽略“可调整”的表述</td></tr><tr><td class="align-left"><strong>约 95°F 至 15°F</strong></td><td class="align-left">S03</td><td class="align-left">作者自述 2010 年首轮在盐湖城经历的气温范围</td><td class="align-left">证明对所有气候有效</td></tr><tr><td class="align-left"><strong>2010 年 33 项清单</strong></td><td class="align-left">S04</td><td class="align-left">原帖列表；页面称原文写于 2010 年，并有后续更新提示；清单含牛仔裤、长裤、衬衫、毛衣、连衣裙、外套、包、首饰、围巾、帽子、多双鞋</td><td class="align-left">当作作者当前衣橱或推荐购买清单</td></tr><tr><td class="align-left"><strong>“一进两出”</strong></td><td class="align-left">S04</td><td class="align-left">若为 Project 333 购物的原文建议，非强制</td><td class="align-left">写成跨来源共识或已证规则</td></tr><tr><td class="align-left"><strong>约 9 个月</strong></td><td class="align-left">S09</td><td class="align-left">2014 年针对“第一步：一条好裤子”的面料选择建议</td><td class="align-left">当作所有衣物的标准</td></tr><tr><td class="align-left"><strong>6 条裤装示例</strong></td><td class="align-left">S09</td><td class="align-left">模拟衣橱示例（海军蓝、黑色亚麻、银灰、铜色斜纹、棕色斜纹、驼色），含品牌示例；品牌、价格、可得性未核实</td><td class="align-left">当购物清单或“必买款”</td></tr><tr><td class="align-left"><strong>2023 春季 / 24 件秋季胶囊</strong></td><td class="align-left">S02</td><td class="align-left">About 页另行列出，仅用来说明作者后续内容与实践有变化</td><td class="align-left">推断作者当前仍严格遵循 37 件</td></tr><tr><td class="align-left"><strong>日期</strong></td><td class="align-left">S01、S04、S06、S09</td><td class="align-left">S01 页面标注 2014-04-01；S06 为 2017-09-28；S09 为 2014-06-18；S04 页面称原文写于 2010 年；其余页面无明确日期或更新日</td><td class="align-left">虚构日期或把旧文当当前实践</td></tr></tbody></table></div>
+<h3>6.2 可直接改写的表述模板</h3>
+<ol><li><strong>开头总答案</strong>（标明综合推论）：</li></ol>
+<p>&gt; 整理一份少而实用的胶囊衣橱，不是先定一个件数，而是：先限定一段时间的当季核心集合，用现有衣物按“场景覆盖—合身舒适—互搭”三关筛选，先可逆试行、再做季末复盘，让件数成为复盘的结果。这个结论是把四个来源放在一起后的综合推论，不是任何一篇文章的原话。</p>
+<ol><li><strong>解释没有通用件数</strong>：</li></ol>
+<p>&gt; 把四位作者的文本放在一起看（这是综合推论），没有可以直接搬用的件数。Caroline Joy 自述 37 件是她试过不同数字后的个人方案，并且不计配饰、包和首饰等；Courtney Carver 的规则页写的是“33 件或更少、每三个月一轮”，并把配饰、首饰和包计入。两者的计数边界不同，所以不能据此说 33 比 37 更少或更极端。</p>
+<ol><li><strong>引用 Caroline</strong>：</li></ol>
+<p>&gt; Caroline Joy 在《How to build a capsule wardrobe》（Un-fancy，页面标注 2014-04-01）中自述，她把每季穿的衣物限定为 37 件，并把“也许”衣物装箱、季末仍未取用再处理（链接：…）。</p>
+<ol><li><strong>引用 Courtney</strong>：</li></ol>
+<p>&gt; Courtney Carver 的 Project 333 规则页把项目写成“33 件或更少、每三个月一轮”，并说明这不是受苦项目、不合身或状况差的衣物可以替换、可以做适合自己的版本（链接：…）。</p>
+<ol><li><strong>引用 Erin</strong>：</li></ol>
+<p>&gt; Erin Boyle 在 2017-09-28 的文章中自述，她更擅长季末回看，不设固定件数；她当时的记录处在怀孕、产后和哺乳背景中，因此不能直接外推到所有人（链接：…）。</p>
+<ol><li><strong>引用 Janice</strong>：</li></ol>
+<p>&gt; Janice 的“从零构建”系列先讲配色、再分步加入单品；其中“第一步：一条好裤子”的六条裤装是模拟衣橱示例，不是她的实际穿着记录，品牌与价格也未核实（链接：…）。</p>
+<ol><li><strong>证据边界声明</strong>：</li></ol>
+<p>&gt; 本次查阅的四个来源都是个人博客或教学博客，没有提供独立研究、机构统计或对照数据。它们能说明“有人这样表述或实践”，不能证明这些做法省钱、省时、减少闲置或提升幸福感。</p>
+<ol><li><strong>综合建议声明</strong>：</li></ol>
+<p>&gt; 下面的流程（预筛—试行封存—季末回看）是把上述做法放在一起后的综合建议，不是任何一位作者的原规则，也未被验证；你可以按自己的气候、洗衣和场景条件调整。</p>
+<hr>
+<h2>七、建议成稿结构（编辑建议，可调整）</h2>
+<ol><li><strong>开头：直接回答</strong>（约 150 字）</li></ol>
+<p>用 2.4 的中心论点回答“怎么整理”，立即给出后续路线图，不让读者等到文末。</p>
+<ol><li><strong>先破数字迷思</strong></li></ol>
+<p>33 与 37 的计数边界对照；为什么没有通用件数；“少”可能只是当季可见集合之少，不等于总持有量减少。</p>
+<ol><li><strong>“实用”怎么判断</strong></li></ol>
+<p>三关：场景覆盖、合身与舒适、互搭；明确是综合推论、权重未定；不把“百搭 / 经典 / 高级”当判据。</p>
+<ol><li><strong>具体怎么整理</strong>（全文主体，标【综合建议 / 工作稿】）</li></ol>
+<p>1）定试行期、场景与计数边界；2）盘点现有衣物（“四分类 + 也许箱”或“季末回看”）；3）三关筛选并设暂定件数；4）可逆封存、试行并记录少量信号；5）季末复盘、修补替换、修正下一季；6）分别输出当季活动清单与例外/封存清单。每一步说明哪些来自来源、哪些是综合建议。</p>
+<ol><li><strong>常见疑问</strong></li></ol>
+<p>会不会要扔很多？洗衣来不及、天气突变怎么办？要不要先买？会不会坚持不了？想减少总持有量怎么办？从零开始或特殊场景怎么办？——条件式回答，区分证据与建议。</p>
+<ol><li><strong>来源、证据等级与不保证</strong></li></ol>
+<p>说明四个来源的性质、日期、商业关系未核实；列出证据不足清单；明确不保证省钱、省时、环保、幸福或坚持率；提醒个体适配只能靠试穿、记录与一个季节或完整洗衣周期的验证。</p>
+<ol><li><strong>附：来源链接清单</strong></li></ol>
+<p>只列实际引用的 S01–S09，附日期与查阅日期 2026-12-22。</p>
+<h3>交稿前最后检查（勾选）</h3>
+<ul><li>[ ] 开头 150 字内已直接回答“怎么整理”</li><li>[ ] 没有通用件数或标准单品清单</li><li>[ ] 33/37 均附计数边界、周期、条件与链接</li><li>[ ] 没有“研究证明 / 数据表明 / 权威建议 / 共识”</li><li>[ ] 没有未标注的效果承诺</li><li>[ ] 综合推论与来源原规则已明确区分</li><li>[ ] 已说明“当季可见集合 ≠ 总持有量”</li><li>[ ] 没有品牌、价格、购买链接或身材/色彩诊断</li><li>[ ] 没有默认气候、职业、预算、洗衣条件或“标准人”</li><li>[ ] 术语史已省略或标【未核实】</li><li>[ ] 未引用 04 末尾缺失部分</li><li>[ ] 来源链接、日期与查阅日期完整</li><li>[ ] 文末含“适用边界 / 不保证”与“证据等级”说明</li><li>[ ] 常见疑问均有条件式回应</li></ul>
+<hr>
+<p><strong>（本文件结束。成稿时如需新增来源，必须自行实际打开核对后再引用；无法核实的，一律标注“未核实”。）</strong></p>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

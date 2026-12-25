@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>01 澄清 · 怎么给一项不熟悉的任务做工期估算？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么给一项不熟悉的任务做工期估算？ · 六步成稿</p>
+  <h1><span class="step-no">01</span> 澄清</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link is-active" href="01-clarify.html" aria-current="page"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-01">
+<h1>01 澄清：怎么给一项不熟悉的任务做工期估算？</h1>
+<p>&gt; 本步只做澄清：界定问题在问什么、不覆盖什么、如何拆成可检索可验证的子任务，以及证据标准与诚实边界。<strong>本稿不回答“怎么做”。</strong></p>
+<h2>0. 一句话澄清</h2>
+<p>这个问题表面在问“有没有一个公式或技巧能算出时间数字”，实际在问：</p>
+<p>&gt; <strong>当执行者缺少同类任务可直接复用的经验与数据时，如何在决策点给出一个可检验、可沟通、能随信息更新，并诚实说明不确定性的时间估计？</strong></p>
+<p>它至少包含三层，后续回答必须说明每次在回答哪一层：</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">层次</th><th scope="col" class="align-left">可能真正想问的</th><th scope="col" class="align-left">典型问法</th></tr></thead><tbody><tr><td class="align-left">计算层</td><td class="align-left">有没有可操作的估算方法</td><td class="align-left">“用什么公式/步骤算？”</td></tr><tr><td class="align-left">决策层</td><td class="align-left">我该报多少、要不要承诺、留多少余量</td><td class="align-left">“我该跟老板说几天？”</td></tr><tr><td class="align-left">认识层</td><td class="align-left">这个估计有多可信、何时该改、如何避免自欺</td><td class="align-left">“怎么知道估得靠不靠谱？”</td></tr></tbody></table></div>
+<hr>
+<h2>1. 问题在问什么</h2>
+<h3>1.1 必须拆开的六组概念</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">概念对</th><th scope="col" class="align-left">区别</th><th scope="col" class="align-left">为什么影响本问题</th></tr></thead><tbody><tr><td class="align-left">投入（effort） vs 工期（duration） vs 交付周期（lead time）</td><td class="align-left">纯工作时间 / 占用日历时间 / 从提出到交付的总时间</td><td class="align-left">不熟悉的任务往往“想得少、等得多”；混用会直接低估日历工期</td></tr><tr><td class="align-left">点估计 vs 区间/分位数估计</td><td class="align-left">一个数 vs 一个范围或概率（如 P50/P80/P90）</td><td class="align-left">只给一个数会把不确定性隐藏掉；区间才能表达“不熟悉”</td></tr><tr><td class="align-left">估算（estimate） vs 承诺（commitment）/ 目标</td><td class="align-left">对现实的预测 vs 对外作出的履约保证</td><td class="align-left">一旦混同，估算会变成谈判数字，校准证据失去意义</td></tr><tr><td class="align-left">准确度（accuracy/bias） vs 校准（calibration）</td><td class="align-left">是否系统性偏高或偏低 / 预测区间是否与实际频率一致</td><td class="align-left">“这次准不准”是单次结果；“校准”才能跨任务检验</td></tr><tr><td class="align-left">认知不确定性（epistemic） vs 随机不确定性（aleatoric）</td><td class="align-left">因知识不足导致 / 因固有随机性导致</td><td class="align-left">“不熟悉”的核心是前者，原则上可通过学习和拆解而减少</td></tr><tr><td class="align-left">偏差（系统性高估或低估） vs 波动（方差）</td><td class="align-left">平均值偏离真实值 / 结果分散程度</td><td class="align-left">纠偏方法和降方差方法不是一回事</td></tr></tbody></table></div>
+<p>补充：<strong>均值 vs 尾部</strong>。承诺日期通常对应尾部（P80/P90），而不是中位数；讨论“工期”时应说明取的是哪个分位数。</p>
+<h3>1.2 逐词拆解</h3>
+<p><strong>“一项”</strong></p>
+<ul><li>指一个可交付的子任务、一个完整项目，还是项目中的一个工作包？</li><li>边界是否清晰、能否继续分解、是否与其它任务共享资源或等待时间？</li><li>粒度不固定会导致“工期”不可比较，这是后续所有证据讨论的前提。</li></ul>
+<p><strong>“不熟悉”</strong>——至少四种，缺的信息不同：</p>
+<ol><li><strong>任务类型新</strong>：没做过类似的事（缺结构知识与历史速率）。</li><li><strong>技术/工具新</strong>：方法大致知道，但具体工具或技术栈不熟（缺操作经验与学习曲线）。</li><li><strong>领域/业务新</strong>：不了解业务规则、干系人或验收标准（缺需求与约束信息）。</li><li><strong>执行者/团队新、组织不新</strong>：任务本身不新，但执行者没有本地经验（可能可向他人或历史数据借力）。</li></ol>
+<p>还要区分不确定的是<strong>需求</strong>（做到什么程度算完）、<strong>方法</strong>（怎么做）、还是<strong>依赖</strong>（别人的交付、审批、外部条件）。三者对应的估算策略不同，不能笼统归为“不熟所以估不准”。</p>
+<p><strong>“工期”</strong></p>
+<ul><li>纯工作时间、自然日/日历时间、可承诺的截止日？</li><li>是否包含等待、审批、沟通、返工、中断与多任务切换？</li><li>是否按“一个人做”还是“多人并行”计算？</li></ul>
+<p><strong>“估算”</strong></p>
+<ul><li>输出给谁看：自己排期、向管理者汇报、对外报价、还是立项评审？</li><li>需要的精度：小时、人日、周、迭代？</li><li>是只用一次，还是要在过程中滚动更新？</li></ul>
+<p><strong>“怎么”</strong></p>
+<ul><li>要的是一套方法、一个可执行流程、一个模板，还是只是一组思维原则？</li><li>是否接受“先给粗估、再逐步校准”的多阶段做法？</li></ul>
+<h3>1.3 隐含前提与重构</h3>
+<p>原问题隐含三个前提，本稿不把它们当定论：</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">隐含前提</th><th scope="col" class="align-left">需要改成的问题</th></tr></thead><tbody><tr><td class="align-left">存在一个“正确工期”等着被算出来</td><td class="align-left">工期是未来事件的随机变量，且会被估算后的行动影响；问题是如何描述分布与更新</td></tr><tr><td class="align-left">“不熟悉”等于“毫无信息”</td><td class="align-left">通常仍有部分可迁移信息（任务结构、自身历史速率、外部依赖）；问题是如何识别可用参照，以及无参照时怎么办</td></tr><tr><td class="align-left">估算是“一次算准”</td><td class="align-left">更实际的是“初始区间 + 重估触发条件 + 事后校准记录”，但此说法本身需后续证据检验</td></tr></tbody></table></div>
+<p><strong>重构后的待答问题（供后续步骤回答）：</strong></p>
+<p>&gt; 在给定任务新颖度、信息完整度、可分解性与决策用途的条件下，有哪些可被证据支持的方法，能帮助执行者产出一个带不确定性说明、可随进展更新、并能用于事后校准的工期估计？这些方法各自的适用条件、执行成本与失效模式是什么？</p>
+<h3>1.4 本稿采用的工作假设</h3>
+<p>本次为单次会话，无法回问提问者，故先声明假设；若假设不同，后续答案重心会变：</p>
+<ul><li>A1. 面向<strong>一般知识工作或项目任务</strong>（非特定行业），提问者可能是执行者本人或直接安排任务的人。</li><li>A2. “工期”以<strong>日历时间</strong>为主，同时关注投入工时，因为两者在不熟悉任务中差距最大。</li><li>A3. 允许<strong>在任务推进中重估</strong>，而非必须一次报死。</li><li>A4. 目标是<strong>提高估计的可信度与可用性</strong>，而非追求单次“算准”的表演。</li><li>A5. 后续回答需要可操作，但先要经过证据检验；本稿不预设哪种方法胜出。</li></ul>
+<p>若改成“对外固定总价报价，事后不能改”，问题会转向风险定价与缓冲；若改成“纯个人小任务”，组织行为类子任务的权重会下降。</p>
+<hr>
+<h2>2. 明确不覆盖什么（Out of Scope）</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">不覆盖</th><th scope="col" class="align-left">说明</th></tr></thead><tbody><tr><td class="align-left">具体估算方法、公式、模板、软件、AI 提示词</td><td class="align-left">属于后续回答；本步只把候选方法列为待检索对象</td></tr><tr><td class="align-left">某一行业的专用估算规范或定额</td><td class="align-left">如建筑定额、软件功能点计价标准等，不展开；只讨论跨域迁移问题</td></tr><tr><td class="align-left">针对具体人的报价、合同条款、绩效承诺建议</td><td class="align-left">涉及法律、财务和组织情境，超出本问题</td></tr><tr><td class="align-left">资源调配、优先级排序、砍需求、采购谈判</td><td class="align-left">与估算相邻但不同的问题；仅在影响“可承诺工期”时点名</td></tr><tr><td class="align-left">“哪种方法最有效”的实证排名与最终结论</td><td class="align-left">留给后续证据检索与综合步骤</td></tr><tr><td class="align-left">心理偏差的完整学术综述</td><td class="align-left">只提取与工期估算直接相关的部分</td></tr><tr><td class="align-left">纯重复性、有成熟历史数据任务的标准工时测定</td><td class="align-left">可作对照，但不是“不熟悉任务”的主题</td></tr><tr><td class="align-left">组织激励制度设计、团队管理学通识</td><td class="align-left">只在与“估算—承诺”混同直接相关时纳入</td></tr><tr><td class="align-left">预测市场、群体智慧、AI 辅助估算等专题的深入评估</td><td class="align-left">若检索命中可作为扩展子问题，本步不预设结论</td></tr><tr><td class="align-left">获取企业内部私有数据或进行真实项目实验</td><td class="align-left">超出公开证据与本单步范围</td></tr></tbody></table></div>
+<p><strong>本步的额外边界：</strong> 不产出面向读者的 how-to 正文，不给操作建议清单，不做评分或排名，不递归抓取整站。</p>
+<hr>
+<h2>3. 可检索、可验证的子任务拆解</h2>
+<h3>3.1 拆解原则</h3>
+<ul><li>每个子任务是一个<strong>可被文献或公开数据回答的问题</strong>，而不是一个观点。</li><li>每个子任务必须写明：检索关键词、优先证据类型、<strong>验收标准</strong>（答到什么程度算完成）、常见陷阱。</li><li>S1、S2 是其他子任务的前提：口径不定，准确度无法比较。</li><li>通用产出格式：概念定义 / 证据表 / 结论与置信度 / 反证与未解问题。</li></ul>
+<h3>3.2 子任务清单</h3>
+<h4>S1 概念与测量口径</h4>
+<ul><li><strong>待答问题</strong>：工期估算的因变量如何定义与测量？投入、工期、交付周期如何区分？准确度与校准分别如何计算？“实际工期”记录哪些字段才可比较？</li><li><strong>检索关键词</strong>：<code>effort estimation vs duration estimation</code>、<code>lead time</code>、<code>estimate calibration</code>、<code>prediction interval coverage</code>、<code>project duration measurement</code>、<code>估算 校准 预测区间</code></li><li><strong>优先证据</strong>：测量或管理标准、实证论文的方法与指标部分、系统综述中的指标比较</li><li><strong>验收标准</strong>：给出一份可操作术语表；至少给出两种可计算的校准或准确度指标及其局限；明确区分“估算”与“承诺”</li><li><strong>陷阱</strong>：用“按时交付率”替代估算准确度（范围变更和缓冲都会污染它）；不同论文对“准确”定义不同却直接合并比较</li></ul>
+<h4>S2 “不熟悉/新颖度”的分类与信息状态</h4>
+<ul><li><strong>待答问题</strong>：任务新颖性可拆成哪些可判定维度？不同维度分别导致缺什么信息？现有研究如何测量“新颖度”？</li><li><strong>检索关键词</strong>：<code>task novelty</code>、<code>project novelty</code>、<code>technical uncertainty</code>、<code>requirement uncertainty</code>、<code>knowledge work estimation</code>、<code>unfamiliar task estimation</code>、<code>任务新颖性 不确定性</code></li><li><strong>优先证据</strong>：项目管理、软件工程、创新管理、组织行为中的实证研究与量表</li><li><strong>验收标准</strong>：给出 3–5 个可判定的维度，每个维度附一个判定问题；能说明“不熟悉”对应哪类不确定性；能区分“需求不清”“方法不清”“依赖不清”</li><li><strong>陷阱</strong>：把“不熟悉”直接等同于“高风险/长工期”；把技术新颖与需求模糊混为一谈</li></ul>
+<h4>S3 认知偏差与判断失效的证据</h4>
+<ul><li><strong>待答问题</strong>：人在估算不熟悉任务时存在哪些可复现的系统性偏差？在什么条件下出现或消失？实验室结论能否推广到真实项目？</li><li><strong>检索关键词</strong>：<code>planning fallacy</code>、<code>optimism bias project</code>、<code>anchoring estimation</code>、<code>conjunction fallacy</code>、<code>unpacking effect</code>、<code>reference class forecasting</code>、<code>规划谬误 乐观偏差 估算</code></li><li><strong>优先证据</strong>：元分析、预注册重复实验、现场实验、大样本项目数据研究</li><li><strong>验收标准</strong>：每条偏差至少有同行评议来源，注明效应方向与边界条件；区分实验室任务与真实项目；注明是否有重复失败或争议</li><li><strong>陷阱</strong>：只引用畅销书轶事；由“偏差存在”直接推论“某种纠偏方法有效”</li></ul>
+<h4>S4 结构化判断与分解方法的证据</h4>
+<ul><li><strong>待答问题</strong>：任务分解、类比估算、参考类/外部视角、三点估算、多人独立估计、德尔菲式征询等候选做法，对不熟悉任务的估计准确性有什么证据？适用条件与失效模式是什么？</li><li><strong>检索关键词</strong>：<code>decomposition estimation accuracy</code>、<code>analogy based estimation</code>、<code>reference class forecasting evidence</code>、<code>three-point estimate empirical</code>、<code>delphi technique accuracy</code>、<code>planning poker empirical</code>、<code>aggregate expert estimates</code></li><li><strong>优先证据</strong>：软件工程估算研究、项目管理期刊、判断与决策研究、元分析、对照实验</li><li><strong>验收标准</strong>：对每种候选方法给出四栏——证据强度 / 适用任务类型 / 执行成本 / 已知失效模式；至少区分“减少低估”与“降低方差”两种效果</li><li><strong>陷阱</strong>：把流行度当有效性；用软件项目证据直接外推所有知识工作；默认分解总是有益（分解本身可能引入新偏差或遗漏交互）</li></ul>
+<h4>S5 不确定性量化、区间与重估更新</h4>
+<ul><li><strong>待答问题</strong>：如何表达和更新不确定性？概率区间、蒙特卡洛式模拟、缓冲设置、阶段重估、学习曲线等做法各有多少校准证据？怎样判断一个区间是“好的”？</li><li><strong>检索关键词</strong>：<code>probabilistic project scheduling</code>、<code>Monte Carlo project duration</code>、<code>confidence interval estimate calibration</code>、<code>buffer sizing critical chain</code>、<code>Bayesian updating project duration</code>、<code>learning curve novel task</code>、<code>stage gate re-estimation</code>、<code>缓冲 重估 校准</code></li><li><strong>优先证据</strong>：运筹与项目管理研究、校准研究、回测或现场实验</li><li><strong>验收标准</strong>：至少说明一种区间产出方式、一种更新触发机制，以及可检验的“好”的标准（如区间覆盖率、校准曲线），而非笼统“多留余量”</li><li><strong>陷阱</strong>：把“加固定百分比缓冲”当普适规律；把区间估计直接当承诺；忽略重估时的锚定效应</li></ul>
+<h4>S6 参考数据与外部基准</h4>
+<ul><li><strong>待答问题</strong>：不熟悉的任务可借助哪些参考类、历史数据或公开基准？其颗粒度、行业偏倚、许可与可迁移性如何？完全没有数据时怎么办？</li><li><strong>检索关键词</strong>：<code>reference class forecasting database</code>、<code>software project benchmark dataset</code>、<code>cost estimation database public</code>、<code>historical project data bias</code>、<code>outside view estimation</code>、<code>公开 项目 数据集 工期</code></li><li><strong>优先证据</strong>：可公开获取的数据集说明文档、独立基准报告、政府或机构公开项目数据</li><li><strong>验收标准</strong>：至少列出三类可公开获取的数据源，并评估其颗粒度、抽样偏差、时效与许可；说明“无同类数据”时的证据缺口</li><li><strong>陷阱</strong>：把厂商白皮书或销售材料当独立证据；用大型工程基准直接套小任务；忽略幸存者偏差</li></ul>
+<h4>S7 组织与行为情境</h4>
+<ul><li><strong>待答问题</strong>：谁在估算、估算用于什么用途、激励结构如何影响报出的工期？“预测”和“承诺”混同会造成什么可观测后果？</li><li><strong>检索关键词</strong>：<code>estimation game</code>、<code>strategic misrepresentation project</code>、<code>optimism bias incentive</code>、<code>self-serving bias forecasting</code>、<code>estimate commitment vs forecast</code>、<code>战略误报 工期 博弈</code></li><li><strong>优先证据</strong>：组织行为与项目管理实证、多案例研究、实地研究</li><li><strong>验收标准</strong>：区分“动机性误报”和“认知偏差”两类解释并分别给出证据；说明这些发现对“个人给自己估工期”的适用程度</li><li><strong>陷阱</strong>：把所有超期都归为“故意撒谎”；把个别案例或轶事普遍化；忽视权力关系与沉默成本</li></ul>
+<h4>S8 领域迁移与适用边界</h4>
+<ul><li><strong>待答问题</strong>：证据主要来自哪些领域（软件、建筑/工程、产品研发、创意与知识工作、个人日常任务）？哪些结论可以跨域迁移，哪些高度依赖领域？</li><li><strong>检索关键词</strong>：<code>cross-domain project estimation</code>、<code>knowledge work productivity measurement</code>、<code>creative work duration estimation</code>、<code>software vs construction estimation</code>、<code>task duration prediction personal</code>、<code>知识工作 工期 估算 实证</code></li><li><strong>优先证据</strong>：跨领域综述、元分析、领域比较研究</li><li><strong>验收标准</strong>：产出“证据来源领域 → 对个人不熟悉任务的迁移判断”表，并逐项标注是直接证据还是推断</li><li><strong>陷阱</strong>：把软件工程估算等同于所有知识工作估算；把受控实验任务等同于真实任务；忽视不同领域的验收标准差异</li></ul>
+<h4>S9 最小可审计流程与校准回路</h4>
+<ul><li><strong>待答问题</strong>：将 S1–S8 的发现整合起来，一个可执行、可记录、可复盘的估算流程需要哪些组件（输入、产出物、重估触发点、记录字段、复盘节奏）？有无案例或实地证据支持其可行性与成本？</li><li><strong>检索关键词</strong>：<code>project estimation process improvement</code>、<code>estimation feedback loop</code>、<code>reference class forecasting implementation</code>、<code>post-mortem estimate calibration</code>、<code>estimate actual tracking</code>、<code>估算 复盘 校准 流程</code></li><li><strong>优先证据</strong>：案例研究、行动研究、实施研究、回测报告</li><li><strong>验收标准</strong>：流程中每个组件都能追溯到 S1–S8 的证据，或明确标为“作者推断”；说明如何在低成本下验证（回测、覆盖率检查）；说明执行成本与可能失败情形</li><li><strong>陷阱</strong>：把流程完整当成效果已经得到验证；忽略记录负担；把复杂组织流程直接套到个人任务</li></ul>
+<h3>3.3 依赖关系与推进顺序</h3>
+<pre><code>S1 口径 ─┐
+S2 新颖度分类 ─┴→ S8 迁移边界（横向约束）
+S3 偏差证据 ─┐
+S4 方法证据 ─┼→ S9 流程综合 → 完成判据核对
+S5 区间更新 ─┤
+S6 参考数据 ─┤
+S7 行为情境 ─┘</code></pre>
+<p>建议顺序：<strong>S1 → S2 → S8（先立口径与边界）→ S3–S7（可并行检索取证）→ S9（综合）</strong>。</p>
+<hr>
+<h2>4. 证据标准与诚实边界</h2>
+<h3>4.1 证据分级</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">等级</th><th scope="col" class="align-left">证据类型</th><th scope="col" class="align-left">可以支持</th><th scope="col" class="align-left">不能支持</th></tr></thead><tbody><tr><td class="align-left">A 强</td><td class="align-left">系统综述/元分析、多地点随机对照或现场实验、大样本事前回测</td><td class="align-left">“在该情境下有较稳定效果”</td><td class="align-left">直接证明对某个具体个人任务有效</td></tr><tr><td class="align-left">B 中</td><td class="align-left">单项对照实验、面板/回归研究、多案例比较</td><td class="align-left">“有初步证据，但情境有限”</td><td class="align-left">声称已形成共识或普适规律</td></tr><tr><td class="align-left">C 弱</td><td class="align-left">单案例、非概率抽样的从业者调查、专家共识</td><td class="align-left">“实践中有此做法/问题存在”</td><td class="align-left">声称该方法有效</td></tr><tr><td class="align-left">D 线索</td><td class="align-left">博客、畅销书、厂商白皮书、单条经验帖、模型记忆</td><td class="align-left">仅用于发现关键词与线索</td><td class="align-left">作为结论依据</td></tr><tr><td class="align-left">E 未核实</td><td class="align-left">无法打开原文、仅见摘要、二手转述、页面截断</td><td class="align-left">只能标注待查</td><td class="align-left">被当作已核对事实或引用</td></tr></tbody></table></div>
+<p><strong>规则：</strong> 最终面向用户的建议至少需要 B 级证据支撑；A 级优先；D 级只作检索线索；E 级不得伪装成已核实。</p>
+<h3>4.2 每条结论必须携带的字段</h3>
+<ol><li>主张（一句话，可证伪）</li><li>来源链接 + 本次是否实际打开核对</li><li>研究类型与样本/情境（谁、多大、什么任务）</li><li>直接证据还是外推（例如：测的是软件团队工期，不是个人知识工作）</li><li>效应方向与大小（如有）</li><li>置信度：高 / 中 / 低</li><li>反向证据或学界争议</li><li>对原问题的适用条件</li></ol>
+<h3>4.3 推理与引用纪律</h3>
+<ul><li>区分四类陈述：<strong>可核查事实 / 因果证据 / 规范建议（含价值判断）/ 作者推断</strong>；正文中必须显式标注。</li><li>不得使用“研究表明”而不给引用；不得把摘要结论当全文结论；不得把未实际打开的链接写成“已核对”。</li><li>付费墙、原文截断、摘要缺失之处，明确写“证据不足”或“仅摘要可见”。</li><li>预印本、行业报告、自出版材料、企业内容营销需标注来源性质。</li><li><strong>相关不等于因果；使用广泛不等于有效；专家共识不等于实证有效。</strong></li><li>冲突证据必须并列呈现，不做选择性引用；不同定义下的“准确度”不得直接合并。</li><li>不把单一研究的效应大小当作普遍预期；关注重复实验与边界条件。</li></ul>
+<h3>4.4 诚实边界（本次会话的实际限制）</h3>
+<ul><li><strong>未成功查阅任何公开网页</strong>：本次会话中对公开网页的只读查阅尝试被工具拒绝，因此本稿<strong>没有任何外部来源引用</strong>。</li><li>文中出现的理论名、方法名、检索词仅作为<strong>待检索线索</strong>，其提出者、原始文献、证据强度与适用性均<strong>未核实</strong>；本稿不包含“某人说某做法”的已核实归属。</li><li>本稿不声称穷尽文献，也不代表任何专业协会标准或行业规范。</li><li>本次为单次会话且无法回问用户，第 1.4 节假设若不成立，后续回答需相应调整。</li><li>不覆盖企业内部私有数据与现场实验；语言以中英文检索为主，可能遗漏其他语种证据。</li><li>后续检索必须记录访问日期；行业基准与数据集可能更新或失效。</li><li>本稿是<strong>问题界定文档</strong>，不是研究结论；其中对“不熟悉”的分类、子任务划分与证据分级本身也欢迎在后续步骤中修正。</li></ul>
+<h3>4.5 后续步骤“答完”的判定清单</h3>
+<ul><li>[ ] S1 有可操作术语表与测量口径，且区分估算与承诺</li><li>[ ] S2 有可判定的“不熟悉”维度，且说明各维度缺什么信息</li><li>[ ] 每个被推荐或列入候选的方法都有证据等级标注；A/B 级证据与推断明确分开</li><li>[ ] 每种方法都写了适用条件、成本、失效模式与反证</li><li>[ ] S6 给出可公开获取的参考数据来源及其偏差评估</li><li>[ ] S8 给出跨域迁移判断，未把软件或工程结论直接当普适结论</li><li>[ ] S9 流程可追溯、可执行，并说明如何回测或检查校准</li><li>[ ] 存在“未核实/证据不足”清单，且说明它们对结论的影响</li><li>[ ] 所有“某人说某做法”都附本次实际打开核对过的公开链接；否则标“未核实”</li></ul>
+<hr>
+<h2>5. 待核实检索词清单（本稿未实际访问核实）</h2>
+<p>以下词条仅用于后续检索，<strong>均未核实其原始出处与证据地位</strong>：</p>
+<ul><li>规划谬误 / 乐观偏差 / 锚定效应 / 合取谬误 / 分解-打包效应</li><li>参考类预测、外部视角、内部视角</li><li>不确定性锥（concept of uncertainty cone）</li><li>三点估算、PERT、计划扑克（planning poker）</li><li>德尔菲法、群体估计聚合</li><li>关键链缓冲、缓冲管理</li><li>蒙特卡洛进度模拟、概率工期估计</li><li>COCOMO / COCOMO II、功能点估算</li><li>学习曲线、阶段门重估</li><li>估算校准（calibration）、预测区间覆盖率</li><li>战略误报（strategic misrepresentation）、估算博弈</li></ul>
+<p>&gt; 使用规则：后续正文引用以上任一概念前，必须实际打开并核对至少一份公开来源；否则只能写“未核实”。</p>
+<hr>
+<h2>6. 需要确认的开放问题（影响后续答案）</h2>
+<ol><li>谁在估算：执行者本人、团队、管理者，还是对外报价方？</li><li>工期用于<strong>预测</strong>还是<strong>承诺</strong>？超期后果是什么？</li><li>任务能否分解、是否已有部分历史数据、是否存在外部依赖和并行可能？</li><li>可接受的误差范围或置信水平是多少？谁会依据这个数字做决定？</li><li>输出粒度是小时、人日、周，还是迭代？</li><li>是否允许增量交付或阶段性重估？</li><li>是否要考虑中断、多任务切换、审批等待？</li><li>是否限定行业或任务类型（软件、活动、研发、个人学习等）？</li></ol>
+<p>无回问渠道时，后续步骤按第 1.4 节假设推进，并在正文开头明示假设及可能的偏差方向。</p>
+<hr>
+<h2>7. 本步交付边界</h2>
+<ul><li>本稿只完成 <strong>01 澄清</strong>：界定问题、划定范围、拆分子任务、声明证据标准与诚实边界。</li><li>本稿不给出估算步骤、公式、缓冲比例、工具推荐或任何“应该这样做”的结论。</li><li>后续步骤建议先完成 S1、S2 的口径统一，再做 S3–S7 取证与 S8 迁移判断，最后在 S9 综合；在证据达到第 4.5 节判据前，不输出最终 how-to 建议。</li></ul>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

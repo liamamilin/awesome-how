@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么为一个品牌或项目挑选协调的配色？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么为一个品牌或项目挑选协调的配色？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：为一个品牌或项目挑选协调的配色</h1>
+<p>&gt; 用途：交给成稿步骤使用的上下文包。只整理上游 01–04 已确认的边界、证据与推论，不新增网页事实；本步未重新抓取页面。03 的取证日期为 2026-12-22。</p>
+<h2>一、读者画像</h2>
+<p>以下是编辑默认假设。上游未给出具体品牌、行业、市场或读者资料；若成稿另有明确读者设定，以编辑设定为准，但保留“非专家、需要可说明依据”的基线。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">维度</th><th scope="col" class="align-left">默认设定</th></tr></thead><tbody><tr><td class="align-left">身份</td><td class="align-left">正在建立或改版品牌、数字产品的小团队负责人、创始人、产品/运营/市场人员，以及初级设计师；以非色彩科学专家为主</td></tr><tr><td class="align-left">典型任务</td><td class="align-left">需要选出一套能向团队和利益相关者解释的配色，或评估、修订既有配色；想知道判断标准、取舍依据和验证方式，而不是只拿几个“好看的色值”</td></tr><tr><td class="align-left">知识起点</td><td class="align-left">可能接触过“颜色心理学”清单、色轮规则和现成色板；容易把品牌识别、产品界面、无障碍要求混为一谈；能理解对比度与可读性，但未必熟悉设计 token、HCT、色彩管理</td></tr><tr><td class="align-left">阅读诉求</td><td class="align-left">结论先行、术语有解释、能给出决策点和检查表；希望文章能拿去开会、帮助说服他人，同时不把经验写成硬规律</td></tr><tr><td class="align-left">默认语境</td><td class="align-left">中文读者；未给定具体行业、目标市场、文化语境、媒介组合与既有品牌资产</td></tr></tbody></table></div>
+<h2>二、问题界定</h2>
+<h3>2.1 要回答的问题</h3>
+<p>在明确的品牌或项目语境下，如何定义、生成或筛选一组颜色，使其同时满足：</p>
+<ol><li><strong>感知上的协调</strong>：颜色之间有可解释的关系与层次，不显得杂乱或冲突；</li><li><strong>语义上的匹配</strong>：配色与品牌定位、受众预期、使用场景及文化语境不矛盾；</li><li><strong>使用上的可用</strong>：在目标媒介中可读、可区分、可复现，并能形成稳定的角色分工；</li><li><strong>决策上的可说明</strong>：选择理由、适用条件与验证结果可以被记录和复核。</li></ol>
+<p>这里的“协调”不等于“色相靠近”，也不等于“看着舒服”或“对比度合格”，而是上述四个条件同时成立。成稿要交付的是做出选择、解释选择和验证选择的方法，不是一套脱离语境的色板。</p>
+<h3>2.2 先分清讨论对象</h3>
+<ul><li><strong>品牌识别层</strong>：关注识别性、跨渠道一致性和长期品牌资产。Figma 的品牌视觉语言、GOV.UK 的品牌指南属于这一层。</li><li><strong>产品/界面层</strong>：关注颜色角色、主题、组件、交互状态与可读性。Material 3、IBM Carbon、USWDS 主要属于这一层。</li><li><strong>活动或短期项目层</strong>：也可能需要配色，但本批材料没有系统覆盖，不能给出有来源支撑的专门规则。</li></ul>
+<p>另一个必须说明的变量是任务起点：<strong>从零建立配色、从既有资产中筛选、评估并修订已有配色</strong>。本批材料没有“新品牌从零到上线”的完整案例；Figma 是既有品牌的视觉更新，其余多为设计系统规范或机构指南。因此，任何“从零开始”的具体步骤都应标为综合推论或实践建议，不能写成有案例验证的结论。</p>
+<h3>2.3 默认范围</h3>
+<p>在未获得具体输入时，按以下默认假设讨论：</p>
+<p>&gt; 多媒介、以数字产品为主、未给定既有色、需要通用决策框架而非具体色板。</p>
+<p>同时要说明：材料实际集中在数字品牌与界面；印刷、包装、实体空间与材料工艺的证据不足。</p>
+<h3>2.4 本问题不等于</h3>
+<ul><li>“给我一套万能好看的颜色”；</li><li>“哪个颜色代表高端、科技或年轻”的语义词典；</li><li>“只要通过对比度检查就是好配色”；</li><li>完整的色彩科学、印刷生产、无障碍合规审计、法律意见或工具横向评测；</li><li>对年度流行色或审美趋势的判断。</li></ul>
+<h3>2.5 中心判断</h3>
+<p><strong>中心判断 [I]</strong>：配色不是从色轮上挑出几个孤立色块，而是为颜色分配角色、规则和语境取值，并在品牌语义、可读性、媒介与治理之间做取舍。因此，成稿应交付决策框架与验证方式，而不是唯一的“正确答案”。</p>
+<p>成稿可围绕这条论证链展开：<strong>破题（不是挑色块）→ 分层（品牌识别/产品界面）→ 组织（角色、锚点、中性色、强调色）→ 选择（封闭色板/算法生成/原则加变量）→ 验证（对比、非色彩线索、语境测试）→ 边界（哪些证据不足）</strong>。</p>
+<h2>三、可用证据清单</h2>
+<p>编号沿用 04 综合的 <strong>S1–S5</strong>；03 附录中的 S01–S14 是另一套索引，不混用。下表链接均在 03 步骤实际打开并记录（取证日 2026-12-22）；04 与 05 未重新打开页面，本上下文不宣称重新核验了页面现状。成稿引用时应保留来源与取证时间；若要断言“当前页面仍然如此”，发布前需复核。</p>
+<p>页面中的图片、色块、视频未逐帧核对；精确色值、算法代码和图表数据不作为本上下文证据。五个来源均非 A 级正式标准原文或同行评议实验，主要是机构官方文档、设计系统规范与品牌自述。</p>
+<h3>S1｜Figma Brand Studio</h3>
+<ul><li><strong>链接</strong>：<a href="https://www.figma.com/blog/figma-on-figma-evolving-our-visual-language/" rel="noopener noreferrer">Figma on Figma: Evolving our visual language</a></li><li><strong>时间与状态</strong>：页面日期 2024-09-16；03 记录 HTTP 200，正文完整，无登录或付费墙，未见正文截断。</li><li><strong>可用 [E1]</strong>：Figma 将扩展色板列为新视觉语言的基础之一；保留标志性紫色，但反对把“拥有一个颜色或一对配色”当作唯一品牌模式，强调“一套有原则的使用方式”。色板策略是保留紫色并扩展原色、霓虹色、低饱和大地色；建立 Core、Warm、Cool 三套方案，每套有鲜亮主色对与四个辅助色，并有明暗模式和语境替换；用变量、品牌库、工具包分发。约束原则包括 <strong>tonal vibrancy</strong>（出人意料但保持对比与区分）与 <strong>adaptive schemes</strong>（灵活变化）；极繁配色用于强调。</li><li><strong>边界</strong>：这是 Figma 对自身品牌更新的回顾，不是客户项目，也没有证明该配色优于其他方案。没有用户测试、品牌认知、无障碍指标或业务结果；完整十六进制色值主要在未转写的图示色块中；候选方案淘汰过程、最终决策人和测试标准未说明。</li></ul>
+<h3>S2｜Google Material Design 3</h3>
+<ul><li><strong>链接</strong>：<a href="https://m3.material.io/styles/color/system/how-the-system-works" rel="noopener noreferrer">Color system: How the system works</a>；<a href="https://m3.material.io/styles/color/system/overview" rel="noopener noreferrer">Color system 概览</a></li><li><strong>时间与状态</strong>：无发布日期或版本号可见（日期不明）；03 记录两页均 HTTP 200，脚本渲染后正文完整，无登录或付费墙，未见截断。</li><li><strong>可用 [E1]</strong>：颜色按“角色—音调—组件”分配。源色可来自手选、壁纸或应用内容；先产生 primary、secondary、tertiary、neutral、neutral variant 五个关键色，再生成 0–100 音调色板，分配到 26 个颜色角色（概览页写 26+），并支持明暗主题。品牌色或语义色可作为 <strong>custom colors</strong> 单独进入算法。使用 HCT 的 hue、chroma、tone 描述颜色，并提醒 HCT 与 HSL、RGB 不可直接互换。对比档位中，medium 至少 3:1，high 为 7:1，高对比只用于关键元素。</li><li><strong>边界</strong>：这是产品 UI 颜色系统的能力文档，不是“某个品牌应选哪个源色”的规范；动态配色不能等同于品牌识别选色。无日期和版本号；算法实现、默认音调值、图片取色行为未核对代码。3:1、7:1 是 Material 的系统档位，页面未逐条引用 WCAG 条款。</li></ul>
+<h3>S3｜IBM Carbon Design System</h3>
+<ul><li><strong>链接</strong>：<a href="https://www.carbondesignsystem.com/building-blocks/foundations/color/overview" rel="noopener noreferrer">Color</a></li><li><strong>时间与状态</strong>：页面显示“Last updated Sep 25, 2026”；03 记录 HTTP 200，正文完整，无登录或付费墙，未见截断。</li><li><strong>可用 [E1]</strong>：用 token 与 theme 管理颜色：角色跨主题不变，取值随主题替换；默认有 White、Gray 10、Gray 90、Gray 100 四套主题。默认主题以中性灰为主，通过明度差划分区域；核心蓝承担 IBM 产品的主操作色，其他颜色少量、有目的地使用。为 hover、active、selected、focus 定义沿色阶移动的派生规则；焦点通常用 2px 边框并要求 3:1 对比。页面列出小文本 4.5:1、大文本与图形 3:1，禁用状态不受 WCAG 对比要求约束并使用灰色弱化。IBM 调色板由每个色相十档加黑、白组成，并提供“跨几档达到 4.5:1 或 3:1”的十二档查表。</li><li><strong>边界</strong>：这是 IBM 数字产品设计系统规范，不是 IBM 标志色或品牌改版复盘；未说明核心蓝和基础色板最初如何选出，也没有用户测试或品牌绩效数据。页面链接的 WCAG 版本为 2.1；十二档对比表依赖 IBM 色板，不能直接套用于其他色板。未覆盖印刷、包装或实体材料；“Last updated”只是概览页更新日，不等于整套 token 的发布日期。</li></ul>
+<h3>S4｜UK Government Digital Service（GOV.UK）</h3>
+<ul><li><strong>链接</strong>：<a href="https://www.gov.uk/government/publications/govuk-brand-guidelines" rel="noopener noreferrer">GOV.UK brand guidelines（出版页）</a>；<a href="https://brand.design-system.service.gov.uk/colour/" rel="noopener noreferrer">Colour（品牌指南）</a>；<a href="https://brand.design-system.service.gov.uk/colour/govuk-blue/" rel="noopener noreferrer">GOV.UK is a blue brand</a>；<a href="https://design-system.service.gov.uk/styles/colour/" rel="noopener noreferrer">Colour（设计系统）</a></li><li><strong>时间与状态</strong>：出版页发布 2025-06-25、更新 2026-03-24；三个颜色页无日期；03 记录四页均 HTTP 200，正文完整。</li><li><strong>可用 [E1]</strong>：官方定位是“GOV.UK 是一个蓝色品牌”，核心品牌色为 Primary blue 与 Accent teal；保留并更一致地使用既有 Primary blue，以支持识别与信任，Accent teal 用来增加冲击力、让品牌更现代。出版页称品牌可按用户、受众、内容与语境调整。品牌色板分四层：primary（蓝色为锚点，其他 primary 作补充）、tints（加白，用于背景、高亮与留白）、shades（加黑，用于深度、对比与强调）、accents（少量使用，不能压过主色）。web、app、social 以蓝、青为主，再按渠道功能裁剪。设计系统使用功能色函数而非直接复制十六进制色值。约束包括：不得创造新颜色、不得在单个应用使用过多颜色、不得混合颜色做渐变（单色渐变在图像上允许）、色板内颜色不应改动、例外须品牌团队批准；颜色组合须满足 WCAG 2.2 1.4.3 AA，不得只靠颜色传达含义，具体组合是否合规由使用团队负责。</li><li><strong>边界</strong>：这是机构对自身品牌的官方说明，不是第三方评价；蓝色与青色的理由属于机构自述，没有备选方案、测试过程或“信任”提升的量化证据。“例外须批准”的具体标准、周期与记录未公开；品牌指南与设计系统是否始终同步需另行核对；Print、Maps、Charts 等子页未打开，不能据此作结论。</li></ul>
+<h3>S5｜U.S. Web Design System（GSA）</h3>
+<ul><li><strong>链接</strong>：<a href="https://designsystem.digital.gov/design-tokens/color/overview/" rel="noopener noreferrer">Using color</a>；<a href="https://designsystem.digital.gov/design-tokens/color/theme-tokens/" rel="noopener noreferrer">Theme color tokens</a></li><li><strong>时间与状态</strong>：页面显示 v3.14.0；无统一最后更新日，更新日志可见 2022-06-03、2021-12-29、2024-05-15 等；03 记录两页均 HTTP 200，正文完整。</li><li><strong>可用 [E1]</strong>：颜色既是实用工具也是情绪工具，但对群体的影响“既不一致也不可预测”。主题色不是另造一套颜色，而是从系统色中选出的较小子集，按五类角色组织：base、primary、secondary、accent-warm、accent-cool。系统色包含 24 个色族，每个角色色族有七个可能的明度档位，primary 和 secondary 还有 vivid 档。非中性色可按约 60/30/10 分配，但这是非 base 颜色的比例，许多情况下中性 base 文字色仍是页面主要颜色。文档建议先用黑白确定核心信息、字号层级与版式，再引入颜色；先处理功能需求，再把颜色作为渐进增强；可用情绪板寻找目标语气，再匹配系统色板。对比度方面写小文本 4.5:1、大文本 3:1，颜色不能单独传达意义；可读性还受字号、字体、行宽、行距、留白、用词影响；理想情况下允许用户自选文字与背景色。</li><li><strong>边界</strong>：没有单一品牌从零选色的完整案例，主要是系统规范与建议。对比度依据写的是 Section 508 与 WCAG 2.0 AA；若项目适用 WCAG 2.2，需重新核对。2018 年第二季度超过 14 亿页面浏览量是采用规模，不是配色效果证据；页面引用的 NIH、NEI 等数据未追溯原始来源。“先黑白后加色”“情绪板”“60/30/10”“grade 与 magic number”是官方指导或从业经验，页面没有提供实验对照证明其普遍有效。</li></ul>
+<h3>证据缺口与不可用材料</h3>
+<ul><li><strong>上游截断</strong>：03 原文 10,932 字符，保留正文 8,000 字符，遗漏 2,932 字符；04 原文 9,259 字符，保留正文 8,000 字符，遗漏 1,259 字符，在 4.6 缺口第 8 条处截断。缺失部分是否还有更多笔记、共同点或结论，无法判断；本上下文不补写。</li><li><strong>只有索引、没有笔记的材料</strong>：03 索引中的 Pentagram × Slack、Shopify Polaris、Shopify API 没有对应笔记进入 04 保留正文，不能作为案例或结论引用；若要使用，必须另行取证。</li><li><strong>关键缺口</strong>：没有从零到上线的完整品牌案例；没有对照实验或跨项目比较，无法证明某套方法能提升品牌识别、信任、转化、设计效率或无障碍水平；印刷、包装、实体空间证据不足；跨文化、多群体色觉与受众差异基本未覆盖；Figma 精确色值、Material 算法实现、Carbon 色板来源、USWDS 档位公式等复现细节未补齐；部分日期、版本与治理同步情况未对齐。</li><li><strong>标准原文缺口</strong>：材料没有 W3C 的 WCAG 原文。只能引用各来源如何转述标准，不能写成“WCAG 原文规定……”。</li></ul>
+<h2>四、可引用的推论及其边界</h2>
+<h3>4.1 可引用的综合推论</h3>
+<p>以下均为综合推论 <strong>[I]</strong>，不是任何来源的原文结论；依据和边界必须与推论一同出现。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">可引用推论</th><th scope="col" class="align-left">依据</th><th scope="col" class="align-left">必须附带的边界</th></tr></thead><tbody><tr><td class="align-left"><strong>I1</strong></td><td class="align-left">可复用的配色更像“角色 + 语境取值”的系统，而不是一组孤立色块。</td><td class="align-left">S1–S5 均出现角色化或语境化组织 [E2]。</td><td class="align-left">只互证“角色化分配”这一结构；角色数量、层级、算法、命名各不相同，不能拼成一套标准，也不能推出所有品牌都必须建立 token 系统。</td></tr><tr><td class="align-left"><strong>I2</strong></td><td class="align-left">品牌识别与产品界面是两个决策层，应先分开讨论，再谈对接。</td><td class="align-left">S1 为品牌视觉语言；S2、S3、S5 为界面系统；S4 明确区分品牌指南与设计系统 [E1/I]。</td><td class="align-left">分层是综合判断，不是所有来源都用同一术语；UI 系统不能直接当作品牌选色规范，品牌色板也不能替代界面的功能色和状态色。</td></tr><tr><td class="align-left"><strong>I3</strong></td><td class="align-left">一个可操作的宽泛骨架是“锚点色 + 支撑色/中性色 + 受控出现的强调色”，但数量与比例不固定。</td><td class="align-left">S1–S5 均可见锚点与辅助/强调色的分工 [E2]。</td><td class="align-left">没有共同数量或比例；60/30/10 只见于 S5，且是非 base 色的建议，中性 base 仍可能是页面主色；Figma 的大胆、极繁与 Carbon、GOV.UK 的克制是目标与对象差异，不是谁对谁错。</td></tr><tr><td class="align-left"><strong>I4</strong></td><td class="align-left">对比与可区分性是明确约束，但阈值必须绑定适用标准、对象和版本。</td><td class="align-left">S2–S5 均涉及对比或可区分性 [E2]。</td><td class="align-left">3:1/7:1 是 Material 系统档位；Carbon 页面引用 WCAG 2.1；GOV.UK 要求 WCAG 2.2 1.4.3 AA；USWDS 依据 Section 508/WCAG 2.0 AA。本批无 W3C 原文，不能合并成一张通用阈值表，也不能移植 IBM 十二档表。</td></tr><tr><td class="align-left"><strong>I5</strong></td><td class="align-left">封闭色板、算法生成、原则加变量是治理选择；先黑白后加色与颜色早期探索是流程选择，没有普遍最优。</td><td class="align-left">S1–S5 的机制与起点差异 [C/I]。</td><td class="align-left">来源没有比较设计速度、品牌一致性、出错率、维护成本或长期结果；成稿应给选择条件和取舍，不能给唯一最佳流程。</td></tr><tr><td class="align-left"><strong>I6</strong></td><td class="align-left">规则和算法能协助保证对比与角色分配，但不能自动保证语义、情绪或文化上的一致理解。</td><td class="align-left">S2 对 HCT 的提醒；S5 称颜色影响不一致、不可预测 [I]。</td><td class="align-left">没有跨文化或多群体色觉测试；不能写具体颜色与情绪、文化的固定对应；不能把某品牌的选色理由外推为普遍心理规律。</td></tr><tr><td class="align-left"><strong>I7</strong></td><td class="align-left">现有材料证明“这些做法存在”，不能证明“照做会提升品牌识别、信任、转化、效率或无障碍”。</td><td class="align-left">五源均为规范、自述或系统文档，无对照实验或纵向数据 [G]。</td><td class="align-left">缺证据不等于无效；但成稿不得做因果或收益承诺，也不能把采用规模、页面浏览量或机构数量当作效果证据。</td></tr></tbody></table></div>
+<h3>4.2 不得写成跨来源共识的内容</h3>
+<ul><li><strong>“五个来源都规定了深色模式”</strong>：不成立。S1、S2、S3 明确涉及明暗模式或主题；S4 的保留记录讲跨渠道裁剪，未证明其有独立深色主题；S5 的 grade 是明度选色机制，不等同于完整深色主题规范。</li><li><strong>“五个来源都强调整制、少用颜色”</strong>：不成立。S3、S4、S5 偏克制，S1 明确加入大胆原色与霓虹色，并把极繁配色用于强调。能互证的只是“强调色需要受控地出现”这一较宽原则。</li><li><strong>“颜色不能单独传达信息是五源共识”</strong>：保留记录中只有 S4、S5 明确写出；S1–S3 没有同等表述。</li><li><strong>“可读性还受版式影响”</strong>：只有 S5 明确列出字号、字体、行宽、行距、留白、用词等影响。</li><li><strong>“60/30/10 是配色法则”</strong>：只有 S5 提出，且限定为非 base 色比例。</li><li><strong>“先黑白后加色是正确顺序”</strong>：只是 S5 的指导；S1 明确把颜色作为早期探索变量。两者没有比较证据。</li><li><strong>“某颜色代表信任、科技或年轻”</strong>：五个来源均未提供支持该类普遍映射的实验证据。</li></ul>
+<h2>五、术语口径</h2>
+<p>以下为成稿统一用词的工作定义，不是来源原文引文；首次出现时应让读者能区分。</p>
+<ul><li><strong>配色方案/颜色系统</strong>：颜色、角色、使用规则与语境取值的整体，不只是主色与辅助色的组合。</li><li><strong>品牌色</strong>：在品牌识别层承担识别与跨渠道一致性的颜色；与界面功能色不是同一层。</li><li><strong>角色</strong>：颜色在系统中承担的固定用途，例如背景、文本、边框、主操作、状态、焦点；具体命名随系统而变。</li><li><strong>功能色</strong>：承担状态、语义或交互功能的颜色；可以与品牌色重叠，但不等同于品牌色。</li><li><strong>中性色</strong>：低彩度、主要承担背景、文本、分隔等结构任务的颜色；不等于某一种灰色。</li><li><strong>语境取值</strong>：同一角色在不同主题、渠道或模式下取不同色值。</li><li><strong>协调</strong>：同时满足感知关系、语义匹配、使用可用、决策可说明四个条件，而非单指色相和谐。</li></ul>
+<h2>六、逐条写作约束</h2>
+<ol><li><strong>先破题，不卖万能答案。</strong> 开篇说明默认范围与“不存在唯一正确配色”；全文交付决策框架、判断条件和验证方式，不给出脱离具体品牌或项目的“最佳色板”或精确色值。</li><li><strong>品牌层与界面层分开写。</strong> 引用 Material、Carbon、USWDS 时说明它们是产品/界面系统；引用 Figma 或 GOV.UK 品牌部分时说明其属于品牌层。跨层借鉴应说明“可迁移的是角色化思路，不是具体角色数量或取值”。</li><li><strong>把“协调”的四个条件当作全文骨架。</strong> 感知关系、语义匹配、使用可用、决策可说明；不要缩成“颜色搭不搭”或“对比度合格”。</li><li><strong>流程写成可选路径，不写成唯一顺序。</strong> 明确 Figma 的颜色早期探索与 USWDS 的先黑白后加色都有来源，但没有比较证据；成稿可以给建议顺序，但须标为编辑建议或综合推论。</li><li><strong>每条外部主张带链接和来源口径。</strong> 只使用 S1–S5；写清“某机构文档写明”“某系统建议”“某品牌自述”，不要写成“研究表明”或“行业标准规定”；无法核实的内容标注“未核实”或不写。</li><li><strong>不补写缺失材料。</strong> 不引用 Slack、Shopify Polaris、Shopify API 等只有索引的材料；不引用 03、04 截断部分；不虚构 Figma 十六进制色值、Material 算法细节、Carbon 色板来源故事或 USWDS 未追溯的数据。</li><li><strong>区分规范、惯例、经验与推论。</strong> “要求/规定”只用于确有该含义的来源；“建议/做法/经验”用于指导性内容；“综合推论”用于本步在来源之上的判断。</li><li><strong>禁止普适色彩心理学。</strong> 不写“蓝色代表信任”“绿色代表健康”之类结论；若谈语义匹配，应写成需在目标受众与文化语境中验证的假设；不要本质化任何文化或受众。</li><li><strong>数字必须带归属和条件。</strong> 60/30/10 只能归于 USWDS 且限定为非 base 色；3:1/7:1 只能归于 Material 系统档位；4.5:1/3:1 等须按对应来源与场景说明；不合并成“通用阈值表”，不直接移植 IBM 十二档查表或 USWDS 的 magic number。</li><li><strong>不冒充 WCAG 原文。</strong> 本批材料没有 W3C 标准原文；只能写“Carbon 页面引用 WCAG 2.1”“GOV.UK 要求 WCAG 2.2 1.4.3 AA”“USWDS 依据 Section 508 与 WCAG 2.0 AA”等来源级表述。成稿若给出合规结论，应另行核对官方标准，本上下文不提供该结论。</li><li><strong>不夸大跨来源共识。</strong> 可以写“多源共同出现角色化结构、锚点加辅助与强调的宽泛骨架、语境化取值、对比约束”；不得写“五源一致主张深色模式、克制配色或颜色不能单独传达信息”。</li><li><strong>不做效果承诺。</strong> 不写“这样选能提升品牌识别、信任、转化、设计效率或无障碍水平”；页面浏览量、采用机构数、系统覆盖范围都不是效果证据。</li><li><strong>跨媒介明确降级。</strong> 材料集中于数字品牌与界面；不把数字色值、对比度或角色规则直接推成印刷、包装、实体空间方案。如必须提及，标为“超出本批证据，需另行验证”。</li><li><strong>受众与文化留白。</strong> 不假设中文市场与英文机构文档中的文化含义相同；需要本地受众测试或专家判断时明确写出；不把“目标受众”当作同质群体。</li><li><strong>语言对非专家友好。</strong> HCT、token、tonal palette、color role 等首次出现时给一句白话解释；多用决策点、对照表和验证清单，少堆算法细节；结论先行，限制条件紧随其后。</li><li><strong>结尾落在“可说明、可验证、可维护”。</strong> 给读者一份可带去评审的问题清单，例如目标层、必须保留的资产、目标媒介、无障碍目标、治理方式、测试计划；不要用“照这个公式选就对了”收尾。</li></ol>
+<p><strong>优先级</strong>：硬约束 &gt; 证据边界 &gt; 文采与简洁。为提高可读性所做的任何简化，都不得改变主张的证据强度。</p>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

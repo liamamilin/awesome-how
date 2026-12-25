@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么用 Word 辅助功能检查器自检普通文档的可读性？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么用 Word 辅助功能检查器自检普通文档的可读性？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：Word 辅助功能检查器与普通文档可读性自检</h1>
+<h2>一、读者画像与成稿定位</h2>
+<ul><li><strong>读者</strong>：手里有一份常规 Word 文档、希望先自行检查一遍的普通用户，例如报告撰写者、行政或办公人员、教师等。他们通常不熟悉无障碍标准、可读性测评或专业编辑流程，容易把“辅助功能检查器”当成“可读性评分工具”“语法检查工具”或“合规审核工具”，也容易把“没有提示”理解为“文档没有问题”。</li><li><strong>阅读诉求</strong>：读者需要先得到一个明确答案，即这个工具能不能用；随后需要知道它能帮到什么程度、怎样组织一次自检、检查结果不能证明什么，以及哪些问题现有材料回答不了。</li><li><strong>成稿定位</strong>：面向普通读者的业务说明和有边界的实践建议。它不是 Word 操作手册或合规、法律意见，也不是已获验证的标准操作流程。文章开头给出结论，正文语言平实，不堆砌术语。</li><li><strong>核心口径（全文保持一致）</strong>：辅助功能检查器可作为“文档结构与信息获取”层面的初筛工具，帮助发现部分问题；但不能用来测量句子难度、术语密度或整体阅读顺畅度，也不能凭检查结果宣布文档已完整无障碍、合规或适合所有读者。【综合推导｜S01】【综合推导｜S02】</li></ul>
+<h2>二、问题界定与统一口径</h2>
+<ol><li><strong>对象</strong>：常规 Word 文档，自检由非专业用户在本机完成，不限定具体版本、平台或文档体裁。现有记录不足以说明版本和平台差异，也不足以把某一种场景下的检查点直接推广到报告、公文、说明文等所有普通文档。【综合推导｜S01】【综合推导｜S02】</li><li><strong>“可读性”分为两层</strong>，正文首次出现“可读性”时必须及时区分：<ul><li><strong>读法 A：无障碍与获取性可读性</strong>。关注文档结构是否清楚、内容能否被不同读者获取，例如标题层级、阅读顺序、图片文字说明、链接文字、颜色使用、表格是否简单。</li><li><strong>读法 B：认知与语言可读性</strong>。关注句子是否易懂、术语是否过多、段落和篇章逻辑是否顺畅、整体阅读难度如何。</li></ul></li></ol>
+<p>两层有交集：清晰的标题和明确的链接对两类读者都有帮助；但两者并不等同。现有材料只支持在读法 A 的部分维度上开展自检，对读法 B 的测量能力证据不足。【综合推导｜S01】【综合推导｜S02】</p>
+<ol><li><strong>“自检”的边界</strong>：本文所说的自检，是指“用检查器初筛、人工核对、修订和留痕”构成的建议框架，不是官方流程；不写具体菜单、按钮或点击步骤，因为相应证据不足。PDF 导出后的检查只在“需要转成 PDF”时另行进行，不并入 Word 文档自检主流程。【综合推导｜S01】【综合推导｜S02】</li><li><strong>结果判断</strong>：不能把“检查器通过”或“提示清零”直接当作最终结论。检查器被说明为只能发现部分问题；是否完成自检，应结合本轮声明的范围、人工核对情况和尚未解决的问题来判断。【直接归因｜S01】【综合推导｜S01】【综合推导｜S02】</li></ol>
+<h2>三、正文提纲</h2>
+<h3>开篇（3段）</h3>
+<ul><li><strong>第1段：场景切入并给结论。</strong> 文档版面整齐，不等于不同读者都能顺利获取其中的结构和信息。直接回答：辅助功能检查器可以作为有限的自检入口，但不能当作“可读性评分器”。【综合推导｜S01】【综合推导｜S02】</li><li><strong>第2段：点出核心混淆。</strong> 问题中的“可读性”包含两层含义：读法 A 是结构与信息获取，读法 B 是语言与认知难度。本文重点回答前者的自检能做什么、做到哪一步；后者不属于现有工具证据能够回答的范围。</li><li><strong>第3段：交代范围。</strong> 只讨论常规 Word 文档的本地自检，不提供具体版本的操作步骤，不判定合规，不承诺一次修复全部问题。后文按“工具角色、观察维度、建议流程、边界与证据缺口”的顺序展开。</li></ul>
+<h3>第一节：先定位工具角色</h3>
+<ul><li><strong>第1段：说明现有材料中的工具相关做法。</strong> 内建标题样式、标题按逻辑顺序且不跳过层级、描述性替代文本、清楚的链接文字、颜色对比与文字替代，以及不把图片作为关键信息的唯一载体；同时说明辅助功能检查器能够发现部分问题。【直接归因｜S01】</li><li><strong>第2段：给出工具角色判断。</strong> 检查器更适合作为初筛和提示工具，而不是完整审核工具，更不是语言难度测评工具。相关说明属于工具提供方的能力描述，不能替代独立效果评估；也不能从“能发现部分问题”推导出“能发现全部问题”或“检查结果完整可靠”。【综合推导｜S01】</li><li><strong>第3段：引入本地检查视角。</strong> 在虚构会议须知与本地自检场景中，检查点覆盖文档标题、文本阅读顺序、导航窗格、可独立理解的链接文字、图表文字说明、简单表格以及不单靠颜色传递信息；判断视角是看不到图片的读者是否仍能获得图片所载信息。【直接归因｜S02】同时说明该材料仅限这一虚构场景与本地自检，不读私有文档，不承诺完整审核、合规或所有设备可读。</li><li><strong>第4段：小结互补关系。</strong> 两份材料可以互补：一个说明工具关注的方向与能力边界，另一个提供人工核对视角与限制声明；但互补不等于互相替代，也不能证明二者组合后已有完整覆盖率、实测效果或标准流程。【综合推导｜S01】【综合推导｜S02】</li></ul>
+<h3>第二节：分清两类“可读性”，避免答错题</h3>
+<ul><li><strong>第1段：展开读法 A 与读法 B。</strong> 可用概念对照说明或两段对照文字，明确交集与差异。允许使用普通对照表，但表格只用于概念比较，不承载来源登记信息。</li><li><strong>第2段：说明不能混同的原因。</strong> 现有材料指向结构清晰与信息获取，并限制工具只能发现部分问题；本地检查点也围绕信息获取，而非语言难度测评。【直接归因｜S01】【直接归因｜S02】因此，若读者问的是“文字是否通俗易懂”，应明确说明现有证据不足，不能用该检查器的结果代替语言可读性评估。【综合推导｜S01】【综合推导｜S02】</li><li><strong>第3段：给出一句判断。</strong> 可以用它检查部分结构与信息获取问题，不可以用它宣布“语言可读性合格”。</li></ul>
+<h3>第三节：五组可操作的自检观察维度</h3>
+<ul><li><strong>引入段：先声明性质。</strong> 以下五组视角是对现有材料的综合整理，属于综合推导，不是官方检查项清单，也不等于辅助功能检查器的自动检查项目。现有材料只说明检查器能发现部分问题，未给出完整检查类别；哪些项目能自动发现、哪些必须人工判断，证据不足。【综合推导｜S01】【综合推导｜S02】</li><li><strong>第一组：标题与阅读顺序。</strong> 标题样式是否统一、层级是否合理且不跳级；文档标题、文本阅读顺序与导航窗格是否清楚。【直接归因｜S01】【直接归因｜S02】</li><li><strong>第二组：文字替代。</strong> 图片是否有描述性替代文本；图表是否有文字说明；关键信息是否不只存在于图片中。【直接归因｜S01】【直接归因｜S02】</li><li><strong>第三组：链接文字。</strong> 链接文字能否脱离上下文独立理解，是否含义清楚。【直接归因｜S01】【直接归因｜S02】</li><li><strong>第四组：颜色与视觉编码。</strong> 是否有足够的颜色对比和文字替代；是否只靠颜色传递信息。【直接归因｜S01】【直接归因｜S02】</li><li><strong>第五组：表格。</strong> 表格是否尽量简单、便于理解。该点来自本地检查视角，不能直接写成某一版 Word 的自动检查项。【直接归因｜S02】</li><li><strong>备注段：PDF 条件。</strong> 仅在需要导出 PDF 时，另行检查书签、文本和阅读顺序；该做法只适用于格式转换场景，不进入 Word 文档自检主流程。【直接归因｜S02】</li></ul>
+<h3>第四节：建议的自检流程（须明确标为“建议性整合”）</h3>
+<p><strong>本节开头必须说明</strong>：以下流程是为普通用户组织的实践框架，属于综合推导与建议，不是现有材料证明的标准操作流程，也不是官方完成标准；具体入口、界面名称、操作步骤和版本差异证据不足。</p>
+<ol><li><strong>限定范围。</strong> 确认文档类型、使用的 Word 版本与平台，并说明本轮只做“结构与信息获取”自检，不承诺语言难度或合规。记录使用环境是建议动作；现有材料没有版本与平台差异的结论。</li><li><strong>备份并初筛。</strong> 在副本上运行辅助功能检查器，逐条查看提示，但不直接把提示当作最终结论。检查器只能发现部分问题，且自动与人工检查的划分、误报漏报情况、普通文档实测效果均证据不足。【直接归因｜S01】【综合推导｜S01】【综合推导｜S02】</li><li><strong>人工核对。</strong> 围绕第三部分的五组视角逐项核对，包括标题与阅读顺序、文字替代、链接文字、颜色使用和表格；对图片和图表，应从看不到图片的读者是否仍能获得同等信息的角度检查。不能因为检查器没有提示，就省略人工核对。【综合推导｜S01】【综合推导｜S02】</li><li><strong>修订。</strong> 优先处理标题与阅读顺序、文字替代、链接文字、颜色与表格等问题。无法补充文字说明或无法简化的地方，列入未解决项，不强行判定“已通过”。这是建议性做法。</li><li><strong>复看与复检。</strong> 修订后重新运行检查器，并再次人工核对。复检的必要性与频次没有现成标准，只能作为建议动作，不能写成强制规定。</li><li><strong>留痕。</strong> 建议记录文档与使用环境、本轮检查范围、工具提示、人工核对结论、已修改项、未解决项及原因、剩余限制。字段只是建议，现有材料不足以给出官方认可的记录格式或保存方式。</li><li><strong>建议的收尾条件。</strong> 完成本轮声明范围的检查，并写明未解决项和限制，可作为一次自检的收尾口径；这不等于“零提示”，不等于“完整无障碍”，更不等于“语言可读性合格”。</li></ol>
+<h3>第五节：检查结果不能说明什么</h3>
+<ul><li>不能说明全部无障碍问题都已发现：检查器只能发现部分问题，误报漏报与普通文档实测效果证据不足。【直接归因｜S01】【综合推导｜S01】【综合推导｜S02】</li><li>不能说明文档已合规、达标或所有设备均可读：本地检查材料明确不承诺完整审核、合规或全部设备可读；本文也不作法律意见。【直接归因｜S02】</li><li>不能说明语言通俗易懂：句子难度、术语密度、语言难度、整体阅读顺畅度均缺乏测量证据。【综合推导｜S01】【综合推导｜S02】</li><li>不能把本地自检的八项检查等同于检查器的自动检查项目，也不能把该场景的检查点推广到所有普通文档；版本、平台、入口、完整检查项和界面命名均证据不足。【综合推导｜S01】【综合推导｜S02】</li><li>不能说明具体改善幅度或量化效果：现有材料没有独立效果评估或量化结果。【综合推导｜S01】【综合推导｜S02】</li></ul>
+<h3>第六节：结论</h3>
+<ul><li><strong>有证据支持的部分</strong>：辅助功能检查器能够发现部分问题；相关无障碍做法与本地检查视角都围绕结构清晰和信息可获取。【直接归因｜S01】【直接归因｜S02】</li><li><strong>可作有限推论的部分</strong>：把检查器用于初筛，再围绕标题与阅读顺序、文字替代、链接文字、颜色使用和表格进行人工核对，是一个有依据边界约束的实践方向；但它不是已证明有效性的标准流程，也不代表完整覆盖率。【综合推导｜S01】【综合推导｜S02】</li><li><strong>证据不足、不能认定为结论的部分</strong>：语言难度测评能力、完整覆盖率、误报漏报水平、普通文档实测效果、具体操作步骤、完成标准与留痕方式，以及跨版本、跨平台、跨文档类型的推广。</li><li><strong>收束句</strong>：把辅助功能检查器当作结构与信息获取的初筛工具，不要当作语言可读性评分器，也不要把检查通过当作终点。【综合推导｜S01】【综合推导｜S02】</li></ul>
+<h2>四、证据原则</h2>
+<ul><li><strong>可用材料范围</strong>：只使用现有固定ID S01、S02，不新增、重编号或借号。S01 用于说明工具被设计来关注什么、工具能发现部分问题及其能力边界；S02 用于提供虚构会议须知与本地自检场景下的检查视角和限制声明。【直接归因｜S01】【直接归因｜S02】</li><li><strong>直接归因边界</strong>：只有落在固定记录转述边界内的内容，才可标为“直接归因”。S01 是工具提供方的能力说明，不能替代独立效果评估；S02 是特定场景下的本地实践检查点，不能证明某一版 Word 的具体功能，也不能直接推广到所有普通文档。</li><li><strong>综合推导边界</strong>：凡跨源整合、归纳五组视角、提出自检框架、提出收尾条件或得出“有限可用”判断，均标为“综合推导”，并写明适用限制；不得写成来源直接证明的结论、标准流程或效果结论。</li><li><strong>证据不足的标注</strong>：版本与平台差异、入口与界面命名、完整检查类别、自动检查与人工检查的划分、误报漏报、普通文档实测效果、语言难度测评、具体操作步骤、完成标准、复检要求和留痕方式，以及跨文档类型推广性，正文都应明确写为“证据不足”，不得用常识或期待替代。</li><li><strong>未核实不升级</strong>：凡记录标注为未获取原页正文、未复核或证据不足的内容，一律保留原有限制，不得标为“直接归因”，不得写成已经确认，也不得据此推断实际效果；正文不自行宣告任何核实状态。</li><li><strong>不互证原则</strong>：不能用 S02 证明 S01 所述工具的具体功能，不能用 S01 证明普通文档场景的实际效果，也不能用任一材料互证语言难度测评能力。【综合推导｜S01】【综合推导｜S02】</li><li><strong>不补写、不越界</strong>：不编造数字、案例、引语、版本号、界面名称或测试结果；不把一般常识包装成证据；不作合规或法律结论，不承诺检查效果。建议性内容应显式标明为建议。</li></ul>
+<h2>五、逐条写作约束</h2>
+<ol><li><strong>只输出成稿正文</strong>：不写“本步”“上游”“研究过程”“模型自述”“来源映射”等元话语，不出现内部任务口吻，直接面向读者行文。</li><li><strong>统一核心口径</strong>：全文保持“有限可用”的判断，开头与结尾一致。不得写成“完全没用”，也不得写成“能测量语言可读性”。</li><li><strong>术语先行界定</strong>：“可读性”首次出现时，必须区分读法 A 与读法 B；标题和开头不得用“可读性检查”“可读性评分”等措辞暗示语言难度测评。</li><li><strong>固定ID规则</strong>：需要出处时只写固定标签，如【直接归因｜S01】或【综合推导｜S02】；不得重编号、新增、删除、改写或借号；多个来源并列时分别写出标签。</li><li><strong>标签与内容匹配</strong>：落在转述边界内的具体事实才标“直接归因”；跨源整合、框架建议和方向性判断标“综合推导”；个人建议应显式写“建议”，不能伪装成来源结论。</li><li><strong>不列来源信息</strong>：不建来源表、来源清单、参考文献表或带来源字段的伪表，也不另列作者、标题、定位、摘录等来源信息。普通的概念对照表、检查清单可以使用，但不得承载来源登记功能。</li><li><strong>不出现任何链接</strong>：正文不得包含网址、可点击链接语法、图片链接、自动链接或嵌入内容；只保留业务正文与固定出处标签。</li><li><strong>不写状态与日期</strong>：不自行声明或复写任何获取、核实、验证状态，不写访问状态码、访问日期、状态块或个人取证自述；这些信息不在正文中出现，也不自行补写。</li><li><strong>未核实内容保留限制</strong>：凡标注未获取正文、未复核或证据不足的内容，不得标为“直接归因”，不得写成已确认，也不得据此推断效果。</li><li><strong>不写版本操作细节</strong>：不写具体菜单路径、按钮名称、点击步骤或未经记录的版本、平台差异；流程只写到“运行检查器、查看提示、人工核对、修订、复看、留痕”这一层，并说明具体操作证据不足。</li><li><strong>PDF 只作条件性备注</strong>：必须写明“仅在需要导出 PDF 时”以及“属于格式转换场景”，不得并入 Word 文档自检主流程。</li><li><strong>禁止过度承诺</strong>：不得出现“发现全部问题”“完整可靠”“一次修复全部问题”“合规达标”“所有设备可读”“保证通过审核”“量化提升”等表述；不编造效果数字。</li><li><strong>不混淆自动与人工检查</strong>：不得把本地检查的八项检查点直接等同于辅助功能检查器的自动检查项，也不得声称二者的划分已经明确。</li><li><strong>不越界到语言可读性</strong>：对句子难度、术语密度、语言难度和整体阅读顺畅度，明确写“证据不足”或“不能据此测评”；不推荐具体替代工具，因为现有材料没有提供相关依据。</li><li><strong>建议流程必须标明性质</strong>：第四节开头必须有“建议性整合”提示；收尾条件只能写成建议，不能写成官方完成标准；不得承诺该流程已经过验证。</li><li><strong>证据缺口不得省略</strong>：第五节和结论中保留“证据不足”的明确表述；如果正文某处得出结论，必须在相应位置保留其适用限制，不能只在文末笼统带过。</li><li><strong>不作合规与法律判断</strong>：不判断是否符合无障碍法规、行业标准或监管要求，不给出法律意见，不使用“合规通过”“达标”等结论性措辞。</li><li><strong>表达适配普通读者</strong>：语言平实，术语首次出现时解释，段落简短；检查维度用清单呈现，避免大段术语和重复引用标签。</li><li><strong>结论只到有限方向</strong>：最终结论只能是“把检查器作为结构与信息获取的初筛工具，并配合人工核对”，不得扩展为“所有普通文档均适用”“检查结果完整可靠”或“语言可读性已获评价”。</li></ol>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

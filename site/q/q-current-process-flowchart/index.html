@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>怎么为普通团队的文档交接画现状流程图并记录走读差异？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="../../index.html">← 返回全部题目</a></p>
+<header class="page-head">
+  <p class="eyebrow">成稿指南 · AI 辅助整理</p>
+  <div class="page-title-row"><h1>怎么为普通团队的文档交接画现状流程图并记录走读差异？</h1><span class="tag tag-done">成稿</span></div>
+  <p class="lead-note">用虚构团队例子画普通团队文档交接的现状流程图：标出参与角色、经手文档、转交节点与信息断点，再按步骤走读，记录实际做法与图不一致之处；只交付现状流程图与走读差异记录，区别于项目计划、SOP、依赖图和技术设计文档</p>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link is-active" href="#step-06" aria-current="page"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown guide-body" id="step-06">
+<h1>普通团队文档交接现状图与走读差异记录指南</h1>
+<h2>开篇</h2>
+<p>制度或文档里常常写着一种交接方式，实际却靠口头说明、即时消息和临时补位完成；图画出来后，不同角色对同一环节的说法又可能不一致。比如，某团队规定“项目结项后提交资料包并请接收人确认”，实际却常由交出方在即时消息里说一声、接收方口头应下，过几天再补系统记录。以上为虚构情境，不是统计数据。</p>
+<p>本文给出的做法是：先选一个交接场景，按实际做法画一张现状图，请实际执行者走读，再把发现的不一致连同证据状态记下来，交团队确认。这是一条“先现状、后差异、暂不改进”的候选工作链，属于综合推导，不是已经验证的普通团队标准。【综合推导｜S01】【综合推导｜S02】</p>
+<p>本文只处理现状梳理和走读记录，不提供改进方案，不承诺发现全部差异，也不把差异记录当作考核、审计或追责材料。若团队需要的是合规审计、法律取证、信息安全认证或绩效评价，本文不展开。</p>
+<h2>第一章 先选一个交接场景</h2>
+<p><strong>第一步：确认“文档交接”具体指哪一件事。</strong> 下面三种情形，触发、起点、终点、角色和例外都不同，请不要混在一张图里：</p>
+<ul><li><strong>离职或转岗移交</strong>：触发是人员变动，终点可能是接收人确认清单，也可能是权限回收完成。</li><li><strong>日常任务交接</strong>：触发是任务分派或阶段切换，终点可能是文档被接收并继续处理。</li><li><strong>文档评审审批流转</strong>：触发是提交评审，终点可能是审批通过、退回修改或撤回。</li></ul>
+<p>以上为虚构示意。若把三类情形画在一起，读者无法判断某个分支属于哪件事，后续差异也无法落到具体环节。</p>
+<p><strong>第二步：用一句话锁定场景。</strong> 请团队一起填写这个模板：</p>
+<p>&gt; 当〔触发事件〕发生时，〔交出角色〕把〔什么文档或信息〕交给〔接收角色〕，直到〔结束事件〕为止。</p>
+<p>示例（虚构）：</p>
+<p>&gt; 当项目结项评审通过后，文档负责人把结项资料包交给运维值班人，直到运维值班人在共享目录完成接收确认为止。</p>
+<p>写出这句话后，请用“属于/不属于”检验：再找两个团队近期真实发生过的交接，判断它们是否属于这句话描述的场景。若有争议，请先收窄场景，不要急着画图。</p>
+<p><strong>第三步：区分三种“现状”口径。</strong> 制度规定、多数情况下的典型做法、近期具体案例中的实际做法，可能互不相同。本文暂以近期真实案例中的典型做法为主，制度文本只作对照，不默认把制度规定当成现状。这是本文的范围假设；两条记录只支持“按实际做法、先复核现状”的一般方向，并未给出“近期真实案例”的取样方法，具体取样方式证据不足，本文不展开。【直接归因｜S01】【直接归因｜S02】</p>
+<p><strong>第四步：确定图的读者和验收方式。</strong> 图的读者应是非流程专业的团队成员。验收时看读者能否复述交接链、指出谁负责、在哪交接、哪里要判断、有哪些例外，而不看符号是否专业。这套可读性标准属于本文的验收假设，来源没有提供验证结论，证据不足。</p>
+<p><strong>第五步：先写“不做什么”。</strong> 本次不画全团队所有文档和流程，不把改进方案塞进现状图，不把审计、合规或绩效目的混入本次梳理。这些是本文的范围约束。</p>
+<p>常见易错点：把“普通团队”默认成跨部门、跨组织；把制度文本直接抄成现状图；以为图画得越细越真实。普通团队是否跨部门、是否涉及客户文档，请由团队自行确认，证据不足。</p>
+<h2>第二章 画现状图：按实际做法画</h2>
+<p><strong>第一步：定范围、边界和粒度。</strong> 只画选定的一个场景，写明起点、终点，以及哪些环节纳入、哪些排除。先确定流程范围与边界，可以避免后续责任和差异记录失去方向。【直接归因｜S01】</p>
+<p><strong>第二步：用实际环节卡排顺序、连箭头。</strong> 请从近期案例和执行者陈述中，把实际发生的步骤、判断和等待写在卡片上，按实际顺序排列并连接箭头。不要按设想的理想流程绘制，也不要把制度文本直接当成实际过程。【直接归因｜S01】</p>
+<p><strong>第三步：补上表示要素和责任。</strong> 请用起点、终点、动作、判断、箭头和泳道表示过程；泳道用于标示由谁负责、在何处交接。允许出现不止一个终点，不要为了图面整齐强行合并。例如，同一场景可以同时存在“补交材料后结束”和“口头确认后结束”两条结束路径，二者都可能是实际做法。以上为虚构示意。【直接归因｜S02】</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">要素</th><th scope="col" class="align-left">在现状图中的用途</th><th scope="col" class="align-left">画图时请核对</th></tr></thead><tbody><tr><td class="align-left">起点</td><td class="align-left">标出场景从何处开始</td><td class="align-left">是否与第一章写下的触发事件一致</td></tr><tr><td class="align-left">终点</td><td class="align-left">标出场景到何处结束</td><td class="align-left">是否允许多个终点，是否被强行合并</td></tr><tr><td class="align-left">动作</td><td class="align-left">记录实际发生的步骤</td><td class="align-left">是实际做法，不是制度规定或理想设想</td></tr><tr><td class="align-left">判断</td><td class="align-left">记录需要选择的环节</td><td class="align-left">判断条件是否来自案例或执行者陈述</td></tr><tr><td class="align-left">箭头</td><td class="align-left">连接先后顺序</td><td class="align-left">是否按实际顺序连接</td></tr><tr><td class="align-left">泳道</td><td class="align-left">标示责任与交接</td><td class="align-left">“谁交给谁”是否一眼可辨</td></tr></tbody></table></div>
+<p><strong>第四步：标出五类观察点。</strong> 请把不清楚、重复、延迟、返工和交接标在图上，作为走读时重点核对的位置。标记只表示“这里需要确认”，不要直接写成“流程有缺陷”。【直接归因｜S01】</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">观察点</th><th scope="col" class="align-left">虚构示意</th><th scope="col" class="align-left">走读时请核对</th></tr></thead><tbody><tr><td class="align-left">不清楚</td><td class="align-left">某步骤由谁决定，图上没有写清</td><td class="align-left">实际由哪个角色决定</td></tr><tr><td class="align-left">重复</td><td class="align-left">同一信息在两个环节各登记一次</td><td class="align-left">两次登记是否都实际发生</td></tr><tr><td class="align-left">延迟</td><td class="align-left">材料在某人处等待数日</td><td class="align-left">等待发生在何时、因何发生</td></tr><tr><td class="align-left">返工</td><td class="align-left">材料被退回后重新填写</td><td class="align-left">最近案例是否出现过</td></tr><tr><td class="align-left">交接</td><td class="align-left">文档从交出方转到接收方</td><td class="align-left">交接方式和完成标志是什么</td></tr></tbody></table></div>
+<p><strong>第五步：请参与者走读修正。</strong> 画图人不能独自确定流程走向；请实际参与者走读，发现图面错误时先改图，再进入差异记录。【直接归因｜S01】</p>
+<p><strong>第六步：做一次可读性检查。</strong> 请一位未参与绘制的同事只看图复述交接链。如果对方卡住，就删掉不影响主链的细节、改掉术语、补上责任或交接标记。此项为本文建议，不是来源验证过的效果结论。</p>
+<p>常见易错点：把多个终点当成画错；把泳道当装饰；在图上直接写“这是问题”；用专业符号和缩写代替业务语言。</p>
+<h2>第三章 走读：围着图和真实案例核对</h2>
+<p><strong>先说明目的和参照。</strong> 走读是指用现状图对照实际交接，不评审图画得好不好，也不当场设计新流程。来源直接支持的是“由参与者走读修正”，并没有规定必须以案例回放的方式进行；把“按实际做法”与“参与者走读”结合起来，以近期真实案例作为参照，是本文提出的操作建议。【直接归因｜S01】【综合推导｜S01】</p>
+<p><strong>参与者以实际执行交接的人为主。</strong> 请优先邀请交出方、接收方和实际协作者；管理者、文档作者是否参加，由团队按场景决定。两条记录没有规定参与者范围，不能把某一种名单写成统一标准；此项证据不足，以下安排属于本文建议。</p>
+<p><strong>按以下段落组织走读（本文综合建议，不是来源给出的主持脚本）：</strong></p>
+<ol><li>请实际执行者用几分钟复述图上的交接链，先不讨论对错。</li><li>选最近一到三次真实交接作为参照，逐段核对“谁做、做什么、何时做、用什么、交给谁、哪里卡住”。具体选几次由团队按可获得的事实决定，证据不足。</li><li>遇到分歧时，请追问具体案例，不争论抽象的“应该怎样”；如果一时找不到案例，就记下“待确认”。</li><li>现场只记差异和待确认事项，不展开解决方案。</li><li>会后分别修正图、整理差异记录，不把两件事混在一起。</li></ol>
+<p><strong>先复核现状，后讨论变更。</strong> 走读中产生的改进想法请先放入“另议清单”，不要混入走读差异记录；现状复核和变更讨论分开进行。【直接归因｜S02】</p>
+<p><strong>说明走读限制。</strong> 记忆、立场、上下级关系以及“希望显得规范”的倾向都会影响说法；走读只能覆盖被说出、被展示、被记住和被允许记录的部分。“未发现差异”不等于“没有差异”。这些是本文的风险提示，两条记录没有直接讨论，证据不足，不应当成来源结论。</p>
+<p><strong>明确走读输出。</strong> 主要输出是修正后的现状图和带证据状态的差异记录；会议纪要只是过程材料，不是主交付物。</p>
+<p>常见易错点：把走读开成“看图提意见”或“现场改流程”；只问管理者、不问实际执行者；把某个角色的单方说法当成事实；用“大家都同意”抹平分歧。</p>
+<h2>第四章 记差异：把“图没画对”和“流程有例外”分开</h2>
+<p><strong>先确认默认记录范围。</strong> 哪些不一致纳入默认记录、哪些只作旁注，两条记录没有给出规定；请团队在走读前或走读中明确，证据不足，本文不代为规定。</p>
+<p><strong>用候选类型帮助归类。</strong> 以下类型是本文的工作分类，不是两条记录给出的互斥体系；S02 只在虚构练习中要求形成走读差异记录，没有给出类型和字段。【直接归因｜S02】</p>
+<ul><li><strong>图与实际不符</strong>：图上漏了“先口头说明、后系统提交”，图上顺序与最近案例不同，或漏掉某个实际角色。</li><li><strong>规定与实际不符</strong>：制度要求在规定时限内归档，近期案例却常在截止日前集中补录。是否纳入默认记录范围，请团队确认。</li><li><strong>角色叙述不一致</strong>：交出方说“口头确认即可”，接收方说“必须在系统中确认”。请保留双方说法，先不替任何一方裁决。</li><li><strong>流程例外、断点或变通</strong>：某人休假时绕过某个环节，系统故障时用邮件临时替代。这类情况可能并非图画错，而是流程本身存在例外。</li></ul>
+<p>以上例子均为虚构示意，不指向真实团队。</p>
+<p><strong>给每条差异一个可核对的写法。</strong> 请避免写“实际就是先口头再补录”，改为类似写法：</p>
+<p>&gt; 图上为系统提交；交出角色在走读中陈述，最近一次交接先做了口头说明；目前为单方陈述，待与接收方及相应记录核对。</p>
+<p>每条记录至少能回答：哪个场景、对应图上哪一步、图上或规定怎么写、实际发生了什么或谁说了什么、证据形态是什么、当前状态是什么、还缺什么确认、是否包含敏感信息。字段如何设计证据不足；以下为本文建议的最小记录表，可据团队情况增删：</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">字段</th><th scope="col" class="align-left">填写要求</th><th scope="col" class="align-left">虚构示例</th></tr></thead><tbody><tr><td class="align-left">编号</td><td class="align-left">便于团队确认时引用</td><td class="align-left">D-01</td></tr><tr><td class="align-left">场景</td><td class="align-left">与第一章的一句话场景一致</td><td class="align-left">项目结项资料包交接</td></tr><tr><td class="align-left">对应图上环节</td><td class="align-left">指向具体步骤或判断</td><td class="align-left">步骤 4“系统提交”</td></tr><tr><td class="align-left">图上或规定怎么写</td><td class="align-left">照录图面或制度表述</td><td class="align-left">“接收人在系统确认”</td></tr><tr><td class="align-left">实际发生或谁说了什么</td><td class="align-left">只写具体案例或具体陈述</td><td class="align-left">交出角色称最近一次先口头说明</td></tr><tr><td class="align-left">证据形态</td><td class="align-left">单方陈述、双方说法不一、有案例支撑、待确认等</td><td class="align-left">单方陈述</td></tr><tr><td class="align-left">当前状态</td><td class="align-left">待核对、已补案例、团队确认为差异等</td><td class="align-left">待与接收方核对</td></tr><tr><td class="align-left">还缺什么确认</td><td class="align-left">写清下一步向谁核对什么</td><td class="align-left">向接收方核对，并查最近一次系统记录</td></tr><tr><td class="align-left">是否含敏感信息</td><td class="align-left">若有，先不记录内容，只记“需脱敏”</td><td class="align-left">否</td></tr></tbody></table></div>
+<p>证据形态和状态名称没有统一标准，上表只是便于起步的临时写法，证据不足，不应当成规范。</p>
+<p><strong>记录不等于处置。</strong> 记录差异不等于分析原因、排优先级、评估收益或分配责任；请不要把差异记录直接用于绩效评价、审计或追责。当前两条记录只能支持把输出用于理解现状和识别不一致，尚不能支持把它当作治理或评价工具。【综合推导｜S01】【综合推导｜S02】</p>
+<p><strong>列出隐私和不伤害红线。</strong> 请以角色而非个人姓名记录；不记录个人绩效、敏感文档内容或可识别个人信息；引用原话需匿名并获授权；只收集核对交接所需的最少信息。这些是本文的写作与实施红线，不是两条记录的直接结论；具体匿名、授权和敏感文档处理办法证据不足，本文不展开。</p>
+<p>常见易错点：把差异记录写成问题清单或改进台账；把流程例外误判为画图错误；用“记录下来了”暗示“问题解决了”；把个人失误写成差异原因。</p>
+<h2>第五章 普通团队的最小做法与迁移边界</h2>
+<p><strong>最小闭环。</strong> 请按下面顺序完成一次：选一个交接场景，收集近期真实案例，画一张草图，请实际执行者走读，修正图并整理差异记录，交团队确认。先完成一次可追溯的现状核对，再考虑是否扩大范围或进入改进讨论。这是综合推导，不是已验证的固定流程。【综合推导｜S01】【综合推导｜S02】</p>
+<p><strong>控制负担。</strong> 一次只做一个场景；先求能读、能核对，不求符号齐全；不把工具选型、模板采购或专业建模标准作为起步条件。同时不要承诺零额外负担，工时负担证据不足。</p>
+<p><strong>写清迁移假设。</strong> 两条记录都不是普通团队文档交接的专门研究或已验证经验。S02 只允许在明示迁移假设后用于普通流程，并以虚构的内部文档交接作为练习对象形成现状图和走读差异记录，不使用医疗或安全案例；练习记录不能当作普通团队的经验证据，最终要用团队自己的案例校验。【直接归因｜S02】【综合推导｜S01】【综合推导｜S02】</p>
+<p><strong>写清不承诺。</strong> 不保证发现全部差异，不保证差异一定被解决，不保证提高交接质量，也不保证适用于所有普通团队。</p>
+<p>常见易错点：把虚构练习当成案例证据；把不同领域、不同规模、不同监管强度的做法直接套用；把“流程梳理”扩张成“流程再造”。</p>
+<h2>第六章 交付清单与完成检查</h2>
+<h3>交付清单</h3>
+<p>完成一次最小闭环后，请检查是否拿到以下三项，并视需要保留“另议清单”：</p>
+<ol><li><strong>一张可读的现状图</strong>：只含一个场景；写清起点、终点和范围；按实际顺序连箭头；有责任与交接标记；允许多个终点；标出五类观察点；已按参与者走读修正。</li><li><strong>一份带证据状态的差异记录</strong>：每条差异能对应到图上环节或具体案例；写清图上或规定怎么写、实际发生或谁说了什么、证据形态、当前状态、还缺什么确认；已做隐私检查。</li><li><strong>一次团队确认记录</strong>：写明哪些差异已由团队确认、哪些仍待确认、由谁在何时补齐；不以“大家都同意”代替具体结论。</li><li><strong>另议清单（可选）</strong>：走读中冒出的改进想法统一放这里，不混入差异记录。</li></ol>
+<h3>完成检查</h3>
+<p>请逐项自查。任何一项不通过，先回到对应步骤修正，不进入改进讨论。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">检查项</th><th scope="col" class="align-left">通过标准</th><th scope="col" class="align-left">不通过时请这样做</th></tr></thead><tbody><tr><td class="align-left">场景是否够窄</td><td class="align-left">能用一句话说清触发、交出方、接收方、文档和结束事件，并通过“属于/不属于”检验</td><td class="align-left">回到第一章收窄场景</td></tr><tr><td class="align-left">是否按实际做法画图</td><td class="align-left">环节来自近期案例或执行者陈述，制度文本只作对照</td><td class="align-left">去掉直接抄自制度的步骤，重新用实际环节卡排序</td></tr><tr><td class="align-left">非专业读者能否复述</td><td class="align-left">未参与绘制的同事只看图能说出交接链、责任、判断和例外</td><td class="align-left">删除不必要细节、改术语、补责任与交接标记</td></tr><tr><td class="align-left">实际执行者是否参与走读</td><td class="align-left">交出方、接收方或实际协作者至少有一方到场核对</td><td class="align-left">补做走读，不以管理者单方意见代替</td></tr><tr><td class="align-left">图面错误是否先改图</td><td class="align-left">走读发现的漏画、错序、漏角色已回到图中修正</td><td class="align-left">先改图，不要把图面错误留在差异记录里</td></tr><tr><td class="align-left">差异是否有证据状态</td><td class="align-left">每条能说明是单方陈述、双方说法不一、有案例支撑还是待确认，并写清还缺什么确认</td><td class="align-left">补问具体案例或标“待确认”，不要写成定论</td></tr><tr><td class="align-left">是否区分图错与流程例外</td><td class="align-left">漏画、错序归入图面修正；流程例外或变通单独记录</td><td class="align-left">重新核对类型，避免把例外一律当成画错</td></tr><tr><td class="align-left">是否把改进方案混入记录</td><td class="align-left">差异记录只记现状和差异，改进想法都在另议清单</td><td class="align-left">移出改进内容，另开变更讨论</td></tr><tr><td class="align-left">隐私红线是否守住</td><td class="align-left">以角色记录，不含姓名、绩效、敏感文档内容或可识别个人信息；引用原话已匿名并获授权</td><td class="align-left">删除敏感信息后再保存</td></tr><tr><td class="align-left">是否完成团队确认</td><td class="align-left">有明确记录说明哪些差异确认、哪些仍待确认</td><td class="align-left">交团队确认，未确认的不得当作结论</td></tr></tbody></table></div>
+<p><strong>何时算做完。</strong> 当三项交付物齐全、上表检查通过、团队已完成一次确认时，本次现状梳理与走读记录算做完。做完不等于差异已解决，也不等于流程已改进；它只表示现状、差异和仍待确认之处已经可说、可查、可确认。</p>
+<p><strong>何时应停下。</strong> 如果团队还缺场景边界、记录字段、隐私授权或效果验证，请先停在现状梳理和差异识别，不把“先复核现状、后讨论变更”误读为永久排除改进，也不把尚未确认的差异当成结论。</p>
+<h2>第七章 证据边界：哪些能直接说，哪些只能说“可能”</h2>
+<p><strong>直接能说的。</strong> S01 可直接支持范围与边界、按实际环节卡排顺序并连接箭头、参与者走读修正，以及把不清楚、重复、延迟、返工、交接作为观察点；它属于通用流程图的基本程序与注意事项，不能写成文档交接专题指引。【直接归因｜S01】S02 可直接支持起终点、动作、判断、箭头、泳道、多个终点，以及先复核现状再讨论变更；它带有明确的迁移限制，不能写成普通团队文档交接的事实或专门规范。【直接归因｜S02】</p>
+<p><strong>只能综合说的。</strong> 把两条记录组合成“定边界—画实际环节—标责任与交接—参与者走读—记差异—后议变更”的候选链条；提出以虚构练习加团队案例校验的迁移步骤；把产出定位为“现状图加走读差异记录”。这些都要标为综合推导，不能写成两条记录共同证明的结论。【综合推导｜S01】【综合推导｜S02】</p>
+<p><strong>证据不足的。</strong> 以下内容不能在正文中补成事实：具体交接场景的触发、起止和例外；口头或即时消息交接是否纳入；走读参与者范围、主持方式和修正办法；差异类型是否互斥及记录字段；记录用途、披露边界、匿名授权、敏感文档处理和隐私红线；方法有效性、常见误用、失败条件和工时负担；版本、完整上下文、团队规模和监管强度。以上均证据不足，本文不展开。</p>
+<p><strong>冲突与差异的处理。</strong> 在可引用范围内，两条记录没有在同一命题上形成相反表述；可见差异主要是适用场景、表示要素和迁移条件不同。请并列保留，不评分、不加权、不排序，也不强行合并成单一权威结论。【综合推导｜S01】【综合推导｜S02】</p>
+<p><strong>常见误读，请逐一避免：</strong></p>
+<ul><li>图越专业越真实。</li><li>制度文本就是现状。</li><li>走读就是开会提意见。</li><li>记录了就等于解决了。</li><li>未发现差异就是没有差异。</li><li>虚构练习可以当经验证据。</li><li>两条记录已经证明普通团队适用。</li></ul>
+<p>本文所依据的来源记录为要点定位与转述，未获取原页正文／未复核；超出所列转述边界的内容，本文不展开。</p>
+<h2>第八章 结论：先让差异可追溯</h2>
+<p>普通团队可以先选一个交接场景，按实际做法画一张非专业读者能复述的现状图，请实际执行者用近期案例走读，把图与实际、规定与实际、角色叙述之间的不一致按证据状态记下来，交团队确认，暂不进入改进方案。这是综合推导，不是已验证的普通团队标准。【综合推导｜S01】【综合推导｜S02】</p>
+<p>交付物是一张可读的现状图、一份带证据状态的差异记录、一次团队确认；它们用于现状讨论，不直接用于合规、审计、法律、安全认证或绩效评价。</p>
+<p>如果团队还缺场景边界、记录字段、隐私授权或效果验证，请先停在现状梳理和差异识别；不要把“先复核现状、后讨论变更”误读为永久排除改进，也不要把尚未确认的差异当成结论。</p>
+<p>一张图的价值不在于完美，而在于让实际交接、图上写法和角色说法之间的差距变得可说、可查、可确认。</p>
+</article>
+<section class="sources" aria-labelledby="sources-title">
+<h2 id="sources-title">公开来源</h2>
+<div class="table-wrap"><table class="source-table"><thead><tr>
+<th scope="col">来源 ID</th><th scope="col">URL</th></tr></thead><tbody>
+<tr><td class="source-id">S01</td><td><a href="https://asq.org/quality-resources/flowchart" rel="noopener noreferrer">https://asq.org/quality-resources/flowchart</a></td></tr>
+<tr><td class="source-id">S02</td><td><a href="https://www.ahrq.gov/sites/default/files/wysiwyg/ncepcr/resources/job-aid-process-mapping.pdf#page=2" rel="noopener noreferrer">https://www.ahrq.gov/sites/default/files/wysiwyg/ncepcr/resources/job-aid-process-mapping.pdf#page=2</a></td></tr>
+</tbody></table></div>
+<p class="source-note">以上来源 ID 与 URL 按原材料列示，未作独立核实；列出链接不代表结论已获专业审核。</p>
+</section>
+<p class="back-link bottom"><a href="../../index.html">← 返回全部题目</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

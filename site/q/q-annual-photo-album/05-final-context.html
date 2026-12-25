@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 如何把过去一年手机照片编成一本可读的年度相册？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">如何把过去一年手机照片编成一本可读的年度相册？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：把过去一年手机照片编成一本可读的年度相册</h1>
+<p>&gt; 本件供成稿步骤直接使用。证据基础仅限固定映射中 [S01]、[S02] 两条来源；超出映射登记的作者/标题、实读定位、短摘录与转述边界的内容，一律按“未获取原页正文／未复核、证据不足”处理，不补写、不推测、不改写成已复核。</p>
+<h2>一、读者画像（默认工作假设，待用户确认）</h2>
+<p><strong>默认画像</strong></p>
+<ul><li><strong>读者</strong>：制作者本人与共同生活的家人、亲近者；非专业读者；共享部分生活背景，但对具体事件、人物、地点与时间细节会遗忘。不默认面向公开读者、专业设计读者或商业客户。</li><li><strong>阅读情境</strong>：纸质翻阅或数字阅读，形态待用户确认；单次阅读时间有限，期望能连续读完并复述出年度主线。</li><li><strong>信息需求</strong>：需要清楚的时间线索、事件/人物/地点注记，以及照片与文字的对应关系；不能假定读者记得拍摄时的背景。</li><li><strong>画像性质</strong>：这是成稿的默认写作假设，不是用户事实；真实读者、年龄构成、敏感内容边界与是否公开，必须由用户确认。未确认时按默认画像写作，并显式标注“待确认”。</li></ul>
+<p><strong>“可读”的两层验收口径（规范判断，非证据结论）</strong></p>
+<ul><li><strong>叙事可读</strong>：时间骨架清楚；阅读顺序明确；取舍有理由、详略得当；照片与文字相互支撑；目标读者能读懂并愿意读完。</li><li><strong>物理可读</strong>：分辨率、字号、色彩、开本重量与装订等不妨碍阅读。现有证据无任何参数或实测数据，成稿只列检查维度，不给具体数值，不承诺效果。</li><li><strong>边界</strong>：“可读”不等于“好看”；“编”不等于套用模板；“一本”不等于纸质书。</li></ul>
+<p><strong>读者差异须区分</strong></p>
+<ul><li>自己／家人或伴侣／孩子／朋友／公开读者：背景知识、文字详略与敏感内容边界不同。</li><li>涉及儿童影像、可识别他人、位置信息与公开分享时，只作风险提示与用户确认项，不替用户决定，不提供法律意见。</li><li>不假定读者是公开受众，不替用户选择读者。</li></ul>
+<h2>二、问题界定</h2>
+<p><strong>重述后的可检验问题</strong></p>
+<p>&gt; 在【时间口径】内，以【手机照片的操作性定义】为素材，为【目标读者】制作【纸质、数字或两者；单册或多册】的年度相册，在【预算、工时、隐私与同意】约束下：应如何定义“可读”、比较叙事结构、决定取舍与版面、识别制作与数据风险，并用什么证据判定达标？</p>
+<p><strong>必须显式保留的未定参数</strong></p>
+<ul><li>时间口径：自然年／连续十二个月／围绕某事件的一年。</li><li>手机照片定义：手机拍摄的静态照片／手机中保存的一切图像（含截图、下载图、相机导入图、编辑副本）。</li><li>成品形态：纸质／电子／两者／多册。</li><li>目标读者及其人数、敏感内容边界。</li><li>预算与工时上限、是否接受文字写作与文风偏好、隐私与同意边界。</li><li>“完整存档”与“可读读物”的优先级。</li></ul>
+<p><strong>成稿要交付什么</strong></p>
+<ul><li>一套可复用的决策依据与验收标准：可读定义、叙事结构与取舍原则、组织与注记方法、制作与数据风险检查项、达标判据。</li><li>在证据允许处给可执行做法；在证据不足处给“决策规则／待确认问题／带前提的情景方案”，不把推断包装成事实。</li><li>不写某软件的固定操作步骤；不比较或推荐软件、云服务、AI 工具、印厂、纸张或模板；不涉及购买、版式参数、印刷工艺或商业推荐。</li><li>不读取、审计或评价用户真实照片；不替用户决定主题、读者、预算、工时或隐私容忍度；不保证情感效果、印刷效果或长期保存效果。</li></ul>
+<p><strong>贯穿全文的张力（并列呈现，不裁决）</strong></p>
+<ul><li><strong>存档与读物</strong>：存档倾向尽量全收与可检索，读物依赖取舍、顺序与读者理解；若两者都要，须由用户明确优先级。</li><li><strong>可读与可检索</strong>：检索标准不能替代阅读标准，两者不能互相换算。</li><li>上述张力在现有两条记录中均无解决依据；成稿只能写成“待确认＋情景化处理”，不得自行判定哪边优先。</li></ul>
+<h2>三、可用证据清单（仅固定 ID 映射字段）</h2>
+<p><strong>固定出处 ID：[S01]</strong></p>
+<ul><li><strong>作者/标题</strong>：Trish Keogh，The Photo Managers，How to Create a Year in Review Photo Book，2017-01-02</li><li><strong>实读定位</strong>：正文：作者的年度家庭相册步骤</li><li><strong>短摘录</strong>：“Add those winning shots into a smart album or folder”</li><li><strong>转述边界</strong>：作者按月审阅、标记精选，单独建相册，按月排序，写人物、事件和地点。不购买、不推荐产品、不上传私人照片或删除原图片。</li></ul>
+<p><strong>固定出处 ID：[S02]</strong></p>
+<ul><li><strong>作者/标题</strong>：Mike Ashenfelder，Library of Congress The Signal，Your Personal Archiving Project: Where Do You Start?，2016-05-11</li><li><strong>实读定位</strong>：Clumps / Nothing is Perfect，采访 Laura Kells 和 Meg McAleer</li><li><strong>短摘录</strong>：“you just work in layers and keep improving it”</li><li><strong>转述边界</strong>：先按自然群组粗分、逐层细化，不在第一轮逐件深查；按人物、位置等组织，足够可检索就停。用于年度相册是综合应用。编辑产物应有虚构照片序列、精选故事目录、简短说明和文字版相册样稿；保留原件，不接触真实私人图像。</li></ul>
+<p><strong>使用限制</strong>：正文只能引用以上两个固定 ID，不得重编号、新增、删除或借号；不列链接、不列状态、不列访问日期，不自建来源表或证据清单表格。</p>
+<h2>四、可引用的推论及其边界</h2>
+<h3>1. 证据级：可标【直接归因】</h3>
+<ul><li><strong>年度相册动作链</strong>：按月审阅、标记精选、把入选照片放入单独的智能相册或文件夹、按月份排序、写下人物、事件和地点；短摘录为“Add those winning shots into a smart album or folder”。这只支持“存在这样一套实践性步骤说明”，不证明其更省时、更易完成或更能提升阅读体验。【直接归因｜S01】</li><li><strong>归档起步做法</strong>：先按自然群组粗分、不在第一轮逐件深查、逐层细化、按人物与位置等组织、达到“足够可检索”即停止；短摘录为“you just work in layers and keep improving it”。【直接归因｜S02】</li><li><strong>有限交集</strong>：S01 的注记要素与 S02 的组织线索在“人物”“地点/位置”两类信息上都有出现；两条记录在“分阶段推进”形态上也有呼应——S01 按月份分段，S02 按细化层数推进。这只证明两条记录都提到了这些要素或形态，不证明组合后更有效，也不证明是年度相册通行做法。【直接归因｜S01】【直接归因｜S02】</li><li><strong>证据性质</strong>：两条均为实践者步骤说明或访谈的经验性记录。S01 不是比较研究或效果评估；S02 的访谈记录没有提供整理完成率、耗时、读者反馈或长期保存效果的数据。个人经验只能说明“有人这样做过”，不能证明“普遍有效”。【直接归因｜S01】【直接归因｜S02】</li></ul>
+<h3>2. 条件性综合应用：必须标【综合推导】</h3>
+<ul><li>把 S02 的“先按自然群组粗分、第一轮不逐件深查”用于手机照片前期归并，避免在挑片前陷入逐张深查。【综合推导｜S02】</li><li>把 S02 的“足够可检索即停”用于控制整理深度、防止无限延期；但它不能替代“可读”标准，也不能用“可检索”判定相册读得好不好。【综合推导｜S02】</li><li>把 S01 的人物、地点注记与 S02 的人物、位置线索并置使用；两条记录并未共同验证这一组合。【综合推导｜S01】【综合推导｜S02】</li><li>把 S01“有序步骤”与 S02“逐层改进”理解为可能处于不同阶段；两条记录均未说明如何衔接，不得合并成一套统一流程。【综合推导｜S01】【综合推导｜S02】</li><li>若把归档原则落实为编辑产物，应使用虚构照片序列、精选故事目录、简短说明和文字版相册样稿，并保留原件、不接触真实私人图像。这是映射为应用设定的边界，不是访谈受访者提出的建议，不得归到 Laura Kells 或 Meg McAleer 名下。【综合推导｜S02】</li></ul>
+<h3>3. 综合推论或证据不足：不得当作证据级事实</h3>
+<ul><li><strong>“可读”的可检验定义证据不足</strong>：两条记录均未给出篇幅、照片密度、文字长度或阅读顺序的判据。【直接归因｜S01】【直接归因｜S02】</li><li><strong>精选标准证据不足</strong>：什么算精选、由谁决定、难取舍时如何处理，均未说明。【直接归因｜S01】</li><li><strong>工作量证据不足</strong>：按月审阅面对大量手机照片需要多少时间与精力，没有工时数据。【直接归因｜S01】</li><li><strong>特殊素材证据不足</strong>：截图、重复片、编辑副本、跨设备照片是否适用，未说明。【直接归因｜S01】</li><li><strong>文字深度与读者证据不足</strong>：注记写到什么程度、面向哪类读者、是否统一文风，未说明。【直接归因｜S01】</li><li><strong>归档细节证据不足</strong>：“自然群组”按日期、人物还是事件划分及冲突时的优先顺序未说明；“足够可检索”如何判定、由谁判定未说明；编辑产物边界究竟出自访谈还是应用设定，须区分。【直接归因｜S02】</li><li><strong>目标冲突证据不足</strong>：完整存档与可读读物如何协调，两条记录均未讨论。【直接归因｜S01】【直接归因｜S02】</li><li><strong>手机照片与年度阅读整体缺口</strong>：两条记录均不特定于手机照片，也未针对“过去一年”这一时间跨度或读者阅读体验作直接论述；涉及取舍标准、叙事顺序、读者理解与效果的部分整体证据不足。【直接归因｜S01】【直接归因｜S02】</li><li><strong>“可读需要取舍、阅读顺序与读者意识”属于综合推论</strong>，不是两条记录的证据级结论，写作时必须标明其推论性质，不得当作已被验证的规律。【综合推导｜S01】【综合推导｜S02】</li><li><strong>任何效果、成本、体验判断均无数据支撑</strong>：两条记录均无可支撑数值，不得给出确定数值或承诺。【综合推导｜S01】【综合推导｜S02】</li></ul>
+<h3>4. 角色与机构线索的边界</h3>
+<ul><li><strong>Trish Keogh</strong>：其准确身份及与 The Photo Managers 的具体关系，证据不足；The Photo Managers 只是机构性线索，不能当作方法正确性的独立担保或效果验证方。【直接归因｜S01】</li><li><strong>Laura Kells 与 Meg McAleer</strong>：在访谈中的具体角色、各自专长，以及哪些观点分别归属于谁，均证据不足；不得把 [S02] 或二人当作年度相册、手机照片编辑的第一手实践者，只保留其在个人归档原则范围内的条件性参考价值。【直接归因｜S02】</li><li><strong>Mike Ashenfelder</strong>：是 [S02] 访谈文本的署名作者，只是定位文本、受访对象与发布语境的线索；不能据此把他当作归档方法的第一手实践者，也不能把访谈观点直接归给他本人，其具体贡献与提问框架影响证据不足。【直接归因｜S02】</li><li><strong>Library of Congress 与 The Signal</strong>：只是机构性公开文本线索；方法来自访谈，不得直接当作机构对年度相册的正式规范；其准确发布关系、访谈代表个人观点还是机构立场，均证据不足；不得当作独立效果验证方。【直接归因｜S02】</li></ul>
+<h3>5. 四组真实张力（并列呈现，不评分、不加权、不裁决）</h3>
+<ul><li><strong>保留与取舍</strong>：S02 的归档取向倾向保留材料、按自然群组归并、以可检索为停止点；S01 的相册取向是挑出入选照片带入成品。两条记录均未讨论如何协调；完整保留会使相册臃肿，大幅取舍会损及存档完整性，成稿不判断哪边优先，标为证据不足。【直接归因｜S02】【直接归因｜S01】【综合推导｜S01】【综合推导｜S02】</li><li><strong>检索标准与可读标准</strong>：S02 给出“足够可检索”的停止条件；S01 未给出可检验的“可读”定义。两者性质不同，不能互相换算或替代。【直接归因｜S02】【直接归因｜S01】【综合推导｜S02】【综合推导｜S01】</li><li><strong>有序步骤与逐层改进</strong>：S01 呈现为有先后顺序的步骤链；S02 强调逐层推进、不追求一次到位。可理解为成品流程与材料整理过程处于不同阶段，但两条记录未说明衔接方式，不合并为一套统一流程。【直接归因｜S01】【直接归因｜S02】【综合推导｜S01】【综合推导｜S02】</li><li><strong>对象差异</strong>：S01 对象是年度家庭相册，S02 对象是个人归档项目，且都不特定于手机照片；任一方法迁移到“过去一年手机照片”均属外推，需额外验证。【综合推导｜S01】【综合推导｜S02】</li></ul>
+<h3>6. 禁止的升级与推断</h3>
+<ul><li>不把 [S01] 或 [S02] 当作普遍有效、最优或适合所有家庭的结论。</li><li>不把 S02 的归档原则写成对年度相册或手机照片的直接主张；不把 S01 的操作链说成已被效果验证的标准流程。</li><li>不把机构名称当作方法正确性的独立担保，不把署名作者当第一手实践者，不把应用边界归到受访者名下。</li><li>不把“人物/地点线索”或“分段推进”的有限呼应升级为效果层面的互证或共同验证过的组合方案。</li></ul>
+<h2>五、逐条写作约束（成稿必须遵守）</h2>
+<ol><li><strong>引用格式</strong>：正文需要出处时只写【直接归因｜S01】、【直接归因｜S02】、【综合推导｜S01】或【综合推导｜S02】；不得重编号、新增、删除或改写固定 ID；不得引用 S01、S02 之外的任何来源、人物、机构、产品、软件、模板或工具。</li><li><strong>禁止链接与自建来源表</strong>：正文不得出现任何 URL、裸链接、Markdown 链接或图片链接、HTML 链接、自动链接；不得自建来源表、来源清单、参考文献表，或含固定 ID 与 URL／状态的伪表。实际链接、来源表与状态块不由正文承担。</li><li><strong>禁止状态自述</strong>：不得声明或复写“已获取原页正文／已读原文／已核实／已复核”等核验结论；不得回填访问状态、HTTP 状态码或访问日期；不得写“我刚打开／我刚核实／HTTP 验证了／本机抓取”等个人取证或联网自述。如确需写明状态归属，只能写“管理方可信记录”，且仅限映射中真实登记为已核实的来源；本步默认不在正文写状态。</li><li><strong>保留未复核限制</strong>：凡映射未登记的原文内容，一律按“未获取原页正文／未复核、证据不足”处理；不得补写、推测或改写成已复核。</li><li><strong>归因分层</strong>：直接归因只用于记录内直接可归属的内容；迁移、组合、外推必须标【综合推导｜…】；无依据处标“证据不足”。不得把综合推论写成事实，也不得把证据不足项写成定论。</li><li><strong>边界用语</strong>：转述只可按映射所列作者/标题、实读定位、短摘录与转述边界使用；英文短摘录保持原样并置于引号内，不扩写、不改写。</li><li><strong>不编造数字</strong>：不得编造数量、比例、价格、工时、成功率、完成率、读者情感效果或长期保存效果；涉及任何数字只能是带前提的情景值，并说明样本、方法、日期、地区与币种；不写“大多数”“通常”“一般都要”等无数据支撑的概括。</li><li><strong>区分事实、规范与偏好</strong>：“实际如此”“应该如此”“我喜欢如此”必须分开表达。读者画像、可读口径、取舍偏好属于规范判断或工作假设，必须显式标注为假设并待用户确认，不得包装成普遍规律或用户已确认的事实。</li><li><strong>不替用户决策</strong>：时间口径、手机照片定义、成品形态、读者、预算、工时、隐私容忍度、是否写作、存档与可读的优先级，只能作为待确认变量或分情景假设，不得替用户决定。</li><li><strong>禁止产品化内容</strong>：不引入映射之外的任何软件、云服务、AI 工具、印厂、纸张、模板或产品；不比较或推荐；不写具体版式参数、印刷工艺或商业推荐；不判断哪种风格更高级。</li><li><strong>遵守 S01 边界</strong>：不写购买或推荐产品，不写上传私人照片，不写删除原图片。【直接归因｜S01】</li><li><strong>遵守 S02 应用边界</strong>：如成稿涉及编辑产物示例，应使用虚构照片序列、精选故事目录、简短说明和文字版相册样稿，并保留原件、不接触真实私人图像；不得把该边界归到 Laura Kells、Meg McAleer 或访谈名下。【综合推导｜S02】</li><li><strong>隐私、同意与版权</strong>：只作风险提示与用户确认项，不提供法律意见，不保证合规结果；儿童影像、可识别他人、位置信息、云端处理与公开分享须提醒用户确认。</li><li><strong>不审计真实照片</strong>：不读取、审计、评价用户实际照片；不凭相册判断照片缺失的原因，不把照片缺失等同于生活空白。</li><li><strong>张力并列</strong>：遇到存档与读物、检索与可读、有序步骤与逐层改进的冲突，必须并列呈现各方代价与待确认问题，不评分、不加权、不自行裁决。</li><li><strong>成稿结构</strong>：建议按“可读定义与验收口径 → 素材界定与前期分组 → 取舍与叙事组织 → 文字注记 → 制作与数据风险检查 → 证据不足与待确认清单”展开；只给证据摘要和可执行指导，分清证据与适配。</li><li><strong>输出卫生</strong>：不输出元数据、来源表、状态块、程序附录、核验过程复述或与成稿正文无关的内容；正文只保留一份 Markdown 成稿。</li><li><strong>整体态度</strong>：对“可读性判据、取舍标准、读者效果、手机照片适配、过去一年时间跨度”保持证据不足的诚实标注；不承诺情感效果、印刷效果或长期保存效果，不评价“值不值得做”。</li></ol>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

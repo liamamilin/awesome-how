@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>怎么在听一场陌生主题的讲座前列出问题清单并在听讲时回填？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="../../index.html">← 返回全部题目</a></p>
+<header class="page-head">
+  <p class="eyebrow">成稿指南 · AI 辅助整理</p>
+  <div class="page-title-row"><h1>怎么在听一场陌生主题的讲座前列出问题清单并在听讲时回填？</h1><span class="tag tag-done">成稿</span></div>
+  <p class="lead-note">用讲座简介或课件找未知、课前形成问题清单、听讲标记回填与追问；区别于读教材搭框架、主持讨论、备考复习或一般读书笔记</p>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link is-active" href="#step-06" aria-current="page"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown guide-body" id="step-06">
+<h1>陌生主题讲座：听前问题清单与听中回填指南</h1>
+<h2>0. 适用对象与标注约定</h2>
+<p>本指南面向这样一位听众：没有主题背景，即将参加一场 45–90 分钟的现场或同步线上讲座，现场通常没有讲稿和回放，需要带着一页问题清单进场，并在听讲时用极短时间完成标记。指南交付的是可自查的“问题清单与回填表”，不承诺据此就能听懂讲座。</p>
+<p><strong>数字性质说明</strong>：文中所有条数、时长、次数与上限均为<strong>设计默认值，可调</strong>，属于流程草案，不是来源规定的事实；凡涉及“更有效、更省时、记得更牢”的说法，均只作为设计假设处理。</p>
+<p><strong>标注约定</strong>：</p>
+<ul><li>【综合推导｜S01】【综合推导｜S02】：依据固定映射登记的短摘录与转述边界所作的归纳或推广，不等同于来源原意。</li><li>【编辑建议】：流程设计上的建议，无直接来源支撑，可按场景修改。</li><li>本文不使用“直接归因”标记，因为两处可用记录都只能支持归纳与推广，不能支持逐句直接归因。</li><li>本文对来源的使用仅限固定映射登记的短摘录与转述边界；原页正文与完整语境未纳入使用范围，凡超出该边界的细节一律标“证据不足”，并在第 8 节说明缺什么、如何补。</li></ul>
+<hr>
+<h2>1. 流程总览</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">阶段</th><th scope="col" class="align-left">输入</th><th scope="col" class="align-left">核心动作</th><th scope="col" class="align-left">输出物</th><th scope="col" class="align-left">预计耗时（设计默认值，可调）</th></tr></thead><tbody><tr><td class="align-left">听前</td><td class="align-left">讲座标题、主题词、公开摘要/大纲（如有）、一页纸</td><td class="align-left">写听讲目的、列术语盲区、有结构时把标题转成问题、合并去重</td><td class="align-left">一页问题清单</td><td class="align-left">10–20 分钟</td></tr><tr><td class="align-left">听中</td><td class="align-left">一页问题清单、笔</td><td class="align-left">在停顿处回填状态记号与关键词；跟不上时按级退化</td><td class="align-left">带记号与关键词的清单</td><td class="align-left">随讲座进行，单次回填目标 ≤10 秒</td></tr><tr><td class="align-left">听后</td><td class="align-left">回填后的清单</td><td class="align-left">限时回看、按三类分流、写下下一步</td><td class="align-left">待查项与下一步清单</td><td class="align-left">10–15 分钟</td></tr></tbody></table></div>
+<hr>
+<h2>2. 听前：把陌生主题变成一页问题清单</h2>
+<p><strong>输入</strong>：讲座标题与主题词；公开摘要、大纲或材料（仅在可得时使用）；一张 A4 纸或打印模板。
+<strong>输出</strong>：一页问题清单，建议 5–15 条（设计默认值，可调）。
+<strong>预计耗时</strong>：10–20 分钟（设计默认值，可调）。</p>
+<h3>2.1 写听讲目的</h3>
+<ul><li><strong>动作</strong>：用 2–3 句话回答“这场讲座我想带走什么”，例如想听到某个术语的定义、一个实例、或对某个说法的解释；写在清单最上方，作为后续取舍的标尺。</li><li><strong>出处</strong>：【综合推导｜S01】。S01 的转述边界支持“先明确个人听讲目的与希望获得的内容”。</li><li><strong>卡住时</strong>：若写不出目的，先从标题里挑一个最想弄懂的词作为临时目的。【编辑建议】</li></ul>
+<h3>2.2 列术语盲区</h3>
+<ul><li><strong>动作</strong>：从标题、摘要、大纲中圈出不认识的词，每个词占一行，写“字面猜测 + 想听到的解释”。只列会在听讲中让你听不懂的词，不抄背景段落。</li><li><strong>出处</strong>：【综合推导｜S01】。S01 的可用范围包括辨认陌生术语与概念。</li><li><strong>数量</strong>：几个词算合适，证据不足；建议先用 3–8 个（设计默认值，可调）。【编辑建议】</li></ul>
+<h3>2.3 有结构时：把标题转成问题</h3>
+<ul><li><strong>动作</strong>：若大纲、小标题、图表标题或总结可得，逐条改写成问句，每条标题写 1–2 问。例如小标题“夜间降温”改写为“为什么夜间降温慢？受哪些因素影响？”。</li><li><strong>出处</strong>：【综合推导｜S02】。S02 的转述边界支持“把标题转成问题、以问题引导内容”。</li><li><strong>限制</strong>：S02 的语境偏向课堂准备与阅读，“headings”具体所指在映射中未明；直接用于一次性公开讲座属于综合推广，效果证据不足。</li><li><strong>无结构分支</strong>：若讲座没有标题、没有大纲、也没有任何材料，停用本步，只保留 2.1 与 2.2，并在清单上注明“结构缺失分支，证据不足”。不推断其效果。</li></ul>
+<h3>2.4 合并去重，排成一页</h3>
+<ul><li><strong>动作</strong>：合并重复问题；给每条标注问题来自“目的 / 术语 / 标题”中的哪一项；编号 Q1…Qn；预留回填列。</li><li><strong>取舍</strong>：条数控制在 5–15 条（设计默认值，可调）。优先级与排序方式无来源依据，若必须取舍，按与听讲目的的相关程度自行排序。【编辑建议】</li></ul>
+<p><strong>一页清单模板（普通工作表）</strong></p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">问题</th><th scope="col" class="align-left">问题来自（目的/术语/标题）</th><th scope="col" class="align-left">听中状态记号</th><th scope="col" class="align-left">听到的关键词或答案</th><th scope="col" class="align-left">听后去向</th></tr></thead><tbody><tr><td class="align-left">Q1</td><td class="align-left"></td><td class="align-left"></td><td class="align-left"></td><td class="align-left"></td><td class="align-left"></td></tr><tr><td class="align-left">Q2</td><td class="align-left"></td><td class="align-left"></td><td class="align-left"></td><td class="align-left"></td><td class="align-left"></td></tr><tr><td class="align-left">…</td><td class="align-left"></td><td class="align-left"></td><td class="align-left"></td><td class="align-left"></td><td class="align-left"></td></tr></tbody></table></div>
+<hr>
+<h2>3. 听中：低成本回填</h2>
+<p><strong>定位说明</strong>：听讲中的记号体系、触发时机与回填节奏，在 S01、S02 的可用范围内均无覆盖；以下内容全部是设计推论与编辑建议构成的草案，不是来源证明的流程，其效果证据不足。</p>
+<p><strong>输入</strong>：一页问题清单、笔。
+<strong>输出</strong>：带状态记号、少量关键词与时间点的清单。
+<strong>单次回填目标</strong>：≤10 秒（设计假设，可调）。</p>
+<h3>3.1 状态记号集合（设计推论）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">记号</th><th scope="col" class="align-left">含义</th><th scope="col" class="align-left">判定标准</th></tr></thead><tbody><tr><td class="align-left">✓</td><td class="align-left">已答</td><td class="align-left">听清了，能用自己的话一句话复述答案</td></tr><tr><td class="align-left">◐</td><td class="align-left">部分</td><td class="align-left">只听到一部分，例如有定义缺例子、有条件缺适用范围</td></tr><tr><td class="align-left">—</td><td class="align-left">未涉及</td><td class="align-left">讲者讲到相关话题，但没有回答本问题</td></tr><tr><td class="align-left">?</td><td class="align-left">待查</td><td class="align-left">听到了但没听懂，或听到需要事后查证的数字、术语、结论</td></tr><tr><td class="align-left">+</td><td class="align-left">新产生</td><td class="align-left">听讲中冒出的新问题，写在清单边缘并带关键词</td></tr></tbody></table></div>
+<p>记号的数量与记忆负担证据不足；若易混，可只保留其中三种（见 3.4）。</p>
+<h3>3.2 回填字段（只填三项）</h3>
+<ol><li>状态记号；</li><li>1–3 个关键词，不写完整句子；</li><li>页码或时间点（有投影页码或回放时可选）。</li></ol>
+<h3>3.3 触发时机（首选）</h3>
+<ol><li>讲者自然停顿、翻页或切换话题时；</li><li>听到与某条问题直接对应的关键词时，先只画记号，待停顿再补关键词；</li><li>问答环节开始时，回头扫一遍仍为空白的条目。</li></ol>
+<p>以上均为设计建议，不是来源结论。【编辑建议】</p>
+<h3>3.4 跟不上时的退化动作</h3>
+<ul><li><strong>一级退化</strong>：只画状态记号，不写关键词。</li><li><strong>二级退化</strong>：只保留 ✓ / ? / — 三种记号，放弃 ◐ 与 +。</li><li><strong>三级退化</strong>：暂停现场回填，只在页边记 2–3 个关键词与大致时间点，听后统一补。</li><li><strong>现场聚焦</strong>：若清单条数超出上限，现场只关注与“听讲目的”相关的 3–5 条（设计默认值，可调），其余留到听后处理。【编辑建议】</li></ul>
+<hr>
+<h2>4. 听后：限时收尾</h2>
+<p><strong>输入</strong>：回填后的清单。
+<strong>输出</strong>：三类待办清单，每条未决项都有下一步去向或放弃理由。
+<strong>预计耗时</strong>：约 10–15 分钟（设计假设，可调），建议拆为回看 3–5 分钟、分流 5–8 分钟、写下一步 1–2 分钟。</p>
+<h3>4.1 限时回看</h3>
+<p>先合上材料，凭记忆把空行的状态补齐，再对照清单。此阶段只做分类，不展开查资料。【编辑建议】</p>
+<h3>4.2 三类分流</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">类别</th><th scope="col" class="align-left">识别信号</th><th scope="col" class="align-left">下一步去向</th><th scope="col" class="align-left">何时放弃或封存</th></tr></thead><tbody><tr><td class="align-left">讲者未讲到</td><td class="align-left">状态为 — 或空白，且讲座主题本身未涉及</td><td class="align-left">查讲座材料或大纲；没有材料时，列入“问同行或后续课程”</td><td class="align-left">超出本场范围且没有后续渠道时封存，不在现场追问</td></tr><tr><td class="align-left">听到了但没懂</td><td class="align-left">状态为 ◐ 或 ?，有关键词但复述不出答案</td><td class="align-left">借同学笔记核对；有回放时定位时间点重听；把问题缩成一个具体的小问句</td><td class="align-left">两次尝试仍找不到入口，就降级为“待查关键词”，不再占用时间</td></tr><tr><td class="align-left">需要查证</td><td class="align-left">听到具体数字、术语或结论，现场无法判断</td><td class="align-left">记下关键词与时间点，事后查教材或权威资料</td><td class="align-left">与本场目的无关的顺手记下即可，不展开</td></tr></tbody></table></div>
+<p>三类划分与限时时长均为设计假设与编辑建议，分类效度证据不足。</p>
+<h3>4.3 写下一步</h3>
+<p>每条未决项只写一个下一步动作（查哪个词、问谁、看哪份材料）并约定时间；不写“以后研究一下”。没有下一步的条目直接封存。【编辑建议】</p>
+<hr>
+<h2>5. 完整样例（虚构样例）</h2>
+<p>&gt; <strong>虚构样例（非真实讲座，仅用于演示流程）</strong>：假设讲座标题为《城市热岛：为什么夜里降不下来》，听众无相关背景，时长 90 分钟，含 15 分钟问答，无回放，只有一份公开大纲。</p>
+<p><strong>听前（约 15 分钟，设计默认值）</strong></p>
+<ul><li>听讲目的：弄懂“热岛”指什么；夜间降温受哪些因素影响；我所在小区是否适用。</li><li>术语盲区：热岛、气温与地表温度、蒸散、天空视角因子。</li><li>大纲标题转问题：“城市热岛的定义”→“热岛效应指的是气温差异还是地表温度差异？”；“夜间降温机制”→“为什么夜里降不下来？”；“绿地与蒸散”→“树木和绿地一定能降温吗？需要什么条件？”；“天空视角因子”→“它是什么，怎么测量？”；“案例比较”→“不同城市的数据能直接比较吗？”。</li><li>合并成一页（共 8 条，落在 5–15 条默认区间内）：</li></ul>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">问题</th><th scope="col" class="align-left">问题来自</th><th scope="col" class="align-left">听中状态</th><th scope="col" class="align-left">关键词或答案</th><th scope="col" class="align-left">听后去向</th></tr></thead><tbody><tr><td class="align-left">Q1</td><td class="align-left">热岛指气温差异还是地表温度差异？</td><td class="align-left">标题</td><td class="align-left">✓</td><td class="align-left">气温差，夜间更明显</td><td class="align-left">—</td></tr><tr><td class="align-left">Q2</td><td class="align-left">蒸散在城市里起什么作用？</td><td class="align-left">术语</td><td class="align-left">◐</td><td class="align-left">蒸发+蒸腾，潜热；数值没记住</td><td class="align-left">查证</td></tr><tr><td class="align-left">Q3</td><td class="align-left">为什么夜里降不下来？</td><td class="align-left">标题</td><td class="align-left">✓</td><td class="align-left">建筑蓄热夜间释放；云量、风速</td><td class="align-left">—</td></tr><tr><td class="align-left">Q4</td><td class="align-left">天空视角因子是什么，怎么测量？</td><td class="align-left">术语/标题</td><td class="align-left">?</td><td class="align-left">“能看到天空的比例”，测量没懂</td><td class="align-left">听到了但没懂</td></tr><tr><td class="align-left">Q5</td><td class="align-left">树木绿地一定能降温吗？</td><td class="align-left">标题</td><td class="align-left">✓</td><td class="align-left">需要连续遮荫与水分，条件不足时效果有限</td><td class="align-left">—</td></tr><tr><td class="align-left">Q6</td><td class="align-left">不同城市数据能比较吗？</td><td class="align-left">标题</td><td class="align-left">—</td><td class="align-left">讲者未涉及</td><td class="align-left">讲者未讲到</td></tr><tr><td class="align-left">Q7</td><td class="align-left">空调排热占多大比例？</td><td class="align-left">术语</td><td class="align-left">?</td><td class="align-left">提到“人为热”，比例待查</td><td class="align-left">需要查证</td></tr><tr><td class="align-left">Q8</td><td class="align-left">我所在小区如何判断？</td><td class="align-left">目的</td><td class="align-left">+</td><td class="align-left">需要本地气象数据</td><td class="align-left">新产生/待查</td></tr></tbody></table></div>
+<p><strong>听中片段</strong>：讲者翻到“夜间降温机制”页时画 ✓ 并写“蓄热、云量”；听到“天空视角因子，就是抬头能看到多少天空”时画 ?，关键词写“天空比例”；10 分钟后讲速加快，启动二级退化，只留 ✓、?、— 三种记号，会后统一补关键词。</p>
+<p><strong>听后（约 12 分钟，设计默认值）</strong></p>
+<ul><li>讲者未讲到：Q6 → 查讲座大纲与推荐教材；与个人目的关联较弱，若 20 分钟内找不到就封存。</li><li>听到了但没懂：Q4 → 缩成“天空视角因子怎么测量”，课后问同行或查教材术语表；Q8 → 列入“找本地气象数据”。</li><li>需要查证：Q2 的数值、Q7 的“人为热”占比 → 记下关键词与大致时间点，事后查权威资料。</li><li>下一步：Q4 在两天内问同行；Q8 周末前查本地数据；Q6 到期未查则封存。</li></ul>
+<hr>
+<h2>6. 失效场景与退化动作</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">场景</th><th scope="col" class="align-left">识别信号</th><th scope="col" class="align-left">退化动作</th></tr></thead><tbody><tr><td class="align-left">无标题、无大纲、无材料</td><td class="align-left">只有主题词可得</td><td class="align-left">停用标题转问题，只保留目的与术语；清单标注“结构缺失分支，证据不足”</td></tr><tr><td class="align-left">讲速过快或术语密集</td><td class="align-left">连续 2–3 分钟找不到填写间隙，或一条问题都来不及画记号</td><td class="align-left">启动二级退化：只留 ✓ / ? / —，放弃关键词；页边只记 2–3 个词与时间点</td></tr><tr><td class="align-left">清单过长或现场分心</td><td class="align-left">多次翻看仍找不到对应题号</td><td class="align-left">现场只看与目的相关的 3–5 条（设计默认值），其余听后凭材料补</td></tr><tr><td class="align-left">环境嘈杂或线上音画不清</td><td class="align-left">只能听到零星句子</td><td class="align-left">停止逐题回填，只记时间点与关键词；听后借大纲、同学笔记或回放处理</td></tr><tr><td class="align-left">难度严重不匹配或讲座无结构</td><td class="align-left">开场约 10–15 分钟后仍无法把任何内容对应到任一问题</td><td class="align-left">停用回填；改记 3 个关键词和 1 个可查问题，听后决定放弃本场或改换资料</td></tr><tr><td class="align-left">疲劳或注意力明显下降</td><td class="align-left">记号开始错行、漏画</td><td class="align-left">保留最少记号或暂停回填；听后缩短为只整理待查清单</td></tr></tbody></table></div>
+<p>表中数字均为设计默认值，可调；失效识别阈值本身证据不足。</p>
+<hr>
+<h2>7. 验收清单</h2>
+<p><strong>现场讲座场景</strong></p>
+<ul><li>[ ] 听前写下了听讲目的（1–3 句）</li><li>[ ] 清单为一页，条数在默认区间 5–15 条内（可按场景调整）</li><li>[ ] 每条问题都标了“问题来自（目的/术语/标题）”，且预留了回填列</li><li>[ ] 实际使用的记号能区分已答、部分、未涉及、待查、新产生中的大部分</li><li>[ ] 现场单次回填自测约 ≤10 秒，超时则已启用退化动作</li><li>[ ] 听后 10–15 分钟内完成三类分流</li><li>[ ] 每条未决项都有去向或封存理由，至少 1 条写明了具体下一步与时间</li></ul>
+<p><strong>可回放场景</strong></p>
+<ul><li>[ ] 第一遍只听并做现场记号，未暂停逐题补写</li><li>[ ] 回放前已完成限时回看与三类分流</li><li>[ ] 回放中只对 ◐ 与 ? 条目暂停补关键词与时间点</li><li>[ ] 回放结束，所有 ? 要么已解决，要么写成具体待查问句</li><li>[ ] 能分清“现场漏记”与“现场记了但没懂”两类情况</li></ul>
+<hr>
+<h2>8. 证据边界：证据不足项、缺什么、如何补</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">项目</th><th scope="col" class="align-left">状态</th><th scope="col" class="align-left">缺什么</th><th scope="col" class="align-left">如何补</th></tr></thead><tbody><tr><td class="align-left">把标题转成问题用于一次性公开讲座</td><td class="align-left">证据不足（映射语境偏课堂准备与阅读）</td><td class="align-left">公开讲座场景的直接依据</td><td class="align-left">自测并记录：多少条问题来自标题、现场对应情况</td></tr><tr><td class="align-left">清单 5–15 条、听前 10–20 分钟、听后 10–15 分钟、单次 ≤10 秒</td><td class="align-left">证据不足（均为设计默认值）</td><td class="align-left">时限与负担方面的实证数据</td><td class="align-left">小样本自测，记录超时次数与漏记率后调整</td></tr><tr><td class="align-left">记号体系与触发时机</td><td class="align-left">证据不足（设计推论）</td><td class="align-left">记号负担、漏记率、打断程度的数据</td><td class="align-left">对比完整记号与简化记号的自测记录</td></tr><tr><td class="align-left">听后三类分流与放弃规则</td><td class="align-left">证据不足（设计假设）</td><td class="align-left">分类是否易用、是否减少悬置问题的证据</td><td class="align-left">记录每类处理耗时与最终去向</td></tr><tr><td class="align-left">任何“更有效、更省时、记得更牢”的比较</td><td class="align-left">证据不足</td><td class="align-left">对照证据</td><td class="align-left">本文不作承诺，只作为待验证的设计假设</td></tr><tr><td class="align-left">现成模板、个人案例、现场提问话术</td><td class="align-left">证据不足</td><td class="align-left">固定映射未展示的内容</td><td class="align-left">本文不展开、不推测；需要时自行以第 2.4 节工作表为起点设计</td></tr></tbody></table></div>
+<p>本指南的产出物是可供自查的清单与回填表；听前目的设定与“把标题转成问题”只取两条记录的归纳方向【综合推导｜S01】【综合推导｜S02】，而听中与听后的全部操作均为标注清楚的设计草案。</p>
+</article>
+<section class="sources" aria-labelledby="sources-title">
+<h2 id="sources-title">公开来源</h2>
+<div class="table-wrap"><table class="source-table"><thead><tr>
+<th scope="col">来源 ID</th><th scope="col">URL</th></tr></thead><tbody>
+<tr><td class="source-id">S01</td><td><a href="https://libguides.exeter.ac.uk/c.php?g=727267&amp;p=5293539" rel="noopener noreferrer">https://libguides.exeter.ac.uk/c.php?g=727267&amp;p=5293539</a></td></tr>
+<tr><td class="source-id">S02</td><td><a href="https://www.centralmethodist.edu/academics/learning-teaching/study-skills.html" rel="noopener noreferrer">https://www.centralmethodist.edu/academics/learning-teaching/study-skills.html</a></td></tr>
+</tbody></table></div>
+<p class="source-note">以上来源 ID 与 URL 按原材料列示，未作独立核实；列出链接不代表结论已获专业审核。</p>
+</section>
+<p class="back-link bottom"><a href="../../index.html">← 返回全部题目</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

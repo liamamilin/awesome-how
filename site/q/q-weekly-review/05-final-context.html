@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么做一次 30 分钟的个人周复盘？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么做一次 30 分钟的个人周复盘？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：交给成稿步</h1>
+<h2>0. 核对声明（成稿前必读）</h2>
+<ul><li><strong>本步没有重新打开任何网页。</strong> 下文所有页面状态、日期、作者做法和引文，都转引自上游 <code>01-clarify.md</code>、<code>03-research.md</code>、<code>04-synthesis.md</code> 的可见内容；上游访问与核对日期为 2026-12-21。</li><li>因此，本交付包只能支持“<strong>上游调研记录称……</strong>”，不能支持“本稿作者亲自打开并核对了原文”。若成稿步能够打开原链接复核，应按实际核对结果更新；若不能，所有涉及具体作者做法的句子都必须保留“<strong>据上游调研记录，未二次核对原文</strong>”的限定，或标为“<strong>未核实</strong>”。</li><li>上游存在截断：<code>03-research.md</code> 的可见内容只到 S09 第 5 步开头；<code>04-synthesis.md</code> 的可见内容只到冲突 5 中段。S09 后半部分及 S10–S14 的调研正文不可见，<strong>不得用来支撑任何细节</strong>。</li><li>全文使用四类标记：<code>来源明示</code>、<code>综合推论</code>、<code>编辑取舍</code>、<code>证据不足</code>。成稿必须让读者分得清这四者。</li></ul>
+<hr>
+<h2>1. 读者画像</h2>
+<h3>1.1 核心读者</h3>
+<ul><li><strong>首次或偶尔做周复盘的成年人</strong>，独自完成，没有主持人、教练或助手。</li><li>以工作和学习事务为主，也可能带个人事务；不要求覆盖生活全领域。</li><li>愿意在周结束时拿出<strong>约 30 分钟连续时间</strong>，希望“读完就能开始做”，而不是先研究一套复杂系统。</li><li>可以使用纸笔、现有文档、日历和待办清单；<strong>不预设已有 GTD、第二大脑或长期维护的收件箱系统</strong>。</li><li>可能被两类说法劝退：一类说周复盘要花两三个小时，另一类要求先清空所有邮件、笔记和任务。S09 作者自述过去多次耗时 2–3 小时、S08 作者自述两年只做过几次，都只是实践者自述，但足以说明这类顾虑常见。</li></ul>
+<h3>1.2 读者带来的问题</h3>
+<p>读者读这篇文章，实际是在问：</p>
+<ol><li>30 分钟从哪一刻开始算？准备材料算不算？</li><li>没有复杂系统能做吗？需要先清空收件箱吗？</li><li>这 30 分钟具体先做什么、后做什么？</li><li>结束时必须留下什么，才算“做完了”？</li><li>做到一半超时了，砍掉什么？</li><li>这些做法是谁说的，30 分钟真的可行吗？</li></ol>
+<h3>1.3 读完应能做到</h3>
+<ul><li>在开始计时前知道要拿哪几样材料。</li><li>能按一张<strong>单页流程</strong>，在 30 分钟内完成回顾、取舍和下周衔接。</li><li>结束时留下一份<strong>可回看的书面产出</strong>，并知道下周第一件事是什么。</li><li>超时时知道最低限度保留什么。</li><li>能说出这套流程哪些有来源、哪些是编辑整合、哪些效果并未被证实。</li></ul>
+<h3>1.4 不应要求读者</h3>
+<ul><li>先建立或整理五个数字收件箱、第二大脑、完整 GTD 系统。</li><li>先购买课程、提交邮箱领取模板、安装新软件或注册账号。</li><li>先坚持数周记录习惯，才有资格开始一次 30 分钟复盘。</li><li>读大量方法论或效果争论，才能找到操作步骤。</li></ul>
+<hr>
+<h2>2. 问题界定与交付边界</h2>
+<h3>2.1 主问题</h3>
+<p>&gt; 一个首次或偶尔执行、没有助手的个人，如何在一个约 30 分钟、不跨天的独立时段内，完成一次对刚过去一周的个人回顾，并衔接下一周？</p>
+<p>成稿要交付的不是“周复盘的意义”或“如何长期坚持”，而是一份<strong>首次执行者可用的单页流程</strong>：写清计时边界、开始前拿什么、每一步做什么、结束时留下什么、超时怎么办，并逐条区分来源与编辑取舍。</p>
+<h3>2.2 本文采用的编辑口径</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">项目</th><th scope="col" class="align-left">本文口径</th><th scope="col" class="align-left">性质</th></tr></thead><tbody><tr><td class="align-left">30 分钟</td><td class="align-left">从开始计时到收尾的<strong>日历时间硬上限</strong>，包含回看、写记录、做决定、排程和收尾</td><td class="align-left">编辑取舍；来源均未把“硬上限”规定得如此清楚</td></tr><tr><td class="align-left">事前准备</td><td class="align-left">不计入 30 分钟，但成稿必须明确写出“需要准备什么”，并说明来源没有量化其耗时</td><td class="align-left">编辑取舍，沿用 01 口径</td></tr><tr><td class="align-left">“一次”</td><td class="align-left">一个连续时段，不跨天；不把连续几天的碎片记录算成一次</td><td class="align-left">编辑取舍</td></tr><tr><td class="align-left">对象</td><td class="align-left">首次或低频执行者，默认无助手、无教练</td><td class="align-left">来自 01 的问题界定</td></tr><tr><td class="align-left">范围</td><td class="align-left">工作、学习为主，可包含个人事务；不要求人生全领域</td><td class="align-left">来自 01</td></tr><tr><td class="align-left">下周衔接</td><td class="align-left">结束时必须选出 1–3 件下周重点，并为每件写下下一步方向；不要求排出精确到小时的全周计划</td><td class="align-left">编辑取舍，数量综合 S03、S04、S07</td></tr><tr><td class="align-left">完成判据</td><td class="align-left">留下一页书面记录 + 1–3 件下周重点及其下一步行动 + 已放入日历或任务清单；不要求“想清楚了”这种不可检验状态</td><td class="align-left">编辑取舍；<strong>没有来源给出统一完成判据</strong></td></tr><tr><td class="align-left">工具</td><td class="align-left">纸笔或现有文档、日历、待办即可；不比较应用</td><td class="align-left">编辑取舍</td></tr><tr><td class="align-left">交付形态</td><td class="align-left">一条主流程，加一个可选变体说明；不写成文献综述</td><td class="align-left">编辑取舍</td></tr></tbody></table></div>
+<h3>2.3 不纳入</h3>
+<p>团队复盘、组织回顾会、OKR 对齐、绩效评估；年度、季度、月度、每日复盘；项目事后复盘；如何养成每周复盘习惯；软件与模板测评；第二大脑搭建；效率、幸福感、收入或心理健康效果承诺；付费墙内或需登录后才能看正文的内容。</p>
+<hr>
+<h2>3. 可用证据清单</h2>
+<p>&gt; 以下“页面状态”均为上游记录，<strong>不是本步独立核对结果</strong>。</p>
+<h3>3.1 核心来源</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">来源与链接</th><th scope="col" class="align-left">日期与页面状态（据上游）</th><th scope="col" class="align-left">可支持什么</th><th scope="col" class="align-left">不能支持什么 / 缺口</th></tr></thead><tbody><tr><td class="align-left">S01</td><td class="align-left"><a href="https://fortelabs.com/blog/the-one-touch-guide-to-doing-a-weekly-review/" rel="noopener noreferrer">Forte Labs：The One-Touch Guide to Doing a Weekly Review</a></td><td class="align-left">Tiago Forte；2020-05-19 发布，2022-05-03 更新；正文全文可读；文末清单需留邮箱，未打开</td><td class="align-left">五步收件箱复盘：Email → Calendar → Desktop/Downloads → Notes → Tasks；原文两处称 30 分钟，如“in 30 minutes flat”“return to order in just 30 minutes”；Notes、Tasks 各自“不超过 5 分钟”；产出为清空工作区并选出本周承诺推进的任务</td><td class="align-left">作者自述，不是计时研究；默认五个系统已在使用且步骤已进入“muscle memory”；未说明计时起止和准备是否另计；其他三步无分钟数；未给 30 分钟内的超时删减规则；不能证明首次执行者也能做到</td></tr><tr><td class="align-left">S02</td><td class="align-left"><a href="https://fortelabs.kit.com/weekly-review" rel="noopener noreferrer">Forte Labs 周复盘落地页</a></td><td class="align-left">未记日期；仅落地页；完整指南需提交邮箱，未打开</td><td class="align-left">营销定位：“30-minute systematic process”“in Just 30 Minutes a Week”</td><td class="align-left">只能确认其 30 分钟定位；指南、清单、仪表盘内容均未核对</td></tr><tr><td class="align-left">S03</td><td class="align-left"><a href="https://ahappyphd.org/posts/weekly-review/" rel="noopener noreferrer">A Happy PhD：Weekly Review</a></td><td class="align-left">Luis P. Prieto；2019-10-19；正文全文可读；配图未作图像识别</td><td class="align-left">周日复盘：读日记、待办和笔记；写四组回顾问题；写“三件好事”；定下周 1–3 件 MIT；写入新一页并排日历；可选录入电子表格；作者称“around 30 minutes”，脚注说明这是自己的平均用时，读者可能更慢或更快，应实测后调整</td><td class="align-left">约 30 分钟是平均值，不是硬上限或首次者保证；依赖既有日记、待办、日历和上周 MIT；无步骤级用时；未说明准备成本；可选表格是否计入平均用时不明；无对照或效果数据</td></tr><tr><td class="align-left">S04</td><td class="align-left"><a href="https://mattragland.com/weekly-planning" rel="noopener noreferrer">Matt Ragland：GAP &amp; WRAP</a></td><td class="align-left">未标日期；方法页正文全文可读；嵌入视频未播放</td><td class="align-left">GAP 周预览：Goals、Actions、Planning、Systems；WRAP 周复盘：Wins、Results、Alignment、Pivot；作者把 WRAP 与下一周 GAP 连用</td><td class="align-left">方法页<strong>不含任何分钟数</strong>；未规定必须按某顺序；未说明是否必须写下来；无填写样例或完成标准；页面带课程推广情境</td></tr><tr><td class="align-left">S05</td><td class="align-left"><a href="https://www.ivoox.com/en/my-30-minute-weekly-preview-review-plan-audios-mp3_rf_66826916_1.html" rel="noopener noreferrer">iVoox：My 30 Minute Weekly Preview &amp; Review Plan</a></td><td class="align-left">2021-03-15；页面可读标题、日期、时长 28:05、简介；无逐字稿，音频未收听</td><td class="align-left">仅证明该播客单集以“30 Minute”命名</td><td class="align-left">不能证明 30 分钟指预览加复盘、只指复盘，还是只指预览；28:05 是音频长度，不是完成一次复盘所需时间；不能补充任何步骤细节</td></tr><tr><td class="align-left">S06</td><td class="align-left"><a href="https://podtail.com/podcast/connect-the-dots-with-matt-ragland/my-30-minute-weekly-preview-review-plan" rel="noopener noreferrer">Podtail：同名单集镜像</a></td><td class="align-left">与 S05 同标题同日期；经 Cloudflare 后渲染；无新增文字稿或做法细节</td><td class="align-left">无新增可用证据</td><td class="align-left">不作为独立证据；不得与 S05 当作两个来源互证</td></tr><tr><td class="align-left">S07</td><td class="align-left"><a href="https://aliabdaal.com/newsletter/how-to-stick-to-your-new-years-goals/" rel="noopener noreferrer">Ali Abdaal：How to Stick to your New Year’s Goals</a></td><td class="align-left">2024-01-28；正文全文可读</td><td class="align-left">五个提示：写下年度 3–5 个目标；回顾上周成果；回顾挑战与下周改变；看未来两周；选下周前 3 个成果并排入日历；作者称“takes around 20 minutes (ish) to do each week”</td><td class="align-left">约 20 分钟是作者自述；未给分步用时；未说明准备是否计入；依赖年度目标、日历和待办；无完成判据或产出样例；页面同时推广线上工作坊；不能证明 20 分钟适用于所有人</td></tr><tr><td class="align-left">S08</td><td class="align-left"><a href="https://aliabdaal.com/newsletter/the-power-of-the-weekly-review/" rel="noopener noreferrer">Ali Abdaal：The Power of the Weekly Review</a></td><td class="align-left">2020-07-26；正文全文可读</td><td class="align-left">早期轻量版本：列出过去一周日期，逐日看日历与 Roam Daily Note，记下重要事情，想到待办就加入清单；作者自述过去两年只做过几次，刻意保持简单</td><td class="align-left">无任何分钟数；“doesn’t take too long”只是定性描述；不能用来证明 30 分钟内可完成；与 S07 是同一作者的不同版本，不能视为两个独立实践者互证</td></tr><tr><td class="align-left">S09</td><td class="align-left"><a href="https://zenhabits.net/how-to-do-weekly-review-in-under-hour/" rel="noopener noreferrer">Leo Babauta：How to do a Weekly Review in Under an Hour</a></td><td class="align-left">未标日期；上游笔记在正文第 5 步开头处截断；文中所链外部清单未打开</td><td class="align-left">标题为“一小时内”；正文称可压到“within an hour, even 30 minutes if possible”“It can be done”；作者自述过去常花 2–3 小时；可见条件包括每天处理收件箱和下一步清单、复盘前确保收件箱与邮箱清零、清桌面、关闭无关程序、请他人一小时内不打扰、准备打印清单等</td><td class="align-left">可见部分主要是压缩条件和目标句，不是分钟级脚本；页面无日期；第 5 步之后不可见；外部清单细节未核对；不能把未见的后续步骤写成“该文建议”</td></tr></tbody></table></div>
+<h3>3.2 本交付包不可采用的来源</h3>
+<p>以下页面只出现在来源索引中；本步可见的上游记录没有它们的正文调研内容。<strong>不是判定这些页面质量差，而是本交付包没有可用证据记录，一律不得用于立论。</strong></p>
+<ul><li>S10 <a href="https://fullfocus.co/the-importance-of-the-weekly-review/" rel="noopener noreferrer">Full Focus：The Importance of the Weekly Review</a>——正文未见，证据不足。</li><li>S11 <a href="https://www.todoist.com/productivity-methods/weekly-review" rel="noopener noreferrer">Todoist：Weekly Review</a>——正文未见，证据不足。</li><li>S12 <a href="https://www.asianefficiency.com/podcasts/562w-reflection-change-week/" rel="noopener noreferrer">Asian Efficiency：562w Reflection &amp; Change</a>——正文未见，证据不足。</li><li>S13 <a href="https://www.asianefficiency.com/productivity/gtd-weekly-review/" rel="noopener noreferrer">Asian Efficiency：GTD Weekly Review</a>——正文未见，证据不足。</li><li>S14 <a href="https://gettingthingsdone.com/2011/01/the-weekly-review/" rel="noopener noreferrer">Getting Things Done：The Weekly Review</a>——正文未见，证据不足。</li></ul>
+<h3>3.3 效果证据缺口</h3>
+<ul><li>本交付包可见的上游记录中，<strong>没有任何直接针对个人周复盘的效果研究</strong>：没有对照实验、计时测量、首次执行者样本、完成率或长期效果数据。</li><li>S01、S03、S07、S08、S09 属于实践者自述或经验描述；S04 是个人框架；S05 只有标题层面的存在性证据。</li><li>只能写“本次可见资料未提供直接效果研究”，不能写“学界没有研究”或“没有研究证明”。也不能借团队复盘、学生反思作业、反思日记等邻近研究来替代“个人周复盘被证明有效”。</li></ul>
+<hr>
+<h2>4. 可引用的推论及其边界</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">可写入成稿的推论</th><th scope="col" class="align-left">依据</th><th scope="col" class="align-left">级别</th><th scope="col" class="align-left">成稿必须保留的边界</th></tr></thead><tbody><tr><td class="align-left">R1</td><td class="align-left">公开文本中确实存在把个人周复盘描述为约 30 分钟的做法</td><td class="align-left">S01 明确称 30 分钟；S03 称约 30 分钟平均值；S09 把 30 分钟作为可达到的目标；S05 标题使用“30 Minute”</td><td class="align-left">文本存在；上游转引</td><td class="align-left">只能证明“有人这样描述或设定目标”，不能证明“30 分钟足够”“30 分钟最优”或“人人都能做到”</td></tr><tr><td class="align-left">R2</td><td class="align-left">这些“30 分钟周复盘”并不是同一件事</td><td class="align-left">S01 重在清空五个数字收件箱并筛出本周承诺；S03 重在书面反思、三件好事和下周 MIT；S04 是 GAP/WRAP；S07 是约 20 分钟的五提示清单</td><td class="align-left">综合推论，依据上游记录</td><td class="align-left">不能把不同方案当成同一口径直接互证；比较前必须先说明它计时的对象是什么</td></tr><tr><td class="align-left">R3</td><td class="align-left">多个实践者方案的交集是：回看过去一周 → 看未来 → 收束到少量下周重点；常伴随写下来和放入日历或清单</td><td class="align-left">S03、S04、S07 的叙述结构，S01 的日历步骤也先回看再前瞻并筛出本周任务</td><td class="align-left">综合推论</td><td class="align-left">这是做法重合，不是效果证明；不是每个来源都包含每一项；S04 明说未规定顺序，且未说明是否必须书面；S01 的落点是任务清单，不是日历块</td></tr><tr><td class="align-left">R4</td><td class="align-left">30 分钟能否做到，来源提示它与日常维护、已有记录和熟练度有关</td><td class="align-left">S09 把收件箱清零放在复盘之前，并列出多项压缩条件；S01 假定五个系统已在使用、步骤已成为“muscle memory”；S03 提醒按个人实际用时调整；S07 依赖年度目标、日历和待办</td><td class="align-left">来源有相关提示；因果未证实</td><td class="align-left">没有任何来源量化日常维护耗时；不得写成“每天只需 X 分钟”；不得把相关性写成已证实的因果</td></tr><tr><td class="align-left">R5</td><td class="align-left">“收件箱清理”在周复盘中的位置存在明显分歧</td><td class="align-left">S01 把它放进 30 分钟流程内；S09 把它移到复盘之前，作为日常和事前条件；S08 明确把清空收件箱等称为扩展做法并刻意省略</td><td class="align-left">来源明示的分歧</td><td class="align-left">不能写“周复盘必须先清空收件箱”，也不能写“周复盘不包括收件箱清理”；必须并列或明确说明本文的编辑选择</td></tr><tr><td class="align-left">R6</td><td class="align-left">来源能给出产出样式，但没有给出统一的“完成判据”</td><td class="align-left">S01 的产出是清空系统、选出本周任务；S03 是日记新一页、日历块、可选表格；S07 是前 3 个成果和日历时间；S04 未说明书面或口头</td><td class="align-left">来源明示的产出样例；完成判据缺失</td><td class="align-left">本文写的完成判据必须标为编辑取舍，不能伪称某位作者规定</td></tr><tr><td class="align-left">R7</td><td class="align-left">首次执行者能否在 30 分钟内完成，现有材料无法保证</td><td class="align-left">S01 的作者自述已形成肌肉记忆；S03 称平均值并建议读者实测；S09 的作者过去常花 2–3 小时；没有任何首次执行者计时数据</td><td class="align-left">综合推论</td><td class="align-left">既不能写“第一次做也只要 30 分钟”，也不能断言“第一次一定做不到”；应写“可能更久，建议先实测一次”并标明无首次者数据</td></tr><tr><td class="align-left">R8</td><td class="align-left">存在约 20 分钟的短版本，说明 30 分钟不是来源中唯一的时长起点</td><td class="align-left">S07 作者自述“around 20 minutes (ish)”</td><td class="align-left">单一作者自述</td><td class="align-left">不能证明 20 分钟更好、更有效或足够；也不能拿它证明其他 30 分钟方案都成立</td></tr><tr><td class="align-left">R9</td><td class="align-left">本交付包没有提供个人周复盘的效果证据</td><td class="align-left">可见来源均为实践者经验、框架或标题；04 亦记录无计时、对照、首次者或完成率数据</td><td class="align-left">证据缺口</td><td class="align-left">不写“研究表明”“科学证明”“被验证有效”；涉及好处时只能归因于“作者声称”或“框架目的”，并标记效果未核实</td></tr><tr><td class="align-left">R10</td><td class="align-left">若必须给首次者一条默认路线，编辑上宜选轻量、不要求先清空收件箱的“回顾—规划”路线，把收件箱型作为可选变体</td><td class="align-left">对照 S01 的系统与熟练度假定，以及 S03、S07 的反思与规划结构</td><td class="align-left"><strong>编辑判断</strong></td><td class="align-left">这不是对照试验结论；不能写“轻量路线更适合新手”是研究发现；只能说“本文为避免把维护成本藏起来，默认不要求清空收件箱”</td></tr></tbody></table></div>
+<hr>
+<h2>5. 建议的成稿主线：编辑整合版</h2>
+<p>以下骨架是<strong>整理者把多个来源的共同环节重排成 30 分钟</strong>，不是任一来源的原版，也不是来源共识。成稿可调整具体动作，但必须保留同样的归属标注。</p>
+<p><strong>建议成稿顺序</strong>：直接回答 → 计时前准备 → 30 分钟流程表 → 超时熔断 → 单页模板 → 可选收件箱型 → 这套流程的来源与证据边界 → 来源清单。</p>
+<h3>5.1 计时前：准备材料（不计入 30 分钟）</h3>
+<ul><li>拿出：上周日历、待办或随手笔记、下周日历、一张纸或一个空白文档。</li><li>如果没有完整记录，就凭记忆先写下记得的事；这是编辑兜底，不是来源规定。</li><li>默认<strong>不要求</strong>清空邮件、下载目录、笔记或任务收件箱。收件箱型另见 5.4。</li></ul>
+<p><code>〔编辑整合；输入项参考 S03、S07；S09 的前置清空属于其特定条件，不写成普遍要求〕</code></p>
+<h3>5.2 30 分钟流程</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">时间</th><th scope="col" class="align-left">做什么</th><th scope="col" class="align-left">留下什么</th><th scope="col" class="align-left">依据与标注</th></tr></thead><tbody><tr><td class="align-left">0–2 分钟</td><td class="align-left">设好 30 分钟计时，写下日期；先读完成标准：结束时有一页纸、1–3 件下周重点及下一步、已放入日历或任务清单</td><td class="align-left">计时已开始；一页纸的页眉</td><td class="align-left">编辑取舍</td></tr><tr><td class="align-left">2–10 分钟</td><td class="align-left"><strong>回看事实</strong>：翻上周日历、已完成和未完成待办、随手笔记；写三行：完成了什么、什么没收尾、还有什么记挂</td><td class="align-left">三行事实清单</td><td class="align-left">回看材料参考 S03、S08；时间与三行格式为编辑整合</td></tr><tr><td class="align-left">10–17 分钟</td><td class="align-left"><strong>提炼</strong>：写 1–3 条做得好的事；1–3 条卡住或没做好的事；1 条教训或反复出现的模式</td><td class="align-left">回顾区：好、卡、教训</td><td class="align-left">反思内容参考 S03 的四组问题、S04 的 Wins/Results/Pivot、S07 的成果与挑战；压缩与时间为编辑整合</td></tr><tr><td class="align-left">17–24 分钟</td><td class="align-left"><strong>决定下周</strong>：翻未来 7–14 天日历，标出固定事件和截止日；选 1–3 件下周最重要的事；为每件写一个可以立刻开始的下一步</td><td class="align-left">1–3 件下周重点 + 每件下一步</td><td class="align-left">前瞻与 1–3 件重点参考 S03、S04、S07；提前看两周是编辑整合；下一步行动参考 S01</td></tr><tr><td class="align-left">24–28 分钟</td><td class="align-left"><strong>放到载体</strong>：把重点与下一步写到同一页；给每件在日历中排一个时间块；能进现有待办清单的也写进去</td><td class="align-left">同一页上的下周重点；日历时间块；待办条目</td><td class="align-left">日历块参考 S03、S07；任务清单参考 S01；时间分配为编辑整合</td></tr><tr><td class="align-left">28–30 分钟</td><td class="align-left"><strong>收尾验证</strong>：划掉不做的；把没处理完的写进“停车区”；对照完成标准；说出第一件要做的事；停表</td><td class="align-left">一页完整产出；一个明确的起步动作</td><td class="align-left">编辑取舍</td></tr></tbody></table></div>
+<h3>5.3 超时熔断（编辑规则，不是来源规定）</h3>
+<ul><li>到第 20 分钟仍未选出下周重点：停止补充回顾，只保留“1 件做得好的、1 件卡住的、1 件下周重点 + 一个下一步”，其余写入停车区。</li><li>到 30 分钟必须停。不得把清空收件箱、补写整周日记、研究新工具或继续纠结塞进剩余时间。</li><li>最低完成版：一页纸上至少有 <strong>1 件下周重点、它的一步行动、一个日历时间或待办条目</strong>。这是编辑兜底，不是来源原版。</li><li>来源没有给出统一的 30 分钟删减规则；S01 只提示不要在复盘中陷入回复和处理邮件的漩涡，S09 的可见部分主要是事前压缩条件。因此以上熔断必须明确标为整理者取舍。</li></ul>
+<h3>5.4 可选分支：收件箱型</h3>
+<p>只对<strong>本来就在使用并维护</strong>邮件、日历、桌面、笔记、任务五个系统的人：</p>
+<ul><li>可改用 S01 的五步：Email → Calendar → Desktop/Downloads → Notes → Tasks；作者称这套流程可在 30 分钟内完成。</li><li>必须同时说明：这是作者自述，默认五个系统日常在运转，步骤已进入熟练状态，且原文没有给超时兜底。</li><li><strong>不要</strong>把 S01 五步与 S03 四问、三件好事、S04 的 GAP/WRAP 全部相加后仍宣称“30 分钟、来源明示”。叠加后的时间是未经验证的编辑设计，极可能超出 30 分钟，必须标为编辑整合并提示超时风险。</li></ul>
+<h3>5.5 单页产出模板（编辑整合）</h3>
+<pre><code class="language-text">日期：
+
+过去一周（事实）
+- 完成了：
+- 没收尾：
+- 还记挂：
+
+反思
+- 做得好的：
+- 卡住的：
+- 一个教训或反复出现的模式：
+
+下周
+- 重点 1：            下一步：            日历时间：
+- 重点 2：            下一步：            日历时间：
+- 重点 3：            下一步：            日历时间：
+
+停车区（现在不处理）：
+第一件要做的事：</code></pre>
+<p>模板中的“完成标准、字段数量、时间块和停车区”均为编辑取舍；回顾问题、三件好事、1–3 件 MIT 等元素有来源依据，但没有任何来源原样给出这张表。</p>
+<hr>
+<h2>6. 逐条写作约束</h2>
+<h3>A. 开头、结构与主线</h3>
+<ol><li><strong>开头直接回答，不要先讲意义。</strong> 建议在开头 150–200 字内说明：可以按一套 30 分钟流程做；这套流程是整理者整合的，不是来源共识；首次做可能更久；它不要求先清空所有收件箱。可用口径：“可以，但先把话说清楚：下面是一套 30 分钟的单页周复盘，由多份实践者方案整合而成。它能帮你完成一次回顾并选出下周重点，但现有来源只能证明有人这样做，不能保证首次执行者一定在 30 分钟内做完。”</li><li><strong>流程在前，证据在后。</strong> 读者应能不读来源讨论就直接照做；来源对照、冲突和证据缺口集中放在文末或边栏。</li><li><strong>只立一条主流程。</strong> 可选“收件箱型”放在独立方框或文末，不要并列列出五六套方法让读者自选。</li><li><strong>明确写出编辑性质。</strong> 在流程表前加一句：“以下 30 分钟分配、完成判据和超时规则是整理者的编辑取舍；每个环节在表中另行标注来源依据。”</li></ol>
+<h3>B. 标注与归属</h3>
+<ol><li><strong>逐环节标注。</strong> 每个步骤至少标 <code>〔来源：Sxx〕</code> 或 <code>〔编辑整合〕</code>；混合步骤要拆开说明，如“反思内容参考 S03/S07，7 分钟分配为编辑取舍”。</li><li><strong>所有分钟数必须归位。</strong> 2/8/7/7/4/2 的分配、完成判据、超时熔断均为编辑取舍；S01 的“Notes 和 Tasks 各不超过 5 分钟”只能用于说明该来源，不能当作通用分钟表。</li><li><strong>禁止拼接冒充原版。</strong> 不得把多个来源的步骤相加后标为“某来源的 30 分钟标准流程”。任何整合都要写明“整理者把……合并为……”。</li></ol>
+<h3>C. 证据语言与效果边界</h3>
+<ol><li><strong>对来源用“作者自述、公开描述、提出、建议”。</strong> 不用“研究表明、科学证明、权威证实、数据显示”。</li><li><strong>禁止效果声明。</strong> 不写提升效率、幸福感、收入、生产力、缓解焦虑等；不写“30 分钟是最佳时长”“人人都够用”“30 分钟足够改变一周”。涉及好处时只能写“作者认为”“该框架旨在”，并说明效果未核实。</li><li><strong>首次执行者必须留边界。</strong> 写“来源没有首次执行者计时数据，首次做可能更久，可先实测一次”；不写“第一次也能 30 分钟完成”，也不写“第一次一定做不到”。</li><li><strong>准备与维护成本不量化。</strong> 只写“不计入 30 分钟，具体耗时来源未说明”；不得编造“每天 5 分钟维护”之类的数字。</li><li><strong>特殊来源按规定使用。</strong> S04、S05 只用于 GAP/WRAP 框架；不得用播客标题或 28:05 证明复盘时长；S02 只证明有 30 分钟营销定位；S06 不新增证据；S09 只用截断前可见内容；S10–S14 不引用。</li><li><strong>区分“没找到”与“不存在”。</strong> 统一写“本次可见资料未提供直接效果研究”，不写“学界没有研究”“没有任何研究证明”；不借团队复盘、学生反思等邻近研究补位。</li><li><strong>每个具体作者做法都要有链接和核对状态。</strong> 使用文末来源表或脚注，至少包含标题、作者或机构、日期或“未标日期”、链接、访问或核对状态。本步未重开网页：若成稿步也不能重开，必须保留“据上游调研记录，未二次核对原文”；若能重开，则按实际核对结果更新，并写明访问日期。</li><li><strong>引文必须可追溯。</strong> 只引上游已记录的原句，保持简短、逐字；不编造页码或章节位置；无法定位就改为转述并标“未核实”。</li></ol>
+<h3>D. 工具、语言与范围</h3>
+<ol><li><strong>工具无关。</strong> 只提纸笔或现有文档、日历、待办清单；不推荐具体应用、付费课程、邮箱门槛模板或需要注册的工具。</li><li><strong>语言直接、可执行。</strong> 用短句和动词开头；首次出现 MIT 时写成“本周最重要任务（MIT）”；少用“开放循环、第二大脑、认知负荷”等术语，必须用时先解释。</li><li><strong>守住范围。</strong> 不写团队复盘、OKR、绩效评估、年度或月度复盘、项目事后复盘，也不写“如何坚持每周复盘”。不把一次周复盘扩展成人生全面回顾。</li><li><strong>不作健康或特殊人群承诺。</strong> 不写心理治疗、诊断、神经多样性适配或轮班/照护处境的专门方案；没有直接来源就不擅自改编。</li><li><strong>结尾必须收束到可带走的东西。</strong> 成稿结尾至少包含：可打印或复制的单页清单、一段“哪些有来源、哪些是编辑取舍、哪些证据不足”的说明、完整来源链接表。读者应能把最后一页直接拿走使用。</li></ol>
+<hr>
+<h2>7. 用语对照（速查）</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">推荐写法</th><th scope="col" class="align-left">禁止写法</th></tr></thead><tbody><tr><td class="align-left">“本文把 30 分钟当作一次复盘的日历上限”</td><td class="align-left">“30 分钟是科学验证的最佳时长”</td></tr><tr><td class="align-left">“有实践者公开称可在约 30 分钟内完成；首次执行者用时未经测试”</td><td class="align-left">“人人都能在 30 分钟内做完”</td></tr><tr><td class="align-left">“Forte Labs 的作者自述其流程约 30 分钟”</td><td class="align-left">“研究表明 30 分钟周复盘有效”</td></tr><tr><td class="align-left">“整理者把多个来源的共同环节整合为一页流程”</td><td class="align-left">“标准周复盘流程”</td></tr><tr><td class="align-left">“收件箱清理是否计入，来源做法不一；本文默认不要求”</td><td class="align-left">“周复盘必须先清空收件箱”</td></tr><tr><td class="align-left">“作者声称这有助于……，效果未核实”</td><td class="align-left">“能提升效率、幸福感或生产力”</td></tr><tr><td class="align-left">“日常维护不计入 30 分钟，来源未量化其耗时”</td><td class="align-left">“每天只要 5 分钟就能保持系统”</td></tr><tr><td class="align-left">“首次做可能更久，可先实测一次”</td><td class="align-left">“第一次做也保证 30 分钟”</td></tr><tr><td class="align-left">“本文建议结束时留下一页纸（编辑取舍）”</td><td class="align-left">“来源规定必须写满四问三好事”</td></tr><tr><td class="align-left">“本次可见资料未提供直接效果研究”</td><td class="align-left">“没有研究证明”或“学界尚无研究”</td></tr></tbody></table></div>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

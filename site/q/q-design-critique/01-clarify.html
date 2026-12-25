@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>01 澄清 · 怎么给出具体、可执行的设计评审意见？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么给出具体、可执行的设计评审意见？ · 六步成稿</p>
+  <h1><span class="step-no">01</span> 澄清</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link is-active" href="01-clarify.html" aria-current="page"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-01">
+<h1>01 澄清：这里问的是哪一种“具体、可执行的设计评审意见”</h1>
+<p>本步只做问题界定、范围切割、子任务拆解和证据规则声明；<strong>不回答“怎么写意见”</strong>，不给出句式、模板、评分表、会议流程或改进后的示范意见。</p>
+<h2>1. 问题到底在问什么</h2>
+<p>“怎么给出具体、可执行的设计评审意见”不是单纯问“话说得够不够细”，也不是问“怎样让设计师照做”。它至少包含两个层次：</p>
+<ol><li><strong>单条意见的表述质量</strong>：接收者能否准确理解它指向什么、依据是什么、希望发生什么变化。</li><li><strong>意见被行动的条件</strong>：接收者是否有权限、资源、时间和判断空间把意见转化为修改、实验或决策。</li></ol>
+<p>只谈第一层，容易把“可执行”误当成文风问题；只谈第二层，又会滑向评审流程、组织授权和团队管理。本步暂以第一层为核心，同时把第二层作为必须说明的边界条件。</p>
+<p>默认工作定义，均待后续检验，不是本步结论：</p>
+<ul><li><strong>具体</strong>：两个未参与讨论的读者能指出同一条意见所指向的对象、位置或状态、判断依据及其影响范围。篇幅长、术语多、附了方案，都不自动等于具体。</li><li><strong>可执行</strong>：接收者能据此判断需要修改、决定或验证什么，知道在现有权限与资源下下一步可以做什么，并能辨认何时算处理完成。它不要求意见已经包含完整解法，也不以保证被采纳为前提。</li></ul>
+<h2>2. 关键歧义与暂定边界</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">维度</th><th scope="col" class="align-left">可能的理解</th><th scope="col" class="align-left">本步暂定</th><th scope="col" class="align-left">何时需要改写问题</th></tr></thead><tbody><tr><td class="align-left">设计对象</td><td class="align-left">产品、交互、视觉、服务设计；也可能指软件架构、组织设计、课程设计</td><td class="align-left">产品与体验设计评审</td><td class="align-left">若实际指架构或代码评审，结论不可直接迁移</td></tr><tr><td class="align-left">意见形态</td><td class="align-left">会上的口头反馈、书面单条评论、评审结论、整份评审报告</td><td class="align-left">决策前写下的单条书面意见及短线程</td><td class="align-left">若要研究会议主持或评审流程，属于另一题</td></tr><tr><td class="align-left">具体</td><td class="align-left">指得出对象和依据；或已经给出详细改法</td><td class="align-left">前者优先；附方案不是必要条件</td><td class="align-left">把“具体”等同于“替设计师做完方案”时会偏题</td></tr><tr><td class="align-left">可执行</td><td class="align-left">接收者能采取行动；或接收者必须照做；或意见必须包含步骤</td><td class="align-left">前者，且受权限、资源、阶段约束</td><td class="align-left">把“可执行”等同于“被采纳”时会偷换标准</td></tr><tr><td class="align-left">给意见的人</td><td class="align-left">评审者生产意见；接收者回应意见；主持人推动决策</td><td class="align-left">评审者一侧</td><td class="align-left">若问“如何回应评审意见”，应另设问题</td></tr><tr><td class="align-left">质量单位</td><td class="align-left">单条意见；一次评审中的意见集合；团队长期评审效果</td><td class="align-left">以单条为主，少量看线程互动</td><td class="align-left">若做个人绩效或团队排名，超出范围</td></tr></tbody></table></div>
+<p>四个待检验假设：</p>
+<ul><li><strong>H1</strong>：“具体”主要取决于对象和依据能否被共同指认，而不取决于长度。</li><li><strong>H2</strong>：“可执行”是接收者相对的概念，不等于“方案完整”或“必须采纳”。</li><li><strong>H3</strong>：意见越具体，未必越好；过度指令化可能压缩设计者的判断空间。</li><li><strong>H4</strong>：证据门槛会随决策可逆性、影响范围和阶段变化，不能一刀切。</li></ul>
+<h2>3. 明确不覆盖什么</h2>
+<ul><li>不产出可直接套用的意见句式、话术模板、检查清单或评分量表。</li><li>不评价任何具体设计稿，也不判断某条真实意见“好不好”。</li><li>不覆盖代码评审、软件架构评审、学术同行评议、绩效评估；它们只可作类比，迁移有效性需单独验证。</li><li>不设计评审会议流程、主持人技巧、工具选型、AI 生成或自动打分。</li><li>不提供法律合规、无障碍认证或安全审计结论。</li><li>不假设存在跨行业、跨文化、跨成熟度团队通用的“具体、可执行”阈值。</li><li>不把“给出意见”直接等同于“设计结果会变好”；后者需要另外的效果证据。</li></ul>
+<h2>4. 可检索、可验证的子任务</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">子问题</th><th scope="col" class="align-left">检索或验证方式</th><th scope="col" class="align-left">完成判据</th></tr></thead><tbody><tr><td class="align-left">C1</td><td class="align-left">设计评审中的“意见”“critique”“review comment”“feedback”分别指什么？</td><td class="align-left">检索 HCI、设计研究、软件评审文献及官方设计指南中的定义；比较相邻概念</td><td class="align-left">给出概念对照表，至少覆盖三种来源类型，说明哪些定义可迁移、哪些不可</td></tr><tr><td class="align-left">C2</td><td class="align-left">“具体”由哪些可观察成分构成？</td><td class="align-left">对照定义，收集公开评审意见样例与反例；让两名独立读者只读文本，标出对象、依据、期望变化</td><td class="align-left">两名读者对“指向什么”判断一致；不一致处能说明缺失了哪类信息</td></tr><tr><td class="align-left">C3</td><td class="align-left">“可执行”需要接收者具备什么条件？它与“附方案”“被采纳”有何区别？</td><td class="align-left">检索 actionability、feedback uptake、review comment usefulness 等研究；做小样本角色走查</td><td class="align-left">能区分意见本身的 actionability 与组织中的采纳条件，不把两者混为一谈</td></tr><tr><td class="align-left">C4</td><td class="align-left">哪些常见意见会失败，失败在何处？</td><td class="align-left">收集模糊、空泛、越权、证据错置、优先级冲突等反例；优先找实证研究或可核对公开样例</td><td class="align-left">每类失败模式有定义、反例和可核对来源，不以个人吐槽代替证据</td></tr><tr><td class="align-left">C5</td><td class="align-left">哪些情境会改变“具体、可执行”的标准？</td><td class="align-left">比较探索期、上线前、上线后，以及不同角色、决策可逆性、远程异步、文化语境</td><td class="align-left">列出会翻转建议的条件，不输出无条件普适规则</td></tr><tr><td class="align-left">C6</td><td class="align-left">具体化有什么代价和伦理风险？</td><td class="align-left">检索过度指令、认知负荷、自主性、心理安全、地位差异等证据与反例</td><td class="align-left">至少给出两类反向证据，并说明在什么条件下“更具体”反而更差</td></tr><tr><td class="align-left">C7</td><td class="align-left">最终回答如何组织才不越界？</td><td class="align-left">汇总 C1–C6，做反例压力测试</td><td class="align-left">包含定义、适用条件、正反例、争议点和未决问题；不出现无来源的“研究证明”</td></tr></tbody></table></div>
+<p>建议检索词，仅表示检索方向，不代表已经检索或核实：</p>
+<ul><li>中文：<code>设计评审 意见 可执行</code>、<code>设计批评 具体 反馈</code>、<code>评审意见  actionable</code>、<code>模糊反馈 设计</code></li><li>英文：<code>&quot;design critique&quot; actionable feedback</code>、<code>design review comment specificity</code>、<code>review comment usefulness</code>、<code>feedback actionability</code>、<code>usability inspection severity</code></li><li>相邻领域：<code>code review comment quality</code>、<code>feedback actionability education</code>；只能作为类比来源，不能直接当作设计评审证据。</li></ul>
+<h2>5. 证据标准</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">等级</th><th scope="col" class="align-left">来源类型</th><th scope="col" class="align-left">可以用来支撑什么</th><th scope="col" class="align-left">附加要求</th></tr></thead><tbody><tr><td class="align-left">A｜强</td><td class="align-left">标准、官方指南、同行评议实证研究或系统综述</td><td class="align-left">概念定义、规范要求、效果判断</td><td class="align-left">本次实际打开并核对原文段落；记录样本、适用范围和局限</td></tr><tr><td class="align-left">B｜中</td><td class="align-left">权威教材、官方设计系统文章、多源实践总结</td><td class="align-left">实践模式、概念区分、待检验假设</td><td class="align-left">至少两个独立来源相互印证；不单独支撑“这样做有效”的因果结论</td></tr><tr><td class="align-left">C｜弱</td><td class="align-left">单篇博客、社区帖子、个人经验、未注明方法的二手转述</td><td class="align-left">线索、反例素材、问题意识</td><td class="align-left">明确标为弱证据，不用于下结论或制造“行业共识”</td></tr></tbody></table></div>
+<p>执行规则：</p>
+<ol><li>未实际打开的链接不得作为依据；无法核实就写“未核实”。</li><li>原文截断、付费墙或关键段落缺失时，写“证据不足”，不补全作者没有说过的话。</li><li>直接引语与转述分开；来源主张、本步推断、个人判断分开。</li><li>“应该怎样”属于规范性主张，即使没有实验证明，也必须说明理由、适用条件和可能的反例。</li><li>“这样做会提升评审效果”属于效果主张，必须有相应实证证据，不能用定义推演代替。</li><li>主动记录矛盾证据；不能只挑支持既定偏好的材料。</li><li>本步未引用任何外部网页、链接或“某人说”的观点，因此没有待核链接；后续一旦出现此类引用，必须附本次实际打开核对过的公开链接。</li></ol>
+<h2>6. 诚实边界</h2>
+<ul><li>“具体”和“可执行”是相对于对象、阶段、角色、权限和团队语境的概念，不存在脱离情境的绝对刻度。</li><li>可执行不等于正确，也不等于有价值。一条精确但方向错误的意见完全可以“可执行”；一条可执行的意见也可能增加返工、压制探索或转嫁决策责任。</li><li>具体化存在真实代价：认知负荷上升、评审者越权代做方案、设计者自主性下降。这些代价是否显著，需要证据，不能只凭立场。</li><li>现有研究在代码评审、教育反馈和写作反馈领域更成熟；把它们迁移到设计评审只能算类比推理，必须标明迁移风险。</li><li>本步没有具体团队、设计稿、评审记录或决策背景，因此后续只能给出条件化判断，不能断言某条真实意见是否可执行。</li><li>即使意见本身质量很高，也无法保证被采纳、被执行或带来更好的设计结果。</li><li>本步结束于问题界定与取证计划；只有完成 C1–C7，并区分“定义上成立”“经验上有效”“规范上应当”，才进入回答阶段。</li></ul>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

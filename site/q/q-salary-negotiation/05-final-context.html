@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么在拿到 offer 后进行薪资谈判？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么在拿到 offer 后进行薪资谈判？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：拿到 offer 后如何进行薪资谈判</h1>
+<h2>0. 使用说明与证据状态</h2>
+<ul><li>本文件的直接使用者是成稿步骤，最终读者是未读过 01—04 的公开读者。成稿不得默认读者知道“S01”“P01”“R01”等编号，也不得把研究过程写成正文。</li><li>上游 <code>03</code> 在 R02 摘要处截断，<code>04</code> 已按截断状态处理。R02 后半、R03、R04 的摘要内容没有保留，均按“证据不足”处理，不得补全。</li><li>本步未新增公开网页核对。下表链接为 <code>03</code> 在 2026-12-24 实际打开并记录的来源，<code>04</code> 沿用其证据范围；成稿引用时不得写成“05 重新核实”。若成稿阶段需直接引用原话或补充细节，应重新打开原页；打不开就标“未核实”或不写。</li></ul>
+<hr>
+<h2>1. 读者画像</h2>
+<h3>1.1 最终读者是谁</h3>
+<ul><li><strong>核心读者</strong>：已经收到口头或书面录用意向、offer，尚未正式入职，正在考虑是否以及如何就薪酬或录用条件与雇主沟通的求职者。</li><li><strong>次要读者</strong>：帮助其判断的家人、朋友；需要理解公开证据边界的初级 HR、招聘人员或职业咨询初学者。</li><li><strong>不作为主要服务对象</strong>：已入职后要求调薪或处理劳动争议者；需要个案法律、税务、签证、股权估值意见者；寻找话术模板、报价数字或雇主内部信息者。文章应明确边界，而不是假装满足这些需求。</li></ul>
+<h3>1.2 初始认知与典型误区</h3>
+<ul><li>知道 offer 是录用文件，但容易把口头意向、书面 offer、附条件 offer、已口头接受、已签署混为一谈。</li><li>容易把“薪资”等同于基本工资，忽略奖金、股权、签字费、搬迁、福利、假期、职级、工作方式和入职时间。</li><li>可能同时听过“一定要谈”和“千万别谈，offer 会被撤回”，不知道哪一种有证据。</li><li>容易把署名经验当成行业规律，把单一案例当成普遍做法，把“可能发生”当成“经常发生”。</li><li>可能没有竞争 offer，也可能面临时间、财务、签证、搬迁或家庭约束；不能默认读者手握很多筹码。</li><li>可能误以为招聘人员、用人经理、HR 和薪酬团队拥有同样的决定权，或以为所有公司都有薪酬带和弹性空间。</li><li>语言为中文，但<strong>法域未知</strong>；不能默认中国大陆、美国或其他任何单一法律环境。</li></ul>
+<h3>1.3 读完应达到的状态</h3>
+<p>读者应能：</p>
+<ol><li>先判断自己处在哪个阶段，以及 offer 里哪些内容已书面化、哪些只是口头或缺失。</li><li>区分基本工资、现金总薪酬和总回报，并说明自己真正想改变的是什么、成功标准是什么。</li><li>分清公开可核对的信息、只能向对方确认的信息，以及根本无法从公开渠道知道的信息。</li><li>理解现有材料中哪些只是实践者建议、哪些是有限的研究发现，以及哪些问题没有可靠证据。</li><li>形成一个不越界的行动框架：先准备，再确认，再提出具体且真实的请求，并以书面方式确认结果；同时知道可以停在哪里、何时应寻求专业意见。</li></ol>
+<h3>1.4 不得假设</h3>
+<p>不得默认：offer 是书面的；读者已接受或已签署；存在竞争 offer；薪资只指基本工资；雇主一定有弹性或一定没有弹性；读者处于平等谈判地位；读者能承担谈判风险；某套做法跨国家、行业、职级和用工形式都适用。</p>
+<hr>
+<h2>2. 问题界定</h2>
+<h3>2.1 核心问题</h3>
+<p>&gt; 在收到录用意向或 offer 后、正式入职前，求职者如何先确认自己所处阶段、目标口径和可用信息，再判断哪些薪酬或录用条件可能通过沟通改变、哪些做法有经验或研究依据、可能付出什么代价，以及如何把结果确认进后续文件。</p>
+<p>文章只提供判断框架和信息边界，不替读者作个案决定。</p>
+<h3>2.2 必须区分的五个关键词</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">关键词</th><th scope="col" class="align-left">必须区分的含义</th></tr></thead><tbody><tr><td class="align-left">拿到 offer</td><td class="align-left">口头录用意向；正式书面 offer；附条件 offer；已口头接受但未签；已签署但未入职</td></tr><tr><td class="align-left">薪资</td><td class="align-left">仅基本工资；现金总薪酬；含股权、签字费、福利的总回报；职级、头衔、工作方式、入职时间等长期条件</td></tr><tr><td class="align-left">谈判</td><td class="align-left">一轮沟通；多轮流程；与招聘人员、用人经理或薪酬团队沟通；个人沟通或集体协商</td></tr><tr><td class="align-left">后</td><td class="align-left">接受前；接受后但入职前；已签署后；已入职后</td></tr><tr><td class="align-left">成功</td><td class="align-left">首年现金最大；多年总回报最大；关系、速度、稳定性、入职时间或签证安全优先</td></tr></tbody></table></div>
+<h3>2.3 按阶段区分问题性质</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">阶段</th><th scope="col" class="align-left">问题性质与成稿处理</th></tr></thead><tbody><tr><td class="align-left">口头录用意向，尚无书面 offer</td><td class="align-left">先确认对方是否明确愿意录用、条件是什么；是否立即谈价格取决于具体情境。P02 的“Yes-If”是单源经验，不是普遍规则。</td></tr><tr><td class="align-left">已收到书面 offer，尚未接受</td><td class="align-left">本文主要讨论的情形：核对条款、明确目标、准备信息、决定是否以及如何沟通。</td></tr><tr><td class="align-left">已口头接受，尚未签署</td><td class="align-left">可能涉及信赖或约束问题，取决于法域、文件与证据；应先确认文件和适用规则，不按普通“接受前谈薪”处理。</td></tr><tr><td class="align-left">已签署 offer，尚未入职</td><td class="align-left">可能属于合同变更问题，应单列；不在一般谈薪框架内直接给建议，需按法域和合同核实。</td></tr><tr><td class="align-left">已入职</td><td class="align-left">属于内部调薪、晋升、劳动关系等另一些问题，超出本文范围。</td></tr></tbody></table></div>
+<h3>2.4 范围内与范围外</h3>
+<p><strong>范围内</strong>：阶段识别；offer 条款与口径澄清；公开信息与个人信息的区分；总回报各组成部分的比较框架；沟通原则；书面确认；风险与证据边界；何时应停止或寻求专业意见。</p>
+<p><strong>范围外</strong>：替读者决定接受、拒绝还是谈判；具体话术、邮件模板、报价数字、让步顺序或具体时机清单；法律意见、合同审查、条款可执行性判断；税务、股权估值、养老金、福利精算、签证或移民个案结论；offer 前求职、面试、背景调查；入职后调薪、晋升、离职、遣散、劳动争议；工会或公共部门集体谈判等特殊制度；具体公司的非公开薪酬带、预算、招聘人员授权或真实底线；虚假竞争 offer、伪造文件、欺骗、胁迫、歧视、泄露商业秘密或规避法律的方法；行业、岗位、教练或产品排名；任何结果保证。</p>
+<hr>
+<h2>3. 可用证据清单</h2>
+<p>&gt; 链接均沿用 <code>03</code> 的已读记录，访问日期为 2026-12-24。P01—P03 为署名经验文章，不是实证研究；R01、R02 仅读到摘要或机构库摘要，PDF 全文未打开。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">来源、日期与链接</th><th scope="col" class="align-left">已读范围与语境</th><th scope="col" class="align-left">可用于</th><th scope="col" class="align-left">不可用于或证据不足</th></tr></thead><tbody><tr><td class="align-left">P01</td><td class="align-left">Alison Green，Ask a Manager，2019-03-19（页面标注 2022-09-01 修改）：<a href="https://www.askamanager.org/2019/03/how-to-negotiate-salary-after-a-job-offer.html" rel="noopener noreferrer">原文</a></td><td class="align-left">正文全文；评论、外链、原刊未读；未明确限定国家或行业</td><td class="align-left">招聘方视角经验：先调研市场与岗位；拿到 offer 后可简短直接提出具体请求并停止追问；某些情形不宜再谈；被拒后仍可接受</td><td class="align-left">不能支持成功率或普遍频率；其“多数候选人”等说法是个人印象；具体报价经验法则不转写；跨语境适用性缺证</td></tr><tr><td class="align-left">P02</td><td class="align-left">Patrick McKenzie，Kalzumeus Software，2012-01-23：<a href="https://www.kalzumeus.com/2012/01/23/salary-negotiation/" rel="noopener noreferrer">原文</a></td><td class="align-left">正文全文；2012 年，美国技术岗位、工程师语境</td><td class="align-left">把谈判视为正常商业沟通；确认对方明确有意录用后再谈条件（“Yes-If”）；尽量不先给数字；多条件交换；要求书面 offer、邮件复述确认</td><td class="align-left">“不会让值得的 offer 变差”是未获数据支持的绝对化主张；不采用其具体金额、总包比例、薪资历史或匿名案例；跨时代、跨法域缺证</td></tr><tr><td class="align-left">P03</td><td class="align-left">Haseeb Qureshi，freeCodeCamp：<a href="https://www.freecodecamp.org/news/ten-rules-for-negotiating-a-job-offer-ee17cccbdab6/" rel="noopener noreferrer">2016-07-19</a>；<a href="https://www.freecodecamp.org/news/how-not-to-bomb-your-offer-negotiation-c46bb9bc7dea" rel="noopener noreferrer">2016-09-02</a></td><td class="align-left">两篇正文全文；同一作者；2016 年美国软件工程、创业公司语境</td><td class="align-left">记录口头信息、争取时间、邮件确认细节；表达兴趣后直接请求；区分保护信息与欺骗；明确决定条件、及时沟通、兑现承诺；紧张时可请求用邮件讨论细节（单源）</td><td class="align-left">两篇不能当作两位独立作者互证；“总是谈”“从不伤关系”是无数据支持的绝对化说法；“数百次仅一两次撤回”是未核实自述；“任何理由都行”不采用；具体脚本、金额不转写</td></tr><tr><td class="align-left">R01</td><td class="align-left">Leibbrandt &amp; List，NBER Working Paper 18511，2012-11；页面显示后发表于 Management Science 2015, 61(9): 2016–2024：<a href="https://www.nber.org/papers/w18511" rel="noopener noreferrer">摘要页</a></td><td class="align-left">仅摘要；自然田野实验，近 2,500 名求职者；PDF 未打开</td><td class="align-left">招聘信息未明示工资可谈时，男性比女性更可能发起谈判；明确可谈后差异消失，甚至趋于反转；说明“是否明示可谈、规则是否清晰”会影响是否发起谈判</td><td class="align-left">不是 offer 后谈判效果研究；不能支持具体话术、步骤或成功率；实验国家、行业、样本构成、效应量未核对；不能写成“女性普遍不愿谈”</td></tr><tr><td class="align-left">R02</td><td class="align-left">Bowles、Babcock &amp; Lai，Harvard DASH 记录，2007-05；文章发表于 Organizational Behavior and Human Decision Processes 103(1): 84–103：<a href="https://dash.harvard.edu/entities/publication/23da8023-2ef1-4ebc-b0a8-921d0a994073" rel="noopener noreferrer">记录页</a></td><td class="align-left">记录与摘要；<code>03</code> 笔记在摘要前半截断，PDF 未打开</td><td class="align-left">仅保留片段：评价者对女性候选人发起谈判的惩罚大于……；最多用于提示发起谈判可能带来社会评价成本</td><td class="align-left">比较对象、幅度、后续实验、样本均缺失；不能给出完整性别对比结论；不能推出 offer 撤回或薪酬受损；不能写成“女性不应谈”</td></tr><tr><td class="align-left">R03</td><td class="align-left">Gerhart &amp; Rynes，Cornell eCommons，CAHRS Working Paper 89-16，1989-12-01：<a href="https://ecommons.cornell.edu/entities/publication/ad451a6d-3278-4eb1-95aa-c27582b733c0" rel="noopener noreferrer">记录页</a></td><td class="align-left">本上下文仅剩书目信息，摘要内容未保留</td><td class="align-left">不可用于论证</td><td class="align-left">证据不足；不引用、不互证、不根据标题或书目信息补全结论</td></tr><tr><td class="align-left">R04</td><td class="align-left">Recalde &amp; Vesterlund，NBER Working Paper 28183，2020-12：<a href="https://www.nber.org/papers/w28183" rel="noopener noreferrer">摘要页</a></td><td class="align-left">本上下文仅剩书目信息，摘要内容未保留</td><td class="align-left">不可用于论证</td><td class="align-left">证据不足；不引用、不写成“与 R01 互证透明度效应”</td></tr></tbody></table></div>
+<p><strong>关键限制</strong>：没有来源检验 P01—P03 的具体做法，也没有来源测量“拿到 offer 后谈判”是否提高最终薪酬、提高多少、是否导致 offer 撤回或影响入职后关系。P01—P03 的同向之处只能称为“经验交汇”，不能升级为“研究证实”。</p>
+<hr>
+<h2>4. 可引用的推论及其边界</h2>
+<h3>4.1 经验陈述的正确引用方式</h3>
+<p>只能写“P01 的作者、一位有招聘经验的人建议……”“P02 的作者建议……”“P03 的作者建议……”，不能写成“研究表明”“行业通常”“多数情况下”。研究来源只覆盖“是否发起谈判”的性别差异与社会评价，且仅限摘要层面，不能用来证明某种谈法有效。</p>
+<h3>4.2 可用的综合推论</h3>
+<p>以下均为 <strong>【综合推论】</strong>，不是原文直接结论，也不是效果保证。成稿使用时必须保留“可能”“取决于”“现有材料无法判断”等限定。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">可用的推论</th><th scope="col" class="align-left">依据</th><th scope="col" class="align-left">成稿可写的大意</th><th scope="col" class="align-left">不能写成</th></tr></thead><tbody><tr><td class="align-left">先确认阶段和文件，再谈条件</td><td class="align-left">P02“Yes-If”、P03 不当场决定与书面确认、01 的阶段区分</td><td class="align-left">先确认对方是否明确愿意录用、offer 是口头还是书面、自己是否已接受或签署，再决定下一步</td><td class="align-left">所有 offer 都要先谈；没书面就不能谈；已签也能按普通谈薪处理</td></tr><tr><td class="align-left">开口前先准备市场、岗位、公司信息与自己的优先级</td><td class="align-left">P01、P02 在“先调研”上同向</td><td class="align-left">先弄清总回报构成、自己最在意什么，再找可核对的信息</td><td class="align-left">调研就能保证谈成；存在统一“市场价”；只看基本工资就够</td></tr><tr><td class="align-left">把 offer 当作待确认文件，而不是当场表态的终点</td><td class="align-left">P02、P03 在书面确认上同向；“留时间”主要为 P03 单源</td><td class="align-left">记录口头信息、要求书面 offer、就不清楚处发邮件复述确认</td><td class="align-left">邮件复述一定有法律效力；口头承诺一定不可执行；拖时间没有代价</td></tr><tr><td class="align-left">请求具体、直接、积极，理由必须真实；篇幅和论证方式无定论</td><td class="align-left">P01 的简短请求与 P03 的较完整顺序存在张力；P03 强调诚实</td><td class="align-left">可以表达兴趣后直接提出具体请求，并说明真实考虑；不虚构、不施压</td><td class="align-left">一两句话最有效；理由越多越好；任何理由都行；照抄某套话术</td></tr><tr><td class="align-left">条件可以多维权衡，被拒后仍可接受；承诺要清楚并守约</td><td class="align-left">P02 多维偏好、P01 被拒后可接受、P03 明确决定条件与守约</td><td class="align-left">一项谈不拢可了解其他条件；对方拒绝时，接受、再谈或放弃都是个人选择</td><td class="align-left">总能换到等价条件；拒绝加薪就是拒绝你；说过“条件满足就签”后可以反悔</td></tr><tr><td class="align-left">谈判可能有收益，也可能有社会评价成本</td><td class="align-left">R02 可见片段与 P02、P03 的绝对化说法存在张力</td><td class="align-left">现有材料不足以给出撤回率、加薪幅度或关系影响，只能作条件化判断</td><td class="align-left">谈薪不会伤关系；谈薪一定导致 offer 被撤回；女性不该谈；明示可谈就消除一切差异</td></tr></tbody></table></div>
+<p><strong>一句话中心论点（可用，但须标注为综合推论）</strong>：把薪资谈判视为一次具体、可核对、可拒绝的商业沟通——先确认阶段与对方的录用意愿，再准备信息与口径，提出具体且真实的请求，并以书面方式确认结果；这是从实践者经验中得出的综合推论，不是已被研究证实的最优做法。</p>
+<h3>4.3 禁止使用的推论和表述</h3>
+<ul><li>“一定要谈”或“千万别谈”。</li><li>“谈薪没有代价”“不会被撤回”“不会伤关系”“至少不会更差”。</li><li>“市场价就是 X”“平均能涨 X%”“谈判成功率是 X%”。</li><li>“女性更不愿谈”“女性不该谈”“女性谈了会被惩罚，所以别谈”。</li><li>“先给数字更好”或“后给数字更好”。</li><li>“一两句话最有效”“给理由最有效”“电话一定比邮件好”。</li><li>“HR 或猎头说……”但没有可核对链接。</li><li>“根据劳动法，你有权……”在法域不明时作出法律结论。</li><li>“某公司薪酬带是……”或“某招聘人员有/没有权限”。</li><li>“谈成的人都是因为用了某种做法”。</li><li>“P03 说数百次谈判只有一两次撤回，所以撤回率很低”。</li><li>把 P01、P02、P03 的经验直接写成“研究证明”或“普遍规律”。</li></ul>
+<hr>
+<h2>5. 逐条写作约束</h2>
+<ol><li><strong>面向零上下文读者写作</strong>：首次出现 offer、总回报、基本工资、奖金、股权、签字费、归属、附条件 offer、竞业等术语时，先用实际含义解释；不要用上游编号代替说明。</li></ol>
+<ol><li><strong>先阶段，后建议</strong>：任何做法前先说明它适用于哪个阶段。不得把已签署、已口头接受或已入职后的情形混同为普通“接受前谈薪”。</li></ol>
+<ol><li><strong>法域中立</strong>：不默认美国、中国或任何单一法域。法域不明时，不写“合法”“违法”“有权”“无权”“必须”；涉及法律只写“需按法域和合同核实”，必要时建议咨询当地专业人士。</li></ol>
+<ol><li><strong>口径先行</strong>：首次出现“薪资”“总回报”“谈判”“成功”时说明口径。不得把基本工资等同于全部薪酬，不得在未说明时一直使用单一“薪资”数字。</li></ol>
+<ol><li><strong>证据分层标注</strong>：署名经验只能写成“某作者建议”“据其招聘经验”；研究摘要只能写到摘要实际报告的情境与发现；综合推论必须标明是推论。不得把经验、摘要和综合推论混成同一等级的“事实”。</li></ol>
+<ol><li><strong>严格限制引用</strong>：只使用本清单中的链接。R03、R04 证据不足，不引用、不互证；R02 只使用已保留的片段，不补全比较对象、幅度或后续实验；不得从标题、索引或常识推补原文。</li></ol>
+<ol><li><strong>不提供具体话术、模板、报价数字、百分比、让步顺序或具体时机清单</strong>：可以写“具体、直接、真实、留空间、书面确认”等沟通原则，也可以列出读者应向对方确认的问题；但不要写成可照抄的完整对话、邮件模板或“第一步说 A、第二步说 B”的操作脚本。</li></ol>
+<ol><li><strong>不承诺结果，不估计概率</strong>：没有 offer 撤回率、薪酬增幅、成功率或长期关系影响的数据，不得给出数字、区间或“更可能成功”的判断。只能写“可能”“取决于”“现有材料无法判断”。</li></ol>
+<ol><li><strong>不替读者做决定</strong>：提供判断框架、信息清单和需要自问的问题，不写“你应该谈”“你应该接受”“你应该拒绝”。个人价值取舍不属于可由外部来源代替的实证问题。</li></ol>
+<ol><li><strong>伦理红线</strong>：明确排除虚假竞争 offer、夸大事实、伪造文件、隐瞒关键事实、胁迫、歧视和规避法律的做法。不得转写或推荐“任何理由都行”；只能使用真实理由，不虚构筹码。</li></ol>
+<ol><li><strong>性别与差异证据要窄用</strong>：R01 限于“求职申请与岗位选择阶段是否发起谈判”的实验摘要；R02 仅有截断片段。不得据此写“女性应不应该谈”，不得把性别当个体预测，也不得写“明示可谈就消除了一切差异”。</li></ol>
+<ol><li><strong>市场数据从严</strong>：本上下文没有可用的具体薪酬调查数据，成稿不应给出具体市场数字。若未来补充数据，必须说明样本、时间、地域、口径、来源和方法；没有两个独立、透明、可比的来源，不得称“市场标准”或“市场价”。</li></ol>
+<ol><li><strong>不虚构雇主内部事实</strong>：不得声称知道某公司的预算、薪酬带、审批链或招聘人员底线。只能写“公开渠道通常无法核实，需向对方确认”；对方口头陈述只能证明“对方这样说过”，不能自动证明为真或已获授权。</li></ol>
+<ol><li><strong>案例只能作案例</strong>：P02、P03 的匿名案例、个人经历和数字只能标为“作者自述”或“未核实”，不能当证据。不要编造新案例，也不要把单一故事写成普遍规律。</li></ol>
+<ol><li><strong>冲突并列，不强行裁决</strong>：以下张力必须保留：P01 的简短请求与 P03 的较完整论证；P01 的“被录用前”与 P02 的“对方明确录用意愿后”；P01 被追问时给区间与 P02 尽量不先给数字；P02、P03 的“无代价”倾向与 R02 的社会评价提示；P03“任何理由都行”与诚实、不欺骗的边界。现有材料不能判断哪一方更正确。</li></ol>
+<ol><li><strong>语言克制、尊重读者</strong>：中文清楚表达，避免“干货”“秘籍”“稳赚”“必看”等营销词，也避免责怪读者“不敢谈”。承认权力不对等、信息不对称和风险差异，不假设读者有竞争 offer、英语能力、全职身份或充足时间。</li></ol>
+<ol><li><strong>按认知路径组织，不按来源顺序组织</strong>：建议展开为“先判断阶段 → 明确目标与口径 → 查证和准备 → 沟通原则与冲突观点 → 书面确认与决策 → 边界与何时求助”。研究细节可放边注或文末，不要以文献综述开篇。</li></ol>
+<ol><li><strong>结尾给边界和自查</strong>：用可核对的问题帮助读者判断自己的情况，例如“我是否已签署？”“我真正想改变的是哪一项？”“哪些信息只有对方能确认？”“我能否承受对方拒绝？”。结尾提醒：法律、合同、税务、股权、签证问题应找相应专业人士；文章不构成专业意见，也不保证任何结果。</li></ol>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

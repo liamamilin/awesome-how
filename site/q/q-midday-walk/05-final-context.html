@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么用十分钟午间散步重启下午状态？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么用十分钟午间散步重启下午状态？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：十分钟午间散步与下午状态衔接</h1>
+<h2>0. 本步核验状态与使用方式</h2>
+<ul><li>本步尝试只读访问公开网页时未获许可，<strong>实际打开链接数为 0</strong>。因此，本文件中的外部资料均来自上游 03、04 的记录，<strong>不是本步已核实的事实</strong>。</li><li>硬性要求：成稿步骤若要把某项内容写成“某机构指出”“官方建议”“研究显示”，必须由成稿步骤实际打开对应链接并核对原文；无法打开或无法核对，正文不得作此归因，只能标注“未核实”，或删除该外部事实表述。</li><li>本步可直接授权使用的是：01 的任务定义、纯算术推论、现场实测方法、写作边界，以及明确标注为“待实测”或“待复核”的操作模板。</li><li>编号统一采用 <strong>03 的稳定编号 S01–S13</strong>。04 正文沿用该编号，但 04 附录出现了重映射错误（把 S04、S05、S06 对应成其他资料），与 03 冲突；本文件不采用该错误附录。</li><li>核心结论：<strong>把十分钟当作“离开工位到回到工位”的总预算；先用实测数据扣除楼内往返与缓冲，再决定单程步行时间；路线必须现场可核验、按时钟折返、返程写到楼门和工位；状态只做主观记录，不承诺“走了就重启”。</strong></li></ul>
+<hr>
+<h2>1. 读者画像</h2>
+<h3>1.1 核心读者</h3>
+<p>午间有短暂空闲、办公场所周边可以步行出门、下午仍需回到工位继续工作的坐班者。其典型特征是：</p>
+<ul><li>想从午休切换到下午工作，但不想把它变成一项运动计划；</li><li>时间紧，担心“出去走”来不及回来，尤其担心电梯、门禁、过街和会议衔接；</li><li>对“提升专注”“重启大脑”“提高效率”这类话术有警惕，想知道到底哪些部分可控、哪些只是感受；</li><li>不关心配速、心率、步数、热量或装备，也不想被教育“自律”；</li><li>可能受午休时长、午餐、工位位置、天气、行动能力或职场打扰等条件限制。</li></ul>
+<h3>1.2 阅读目标</h3>
+<p>读完成稿后，读者应能做到四件事：</p>
+<ol><li>判断自己的午休窗口是否装得下这次散步；</li><li>用一次实测算出属于自己的楼内固定耗时和单程步行时间上限；</li><li>按清单核对一条可走、可折返、可回到工位的路线；</li><li>分清“按时回岗”和“感觉状态好转”是两件事，不把后者当成已证效果。</li></ol>
+<h3>1.3 不应假定的读者条件</h3>
+<ul><li>不假定午休有 30 分钟或 60 分钟；</li><li>不假定办公楼有园区、公园、电梯或无障碍通道；</li><li>不假定读者身体健康、行动方便、没有临时不适；</li><li>不假定读者能独自离开工位、不会被打断；</li><li>不假定当地天气、治安、施工、空气质量适合外出；</li><li>不假定读者需要“运动”或“健康改善”。</li></ul>
+<hr>
+<h2>2. 问题界定</h2>
+<h3>2.1 核心问题</h3>
+<p>如何把一次约十分钟的普通午间步行，安排成午休与下午工作之间的过渡，并把<strong>时间、路线、返回工位</strong>三个可控部分拆成可检查、可复算、可现场核验的要素。</p>
+<h3>2.2 关键定义</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">关键词</th><th scope="col" class="align-left">本任务定义</th><th scope="col" class="align-left">不能偷换成</th></tr></thead><tbody><tr><td class="align-left">十分钟</td><td class="align-left">从离开工位到回到工位的<strong>总时长上限</strong>，包括离开工位、出楼、步行、过街等待、短暂停留、返楼、门禁、电梯或楼梯、走回工位和缓冲。</td><td class="align-left">净步行十分钟；运动十分钟；单程十分钟；走够十分钟才合格。</td></tr><tr><td class="align-left">午间</td><td class="align-left">当天午休窗口内的一段时间，不挤占必要的进食、饮水、如厕和休息。</td><td class="align-left">固定 30 分钟或 60 分钟；午餐后的特定时段。</td></tr><tr><td class="align-left">散步</td><td class="align-left">低门槛的日常步行外出，不设配速、步频、距离、步数、心率、出汗量、坡度、负重或爬楼目标。</td><td class="align-left">快走、锻炼、训练、体能活动。</td></tr><tr><td class="align-left">重启下午状态</td><td class="align-left">读者主观感到“可以从午休切换到下午工作”。只作过渡体验的描述，不作医学、心理或认知功能判断。</td><td class="align-left">已证实的提神、减压、专注力提升或效率提升。</td></tr><tr><td class="align-left">可核验的成功</td><td class="align-left">按时离岗、按时折返、按时回到工位、开始下一项任务，并留下简单主观记录。</td><td class="align-left">散步产生了可测量的健康或绩效改善。</td></tr></tbody></table></div>
+<h3>2.3 本任务回答什么、不回答什么</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">回答</th><th scope="col" class="align-left">不回答</th></tr></thead><tbody><tr><td class="align-left">十分钟如何作为门到门预算计算</td><td class="align-left">十分钟够不够“锻炼”</td></tr><tr><td class="align-left">如何实测楼内固定耗时与返岗缓冲</td><td class="align-left">什么配速、步频、心率或步数合适</td></tr><tr><td class="align-left">如何把路线写成可现场核验的方向、地标和折返点</td><td class="align-left">读者所在地的具体真实路线</td></tr><tr><td class="align-left">如何把返程写到楼门、门禁、电梯和工位</td><td class="align-left">如何治疗疲劳、疼痛、失眠或情绪问题</td></tr><tr><td class="align-left">如何在午休窗口内不挤占进食和休息</td><td class="align-left">午餐吃什么、喝什么、是否喝咖啡</td></tr><tr><td class="align-left">如何记录是否按时返岗和是否开始下一项</td><td class="align-left">散步能否提升效率、减脂、改善心血管或认知</td></tr><tr><td class="align-left">条件不满足时如何缩短或取消</td><td class="align-left">如何保证对所有人都有效</td></tr></tbody></table></div>
+<h3>2.4 成稿应立的中心判断</h3>
+<p>“十分钟午间散步”可行的前提，不是相信它能“重启大脑”，而是把十分钟当成一笔有限预算：先扣除楼内往返和缓冲，再决定走多远；路线要具体到出口、地标、折返点和返楼入口；到点就折返，按时回工位；状态好不好只作个人记录。<strong>如果十分钟装不下必要的进食、如厕和休息，正确做法是缩短或取消，而不是硬挤。</strong></p>
+<hr>
+<h2>3. 可用证据清单（链接、核验状态、使用边界）</h2>
+<h3>3.1 核心候选资料</h3>
+<p>&gt; 状态说明：以下均为<strong>上游记录</strong>。本步没有实际打开任何链接；成稿步骤引用前必须重新打开核对。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">资料与链接</th><th scope="col" class="align-left">上游核对记录（本步未复核）</th><th scope="col" class="align-left">本步状态</th><th scope="col" class="align-left">成稿使用边界</th></tr></thead><tbody><tr><td class="align-left">S01</td><td class="align-left">TransLink — TravelSmart&lt;br&gt;<a href="https://www.translink.ca/rider-guide/travelsmart" rel="noopener noreferrer">https://www.translink.ca/rider-guide/travelsmart</a></td><td class="align-left">03 记录：页面已打开，标题与正文可见，含 Walking Toolkit 入口；页面未显示更新日期。04 未把它当作独立数据来源。</td><td class="align-left">本步未打开；上游记录已打开</td><td class="align-left">仅可作为 S02 的入口或归属说明；不提供独立的时间、路线或返岗数据。</td></tr><tr><td class="align-left">S02</td><td class="align-left">TransLink — TravelSmart Walking Toolkit（PDF，4 页）&lt;br&gt;<a href="https://www.translink.ca/-/media/translink/documents/rider-guide/travelsmart/travelsmart_walking_toolkit.pdf" rel="noopener noreferrer">https://www.translink.ca/-/media/translink/documents/rider-guide/travelsmart/travelsmart_walking_toolkit.pdf</a></td><td class="align-left">03 记录：已打开并读取全文；PDF 元数据创建与修改时间为 2021-02-02；含“工作场所 10 分钟步行半径”、Lunchtime Walkers、staff leader、路线核查维度、无障碍选项、Google Maps 或 MapMyWalk 等工具；无具体路线图、执行数据或时间表。</td><td class="align-left">本步未打开；上游记录已打开</td><td class="align-left">可用于“路线要核查现场、考虑不同能力”的方法参考；其“10 分钟”是单程半径，不是门到门十分钟；未给出返岗缓冲；2021 年版是否仍为现行版本未核实。</td></tr><tr><td class="align-left">S03</td><td class="align-left">东京都 — TOKYO WALKING MAP「10分歩いてみよう」&lt;br&gt;<a href="https://www.tokyo-walkingmap.metro.tokyo.lg.jp/10minutes-course" rel="noopener noreferrer">https://www.tokyo-walkingmap.metro.tokyo.lg.jp/10minutes-course</a></td><td class="align-left">03 记录：页面已打开；写有“10分程度のショートコース”和“お昼休みに歩く”等示例；山手线、大江户线一站间约 10–20 分钟、约 1000–2000 步；按站间直线距离、时速 4 公里估算，实际沿线路可能不同；提醒部分路线交通量、人流较大，注意汽车、自行车、信号和交通规则，道路状态可能与现场不同；页面未显示更新日期。</td><td class="align-left">本步未打开；上游记录已打开</td><td class="align-left">可用于时间估算口径和路况核查提醒；不是每段正好 10 分钟，不是离岗到返岗十分钟，也没有说明如何返回出发站或工位；健康、热量、步数表述不引用。</td></tr><tr><td class="align-left">S04</td><td class="align-left">东京都 — 山手线路线图 PDF（示例）&lt;br&gt;<a href="https://www.tokyo-walkingmap.metro.tokyo.lg.jp/pdf/yamanoteline_1.pdf" rel="noopener noreferrer">https://www.tokyo-walkingmap.metro.tokyo.lg.jp/pdf/yamanoteline_1.pdf</a></td><td class="align-left">03 记录：已打开；1 页图片型 PDF，文本层为空，通过截图核对地图；04 未重新打开，不作为独立证据。</td><td class="align-left">本步未打开；上游仅截图核对</td><td class="align-left">不能作为独立证据，不能引用文本层内容；如成稿需要地图示例，须自行打开并核对，且只能作形式参考。</td></tr><tr><td class="align-left">S05</td><td class="align-left">Civil Service Local — “Learn to Lunch” Booklet（PDF，26 页）&lt;br&gt;<a href="https://civilservicelocal.blog.gov.uk/wp-content/uploads/sites/94/2019/06/Learn-to-Lunch-Booklet.pdf" rel="noopener noreferrer">https://civilservicelocal.blog.gov.uk/wp-content/uploads/sites/94/2019/06/Learn-to-Lunch-Booklet.pdf</a></td><td class="align-left">03 记录：已打开并读取全文；第 1、15、26 页无文本；PDF 元数据创建时间 2019-06-14；提及 2017–2019 年项目背景；建议每天在日程中留出 30 分钟午餐、离开工位、不在工位吃饭、用 break diary 记录；午休被打断时说明自己在休息、返岗后再处理；册中 10 分钟组件属于 Active 10 快走，本任务排除。</td><td class="align-left">本步未打开；上游记录已打开</td><td class="align-left">仅可用于“午休是日程与组织问题、离开工位、简单记录、同事沟通边界”的参考；不能用来证明普通十分钟散步，也不能证明“30 分钟午餐＋散步”普遍可行；2019 年材料是否仍代表现行做法未核实；Active 10 快走内容不得引用。</td></tr><tr><td class="align-left">S06</td><td class="align-left">Imperial College London — “Lunchtime walks”&lt;br&gt;<a href="https://www.imperial.ac.uk/human-resources/employee-experience/benefits/saving-you-money/social/walk/" rel="noopener noreferrer">https://www.imperial.ac.uk/human-resources/employee-experience/benefits/saving-you-money/social/walk/</a></td><td class="align-left">03 记录：页面已打开，四组路线文字可见；购物路线去程 15 分钟、返程公交 10 分钟；艺术路线单程 10–15 分钟；文化路线 50 分钟；放松路线 45 分钟；页面无更新日期；路线图链接未逐一打开。</td><td class="align-left">本步未打开；上游记录已打开</td><td class="align-left">可用于“逐段方向、地标、返程到建筑入口”的写法参考；没有十分钟总时长路线；最短路线若原路步行往返，单是步行至少约 20–30 分钟，这是算术推论；购物路线返程依赖公交；不含门禁、电梯、走廊到工位耗时。</td></tr><tr><td class="align-left">S07</td><td class="align-left">Asian Efficiency — “How a Short Walk Helps You Work Through the Day”&lt;br&gt;<a href="https://www.asianefficiency.com/schedule-management/short-walk-work-day-breaks/" rel="noopener noreferrer">https://www.asianefficiency.com/schedule-management/short-walk-work-day-breaks/</a></td><td class="align-left">03 记录：页面已打开；作者 Thanh Pham；页面元数据 published time 为 2026-10-26；写有 60 分钟专注后休 5–10 分钟、更长专注段后休到 20 分钟、回到工位后自问“是否更专注”“是否更少压力”等；作者明确写 “I&#x27;m no researcher. This is my experience.”；商业站点，文末含课程推广。</td><td class="align-left">本步未打开；上游记录已打开</td><td class="align-left">仅可作为单个实践者的经验记录，用于“工作间隙时间盒＋返岗后简单自评”的写法参考；不是研究，不是午间专属，不是效果证据，不得写成“研究证明”或“专家建议”。</td></tr></tbody></table></div>
+<h3>3.2 已排除或不可用资料</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">资料与链接</th><th scope="col" class="align-left">上游排除原因</th><th scope="col" class="align-left">成稿处理</th></tr></thead><tbody><tr><td class="align-left">S08</td><td class="align-left">University of Edinburgh — Lunchtime walks&lt;br&gt;<a href="https://www.ed.ac.uk/staff/health-wellbeing/physical-health/activities/walking/lunchtime-walks" rel="noopener noreferrer">https://www.ed.ac.uk/staff/health-wellbeing/physical-health/activities/walking/lunchtime-walks</a></td><td class="align-left">03 记录：20–25 分钟，含健康收益表述。</td><td class="align-left">不引用。</td></tr><tr><td class="align-left">S09</td><td class="align-left">Aberystwyth University — Walk &amp; Talk&lt;br&gt;<a href="https://www.aber.ac.uk/en/hr/info-staff/campus_walk/" rel="noopener noreferrer">https://www.aber.ac.uk/en/hr/info-staff/campus_walk/</a></td><td class="align-left">03 记录：45 分钟–1 小时，按最慢者配速。</td><td class="align-left">不引用。</td></tr><tr><td class="align-left">S10</td><td class="align-left">De Montfort University — Six Lunchtime Walks（PDF）&lt;br&gt;<a href="https://www.dmu.ac.uk/documents/about-dmu-documents/dmu-estate/transport/walks-from-the-dmu-campus.pdf" rel="noopener noreferrer">https://www.dmu.ac.uk/documents/about-dmu-documents/dmu-estate/transport/walks-from-the-dmu-campus.pdf</a></td><td class="align-left">03 记录：30–60+ 分钟。</td><td class="align-left">不引用。</td></tr><tr><td class="align-left">S11</td><td class="align-left">Blue Earth County — Walking Meeting Guidelines&lt;br&gt;<a href="https://www.blueearthcountymn.gov/DocumentCenter/View/1692/WW_Physical-Activity-Walking-Meeting-Guidelines" rel="noopener noreferrer">https://www.blueearthcountymn.gov/DocumentCenter/View/1692/WW_Physical-Activity-Walking-Meeting-Guidelines</a></td><td class="align-left">03 记录：打开后返回 Custom404，无法核对。</td><td class="align-left">不引用；标“无法核对”。</td></tr><tr><td class="align-left">S12</td><td class="align-left">Drexel University — Ten at 10&lt;br&gt;<a href="https://drexel.edu/hr/benefits/a-healthier-u/ten-at-10" rel="noopener noreferrer">https://drexel.edu/hr/benefits/a-healthier-u/ten-at-10</a></td><td class="align-left">03 记录：10:00–10:10、午餐前、与健康激励积分相关。</td><td class="align-left">不引用；不是午间十分钟门到门散步。</td></tr><tr><td class="align-left">S13</td><td class="align-left">文部科学省／スポーツ庁 — スポーツエールカンパニー2024 特徴ある取組例（PDF）&lt;br&gt;<a href="https://www.mext.go.jp/sports/content/20241226_spt_kensport01-300000816_02.pdf" rel="noopener noreferrer">https://www.mext.go.jp/sports/content/20241226_spt_kensport01-300000816_02.pdf</a></td><td class="align-left">03 记录：30 页，以健康促进、步数活动为主。</td><td class="align-left">不引用。</td></tr></tbody></table></div>
+<p>&gt; 排除不等于这些资料本身质量差，只是与本任务的时间口径、午间场景或“不引用健康收益”的证据边界不符。</p>
+<h3>3.3 本步未核实、成稿不得写成事实的事项</h3>
+<ol><li><strong>所有链接的当前可访问性、原文措辞、页面更新时间和现行有效性</strong>：本步均未独立核对。</li><li><strong>“十分钟午间散步能重启下午状态”</strong>：上游记录没有独立效果证据；本任务不把它写成已证事实。也不能反过来说“散步无效”或“没有用”。</li><li><strong>具体办公楼的楼内耗时、返岗缓冲和路线可走性</strong>：没有任何来源给出读者所在地的数据，全部需要现场实测。</li><li><strong>“没有任何来源给出完整的门到门十分钟路线”</strong>：只能表述为“据上游调研记录未发现，证据不足”，不能写成“全网不存在”或“研究证明不存在”。</li><li><strong>S02、S05 的时效性</strong>：上游记录显示 S02 的 PDF 元数据为 2021-02-02，S05 的内容背景为 2017–2019 年；是否仍代表现行做法，未核实。</li><li><strong>S03、S06 路线的异地适用性</strong>：分别是东京都和伦敦帝国理工学院的示例，不能直接当作读者所在地的路线。</li></ol>
+<hr>
+<h2>4. 可引用推论及其边界</h2>
+<h3>4.1 可直接使用的定义与算术推论</h3>
+<p>以下不依赖外部事实，可作为成稿的“算式或设计规则”直接使用，但必须保留适用条件。</p>
+<h4>推论 1：十分钟应作为门到门总预算</h4>
+<p>设：</p>
+<ul><li><code>B</code>：门到门总预算，默认 <code>B = 10 分钟</code>；</li><li><code>h出</code>：离开工位到走出楼门；</li><li><code>w去</code>：去程步行；</li><li><code>s</code>：途中停留；</li><li><code>w回</code>：回程步行；</li><li><code>h回</code>：从楼门回到工位；</li><li><code>r</code>：返回缓冲。</li></ul>
+<p>则：</p>
+<p>&gt; <code>B = h出 + w去 + s + w回 + h回 + r</code></p>
+<p>若 <code>B = 10</code>：</p>
+<p>&gt; <code>10 = h出 + w去 + s + w回 + h回 + r</code></p>
+<p><strong>边界：</strong>这是时间预算定义，不是实测结论。任何一项都不能凭空填数，尤其是 <code>h出</code>、<code>h回</code> 和 <code>r</code>。</p>
+<h4>推论 2：原路往返时，单程步行上限由固定耗时决定</h4>
+<p>若采用原路往返、途中不安排停留（<code>s = 0</code>），去回步行时间相近，并把楼内往返和缓冲合并为 <code>H</code>：</p>
+<p>&gt; <code>H = h出 + h回 + r</code>
+&gt; <code>w去 + w回 = 10 - H</code>
+&gt; <code>w单程上限 =（10 - H）÷ 2</code></p>
+<p>算术示例如下：</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-right">假设的固定耗时 <code>H</code>（仅算术示例）</th><th scope="col" class="align-right">可用于步行往返的时间</th><th scope="col" class="align-right">单程步行时间上限</th></tr></thead><tbody><tr><td class="align-right">2 分钟</td><td class="align-right">8 分钟</td><td class="align-right">4 分钟</td></tr><tr><td class="align-right">4 分钟</td><td class="align-right">6 分钟</td><td class="align-right">3 分钟</td></tr><tr><td class="align-right">6 分钟</td><td class="align-right">4 分钟</td><td class="align-right">2 分钟</td></tr></tbody></table></div>
+<p><strong>边界：</strong></p>
+<ul><li>表中 <code>H = 2、4、6</code> <strong>不是实测值，也不是来源数据</strong>，只用于展示算法；</li><li>每个办公楼、每个时段、每种交通方式（电梯、楼梯、门禁、过街等待）都要自己实测；</li><li>若 <code>H ≥ 10 分钟</code>，十分钟预算内没有步行时间，应缩短安排或取消；</li><li>若读者说的是“净步行十分钟”，总预算应是 <code>10 + H</code>，而不是十分钟；</li><li>若走环形路线、途中停留或去回速度不同，应使用总式重新计算，不能机械对半。</li></ul>
+<h4>推论 3：单程十分钟的“步行半径”，不等于十分钟往返</h4>
+<p>若一条路线被描述为“单程十分钟可达的范围”，原路步行往返仅步行时间就约二十分钟，尚未计入楼内往返、过街等待和缓冲。</p>
+<p>&gt; 单程 10 分钟路线原路往返 ≥ 20 分钟（仅步行，不含楼内与缓冲）。</p>
+<p><strong>边界：</strong>这是从“单程”定义出发的算术推论，不等于说任何机构建议读者这样走往返路线。它只说明：<strong>总预算只有十分钟时，折返点必须明显早于单程十分钟的边界。</strong></p>
+<h4>推论 4：单程十几分钟的路线不能直接当作十分钟方案</h4>
+<p>若按上游记录中的示例，某路线单程为 10–15 分钟，则原路步行往返至少约 20–30 分钟，仍不含楼内耗时与缓冲。</p>
+<p><strong>边界：</strong>仅在成稿步骤已打开 S06 并核对原文后，才可以把“某路线单程 10–15 分钟”作为来源事实；否则只能作为假设性算术示例。</p>
+<h4>推论 5：午休窗口减去门到门散步后，才是留给进食和休息的时间</h4>
+<p>设午休窗口为 <code>W</code> 分钟，门到门散步为 <code>B</code> 分钟，则：</p>
+<p>&gt; 剩余时间 = <code>W - B</code></p>
+<p>若 <code>B = 10</code>，则剩余 <code>W - 10</code> 分钟用于进食、饮水、如厕、休息和其他必要事项。</p>
+<p><strong>边界：</strong></p>
+<ul><li>不假定 <code>W = 30</code> 或 <code>60</code>；</li><li>30 分钟窗口减去 10 分钟只剩 20 分钟，这 20 分钟是否足够，因人而异；</li><li>如果必要进食、如厕或休息时间不够，应缩短或取消散步，不能用“坚持”压过去；</li><li>这部分只谈时间安排，不谈午餐吃什么、饭后多久运动或任何饮食、医学建议。</li></ul>
+<h4>推论 6：折返应按时钟，而不是按“走到某个地方”</h4>
+<p>若 <code>T离岗</code> 是离开工位的时刻，且采用原路往返、途中不停留、去回步行时间相近：</p>
+<p>&gt; <code>T折返 = T离岗 + h出 + w单程上限</code>
+&gt; <code>T回岗 = T离岗 + 10 分钟</code></p>
+<p><strong>边界：</strong>该式只适用于上述对称、原路、无停留的假设。实际使用时应以现场实测的 <code>h出</code>、<code>h回</code>、<code>r</code> 和当时人流、电梯等待情况修正；如果走到折返时刻还没到预定地标，也应当折返，而不是“再走五分钟就到”。</p>
+<h4>推论 7：路线应写成可核验的离散信息，而不是“环境不错”</h4>
+<p>一条可供他人复算的路线描述至少应包含：</p>
+<ol><li>从哪栋楼、哪个门或哪个出口出发；</li><li>出门后第一个转向点；</li><li>2–3 个可辨认的地标或道路名；</li><li>明确的折返点；</li><li>返回到哪个楼门或入口；</li><li>进门后到工位的楼内路径；</li><li>过街点、信号灯、施工、拥挤或湿滑等现场变量。</li></ol>
+<p><strong>边界：</strong>这是写作与核验模板，不是对任何真实路线的背书。未获取读者所在地信息前，只能给条件式模板，不能编造“楼下公园”“园区绿道”等具体路线。</p>
+<h4>推论 8：返岗是一条衔接链路，不是路线图上的终点</h4>
+<p>可操作的返岗链路可写为：</p>
+<p>&gt; 折返点 → 返程 → 目标楼门 → 门禁或闸机 → 电梯、楼梯或走廊 → 工位 → 告知同事已返岗（如需要）→ 开始下一项任务</p>
+<p><strong>边界：</strong>上游资料只提供了“返回建筑入口”“同事沟通话术”“坐下后自评”等片段，没有任何来源核对过同一条完整的链，也没有给出各段耗时。成稿只能把它写成<strong>待实测清单或模板</strong>，不能写成“已被研究证实的流程”。</p>
+<h4>推论 9：“状态”只做三项最低记录</h4>
+<p>可记录：</p>
+<ol><li>是否按时回到工位；</li><li>是否开始了下一项任务；</li><li>一个简单主观自评，例如“现在是否愿意开始下一项任务”，用“是/否”或简单等级记录。</li></ol>
+<p><strong>边界：</strong>这是个人记录，不是效果测量，不能据此宣称散步提升了专注、精力、情绪或效率，也不能用于医疗判断。</p>
+<h4>推论 10：不满足条件时，取消也是合格结果</h4>
+<p>出现以下任一情况，应缩短、改期或取消：</p>
+<ul><li>午休窗口装不下门到门十分钟，或挤占必要进食、饮水、如厕和休息；</li><li>实测 <code>H</code> 太高，十分钟内没有可接受的步行余量；</li><li>路线有过街、施工、拥堵、湿滑、能见度或其他未核验的现场问题；</li><li>天气、空气质量或治安条件不适合外出；</li><li>身体不适，或涉及医疗、康复、用药、孕期、损伤、心理困扰、无障碍适配等个人问题；</li><li>下午第一项工作提前，缓冲不足。</li></ul>
+<p>涉及医疗、康复、用药、孕期、损伤、心理困扰或个体化无障碍适配时，不自行处理，统一标注 <strong>“待专业审核”</strong>。</p>
+<h3>4.2 需成稿步骤复核后才能使用的来源性内容</h3>
+<p>以下内容只有在上游记录被成稿步骤实际打开核对后，才可作为来源事实引用：</p>
+<ul><li>S02 的“工作场所 10 分钟步行半径”、路线核查维度、无障碍选项；</li><li>S03 的“站到站 10–20 分钟估算”、午休示例、路况提醒；</li><li>S05 的 30 分钟午餐日程、break diary、离开工位、同事沟通边界；</li><li>S06 的逐段路线、地标、返程入口写法；</li><li>S07 的“60 分钟专注后休 5–10 分钟”和返岗自评。</li></ul>
+<p>如果成稿步骤无法打开或无法核对，可以把这些内容<strong>改写成不带来源归因的通用操作清单</strong>，但不得写“某机构建议”“页面指出”“研究表明”。</p>
+<h3>4.3 不可作为推论的内容</h3>
+<ul><li>“走十分钟就能重启下午状态、提高专注、提神、减压、改善情绪、燃脂、促进循环、改善睡眠或心血管健康”；</li><li>“研究证明午间散步有效”；</li><li>“多个来源共同证明门到门十分钟可行”；</li><li>“官方建议午间往返走十分钟”；</li><li>“单程十分钟步行半径就是十分钟路线”；</li><li>“Active 10 的十分钟快走就是普通十分钟散步”；</li><li>“30 分钟午餐块一定能装下十分钟散步和 20 分钟吃饭”；</li><li>“返回工位的完整流程已经被来源验证”；</li><li>“所有人都适合”或“没有风险”；</li><li>“没有来源给出完整路线，所以这件事不可行”；</li><li>“没有效果证据，所以散步没有用”。</li></ul>
+<hr>
+<h2>5. 成稿结构建议</h2>
+<p>成稿步骤可采用以下顺序，但不必照搬标题。</p>
+<ol><li><strong>开头直答</strong>：十分钟不是目标，是预算；可控的是时间、路线、返岗，不是保证“重启”。</li><li><strong>先界定口径</strong>：十分钟是门到门总时长；午间不挤占吃饭和休息；散步不设强度；“重启”只作主观过渡。</li><li><strong>给出预算算式</strong>：解释 <code>B = h出 + w去 + s + w回 + h回 + r</code>；说明如何实测一次 <code>H</code>；放 <code>H = 2/4/6</code> 的算术示例并明确标注“仅示例”。</li><li><strong>区分三个常见误解</strong>：单程十分钟半径不等于往返十分钟；单程十几分钟路线不等于十分钟方案；工作间隙的 5–10 分钟不等于午间门到门十分钟。</li><li><strong>给路线模板</strong>：起点出口、2–3 个地标、折返点、返楼入口、楼内路径；附现场核查清单。</li><li><strong>给返岗链路</strong>：按时钟折返、预留缓冲、门禁、电梯、工位、同事打扰边界、开始下一项。</li><li><strong>给午休整合规则</strong>：<code>W - 10</code> 才是留给吃饭、如厕和休息的时间；不够就缩短或取消。</li><li><strong>给最低记录方式</strong>：是否按时回岗、是否开始下一项、一个简单主观自评；明确这是记录，不是效果证据。</li><li><strong>给不适用与取消条件</strong>：时间不够、路线未核验、天气或现场不合适、身体不适、需要专业适配。</li><li><strong>附资料说明</strong>：列出来源链接，并如实写明成稿步骤的核验状态；未核对的内容标“未核实”。</li></ol>
+<hr>
+<h2>6. 逐条写作约束</h2>
+<h3>A. 范围与承诺</h3>
+<ol><li><strong>只写普通午间散步的时间、路线和返回工位衔接</strong>；不要扩展到锻炼计划、健康管理或效率提升方案。</li><li><strong>标题可以保留用户原话“重启下午状态”，但正文第一段必须马上限定</strong>：这里的“重启”指从午休切回下午工作的主观过渡，不是已证实的医学、心理或认知效果。</li><li><strong>不得写任何健康收益承诺</strong>：包括但不限于改善情绪、精力、代谢、体重、睡眠、心血管、认知、免疫力、消化或疼痛。</li><li><strong>不得写任何效率或绩效承诺</strong>：包括“提高专注”“提升生产力”“会议表现更好”“下午不犯困”“工作更高效”等，除非明确写明这是个人记录，不是效果结论；为稳妥起见，建议全部不用。</li><li><strong>不得写强度建议</strong>：不写配速、步频、心率、距离目标、步数目标、坡度、爬楼、负重、出汗量、快走、微微出汗、运动时长进阶。</li><li><strong>不得写医疗指导</strong>：不筛查、不处置、不判断疾病、疼痛、损伤、孕期、术后、用药、康复、睡眠障碍或心理问题；涉及这些情况一律标“待专业审核”。</li><li><strong>不得写饮食、补剂或咖啡因建议</strong>：午餐只作为时间约束出现，不讨论吃什么、喝什么、饭后多久走。</li><li><strong>不得推荐手表、App、耳机、鞋服、手环或路线平台</strong>；上游提到的工具只可作为来源记录，不得变成产品推荐。</li><li><strong>不得编造读者所在地的具体路线</strong>；没有地点、地图、天气和现场信息时，只能给条件式模板。</li><li><strong>不得写“适合所有人”“上班族都该走”“没有风险”</strong>；所有建议都应带条件。</li></ol>
+<h3>B. 定义与数字</h3>
+<ol><li><strong>全文统一“十分钟”的口径</strong>：从离开工位到回到工位的总时长上限，包括楼内、过街、等待和缓冲。</li><li><strong>如果提到“净步行十分钟”，必须明确总预算大于十分钟</strong>，并写出 <code>总预算 = 10 + H</code>，不得与门到门十分钟混用。</li><li><strong>不得假定午休固定为 30 分钟或 60 分钟</strong>；不得写“午休 30 分钟，所以走 10 分钟再吃 20 分钟”作为普遍方案。若要举例，必须写明“仅为算术示例，是否够用因人而异”。</li><li><strong>所有时间计算必须可复算</strong>：写出分解项、符号含义和算式；不要只给结论数字。</li><li><strong><code>H = 2、4、6</code> 只能作为算术示例</strong>，不得写成“一般楼内要 2 分钟”“大多数办公楼 4 分钟”之类的经验常数。</li><li><strong>单程十分钟半径原路往返至少约二十分钟</strong>，必须标注为“算术推论”，不得写成“官方建议往返二十分钟”。</li><li><strong>单程 10–15 分钟路线往返至少约 20–30 分钟</strong>，必须注明是原路步行往返的算术结果，且不含楼内耗时和缓冲。</li><li><strong>不得把不同来源的“十分钟”合并</strong>：单程半径、站到站估算、工作间隙、快走项目是不同口径；如提及，必须并列说明“不是同一概念”。</li></ol>
+<h3>C. 证据与引用</h3>
+<ol><li><strong>成稿中凡是直接归因于外部来源的具体做法、数字或判断，必须先实际打开对应链接核对原文</strong>，并保存访问日期与关键句；无法核对的，不得在正文写“某来源指出”。</li><li><strong>不得使用“研究表明”“专家建议”“官方推荐”“多个来源证明”“科学证明”等背书式措辞</strong>，除非成稿步骤实际打开并核对了相应原始来源，且来源确实是研究或官方文件。</li><li><strong>S07 只能写成单个实践者的经验，不得写成研究或规范</strong>；S02 是工作场所工具包，不是效果研究；S03、S05、S06 是官方或机构实践材料，不是“十分钟门到门”的效果证据。</li><li><strong>S05 中的 Active 10 快走内容必须排除</strong>；S04 不得作为独立证据；S08–S13 一律不引用。</li><li><strong>编号必须按 03 的 S01–S13 使用</strong>，不得沿用 04 附录的错误映射；如成稿不需要编号，可直接写机构名和链接，避免编号混乱。</li><li><strong>对“未发现”要限定为“据上游调研记录未发现”</strong>，并补“本步未复核，证据不足”；不得写成“全网没有任何来源”“研究证明不存在”。</li><li><strong>没有效果证据时，写“本任务不提供效果证据”或“不能据此宣称有效”</strong>，不要写成“散步无效”或“没有作用”。</li><li><strong>未核实的内容如果必须出现，只能出现在资料说明或待核实清单中</strong>，不能混入正文的操作建议，也不能用确定语气包装。</li></ol>
+<h3>D. 路线与返岗</h3>
+<ol><li><strong>路线描述必须具体到出口、地标、折返点、返楼入口和楼内路径</strong>，不能只写“出去走走”“附近绕一圈”“环境好”。</li><li><strong>折返必须按时钟或剩余预算决定</strong>，不能写成“走到公园尽头再回来”“走满十分钟再回头”；如果到折返时刻还没到预定地标，也应折返。</li><li><strong>返岗链路必须包含缓冲</strong>，并提醒读者实测门禁、电梯、走廊和过街等待；不得声称这些耗时已有来源数据。</li><li><strong>路线核查清单至少覆盖</strong>：连续可步行的人行道、过街点和信号灯、施工变化、交通量和人流、天气与路面湿滑、出入口是否开放、电梯或楼梯是否可用、是否需要无障碍路径、返楼后到工位的路径。</li><li><strong>不得做个体化无障碍或医疗判断</strong>；成稿只能列出通用核查项，遇到个人行动能力、无障碍适配或身体不适，标“待专业审核”或“停止并咨询相应专业人员”。</li><li><strong>同事或会议打断只能写边界处理</strong>，例如“说明自己在午休，返岗后处理”；如要引用 S05 的具体话术，必须先核对原文，否则用通用表述，不作来源归因。</li><li><strong>不得把“坐下后自问是否更专注、是否更少压力”当作效果测量</strong>；如保留，只能作为可选的个人主观记录，并紧接说明“不是效果证据”。更稳妥的是只用“是否按时回岗、是否开始下一项、是否愿意开始下一项”。</li></ol>
+<h3>E. 语气、结构与格式</h3>
+<ol><li><strong>语气要具体、条件化、可执行，不训人</strong>；不要出现“自律”“坚持”“意志力”“高效人士都……”等道德化表达。</li><li><strong>先给判断，再给算法和清单</strong>；不要把文章写成文献综述或来源笔记。</li><li><strong>建议用“条件句＋清单＋算式”组织内容</strong>，例如“如果你的午休窗口是 W……”“如果实测 H 为……”“出现以下情况就取消……”。</li><li><strong>至少有一处明确的“不走也可以”</strong>：把取消或缩短写成正常选项，而不是失败。</li><li><strong>关键结论要标注性质</strong>：哪些是“本任务定义”，哪些是“算术推论”，哪些是“待实测”，哪些是“未核实”。如果正文不想出现太多标签，可在文末加一个简短“证据与边界说明”。</li><li><strong>成稿不要伪造精确数据</strong>：没有实测就不写具体分钟数；没有地点就不写具体路线；没有核对就不写来源细节。</li><li><strong>交付前逐项确认</strong>：读者能否算出自己的预算、能否按模板核对一条路线、能否说出折返时刻、能否知道何时取消、全文是否没有效果承诺和强度建议。</li></ol>
+<hr>
+<h2>7. 措辞红线对照表</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">不要写</th><th scope="col" class="align-left">建议改写</th></tr></thead><tbody><tr><td class="align-left">“走十分钟就能重启下午，提升专注。”</td><td class="align-left">“这里把十分钟当作离岗到返岗的总预算；是否把它当作午休到工作的过渡，由读者自行决定和记录。”</td></tr><tr><td class="align-left">“研究表明，午间散步能提神并提高效率。”</td><td class="align-left">“本任务不引用效果研究，也不承诺提神、专注或效率提升。”</td></tr><tr><td class="align-left">“午休 30 分钟，走 10 分钟再吃 20 分钟。”</td><td class="align-left">“若午休窗口为 W 分钟，门到门散步占 B 分钟，剩余 W−B 分钟用于进食、如厕和休息；是否够用因人而异。”</td></tr><tr><td class="align-left">“走到 10 分钟步行半径的边界再折返。”</td><td class="align-left">“单程 10 分钟半径原路往返仅步行就约 20 分钟；总预算只有 10 分钟时，折返点必须更早，具体由实测 H 决定。”</td></tr><tr><td class="align-left">“官方建议午间走十分钟。”</td><td class="align-left">“据上游记录，有工作场所工具包提到 10 分钟步行半径，东京都页面举例午休步行；本步未复核，且两者都不是门到门往返十分钟的建议。”</td></tr><tr><td class="align-left">“TransLink 指出应该绘制地图。”</td><td class="align-left">成稿步骤实际打开核对后再写“TransLink 的工具包写到……”；否则写成“路线应核对现场条件”的通用清单，不归因。</td></tr><tr><td class="align-left">“快走十分钟，微微出汗即可。”</td><td class="align-left">删除；普通散步不设配速、强度或出汗目标。</td></tr><tr><td class="align-left">“饭后散步降血糖、助消化。”</td><td class="align-left">删除；不写健康或饮食建议。</td></tr><tr><td class="align-left">“坚持不了是因为不够自律。”</td><td class="align-left">“如果午休窗口、返岗缓冲或现场条件不满足，缩短或取消是正常选择。”</td></tr></tbody></table></div>
+<hr>
+<h2>8. 交给成稿步骤的最后提醒</h2>
+<ul><li>这是一份<strong>条件式操作框架</strong>，不是效果承诺，也不是对某个具体办公楼、园区或城市的路线推荐。</li><li>成稿可以给出“怎么算、怎么选、怎么核、怎么返、怎么停”，但不应给出“走了就一定会怎样”。</li><li>如果成稿步骤无法实际打开并核对公开链接，就采用“无来源归因”的写法：只讲定义、算术、现场实测和通用清单，把外部资料链接放进“待核实资料”说明，不要写成已证实事实。</li><li>读者最重要的收获是：<strong>十分钟装得下，就按预算走、按时回、简单记；装不下，就缩短或取消。</strong></li></ul>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

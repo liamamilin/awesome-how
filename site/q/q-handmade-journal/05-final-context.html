@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么用日常材料做一本手工装订的笔记本？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么用日常材料做一本手工装订的笔记本？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文｜用日常材料做一本手工装订的笔记本</h1>
+<p>&gt; 交付对象：成稿步骤。本文是事实底稿与写作约束，不是成品回答；成稿步骤应据此把证据组织成读者能用来做决定的回答。</p>
+<p><strong>核验口径</strong>：外部事实只取自上游 <code>03-research.md</code>、<code>04-synthesis.md</code> 已实际打开核对的 8 个公开链接；05 本步不新增外部事实，也不把上游结论写成 05 的二次核验。03 有明确截断，缺失部分不引用；以 04 可见内容和 03 可见段落为依据。本步没有制作或测试任何实物样品。查阅日期为 2026-12-23。</p>
+<p><strong>证据标记</strong>：<code>E-互证</code> 指两个及以上独立来源在一般层面写到同一事实；<code>E-单一</code> 指只有一个来源直接写到或只是个人自述；<code>I-推论</code> 指跨来源推导，来源没有直接这样说；<code>G-缺口</code> 指现有来源没有提供。成稿面向读者时不必暴露这些代码，但必须保留其含义。</p>
+<hr>
+<h2>1. 读者画像</h2>
+<h3>1.1 默认读者</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">维度</th><th scope="col" class="align-left">默认设定</th><th scope="col" class="align-left">对成稿的含义</th></tr></thead><tbody><tr><td class="align-left">语言</td><td class="align-left">中文读者，不假定能读英文原文</td><td class="align-left">英文术语首次出现时给中文解释；来源链接保留原文</td></tr><tr><td class="align-left">经验</td><td class="align-left">首次或低频制作，非装订从业者；可能是学生、上班族或手作爱好者</td><td class="align-left">不假设会针法、懂纸纹、会使用专业压书或裁切设备</td></tr><tr><td class="align-left">用途</td><td class="align-left">个人书写、记录，少量制作，非商业、非收藏</td><td class="align-left">不按精装、收藏、售卖或批量生产标准回答</td></tr><tr><td class="align-left">场景</td><td class="align-left">家用桌面、常见文具，工具和材料只是“部分具备”</td><td class="align-left">用“如果你有……”的条件句，不能默认全套工具齐全</td></tr><tr><td class="align-left">阅读偏好</td><td class="align-left">想先知道该走哪条路、要花什么代价，再决定是否动手</td><td class="align-left">先结论、再对照、后边界；少讲来源历史和学术背景</td></tr><tr><td class="align-left">时间与预算</td><td class="align-left">未知</td><td class="align-left">不承诺“10 分钟”“30 分钟”“零成本”或“一次成功”</td></tr><tr><td class="align-left">审美要求</td><td class="align-left">能接受朴素封面，外观不是首要</td><td class="align-left">不把装饰、精装、烫金作为核心内容</td></tr></tbody></table></div>
+<h3>1.2 可能的认知起点与误解</h3>
+<ul><li>知道“手工装订”这个词，但不一定知道签名、书脊、纸纹、侧边打孔线装等概念，容易把所有线装、胶装、折叠本统称为同一种“笔记本”。</li><li>可能把“用日常材料”理解成“不花钱、不需要工具、家里有什么都能做”。现有证据不支持这种无条件理解。</li><li>容易把“照教程做出来了”当成“耐用、能长期写”；也容易把“能平摊”“能撕页”“能展示”都当成一本笔记本的必备条件。</li><li>期待一个“最好的教程”或“唯一正确做法”。现有来源实际给出的是几条结构不同、取舍不同的路线。</li></ul>
+<h3>1.3 读者读完应带走什么</h3>
+<ol><li>一个判断顺序：先按用途选结构，再选材料和做法，而不是先迷上某一种针法。</li><li>一张路线对照：每条路线需要什么、能做什么、明确不能做什么。</li><li>一个有条件的起步方向：薄本可先看 S01；页数更多可参考 S06 的结构，但要注意其工具和时间限制；其余路线按用途取舍。</li><li>一条诚实边界：现有来源能支持“照做可以做出对应结构的原型”，不能支持“用日常材料做出的本子长期耐用、免维护”。</li></ol>
+<h3>1.4 不应默认假定的事项</h3>
+<p>年龄、是否与儿童一起制作、家中具体有哪些纸和工具、是否有美工刀、切割垫、锥子、针线、长尾夹，以及是否追求平摊、可撕、归档或外观精美。这些都必须写成条件，不能代替读者假设。</p>
+<hr>
+<h2>2. 问题界定</h2>
+<h3>2.1 核心问题</h3>
+<p>在普通家庭桌面、工具部分具备、采购意愿不明确的条件下，如何用常见纸品、包装材料、普通连接件和胶黏剂，做成一本供个人书写、能翻页、能携带的笔记本？每条路线都必须说明：<strong>需要什么、能做到什么、明确做不到什么、哪些结论没有证据</strong>。</p>
+<p>这不是在问“哪一种装订最专业”，也不是在问“怎样做一本可出售的精装书”。</p>
+<h3>2.2 关键词的工作定义</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">关键词</th><th scope="col" class="align-left">成稿采用的定义</th><th scope="col" class="align-left">必须保留的边界</th></tr></thead><tbody><tr><td class="align-left">日常材料</td><td class="align-left"><strong>A 档</strong>：只用家中现有物品，不采购；<strong>B 档</strong>：允许少量购买常见耗材，如纸、卡纸、线、胶、夹子等</td><td class="align-left">不把专业装订纸、装订布、专用线默认算作日常材料；每条建议标明档位。现有来源中，没有一条已核实的完整方案能同时满足“A 档且零工具”；最接近的是 S08 的麦片盒封面，但仍需白卡纸、胶和剪刀。</td></tr><tr><td class="align-left">手工装订</td><td class="align-left">泛指把纸页固定成册；候选包括折页签名缝线、单页书脊刷胶、侧边打孔线装、连续风琴折</td><td class="align-left">不预设必须缝线。风琴折归为“折页书”或“展示书”，不默认当成日常连续书写本。订书机、活页夹、单纯夹持不在本次已核对来源内，不作为可行方案推荐。</td></tr><tr><td class="align-left">笔记本</td><td class="align-left">个人书写、记录用，能逐页翻动，非商业、非收藏</td><td class="align-left">如果读者要的是可撕便签、可平摊侧边线装本或展示折页书，应如实改称，不能都叫“日常笔记本”。</td></tr><tr><td class="align-left">做一本</td><td class="align-left">首次或低频制作一个可用原型</td><td class="align-left">不是稳定批量生产、赠礼成品或售卖成品；不保证多次制作的一致性。</td></tr><tr><td class="align-left">可用、成功</td><td class="align-left">写得下、合得上、翻得动；正常翻页时页面不会整张脱落；短时携带不散；封面不脱落</td><td class="align-left">这是本任务自定义的观察项，不是来源测试或外部标准；没有通过阈值，也没有长期数据。</td></tr><tr><td class="align-left">长期耐用</td><td class="align-left">不在现有证据的承诺范围内</td><td class="align-left">来源没有提供长期不脱页、不裂折、不脱胶、耐潮或抗老化的测试结果。</td></tr></tbody></table></div>
+<h3>2.3 成稿要回答的四个问题</h3>
+<ol><li>你要的是连续书写本、可撕便签本、侧边线装本，还是折页展示书？</li><li>你属于 A 档（只用现有物品）还是 B 档（允许少量购买常见耗材）？</li><li>哪条路线最接近你的首要目标，它的代价和限制是什么？</li><li>第一次试做时，哪些地方最容易失败，哪些结果不能保证？</li></ol>
+<h3>2.4 不覆盖</h3>
+<ul><li>皮革装订、古籍修复、烫金、精装收藏书、商业印刷与批量生产。</li><li>数字排版、打印、自制纸、染纸等外围工序，除非直接影响到笔记本可行性。</li><li>档案级保存、无酸、防水、无毒认证、儿童可独立操作等专门结论。</li><li>超出各来源示范规模的厚本扩展；可以说明“厚度是设计变量”，但不能给出经过验证的页数上限。</li><li>订书机、活页夹、单纯夹持等方式：本次 8 个来源没有核对，不自动判定其不可行，但不写成已核实方案。</li></ul>
+<h3>2.5 成稿承诺与不承诺</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">成稿承诺</th><th scope="col" class="align-left">成稿不承诺</th></tr></thead><tbody><tr><td class="align-left">帮读者按用途、材料档位和工具条件选路线</td><td class="align-left">提供唯一正确或普遍最佳的路线</td></tr><tr><td class="align-left">给出每条路线的示范条件、明确限制和失败点</td><td class="align-left">保证零成本、零工具、短时间完成</td></tr><tr><td class="align-left">对可引用的教程参数注明出处和适用范围</td><td class="align-left">保证长期耐用、永久不脱页、不裂折、不脱胶</td></tr><tr><td class="align-left">把“能做出来”和“能长期使用”分开</td><td class="align-left">把一次做成或单本观察写成普遍结论</td></tr><tr><td class="align-left">给出可操作的起步建议和小样自检思路</td><td class="align-left">宣称做过实物测试、达到某项标准或安全认证</td></tr></tbody></table></div>
+<hr>
+<h2>3. 可用证据清单（带链接）</h2>
+<p>以下 8 个来源是成稿唯一可用的外部事实来源。正文引用时，直接用可点击链接替换 <code>[S01]</code> 等标记；文末保留来源列表。不要把来源数量多理解为结论更强：8 页中多数是教程或个人记录，只有 S01 来自大学图书馆保护实验室，没有任何标准组织、厂家技术资料或第三方实验室测试。</p>
+<h3>3.1 来源总表</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">来源与性质</th><th scope="col" class="align-left">链接</th><th scope="col" class="align-left">上游核验状态</th></tr></thead><tbody><tr><td class="align-left">S01</td><td class="align-left">University of Illinois Library Conservation Lab，大学图书馆保护实验室</td><td class="align-left"><a href="https://publish.illinois.edu/conservationlab/2020/04/03/pamphlet-bindings-a-history-diy-activity/" rel="noopener noreferrer">打开原文</a></td><td class="align-left">正文完整；图片未逐张核对</td></tr><tr><td class="align-left">S02</td><td class="align-left">St Brigid Press，出版社手作文章</td><td class="align-left"><a href="https://www.stbrigidpress.net/blog/simple-binding-for-booklets" rel="noopener noreferrer">打开原文</a></td><td class="align-left">正文完整；内嵌视频未观看，五孔走线未核实</td></tr><tr><td class="align-left">S03</td><td class="align-left">Bookbinding Workshop Singapore，装订工作坊教程</td><td class="align-left"><a href="https://www.bookbindingworkshopsg.com/japanese-stab-binding-tutorial/" rel="noopener noreferrer">打开原文</a></td><td class="align-left">正文完整；页面自述照片待补，照片未核实</td></tr><tr><td class="align-left">S04</td><td class="align-left">Bookbinding Workshop Singapore，纸纹说明</td><td class="align-left"><a href="https://www.bookbindingworkshopsg.com/paper-grain/" rel="noopener noreferrer">打开原文</a></td><td class="align-left">正文完整</td></tr><tr><td class="align-left">S05</td><td class="align-left">Gathering Beauty，个人手作博客</td><td class="align-left"><a href="https://www.gatheringbeauty.com/blog//2014/08/diy-notebook-perfect-binding.html" rel="noopener noreferrer">打开原文</a></td><td class="align-left">正文完整；页面含联盟链接声明，不评价其商品</td></tr><tr><td class="align-left">S06</td><td class="align-left">Craftaholic Witch，手作博客</td><td class="align-left"><a href="https://www.thecraftaholicwitch.com/how-to-make-a-notebook/" rel="noopener noreferrer">打开原文</a></td><td class="align-left">正文完整；配图和视频未核对；步骤 4–6 文字较简</td></tr><tr><td class="align-left">S07</td><td class="align-left">Artful Analog，个人手作博客</td><td class="align-left"><a href="https://artfulanalog.com/how-to-make-accordion-book/" rel="noopener noreferrer">打开原文</a></td><td class="align-left">正文完整；图片未逐张核对</td></tr><tr><td class="align-left">S08</td><td class="align-left">Brightly，儿童阅读与亲子手作网站</td><td class="align-left"><a href="https://www.readbrightly.com/diy-accordion-book/" rel="noopener noreferrer">打开原文</a></td><td class="align-left">正文完整；图片未逐张核对；未见发布日期</td></tr></tbody></table></div>
+<p><strong>独立性备注</strong>：S03 与 S04 同属一个网站，不能当作两个独立机构。S02 说明方法学自 Expedition Press，后者又学自 Stern and Faye，这属于方法传承，不是独立性能验证。S01 的历史例子和 S02 的工坊背景也不能当作耐用性测试。</p>
+<h3>3.2 逐条可用事实与限制</h3>
+<p><strong>S01｜三孔单签名小册</strong></p>
+<ul><li>可引用：材料为 2–6 张纸；基础清单列针、尺、铅笔、线，封面纸、骨刀或折刀、锥子列为可选；线剪成小册高度的约 2.5 倍；内页和封面一起对折，在折口标孔，折后从内向外穿孔；文章引用历史定义，把这类册子描述为由一至三个折帖组成、用缝线连接并作包覆的薄书。作者同时说“没有绝对正确的做法，用手边有什么就实验什么”。</li><li>限制：这是单签名薄本示范，只适用 2–6 张纸的规模；没有给纸张克重、线材、针号、封面厚度；没有反复翻页、页拉脱、携带或老化测试；“永久包覆”是所引历史定义，不是该教程做过的长期验证；图片未逐张核对。</li></ul>
+<p><strong>S02｜单签名小册加带脊书衣</strong></p>
+<ul><li>可引用：单签名小册缝好后，可用压痕书衣包起来，让薄册更像一本小书；示例书脊宽 1/4 英寸、翻边约 3 英寸；在最后一页背面距缝线约 1/2 英寸处涂一条细胶，把这页粘到书衣内侧。</li><li>限制：五孔走线只在未观看的视频里，正文不展开，因此不能凭本文写具体穿线路径；胶种、胶量、干燥时间、书脊反复开合和封面耐磨性均未提供；工坊传承说明不等于独立性能验证。</li></ul>
+<p><strong>S03｜四孔侧边打孔线装</strong></p>
+<ul><li>可引用：A5 本用 20 张 A4 或 40 张 A5 内页，加 1 张 A4 装饰纸或重型封面纸；孔距书脊边约 1 cm，共四孔；线剪成书脊长约 7 倍，亚麻线推荐上蜡；从第二孔起针，最后在页间打结。原文明确说，这类书脊不允许书完全摊平；适合日记、薄笔记本和相册等定位。</li><li>限制：页面自述“Photos coming soon”，步骤照片未核实；未见作者和发布日期；没有纸张克重、线径、针号、孔径、装订后厚度和耐久数据；需要切割垫、锥子或打孔器、针线、蜡和夹子，不是零工具；照片缺失使视觉核对不足。</li></ul>
+<p><strong>S04｜纸纹与折向</strong></p>
+<ul><li>可引用：逆纹折叠会让折痕粗糙、折不彻底；书帖和风琴折这类高度依赖折叠的结构尤其受影响；页面给出卷纸、让纸边悬垂、撕裂三种判断方法，其中撕裂最直观但会破坏纸。</li><li>限制：这是通用纸纹知识，不是对各项目用纸的逐张测试；与 S03 同站，不算独立来源；没有同一种纸在不同路线上的对照数据；不能据此说“选对纸纹就能让侧边线装本摊平”。</li></ul>
+<p><strong>S05｜单页叠齐、书脊刷胶的便签本逻辑</strong></p>
+<ul><li>可引用：把单页叠齐后用长尾夹固定，在书脊边薄刷 PVA 或 Elmer’s 学校胶，干后再刷，作者共刷 4 层；示例为 6 张 12×12 英寸纸裁成 24 张 5.5 英寸方页；封面按内页厚度压痕，书脊两侧各留 1/4 英寸槽；夹住过夜干燥。作者把它定位为适合可轻松撕页的待办清单或购物清单。</li><li>限制：个人博客，含联盟链接声明；没有给胶的具体型号、固含量、pH、温湿度条件或干燥时间；作者明确说纸边不齐的页可能粘不到胶而掉出来；“可轻松撕页”与“长期不掉页”之间存在张力，不能直接推荐给需要长期保存的日常笔记本；无耐久测试；“四层”是作者个人做法，不是通用标准。</li></ul>
+<p><strong>S06｜多签名废纸本</strong></p>
+<ul><li>可引用：每 4 张纸对折成一个签名，做 4 个签名，作者算作 64 个书写页；每个签名标 3 个装订点，点距约 1 英寸；用绣花针和蜡线或结实的手工线缝 running stitch，新签名缝到前一个签名外露的线段上；缝后用涂胶纸条包住书脊；卡纸封面比内芯长约 0.5 cm，示例书脊宽不超过约 1 cm；胶为 PVA 或学校胶。作者给出年龄提示：10 岁以上可独立做，7–9 岁在针和刀步骤需成人帮忙。</li><li>限制：作者自述“30 分钟、低于 2 美元”，但页面标题另写“How to make a notebook in 10 Minutes”，属同一来源内部不一致；没有说明地区、日期、材料计价或计时方式，不能当作可靠工期和预算。步骤 4–6 文字较简，配图和视频未核对；页面称其为 “simple pamphlet-stitch binding”，但步骤实际是多签名 running stitch，不能与 S01 的三孔小册针法混为一谈；长期性能未测；仍需针、线、美工刀、切割垫、胶、刷子和卡纸。</li></ul>
+<p><strong>S07｜风琴折小书与封面磨损</strong></p>
+<ul><li>可引用：把卡纸或水彩纸裁成 12×3 英寸纸条，每 3 英寸做山折或扇折；把两条纸的末折与起折粘接，接成长折，示例为 8 个 3 英寸见方折页；可只在两端粘卡纸封面，或用装饰纸包卡纸做硬封面；作者用骨刀压折，也说明可用尺子或手压。作者说最早一本是多年前为父母 50 周年做的，封面装饰纸里嵌的玫瑰花瓣后来随时间脱落，因此明确不建议用易碎纸做封面。</li><li>限制：这是单本、第一人称、非受控观察，不是普遍耐久结论；没有日常携带、反复展开、书写压力或折痕开裂测试；没有书脊，更接近折叠展示书、卡片书或小照片书；接缝胶的长期表现未核实；评论区有身份未核实的回复称折痕未裂，但未做更大尺寸，不能作为证据。</li></ul>
+<p><strong>S08｜麦片盒纸板封面风琴书</strong></p>
+<ul><li>可引用：用两块 3×4.5 英寸麦片盒纸板作封面，材料还包括白卡纸、胶、剪刀和包装纸；把白卡纸纵向对半裁成两条，每条折成 W 形，共做 4 个 W，把相邻端粘起来成为风琴折；封面粘到风琴折两端，用重书压几分钟；定位是儿童绘画、贴照片和折起展示的亲子活动。</li><li>限制：这是儿童展示活动，不是日常连续书写本；没有给白卡纸克重、胶种、发布日期；没有书写、反复折叠、儿童安全或老化数据；麦片盒纸板只做封面，未做书脊或长期承重；不能把“麦片盒可用”扩展成“任何纸板都能做耐用书壳”。</li></ul>
+<h3>3.3 证据总评</h3>
+<ul><li>8 个来源覆盖四类结构：签名缝线、单页书脊刷胶、侧边打孔线装、连续风琴折；它们不是同一种“笔记本”的不同教程。</li><li>最接近“真正家用废料”的是 S08 的麦片盒封面，但它仍要白卡纸、胶和剪刀；S06 虽用废纸，仍要针、线、刀、切割垫、胶和卡纸。</li><li>长期变化只有 S07 的单本观察，而且观察重点是封面装饰花瓣脱落，不是书脊或折页结构测试。</li><li>没有一条已核实的完整方案能同时满足“只用现有物品、零工具、长期耐用”。所有来源都没有给出可外推的寿命、温湿度适应性或安全认证。</li></ul>
+<hr>
+<h2>4. 可引用的推论及其边界</h2>
+<p>以下均为 <code>I-推论</code>，不是来源原文的直接结论。成稿可以用“综合来看”“可以推知”“这意味着”来表述，但不能写成“某来源证明”。</p>
+<h3>4.1 可直接写入正文的推论</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">可引用结论</th><th scope="col" class="align-left">依据</th><th scope="col" class="align-left">必须带上的边界</th></tr></thead><tbody><tr><td class="align-left">I-1</td><td class="align-left">现有来源支持四类不同物件：签名缝线本、单页书脊刷胶本、侧边打孔线装本、风琴折页书；不是一种“万能日常笔记本”。</td><td class="align-left">S01、S02、S06；S05；S03；S07、S08</td><td class="align-left">四条路线的开合方式、承重方式、页数和工具不同；不能把某一路线的孔数、线长、胶层数当成通用参数；风琴折没有书脊。</td></tr><tr><td class="align-left">I-2</td><td class="align-left">“能做出来”和“能长期使用”必须分开回答。</td><td class="align-left">各来源有材料清单和步骤；只有 S07 提供单本多年后的封面磨损观察；其余无耐久测试</td><td class="align-left">不能写“长期不脱页”“永久耐用”“能用很多年”；单本观察不是普遍结论，且 S07 观察的是封面装饰脱落。</td></tr><tr><td class="align-left">I-3</td><td class="align-left">“笔记本”必须先限定用途，路线才有意义。</td><td class="align-left">S01 薄本；S05 可撕便签；S03 不摊平；S07、S08 展示折页；S06 多签名</td><td class="align-left">没有一条路线同时满足“厚、平摊、可撕、长期不掉页”；“能翻开写字”不等于“能平放桌面写”。</td></tr><tr><td class="align-left">I-4</td><td class="align-left">“日常材料”不等于“日常工具”。</td><td class="align-left">S01、S03、S05、S06、S08 的工具清单</td><td class="align-left">不能写“零工具”“什么都能用手边替代”；S08 最接近废料利用，但仍需白卡纸、胶、剪刀；现有证据不支持零成本。</td></tr><tr><td class="align-left">I-5</td><td class="align-left">胶在不同路线中承担不同角色：在 S05 中是页间唯一连接，在 S02、S06、S07、S08 中是辅助固定、包脊或接端。</td><td class="align-left">S05；S02、S06、S07、S08</td><td class="align-left">不能推出“胶越多越牢”“胶装一定不如线装”或“胶可以替代线缝”；没有胶的具体型号、pH 或兼容性数据，不能推为档案级。</td></tr><tr><td class="align-left">I-6</td><td class="align-left">厚度是跨路线的设计变量，不只是页数问题；加纸会改变书脊宽度、封面尺寸、孔位或胶层。</td><td class="align-left">S06 说每增加签名会增加书脊宽度；S02 要先定书脊宽再压书衣；S05 按内页厚度裁封面并留槽</td><td class="align-left">4 签名 × 4 张、3 个装订点、书脊不超过 1 cm 都是示例，不是通用规格；没有经过验证的最大页数。</td></tr><tr><td class="align-left">I-7</td><td class="align-left">对折叠类路线，纸纹和折向应作为优先试做变量；逆纹折叠可能更粗糙、折不彻底。</td><td class="align-left">S04 的通用纸纹机制；S07 的封面磨损观察</td><td class="align-left">S04 不是项目用纸测试，没有同纸对照；不能把“纸纹影响折叠”改写成“选对纸纹就能让 S03 摊平”；实际用纸需先试折。</td></tr><tr><td class="align-left">I-8</td><td class="align-left">总体结论只能是“按具体路线和条件，可以做出对应结构的原型”，不能是“用日常材料就能做出耐用的日常笔记本”。</td><td class="align-left">全部来源</td><td class="align-left">不比较优劣、不排名；所有“适合”都必须绑定用途、页数、工具和可接受限制；没有外部标准或长期测试支撑更强结论。</td></tr></tbody></table></div>
+<h3>4.2 可直接用于结论段的一段话</h3>
+<p>&gt; 现有来源能说明的是：用常见的纸、卡纸、线、胶和文具，按具体教程可以做出薄本、多签名本、侧边线装本、可撕便签本或风琴折页书。它们不能说明的是：其中任何一条路线用日常材料制作后，能长期不脱页、不裂折、不脱胶、耐潮或适合档案保存。选哪条，取决于你要的是连续书写、可撕、可摊平还是展示。</p>
+<p>这段可以润色，但不能把最后两句改成“所以用日常材料就能做出耐用笔记本”。</p>
+<h3>4.3 路线与条件骨架</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">读者目标</th><th scope="col" class="align-left">可考虑路线</th><th scope="col" class="align-left">只属于该路线的示范条件</th><th scope="col" class="align-left">明确代价与限制</th></tr></thead><tbody><tr><td class="align-left">只有少量纸，先做一本薄本</td><td class="align-left">S01：三孔单签名小册</td><td class="align-left">2–6 张纸；线长约小册高度 2.5 倍；针、尺、铅笔、线；封面纸可与内页同折</td><td class="align-left">只有薄本；无胶、无书脊补强；耐用未测；扩展到更厚本子超出示范范围</td></tr><tr><td class="align-left">单签名薄本，想让外观更像小书</td><td class="align-left">S02：单签名小册加带脊书衣</td><td class="align-left">示例书脊 1/4 英寸、翻边约 3 英寸、距缝线约 1/2 英寸涂细胶</td><td class="align-left">五孔走线只在未核对的视频里；胶种、干燥时间、耐磨性未给；仍以缝线承力</td></tr><tr><td class="align-left">有多张废纸，想增加页数</td><td class="align-left">S06：多签名本</td><td class="align-left">4 签名 × 4 张 = 64 页；3 个装订点，点距约 1 英寸；涂胶纸条包脊；卡纸封面比内芯长约 0.5 cm；示例书脊宽不超过约 1 cm</td><td class="align-left">仍需针、线、刀、切割垫、胶、卡纸；30 分钟和 2 美元是自述且与标题“10 分钟”不一致；长期未测</td></tr><tr><td class="align-left">单页不折，想做可撕便签本</td><td class="align-left">S05：单页叠齐、书脊刷胶</td><td class="align-left">单页用长尾夹固定；薄刷 PVA 或学校胶，干后再刷，共 4 层；按内页厚度压痕；过夜干燥</td><td class="align-left">纸边不齐可能掉页；作者明确偏向可轻松撕页；不能当作长期不掉页的日常笔记本</td></tr><tr><td class="align-left">不折页，侧边打孔穿线</td><td class="align-left">S03：四孔侧边线装</td><td class="align-left">20 张 A4 或 40 张 A5 内页；四孔距边约 1 cm；线约为书脊长 7 倍；亚麻线可上蜡；从第二孔起针</td><td class="align-left">明确不能完全摊平；需要锥子、切割垫、蜡、针线和夹子；照片待补；无耐久数据</td></tr><tr><td class="align-left">不穿线，做展示、照片或卡片书</td><td class="align-left">S07、S08：风琴折页书</td><td class="align-left">S07 为 12×3 英寸纸条每 3 英寸折一次，接成长折；S08 为 4 个 W 折粘接，3×4.5 英寸麦片盒纸板作封面</td><td class="align-left">没有书脊；S07 提醒易碎封面纸会磨损；S08 是儿童展示活动；都不能按“连续书写、长期携带”的笔记本宣传</td></tr></tbody></table></div>
+<p>这张表不是全穷举，只是本次证据覆盖的路线。成稿不要把它变成由好到坏的排名。</p>
+<h3>4.4 冲突、张力与缺口</h3>
+<p><strong>必须并列呈现的冲突或口径差异：</strong></p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">争点</th><th scope="col" class="align-left">并列事实</th><th scope="col" class="align-left">写作处理</th></tr></thead><tbody><tr><td class="align-left">S06 的耗时</td><td class="align-left">页面标题写“10 分钟”，正文和“At a Glance”写约 30 分钟</td><td class="align-left">属同一来源内部不一致；不采用任一时长为可靠工期，只说“作者自述”，或直接省略</td></tr><tr><td class="align-left">“pamphlet stitch”的所指</td><td class="align-left">S01 是单签名、三孔、从中央孔起针的明确走线；S02 的视频示例为五孔但未观看；S06 标题称 pamphlet-stitch，步骤却是多签名 running stitch</td><td class="align-left">不要用一个名称把三者补成同一套步骤；S02 的五孔路径不展开；S06 只按多签名示例描述</td></tr><tr><td class="align-left">能不能摊平</td><td class="align-left">S03 明确说侧边线装书脊不允许完全摊平；S04 一般性地说顺纹可让页面更容易翻动、摊得更平</td><td class="align-left">两者层级不同：前者是书脊结构，后者是纸张折向；现有来源没有同纸对照，不能合并成“选对纸纹就能让 S03 摊平”</td></tr><tr><td class="align-left">“perfect binding”与长期笔记本</td><td class="align-left">S05 说这种书脊胶适合可轻松撕页的待办本或购物本，标题又把它放在 DIY notebook 下</td><td class="align-left">这是用途口径的张力，不是事实冲突；按“可撕便签本逻辑”呈现，不写成长期保存本</td></tr><tr><td class="align-left">风琴书的用途</td><td class="align-left">S07 说可作卡片、小照片书、小日记、小速写本，无封面时像贺卡；S08 明确是儿童绘画、照片展示的亲子活动</td><td class="align-left">只能互证“连续折页加两端封面”的结构；不能用 S08 支持“适合日常连续书写”的结论</td></tr><tr><td class="align-left">“日常材料”的边界</td><td class="align-left">S08 用麦片盒；S06 用废纸、打印纸等；S05 用 scrapbook paper；S03 用亚麻线、蜂蜡；S07 用卡纸、水彩纸，matboard 为可选</td><td class="align-left">这是范围差异，不是冲突；不能把某一来源的“日常”扩展成所有来源通用，也不能把麦片盒扩展成任何纸板都耐用</td></tr></tbody></table></div>
+<p><strong>必须写明的证据缺口：</strong></p>
+<ol><li><strong>材料规格缺口</strong>：没有纸张克重、厚度、pH、纤维方向、回收纸适配性、封面纸板厚度；没有线纤维、线径、针号、孔径、蜡的种类与用量；胶只有类别，没有型号、固含量、pH 或档案级说明。</li><li><strong>耐久与老化缺口</strong>：没有页拉脱、反复翻页、书脊开合、折痕开裂、封面磨损、携带、跌落、温湿度循环或霉变测试。</li><li><strong>同纸对照缺口</strong>：没有用同一种纸比较不同路线、不同纸纹、不同封面或不同胶层数；S03 的“不摊平”与 S04 的“纸纹可让页面更平”不是同纸实验。</li><li><strong>步骤可视化缺口</strong>：S02 的五孔针法只在未观看的视频里；S03 照片自述待补；S06 的配图和视频未核对。不能补写“视频里展示了……”或“照片显示……”。</li><li><strong>来源信息缺口</strong>：S03 未见作者和发布日期；S08 未见发布日期；S06 存在标题“10 分钟”与正文“30 分钟”的不一致。</li><li><strong>时间与成本缺口</strong>：只有 S06 给出“30 分钟、不到 2 美元”，但无地区、日期、材料清单计价或计时方式；S05 只说过夜干燥且取决于胶和湿度；S02 未给干燥时间。</li><li><strong>安全缺口</strong>：仅 S06 有 10 岁以上独立、7–9 岁针刀步骤需成人帮忙的提示，且是单一来源经验；S03 未展开锥子、蜂蜡和蜡烛蜡的安全注意；S05、S08 没有刀、剪刀、胶或儿童使用安全说明。</li><li><strong>真正家用废料缺口</strong>：S08 只用麦片盒作封面，未测试其作书脊或长期承重；S06 只凭经验建议避开铜版纸或杂志纸；没有来源系统测试报纸、收据、广告纸、快递纸板、旧作业纸等组合。</li><li><strong>外部标准缺口</strong>：本批来源没有标准组织、厂家技术资料或第三方测试，不能回答档案级、无毒、防水、耐潮、食品接触或儿童安全认证。</li></ol>
+<hr>
+<h2>5. 逐条写作约束</h2>
+<h3>5.1 建议成稿骨架</h3>
+<ol><li><strong>结论先行</strong>：用 3–5 句说明“没有一种万能路线；先看用途；能做出来不等于长期耐用”。</li><li><strong>三个自问</strong>：连续写、可撕还是展示？手头有几张纸？有哪些工具、能接受什么限制？</li><li><strong>路线对照表</strong>：按 4.3 的骨架压缩成读者可扫读的表格，保留“代价与限制”一列。</li><li><strong>可起步的参考</strong>：薄本可展开 S01 的要点；页数更多时只概述 S06 的结构与门槛，不补写其未核对的步骤细节。</li><li><strong>最容易失败的地方</strong>：纸边和孔位不对齐、纸纹不合、胶层太厚或未干、厚度增加后封面尺寸没跟上、线太紧拉裂孔、易碎封面磨损。每条都联系到对应来源。</li><li><strong>诚实边界与来源</strong>：说明没有零成本、零工具或长期耐用保证；附来源列表，并建议先做小样自检。</li></ol>
+<h3>5.2 必须逐条遵守的写作约束</h3>
+<ol><li><strong>先定假设，再给方案。</strong> 开头说明按“个人书写、首次或低频、家用桌面、非商业”的假设计论；如果读者要厚本、可撕、可摊平或出售，路线会变。不得默认读者已有某工具、某材料或某技能。</li><li><strong>两档材料必须分开。</strong> A 档“只用现有物品”和 B 档“允许少量购买常见耗材”要分别标注。必须明说：现有来源没有一条已核实的完整方案能同时满足 A 档且零工具；每条推荐都要写清属于哪一档、还缺什么。</li><li><strong>四类路线分开写。</strong> 签名缝线、单页书脊刷胶、侧边打孔线装、风琴折页书不能合并成一种“手工装订”。风琴折如需纳入，应标为“折页书”或“展示书”，并说明没有书脊、不能按连续书写本宣传；不要把风琴折默认叫“笔记本”。</li><li><strong>先给选择逻辑，不排名。</strong> 不得一上来推荐单一“最佳”路线。任何“适合”都要绑定页数、用途、工具和可接受限制。可以说“S01 是薄本条件下说明较完整的示范”，但不能写“最好”“首选”“唯一可行”。</li><li><strong>“能做出来”与“耐用”分开。</strong> 必须有一句总边界：来源最多支持“照做可以做出对应结构的原型”；没有来源证明长期不脱页、不裂折、不脱胶、耐潮或可档案保存。不得使用“永久”“一辈子”“绝不掉页”“传家”等词。</li><li><strong>具体参数只留在对应路线。</strong> 2–6 张纸、三孔、2.5 倍线长只属 S01；书脊 1/4 英寸、翻边 3 英寸、1/2 英寸涂胶只属 S02；20 张 A4 或 40 张 A5、四孔、7 倍线长只属 S03；四层胶只属 S05；4 签名 × 4 张、3 个装订点、64 页、书脊不超过 1 cm 只属 S06。不得跨路线拼成“通用配方”。</li><li><strong>不给未核实细节。</strong> S02 五孔走线在未观看的视频里；S06 配图、视频和步骤 4–6 细节未核对；S03 照片待补；S01 图片未逐张核对。不要补写“具体怎么穿”“照片显示”“视频中可以看到”。如果必须提，写“原文把这一部分放在未核对的视频或图片里，本文不展开”。</li><li><strong>不编造规格、价格、工期、标准。</strong> 不写纸张克重、线径、针号、孔径、胶的 pH 或固含量、固化时间、价格区间、标准编号、无毒、无酸、防水、档案级。S06 的“30 分钟、不到 2 美元”只能作为作者自述，并且要提或处理标题“10 分钟”的内部矛盾；建议不把它当预算和工期。不推荐具体品牌或购买链接。</li><li><strong>来源与推论分开说。</strong> “某教程演示”“作者写”“原文明确说”后面必须带对应 <code>[Sxx]</code> 链接；“综合来看”“可以推知”“这意味着”用于我们的推论，不能写成原文结论。正文首次引用某来源时给可点击链接，文末列完整来源。</li><li><strong>互证不等于实验。</strong> S01–S08 多数是教程、教学文章或个人记录；S03、S04 同站不算两个独立机构；S02 的传承说明不算独立性能验证。不要写“多项研究证明”“经测试表明”“实验显示”。</li><li><strong>冲突并列，不裁决。</strong> 至少保留：S06 时长内部矛盾；S01、S02、S06 对 “pamphlet stitch” 的所指不同；S03 不摊平与 S04 纸纹说明的层级差异；S05 可撕便签与长期笔记本的张力；风琴书在 S07 与 S08 中的用途差异；各来源对“日常材料”的所指不同。不要选一个版本当“正确版本”。</li><li><strong>安全表述从严。</strong> 只有 S06 给出年龄提示，且是单一来源经验；没有权威安全资料或认证。成稿如提美工刀、锥子、针、蜡或胶，只做常识性提醒，不作“无毒”“安全”“儿童可独立完成”的保证；不要给儿童独立操作方案。可写“涉及锐器、针和胶时需成人看护”，但不要伪装成引用的权威结论。</li><li><strong>不承诺平摊。</strong> 不得说所有路线都能平摊；S03 明确不摊平，S05、S01、S06 也没有平摊数据。不要把 S04 的纸纹知识写成“选对纸纹就能让 S03 摊平”；纸纹只作为折叠类路线的试做变量。</li><li><strong>不把风琴折和麦片盒封面写成耐用方案。</strong> S08 是儿童展示活动；麦片盒只做封面，未做书脊承重或长期携带测试。S07 的“易碎封面纸会磨损”是单本观察，不能写成“风琴折都耐用”或“风琴折都容易坏”。</li><li><strong>不写“零成本”“零工具”“30 分钟完成”。</strong> 这些说法无证据支持。若读者处于 A 档，先承认证据不足，再给 B 档方案或建议先检查工具；不能把“家里有纸”直接等同于“可以零采购完成”。</li><li><strong>用途分流要明确。</strong> 可撕待办可看 S05；侧边线装且能接受不摊平可看 S03；薄本可看 S01；页数更多可参考 S06；展示、照片、卡片可看 S07、S08。不要把这五条说成由好到坏的排序，也不要说“随便选哪条都一样”。</li><li><strong>小样自检只能标为编辑建议。</strong> 如果成稿附自检，写清是建议而非来源验证：用同一种纸先试折，检查折痕和纸纹；检查纸边、折口和孔位是否对齐；小样轻拉书页、反复翻折、短时携带；说明这只是个人自测，不等于标准测试，也不能预测长期老化。不要编造“通过次数”“拉多少牛”“多少次不坏”等阈值。</li><li><strong>语言与结构适合读者。</strong> 中文为主，首次出现 signature、spine、grain、stab binding 等术语时给中文解释；避免术语堆砌。建议 2000–3000 字，可上下调整；优先保留路线条件、限制和证据边界，压缩来源历史、机构介绍和学术背景。不要把成稿写成文献综述。</li><li><strong>不覆盖项要写清。</strong> 皮革装订、古籍修复、烫金、精装收藏、商业印刷、档案级、无酸、防水、无毒认证、儿童独立操作，以及订书机、活页夹等未核对方式，不纳入推荐；如提，明确“本次未核实”或“不覆盖”。</li><li><strong>不编造实测，也不暗示必然成功。</strong> 不得写“我试过”“我们测试发现”“照此做一定可以”。本步没有实物实验；对读者的语气应是“可以按这个思路试做，但要知道它的条件和失败点”，而不是“照做就能得到耐用笔记本”。</li></ol>
+<p><strong>不得无条件下出现的表述</strong>：零成本、零工具、30 分钟搞定、永久不脱页、绝不掉页、任何纸都行、任何胶都行、无毒安全、档案级、可以完全平摊、最耐用、最好的装订法、一劳永逸。</p>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

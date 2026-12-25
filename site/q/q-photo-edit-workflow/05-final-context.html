@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么建立一套可重复的照片筛选与调色流程？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么建立一套可重复的照片筛选与调色流程？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文｜交给成稿步骤：建立可重复的照片筛选与调色流程</h1>
+<p>&gt; 本文件是交给成稿步骤的上下文，不是文章初稿，也不是可直接执行的 SOP。它规定读者、问题、证据、可引用推论和写作约束；成稿步骤应据此组织文章，而不得把这里的“待验证设计”改写成已验证结论。</p>
+<h2>0. 先看这一页：证据状态与引用规则</h2>
+<ul><li><strong>本步没有重新打开任何公开网页。</strong> 下文 E1–E7 的“HTTP 200、正文完整”等记录来自上游 <code>03-research.md</code>；本步只阅读了上游有限上下文。因此，这些作者的具体做法在本步均属于“上游记录为已核对，本步未二次核实”。这不等于上游没有核对，但成稿不得声称是本步亲自核对。</li><li><strong>本批材料均为 C 级公开实践自述</strong>，不是标准原文、同行评议研究或系统综述。它们能支持“作者报告自己这样做、遇到这些问题”，不能支持“这种做法普遍有效、更快或更一致”。</li><li><strong>上游编号不能沿用。</strong> <code>03/04</code> 正文里的 S 编号与 <code>04</code> 附录里的 S 编号不一致（例如正文的 S03 指 Laura Lee，附录的 S02 才指 Laura Lee）。本文件改用 E1–E7 指代核心来源；成稿引用时一律写“作者＋标题＋链接”，不要写 S 编号。</li><li><strong>上下文有截断。</strong> <code>03</code> 原文 10,798 字符，保留 8,000 字符；<code>04</code> 原文 15,834 字符，保留 8,000 字符，正文停在冲突表“调色取向”行。凡未出现在保留部分的内容，不得根据附录或常识补写。</li><li><strong>成稿引用具体作者做法的三种合规写法：</strong><ol><li>成稿步骤若自行打开并核对原链接：可写“某作者在《标题》中报告……”，并附链接；</li><li>若不能复核：必须写“据已有调研记录（未二次核实），某作者在《标题》中报告……”，并附链接；</li><li>综合推论写成“综合这些自述，可以提出一个待验证的推论……”，不得写成“研究证明”。</li></ol></li></ul>
+<hr>
+<h2>1. 读者画像（暂定，不是调研结论）</h2>
+<h3>1.1 主要读者</h3>
+<p>一个<strong>需要持续处理多批次照片的独立摄影师，或小团队中负责后期与交付的人</strong>。他既参与拍摄，也做筛选、调整和交付，通常没有专职色彩管理员或流程管理员。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">维度</th><th scope="col" class="align-left">暂定设定</th><th scope="col" class="align-left">对成稿的含义</th></tr></thead><tbody><tr><td class="align-left">身份与角色</td><td class="align-left">独立摄影师、工作室负责人或后期主力；可能独自完成全流程，也可能把部分照片交给编辑或修图师</td><td class="align-left">用“你”直接称呼；不假设存在完整部门分工</td></tr><tr><td class="align-left">场景</td><td class="align-left">持续、多批次地处理照片；题材可能是婚礼、活动、人像、商业或其他，实际题材未确认</td><td class="align-left">用条件句；婚礼、风景、活动只能作为来源中的案例，不能当作默认场景</td></tr><tr><td class="align-left">任务起点与终点</td><td class="align-left">从照片文件进入处理环节，到形成可交付版本及相关记录</td><td class="align-left">不扩展到拍摄前、合同、修图合成或法律合规</td></tr><tr><td class="align-left">已有能力</td><td class="align-left">会导入、筛选、基础调整和导出；未必懂 ICC、色彩空间、渲染意图或软打样</td><td class="align-left">术语首次出现时解释；不把读者当成色彩科学家</td></tr><tr><td class="align-left">现实约束</td><td class="align-left">预算、现有软件与设备、存储、网络、期限、是否打印均未知</td><td class="align-left">不预设 Lightroom、Photo Mechanic、校准设备或打印条件；只能作为有条件的示例</td></tr><tr><td class="align-left">阅读动机</td><td class="align-left">想减少漏选、重选和返工；想让交接有据可查；想让屏幕到输出更可预期；想让自己或新人下次仍能按同一套办法工作</td><td class="align-left">把动机转成可检查的环节，不承诺效率、质量或零波动</td></tr><tr><td class="align-left">阅读后的合理产出</td><td class="align-left">能写出自己团队的一页流程 v1，并知道如何小规模试运行和记录例外</td><td class="align-left">不承诺“读完即可拥有验证过的系统”</td></tr></tbody></table></div>
+<p><strong>画像一句话：</strong>“已经能把照片交出去，但说不清为什么这次留下的和上次不同；想用一套可检查的做法稳住结果，又不想先买一整套昂贵设备或照抄别人的参数。”这是本步设定的写作对象，不是受访者事实。</p>
+<h3>1.2 次要读者</h3>
+<ul><li>与主读者交接的<strong>编辑、修图师、助理或复核人</strong>：需要看懂筛选标记、版本和例外记录。</li><li>需要知道“这套流程能否验收、风险在哪里”的<strong>负责人或客户对接人</strong>：只看流程边界、验收口径和交付记录，不一定看具体工具。</li><li>说明：次要读者只在“存在交接或验收”时成立；没有证据表明所有小团队都设有这些角色。</li></ul>
+<h3>1.3 非目标读者</h3>
+<ul><li>想找一个“唯一最佳”预设、LUT、滑块数值或一键 AI 方案的人；</li><li>想学修图、合成、修复、视频调色或具体软件操作教程的人；</li><li>想获得法律、隐私、版权、合同、报价结论的人；</li><li>想让文章直接裁决某种审美风格“正确与否”的人。</li></ul>
+<p>对这四类需求，文章应明确说明“本文不覆盖”，可给出去别处寻找的方向，但不得展开成无证据的建议。</p>
+<h3>1.4 画像失效时</h3>
+<p>若读者只是一次性处理单批照片、没有重复交付、没有交接、也不要求跨输出稳定，这套较重的流程骨架可能不划算。成稿应提供让读者自行判断的条件，而不是把所有人强行套入同一模板。</p>
+<hr>
+<h2>2. 问题界定</h2>
+<h3>2.1 原问题与工作性重述</h3>
+<p>原问题：</p>
+<p>&gt; 怎么建立一套可重复的照片筛选与调色流程？</p>
+<p><strong>工作性重述（综合 01 的暂定稿）：</strong></p>
+<p>&gt; 在明确的使用场景与约束下，如何把照片从候选到交付过程中的筛选决策和颜色处理，组织成一套可运行、可交接、可核验、可维护的做法，使结果在事先约定的容差内保持稳定，并说明其适用条件、代价和失效边界？</p>
+<h3>2.2 四个不能窄化的词</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">词</th><th scope="col" class="align-left">不能窄化成</th><th scope="col" class="align-left">成稿必须交代</th></tr></thead><tbody><tr><td class="align-left">建立</td><td class="align-left">“写一份教程”</td><td class="align-left">可能包括定义规则、配置工具、安排人员、试运行、培训和修订；成稿需说明交付物是书面规范、已运行系统还是两者</td></tr><tr><td class="align-left">可重复</td><td class="align-left">“每次结果完全相同”</td><td class="align-left">至少要区分同人重复、换人复现、跨批次稳定、跨设备或跨输出一致；先约定优先维度与容差</td></tr><tr><td class="align-left">筛选</td><td class="align-left">“删片”或“美学挑选”</td><td class="align-left">可能包含技术淘汰、去重、美学判断、叙事取舍、用途分级、客户或编辑选片；要区分“标记、排序、关闭、删除”</td></tr><tr><td class="align-left">调色</td><td class="align-left">“套滤镜”或“校色”</td><td class="align-left">至少涉及创意风格判断与输出颜色管理两层；是否包含局部调整、修图、合成或打印，需明确边界</td></tr></tbody></table></div>
+<h3>2.3 “可重复”的工作性口径</h3>
+<p><strong>这是规范性综合推论，不是研究发现。</strong> 成稿可把“可重复”写成：在给定用途、输入范围、角色分工、设备与观看条件、容差的前提下，不同时间或操作者按同一流程能得到可接受的结果，并且偏差、例外和变更可解释、可追溯。</p>
+<p>候选维度至少包括：</p>
+<ol><li><strong>同人重复</strong>：同一人隔一段时间对同一批材料再做判断，结果是否在容差内；</li><li><strong>换人复现</strong>：另一人依规范操作，能否得到容差内结果；</li><li><strong>跨批次稳定</strong>：不同批次、不同时间的输出波动是否可控；</li><li><strong>跨设备或跨输出一致</strong>：不同屏幕、纸张、观看条件下，结果是否在约定容差内。</li></ol>
+<p>不得预设这些维度的主次，也不得擅自给出“误差不超过多少”的数字。哪个维度优先、容差多大，必须由使用场景和风险决定。</p>
+<h3>2.4 范围</h3>
+<p><strong>纳入：</strong></p>
+<ol><li>问题定义、术语、验收口径与不可妥协项；</li><li>从候选照片到筛选结果及其决策记录；</li><li>从筛选结果到指定用途的成片或输出，包括创意调色与输出颜色管理的分工；</li><li>角色、交接、审批、例外、版本与记录、反馈和变更；</li><li>为证明“能否稳定运行”所需的小规模试运行、审核与更新；只写到接口和验收，不写完整培训或审核手册。</li></ol>
+<p><strong>不纳入：</strong></p>
+<ul><li>具体软件、硬件、预设、参数、LUT、AI 工具推荐或操作教程；</li><li>修图、合成、修复、视频调色、三维或动态图像；</li><li>设备采购、存储备份架构、校准操作步骤和色彩科学原理推导；</li><li>法律、隐私、版权、合同、报价等专业结论；</li><li>通用 DAM 或定制软件开发；</li><li>覆盖所有题材的“唯一最佳流程”；</li><li>对任何实际照片进行编辑，或对审美风格作正确性裁决。</li></ul>
+<h3>2.5 暂定假设（未经用户确认）</h3>
+<ul><li>面向需要持续处理多批次照片的个人或小团队；</li><li>起点是拍摄后的文件进入处理环节，终点是交付版本与相关记录；</li><li>具体软件选型不是问题核心；</li><li>“可重复”指在约定容差内稳定，而不是绝对一致。</li></ul>
+<p>这些假设必须显式保留。它们若被写成事实，就是越界。</p>
+<h3>2.6 全文可用的应答主线</h3>
+<p><strong>综合推论，不是验证过的标准流程：</strong></p>
+<ol><li>先写清交付用途、输出条件和不可妥协项；</li><li>把技术淘汰、用途分级、创意调色、输出转换和交接复核拆成不同判断层；</li><li>每一层只回答一类问题，并固定“输入、判断问题、输出标记、记录、例外找谁”；</li><li>交接前验证标记和文件是否真的传过去，输出前验证设备、纸张和配置是否对得上；</li><li>用小规模试运行检验，记录分歧、失败和返工，再修订流程。</li></ol>
+<p>这条主线的价值主张只能是：<strong>它把判断变成可检查的接口，因此值得试行。</strong> 不能写成“照做就能提高一致性或效率”。</p>
+<hr>
+<h2>3. 可用证据清单（带链接）</h2>
+<p>&gt; <strong>状态说明：</strong> 下列 E1–E7 均由上游 <code>03</code> 实际打开并读取正文，记录为 C 级公开实践材料；本步未重新打开链接，故本步未二次核实。日期来自上游记录的页面元数据，发布与修改日期不能等同于内容已更新到当前版本。</p>
+<h3>E1. Katelyn James｜A Culling Breakthrough!</h3>
+<ul><li><strong>链接：</strong> <a href="https://katelynjames.com/blog/a-culling-breakthrough/" rel="noopener noreferrer">https://katelynjames.com/blog/a-culling-breakthrough/</a></li><li><strong>上游核对与日期：</strong> HTTP 200，正文完整；页面元数据显示 2015-06-08 发布、2026-12-09 修改。</li><li><strong>上游记录的可写内容：</strong><ul><li>场景为婚礼摄影。作者说她会几乎立即筛片，约 1–2 小时完成，只编辑博客用图而非完整婚礼相册。</li><li>通常先完整筛一遍，再按类别整理，检查哪些文件夹重复片或相似片太多，再做第二次快速筛选；她认为理想目标是第一轮就筛到位。</li><li>她归因的三个问题：任务量大导致疲劳、注意力下降；留下“还不错”而不是“最好”的照片，造成重复片；从一天开头顺着筛，后面疲劳且先看到的未必最好。</li><li>她的改进是“倒着筛”：从晚宴倒筛到准备、肖像等环节。理由是晚宴最难，且她个人拍肖像通常越拍越好。她使用 Photo Mechanic 的快速 RAW 预览，避免把不用的照片导入 Lightroom。</li></ul></li><li><strong>不能写成：</strong><ul><li>不能写“倒着筛被证明更准或更快”；</li><li>不能把“越拍越好”推广为普遍拍摄规律；</li><li>没有保留数量、筛选标准、前后耗时、误选率或第二人复核数据；</li><li>2026 年修改是否代表她当前仍采用同一流程，未核实。</li></ul></li></ul>
+<h3>E2. Laura Lee Creative｜My Simple 5 Part Culling System for Photographers</h3>
+<ul><li><strong>链接：</strong> <a href="https://lauraleecreative.com/2017/10/culling-system-for-photographers/" rel="noopener noreferrer">https://lauraleecreative.com/2017/10/culling-system-for-photographers/</a></li><li><strong>上游核对与日期：</strong> HTTP 200，正文完整；2017-10-06 发布、2024-12-11 修改。标题说“5 个部分”，正文实际写到“第 6 步：导出”。</li><li><strong>上游记录的可写内容：</strong><ul><li>以婚礼和拍摄业务为例，用星级按最终用途分层：1\* 主相册或客户画廊；2\* 相册；3\* 博客并加颜色标签；4\* Facebook；5\* 作品集。</li><li>第一步在 Photo Mechanic 中把进入客户画廊的照片标成粉色，关闭未入选照片，移到单独子文件夹，再把入选片导入 Lightroom，全部设为 1\*。作者提醒：如果 Photo Mechanic 设置不对，星级有时不会传到 Lightroom。</li><li>博客筛选放在相册之前：在 Lightroom 用 8 键把博客图标成绿色并设 3\*，方便自己或编辑找到并同步编辑；之后只看 3\*，从中为 Facebook 和 Instagram 选 4\*，目标约 50–75 张；再从 4\* 中选 5\* 作品集。</li><li>相册 2\* 放最后，有时等编辑返回后再做，因为相册和博客的差别主要在于补家庭照，以及补同一姿势或细节的横竖构图变体，便于排版。</li><li>最后按评级分别导出：先编辑博客图，再把其余图片交给编辑，使用导出预设分别输出。她试过一轮同时判断 1–5 级，觉得“几乎不可能”，因此主张分五轮完成。</li></ul></li><li><strong>不能写成：</strong><ul><li>不能写“分五轮和按用途导出已被证明更高效”；原文没有耗时、误选率或编辑复核数据，这只是作者个人经验。</li><li>导出预设的详细设置未在上游核对范围，不能补写。</li><li>编辑是否使用同一套评级标准、评级冲突由谁裁决，原文未说明。</li><li>原文只提到“关闭未入选片”并移入子文件夹，没有说明删除、保留期限或恢复机制；不能改写为“建议删除”。</li></ul></li></ul>
+<h3>E3. Matt Rutter｜My Lightroom Workflow for Fast, Consistent Edits</h3>
+<ul><li><strong>链接：</strong> <a href="https://matt-rutter.com/blog/lightroom-workflow-fast-consistent-edit" rel="noopener noreferrer">https://matt-rutter.com/blog/lightroom-workflow-fast-consistent-edit</a></li><li><strong>上游核对与日期：</strong> HTTP 200，正文完整；页面时间元素与 JSON-LD 均显示 2026-04-22 发布。独立 About 页返回 404，身份仅依据原文页脚自述：克利夫兰职业摄影师，服务包括上门宠物摄影、房产影像、现场演出和商业项目。</li><li><strong>上游记录的可写内容：</strong><ul><li>文章自述为用于活动、宠物、房产和日常摄影的 Lightroom 工作流，共九步。</li><li>导入与整理：采用“年→月→客户或项目”的简单文件夹结构；导入时写入版权、联系方式和关键词。</li><li>筛选：用旗标而非星级，P 为选中、X 为拒绝；放大到 100% 检查眼睛、运动模糊和对焦，虚焦则拒绝。作者说筛选阶段只决定保留什么，不追求当场修到完美。</li><li>全局调整：白平衡先以 Auto 为起点，再用 Temp 和 Tint 微调，保持肤色自然；再调曝光、对比度、高光和阴影。</li><li>局部调整：用画笔、径向渐变、线性渐变、选择主体和选择背景，压暗干扰、提亮主体、轻微增加眼睛清晰度或柔化硬光。</li><li>锐化与降噪：给出起点“锐化 Amount 40–70、Radius 1.0、Detail 25、Masking 50–80；亮度降噪 10–30、Detail 50、Contrast 0–10”，按需使用。</li><li>调色：用 HSL 控制具体颜色，用 Color Grading 加细微色调，保持自然饱和度，避免过度编辑。</li><li>镜头与几何：启用配置文件校正和色差移除，用 Upright 校正垂直线。</li><li>终检：100% 检查光晕、噪点、色偏和漏掉的干扰物，再裁剪。</li><li>导出：网页和社交用 JPEG、sRGB、质量 85–100、长边 2048–3000 px；打印用 JPEG 或 TIFF、Adobe RGB、300 ppi、全分辨率。</li></ul></li><li><strong>不能写成：</strong><ul><li>不能把“快速、一致编辑”当作效果证明；原文没有样片、历史记录、对照测试或重复运行数据。</li><li>“Auto 白平衡在混合光下是否合适”“打印是否必须用 Adobe RGB”“300 ppi 是否适用于所有输出方”“锐化与降噪区间是否普遍适用”均需另行核实，不得写成标准。</li><li>原文未覆盖显示器校准、软打样、备份、删除权限或多人交接，不能把它当作完整可重复流程的证据。</li></ul></li></ul>
+<h3>E4. Christian Möhrle｜My Color Grading Workflow for Raw Landscape Photos in LR and ACR</h3>
+<ul><li><strong>链接：</strong> <a href="https://petapixel.com/2021/08/17/my-color-grading-workflow-for-raw-landscape-photos-in-lr-and-acr/" rel="noopener noreferrer">https://petapixel.com/2021/08/17/my-color-grading-workflow-for-raw-landscape-photos-in-lr-and-acr/</a></li><li><strong>上游核对与日期：</strong> HTTP 200，正文完整；页面显示 2021-08-17；发表于 PetaPixel 的 Walkthroughs 栏目。文末简介称作者为职业景观摄影师，自 2010 年起拍摄，同时从事媒体和动态设计。页面含 12 分钟嵌入视频和前后对比图；视频未观看，前后图未独立评估。</li><li><strong>上游记录的可写内容：</strong><ul><li>相机配置与白平衡：需要更多基础饱和度时选 Adobe Landscape，想轻微提亮最暗部时选 Adobe Standard；拍日落时喜欢加暖；不确定目标时，可先把自然饱和度和饱和度拉满，调好白平衡后再降回来。</li><li>曝光：先压高光、提阴影，再加一点曝光和对比度；画面仍沉时加自然饱和度。</li><li>局部调整：用渐变滤镜压暗天空，配合亮度范围蒙版只作用在明亮天空；用径向滤镜降低去朦胧以增加雾感和暖色，同时提高滤镜内色温，补回丢失的饱和度。</li><li>曲线：在红通道把高光点向左拖加红，在蓝通道把高光点向下拖加黄，主要用于日出和日落。</li><li>HSL：绿色色相往黄色方向拉；提高橙色和蓝色饱和度；降低蓝色明度压暗天空，提高绿色明度提亮草地。</li><li>Color Grading 或分离色调：高光和中间调加暖，阴影加冷，形成冷暖对比。</li></ul></li><li><strong>不能写成：</strong><ul><li>不能把这些手法套到人像肤色、产品颜色或室内混合光；原文例子全部是景观日出和日落。</li><li>不能补写嵌入视频中的内容；不能把作者展示的前后对比图当作效果证明。</li><li>原文不涉及筛选、多人交接、显示器校准、软打样或输出转换，也没有重复编辑或跨操作者一致性数据。</li></ul></li></ul>
+<h3>E5. Howard Grill｜Basic Color Management For Photographers（Part II）</h3>
+<ul><li><strong>链接：</strong> <a href="https://www.howardgrill.com/blog/2019/8/9/basic-color-management-for-photographers-part-ii" rel="noopener noreferrer">https://www.howardgrill.com/blog/2019/8/9/basic-color-management-for-photographers-part-ii</a></li><li><strong>上游核对与日期：</strong> HTTP 200，正文完整；2019-09-02。发布者为 Howard Grill（Howard Grill Abstract Art）。</li><li><strong>上游记录的可写内容：</strong><ul><li>显示器校准：先用硬件校准设备设定显示器的色温、伽马、亮度和对比度，再用同一设备测量屏幕色块并生成 ICC 配置文件；操作系统和软件要实际使用这个配置文件。</li><li>作者自用 6500K；提到另一派主张 5000K；为匹配喷墨打印，建议亮度 80–100 cd/m²，伽马 2.2。</li><li>不同显示器的色域和稳定性不同；校准后也不可能完美一致，但作者认为这是色彩管理里投入产出最高的一步。</li></ul></li><li><strong>不能写成：</strong><ul><li>6500K、80–100 cd/m²、伽马 2.2 是作者的选择，不是唯一标准；不同观看条件可能不同。</li><li>原文没有色差测量或重复校准数据；“投入产出最高”是作者判断。</li></ul></li></ul>
+<h3>E6. Howard Grill｜Basic Color Management For Photographers（Part III）</h3>
+<ul><li><strong>链接：</strong> <a href="https://www.howardgrill.com/blog/2019/8/13/basic-color-management-for-photographers-part-iii" rel="noopener noreferrer">https://www.howardgrill.com/blog/2019/8/13/basic-color-management-for-photographers-part-iii</a></li><li><strong>上游核对与日期：</strong> HTTP 200，正文完整；2019-09-06 发布，2025-07-08 修改。</li><li><strong>上游记录的可写内容：</strong><ul><li>打印机与纸张配置：关闭打印机驱动的色彩管理，把标准色块印在特定纸张上，干燥后用光谱设备测量，再由软件生成包含修正表的 ICC；每种纸需要单独配置。</li><li>作者说自行测量设备通常超过 1000 美元；普通用户可免费下载纸厂为对应打印机和纸张提供的配置文件，并按纸厂说明选择打印机介质；也可把色块寄去定制，价格约每张纸 30–75 美元。</li><li>作者认为纸厂配置对多数人“足够接近”，但无论原厂还是定制都不可能完美。</li></ul></li><li><strong>不能写成：</strong><ul><li>价格是作者在原文中给出的量级，不是当前市场报价；不能写成普遍成本结论。</li><li>不能据此给出具体采购、测色或制作用 ICC 的操作教程；本问题只取“输出一致性依赖设备、纸张与配置匹配”这一接口。</li></ul></li></ul>
+<h3>E7. Howard Grill｜Basic Color Management For Photographers（Part IV）</h3>
+<ul><li><strong>链接：</strong> <a href="https://www.howardgrill.com/blog/2019/8/15/basic-color-management-for-photographers-part-iv" rel="noopener noreferrer">https://www.howardgrill.com/blog/2019/8/15/basic-color-management-for-photographers-part-iv</a></li><li><strong>上游核对与日期：</strong> HTTP 200，正文完整；2019-09-11 发布，2025-07-08 修改。</li><li><strong>上游记录的可写内容：</strong><ul><li>Photoshop 色彩设置：保留或转换嵌入的配置文件；打印工作空间通常可选 Adobe RGB 或 ProPhoto RGB，网络用途用 sRGB；作者本人工作空间用 ProPhoto；遇到配置文件不匹配，让软件提示再决定。</li><li>色彩空间转换通常用相对比色；打印时在相对比色和可感知之间试选，并使用黑场补偿。</li><li>打印时由 Photoshop 管理颜色，选择打印机和纸张对应的 ICC；在打印机驱动中选择正确介质和质量，并关闭驱动自身的色彩管理，避免同一颜色被管理两次。</li><li>第三方纸张要按纸厂配置说明选择驱动介质；例如作者使用的 Ilford 纸张配置文件要求选择“Canon Premium Semi-Gloss Paper 2”。</li><li>打印不可能和屏幕完全一样：屏幕是透射光，纸张是反射光，观看灯光也影响颜色；色彩管理只能让结果“合理接近”，第一张打印后通常还需微调。软打样在本系列未展开。</li></ul></li><li><strong>不能写成：</strong><ul><li>内容基于作者 2019 年使用的 Photoshop CC、Canon imagePROGRAF Pro 2000 和特定纸张，不是跨设备通则。</li><li>没有色差测量、重复打印或观看灯光测试；“合理接近”不能改写为“屏幕与打印一致”。</li><li>Part I 未读取，不能补写系列开头关于色彩空间的完整论证。</li><li>不能把 ProPhoto、相对比色、黑场补偿或某个介质选项写成所有输出的必经设置。</li></ul></li></ul>
+<h3>3.2 不可用或证据不足的链接</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">链接与上游状态</th><th scope="col" class="align-left">处理规则</th></tr></thead><tbody><tr><td class="align-left">U1</td><td class="align-left"><a href="https://katelynjames.com/blog/how-to-cull-a-full-wedding-day-within-24-hours-of-shooting-the-wedding/" rel="noopener noreferrer">Katelyn James｜How to Cull a Full Wedding Day Within 24 hrs</a>：HTTP 200，但正文只把“5 个技巧”指向 YouTube 视频，视频未观看</td><td class="align-left">不作为方法细节来源；提到时标“未核实”</td></tr><tr><td class="align-left">U2</td><td class="align-left"><a href="https://matt-rutter.com/about" rel="noopener noreferrer">Matt Rutter｜About</a>：404</td><td class="align-left">不能用于独立核实身份；身份只按原文页脚自述</td></tr><tr><td class="align-left">U3</td><td class="align-left"><a href="https://www.howardgrill.com/blog/2019/7/24/basic-color-management-for-photographers-part-i" rel="noopener noreferrer">Howard Grill｜Part I</a>：503</td><td class="align-left">不引用其内容；涉及色彩空间完整论证时标“证据不足”</td></tr><tr><td class="align-left">U4</td><td class="align-left"><a href="https://scottdavenportphoto.com/blog/how-i-do-color-grading-in-lightroom" rel="noopener noreferrer">Scott Davenport｜How I Do Color Grading in Lightroom</a>：仅出现在 04 附录索引，上游保留正文无笔记</td><td class="align-left">本文件不使用；不得写成已核对来源</td></tr><tr><td class="align-left">U5</td><td class="align-left"><a href="https://samhurdphotography.com/https-www-samhurdphotography-com-reviews-my-workflow/" rel="noopener noreferrer">Sam Hurd｜流程评述页</a>：仅索引，无笔记</td><td class="align-left">本文件不使用</td></tr><tr><td class="align-left">U6</td><td class="align-left"><a href="https://www.dpbestflow.org/" rel="noopener noreferrer">dpbestflow.org</a>：仅索引，无笔记</td><td class="align-left">本文件不使用</td></tr></tbody></table></div>
+<hr>
+<h2>4. 可引用的推论及其边界</h2>
+<p>&gt; 以下“依据”均来自上游记录，本步未二次核实。写作时应先标明它是<strong>来源事实、同向观察、综合推论、单源线索还是证据不足</strong>，再决定语气。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">可引用的推论或判断</th><th scope="col" class="align-left">依据与强度</th><th scope="col" class="align-left">边界：不能写成什么</th></tr></thead><tbody><tr><td class="align-left">R1</td><td class="align-left">本次入选材料都是第一人称工作流说明；没有一份报告固定样本、事前容差、重复运行、换人操作、误选率或返工统计。因此只能提炼试行骨架，不能宣布任何方法已被证明有效。</td><td class="align-left">E1–E7 的核对结论；对“入选材料现状”的总结。</td><td class="align-left">不是系统综述。不能写“学界没有研究”“业界没有标准”；只能写“本次入选来源中未见”。</td></tr><tr><td class="align-left">R2</td><td class="align-left">“可重复”必须先约定维度与容差；同人重复、换人复现、跨批次、跨设备或跨输出不能混为一个指标。</td><td class="align-left">01 的规范性界定；E1–E7 均未给出可重复性测量。</td><td class="align-left">这是规范建议，不是研究发现。不得预设维度主次，不得擅自给百分比、误差、样张数。</td></tr><tr><td class="align-left">R3</td><td class="align-left">可试行骨架是：先写用途与不可妥协项，再拆开技术淘汰、用途分级、创意调色、输出管理和交接复核，用固定标记与记录连接，最后试运行。</td><td class="align-left">多源同向＋04 的综合推论；待验证设计。</td><td class="align-left">不是已验证 SOP，不是“最佳顺序”，不得声称更快、更准或更省返工。</td></tr><tr><td class="align-left">R4</td><td class="align-left">筛选至少混有技术缺陷、重复或相似片、美学与叙事、投放用途等不同判断；把技术检查与用途分配分开，是来源中可见的做法。</td><td class="align-left">E1：重复片与筛选顺序；E2：按用途分级；E3：100% 技术淘汰。同向观察。</td><td class="align-left">不是统一分类法，不保证穷尽；不能推出所有团队都应“先技术淘汰，再按用途分级”。</td></tr><tr><td class="align-left">R5</td><td class="align-left">重复片和构图变体是否保留取决于用途：过多相似片可能是首轮筛选不彻底，相册排版也可能特意保留横竖变体；两种做法可以并存。</td><td class="align-left">E1 与 E2 并置；综合推论。</td><td class="align-left">原文没有“多少算过多”的阈值；不能写成“应保留变体”或“应删重复”的普遍规则。</td></tr><tr><td class="align-left">R6</td><td class="align-left">作者报告了两类失败模式：疲劳或量大后留下“还不错”而非最佳片；一轮同时判断 1–5 级“几乎不可能”。因此调整排序、分轮判断可以作为待检验的减负设计。</td><td class="align-left">E1、E2 的各自主观归因；综合推论。</td><td class="align-left">没有误选率或对照实验；不能写“倒着筛更科学”“五轮更高效”。Katelyn 的“越拍越好”只是个人习惯。</td></tr><tr><td class="align-left">R7</td><td class="align-left">多个创意调色文本都把白平衡和基础影调放在局部调整与风格化之前。</td><td class="align-left">E3 与 E4 的顺序同向；E4 为风景日落，E3 为活动、宠物、房产等。同向观察。</td><td class="align-left">精确顺序并不相同，题材也不同；不是最优顺序或普遍规律，不能保证跨题材一致。</td></tr><tr><td class="align-left">R8</td><td class="align-left">标记与评级是流程接口，但可能跨工具丢失：Laura 报告 Photo Mechanic 星级有时不传入 Lightroom；跨工具交接前应实测。</td><td class="align-left">E2 单源线索。</td><td class="align-left">未说明原因、频率或版本；不能推广为“所有星级都不传递”或“XMP 不可靠”。也没有证据说明编辑按同一标准工作、评级争议如何裁决。</td></tr><tr><td class="align-left">R9</td><td class="align-left">创意调色与输出色彩管理是两层：调色文本不保证输出一致；显示器配置文件、纸张 ICC、驱动介质设置和软件与驱动分工，属于另一个问题层。</td><td class="align-left">E5–E7 单源经验说明；E3、E4 未覆盖该层。</td><td class="align-left">单源、2019 年设备环境、缺 Part I、无实测数据；作者设置不是标准；校准不等于打印与屏幕一致；软打样未覆盖。</td></tr><tr><td class="align-left">R10</td><td class="align-left">具体工具、参数、时长、价格都高度情境化，只能作为作者自述起点或成本量级示例。</td><td class="align-left">E1–E7 的证据边界。</td><td class="align-left">不得把 1–2 小时、50–75 张、五轮、旗标、Auto 白平衡、Adobe RGB 300 ppi、锐化 40–70、日落曲线、6500K、80–100 cd/m²、伽马 2.2、设备 1000 美元、每纸 30–75 美元等写成通用标准、推荐配方或当前报价。</td></tr><tr><td class="align-left">R11</td><td class="align-left">以下事项证据不足：培训迁移、审核与漂移监测、自动筛选或 AI 调色、XMP、边车、无损编辑与元数据保留细节、授权、隐私、供应商锁定、一般时间与存储成本、软打样、跨设备或跨输出实测、结果质量提升。</td><td class="align-left">01 提出但 03/04 保留材料未形成证据；U1–U6 不可用；04 后文截断。</td><td class="align-left">不能写成结论、风险大小或“业界做法”；只能列为待验证问题、试运行项目或明确的设计建议。</td></tr><tr><td class="align-left">R12</td><td class="align-left">稳定不等于正确或优秀。流程目标是在约定容差内可复现、可解释、可交接，不自动证明照片更美或客户更满意。</td><td class="align-left">01 的诚实边界；E1–E7 均无质量或商业结果数据。</td><td class="align-left">不得把“一致”当作“更好”，也不得评判作者风格的高低。</td></tr></tbody></table></div>
+<h3>4.1 尤其容易被误写的四句话</h3>
+<ul><li><strong>不能写：</strong>“多位摄影师都这样做，说明这是行业标准。”</li></ul>
+<p><strong>可写：</strong>“多位作者在各自场景中采用了同向做法；这只说明做法同向，不构成效果验证。”</p>
+<ul><li><strong>不能写：</strong>“先用 Photo Mechanic 预筛、再用 Lightroom 按 1–5 星分级，就能复现。”</li></ul>
+<p><strong>可写：</strong>“Laura Lee 报告了这套做法及其传递风险；它是否适合你的用途、工具和交接，需要试运行。”</p>
+<ul><li><strong>不能写：</strong>“校准显示器后，屏幕和打印就一致了。”</li></ul>
+<p><strong>可写：</strong>“Howard Grill 把显示器配置、纸张 ICC 和驱动设置列为输出一致性的接口，并强调屏幕与打印不可能完全一致。”</p>
+<ul><li><strong>不能写：</strong>“一轮筛五级太难，所以分轮一定更快更准。”</li></ul>
+<p><strong>可写：</strong>“Laura Lee 自述一轮判断五级‘几乎不可能’，因此选择分轮；这是待检验的设计假设，不是效率结论。”</p>
+<h3>4.2 可以保留的规范性建议（必须标明“建议”，不是效果结论）</h3>
+<ol><li>先写一页“流程卡”：用途与输出、不可妥协项、每轮由谁做、产出什么标记、记录什么、例外找谁。</li><li>第一版只选一个最关心的“可重复”维度做试运行，事先和参与人约定容差；不要一次追求四个维度全达标。</li><li>试运行时固定一批样本，做同人重复；如有交接，再做换人复现，并专门检查标记和文件是否传对。</li><li>把创意风格与输出转换分开记录；涉及打印时，记录显示器、纸张、配置文件、软件或驱动分工和观看条件。</li><li>试运行期间不做不可逆删除；记录分歧、漏选、返工、例外和失败，而不是只记成功案例。</li><li>流程更新由例外和失败触发；没有证据证明有效的“最佳实践”不写进规范。</li></ol>
+<hr>
+<h2>5. 逐条写作约束</h2>
+<h3>A. 证据与引用</h3>
+<ul><li><strong>C01</strong> 首次写某位作者的具体做法，必须给出“作者＋标题＋超链接”；不得只写“有摄影师说”“很多从业者建议”。</li><li><strong>C02</strong> 禁用上游 S 编号；统一使用“作者＋标题＋URL”。本文件的 E 编号只用于内部对照，成稿首次出现仍要给链接。</li><li><strong>C03</strong> 本步未重新打开链接。成稿凡转述作者做法，必须按第 0 节三种合法句式处理：自行核对后正常引述，或保留“据已有调研记录（未二次核实）”。不得暗示成稿步骤亲自打开过原文。</li><li><strong>C04</strong> U1–U6 一律不补写：About 404、Part I 503、24 小时文的方法只在未观看的视频里、调色嵌入视频未观看、S11–S13 无笔记。提到时标“未核实”或“证据不足”。</li><li><strong>C05</strong> 禁用“研究表明、数据显示、业界普遍、标准做法、最佳实践、专家一致认为、大家都知道”等无来源强断言。本批材料没有 A 级标准或同行评议研究。</li><li><strong>C06</strong> 不编造引语、页码、样本量、耗时、误选率、容差、价格、软件版本或发布日期；数字只按上游记录使用，能省则省。需要直接引语时，先自行核对原文。</li><li><strong>C07</strong> 每一节都要让读者分得清“来源自述”“综合推论”“待验证假设”“规范建议”。可以用固定标注，也可以用清晰的引导句，但不能让推论冒充来源事实。</li><li><strong>C08</strong> 不得把“多个来源都这么说”写成“相互验证”或“已被证明”；只能写“做法同向”。方向一致不等于独立效果验证。</li></ul>
+<h3>B. 概念与边界</h3>
+<ul><li><strong>C09</strong> 读者画像只能以“暂定假设”使用；称呼用“你”或“若你的场景是”，不得写“所有摄影师都”“婚礼摄影师通常”。</li><li><strong>C10</strong> 文章范围限定在筛选与调色流程；不得扩展成 Lightroom 教程、修图教程、设备采购指南、备份架构、校准操作手册或法律、隐私意见。</li><li><strong>C11</strong> 先定义“可重复”，再谈做法。至少写出四个维度，且明确不预设容差数值；“同人重复”和“换人复现”不能混用。</li><li><strong>C12</strong> 不得承诺唯一正确流程、零波动、结果优秀或客户满意；必须把“稳定”和“好看或正确”分开。</li><li><strong>C13</strong> 不把自动筛选、AI 调色或一键预设写成默认收益。现有来源未检验这些效果；提及时只能作为待验证风险或证据空白。</li><li><strong>C14</strong> XMP、边车、无损编辑、元数据保留、培训迁移、审核、漂移监测、隐私、授权、供应商锁定等均标“证据不足/待实测”，不得给出确定技术或合规结论。</li><li><strong>C15</strong> 筛选部分不得把“关闭未入选、移入子文件夹、加旗标或星级”改写成“建议删除”；不得声称来源提供了删除权限、恢复机制或保留期限。</li><li><strong>C16</strong> 调色部分必须区分创意调色与输出颜色管理。E4 的曲线和 HSL 只属于风景日出日落；E3 的 Auto 白平衡、Adobe RGB 300 ppi、锐化降噪区间只是作者自述；E5–E7 的 6500K、亮度、伽马、ProPhoto、渲染意图等只是特定环境下的作者选择。</li><li><strong>C17</strong> 成本只能引用 E6 中 Howard Grill 2019 年自述的量级，并注明“作者当时所述、非当前报价”。其他时间、存储、授权、培训成本无证据，不编数字。</li></ul>
+<h3>C. 内容处理</h3>
+<ul><li><strong>C18</strong> 每个流程环节都写成可试行建议，并至少交代：回答什么问题、产出什么标记或记录、谁执行、例外找谁、可能怎样失败。不要只列软件步骤。</li><li><strong>C19</strong> 不把作者参数做成“标准配方”。若举例，写明“作者场景、原文数值、仅作起点、待验证”；不得给出“必须用某值”或“最佳区间”。</li><li><strong>C20</strong> 不推荐唯一标记系统。旗标、星级、颜色标签都只能作为具体作者在具体流程中的示例；轮次、评级数量、软件链同理。</li><li><strong>C21</strong> 筛片顺序并列呈现：Katelyn 的倒序与疲劳管理、Laura 的按用途五轮、Matt 的技术旗标不是同一任务的对照；不得排名或拼成“最优顺序”。</li><li><strong>C22</strong> 交接部分只能写到 Laura 的证据：评级、色标、先修博客、其余交编辑、按评级导出，以及星级可能不传递。不得补写“编辑照此执行”“争议由主编裁决”等不存在的细节。</li><li><strong>C23</strong> 证据空白要显式写出，不要用“有人认为”“可以想见”填满。每节至少让读者知道：哪些是经验线索，哪些还没有答案。</li><li><strong>C24</strong> 不得用“最好、唯一、终极、彻底、保证、100%、零误差、永久、通用”等绝对化词语；规范性建议中可用“应当”，但必须说明它只是本流程的设计要求，不是研究结论。</li><li><strong>C25</strong> 试运行设计只当建议：固定样本、事先约定维度与容差、同人重复、必要时换人复核、记录分歧与例外；不得声称某样本量或某容差已被证明足够。</li></ul>
+<h3>D. 形式与语言</h3>
+<ul><li><strong>C26</strong> 建议结构：问题重述与边界 → “可重复”的可验收定义 → 可试行骨架（用途、技术筛选、用途分级、创意调色、输出管理、交接记录）→ 试运行与例外 → 风险与证据空白 → 一页流程卡或清点清单。可按读者调整，但不得省掉边界与证据状态。</li><li><strong>C27</strong> 术语首次出现时解释；中文为主，必要术语首次附英文，如配置文件（ICC）、软打样、试运行、无损编辑。不要堆砌未解释的缩写。</li><li><strong>C28</strong> 语气克制、具体、可执行；不制造焦虑，不写“再不做就被淘汰”；不把作者个人习惯写成职业规范。</li><li><strong>C29</strong> 作者身份只按页面可核实的信息表述：Katelyn James 与 Laura Lee Creative 是婚礼或摄影业务实践者；Matt Rutter 的职业身份仅为页脚自述，独立 About 页不可用；Christian Möhrle 的文末简介称其为职业景观摄影师；Howard Grill 是个人打印工作流作者。不要升级为“权威专家、认证科学家、行业领袖”。</li><li><strong>C30</strong> 文末列完整来源表：标题、作者、页面日期、链接、上游访问日期 2026-12-21，并注明“上游调研已核对，成稿是否二次核对”。不可用链接单列，或说明不纳入。</li></ul>
+<hr>
+<h2>6. 交稿前检查清单</h2>
+<p>逐项回答“是”才可交稿：</p>
+<ol><li>是否在开头说明了问题边界与暂定读者假设？</li><li>是否先定义“可重复”，且没有擅自给出容差数字？</li><li>是否明确区分来源自述、综合推论、待验证假设与规范建议？</li><li>每个作者做法是否有链接，且按 C03 标明本步未二次核实？</li><li>是否避免了“多源同向＝已证明”和任何效率、质量承诺？</li><li>是否把筛选轮次、标记系统、调色参数、价格和时长全部情境化？</li><li>是否把创意调色与输出颜色管理分开，并写明后者的单源与设备边界？</li><li>是否没有补写 404、503、未观看视频和截断章节的内容？</li><li>是否让读者看完后能写出自己的流程 v1 和试运行记录，而不是得到一套“照抄即灵”的配方？</li><li>结论是否回到：<strong>可重复来自清晰定义、固定接口、可查记录和试运行验证，而不是照抄参数；并且这套骨架本身仍待验证。</strong></li></ol>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

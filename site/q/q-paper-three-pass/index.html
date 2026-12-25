@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>怎么用三遍法读一篇研究论文？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="../../index.html">← 返回全部题目</a></p>
+<header class="page-head">
+  <p class="eyebrow">成稿指南 · AI 辅助整理</p>
+  <div class="page-title-row"><h1>怎么用三遍法读一篇研究论文？</h1><span class="tag tag-done">成稿</span></div>
+  <p class="lead-note">鸟瞰、精读、批判性复现</p>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link is-active" href="#step-06" aria-current="page"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown guide-body" id="step-06">
+<h1>怎么用三遍法读一篇研究论文</h1>
+<p>三遍法（three-pass method）来自 S. Keshav 的《How to Read a Paper》：同一篇论文可以按由浅入深的三个层次读，每一遍目标不同。<strong>它是“最多三遍、按需停止”的方法，不要求每篇论文都读满三遍</strong>——第一遍读完，就足以判断是否值得继续。</p>
+<p>开始前先明确阅读目的：是<strong>快速筛选</strong>一篇论文是否值得读，还是<strong>真正读懂</strong>它的主要内容和证据，还是为了<strong>审稿、复现或深度研究</strong>。目的不同，需要读到的遍数也不同。</p>
+<p>&gt; <strong>来源与核对说明</strong>：本指南以 Keshav 2016 年修订版 [S01] 为叙述主线，用较早版本 [S02] 对照版本差异；[S03] 是 Crossref 书目记录，[S04] 是 Iain H. McLean 的衍生模板。上述材料在前期的来源核对中已完整打开；本次成稿未能重新访问这些链接，因此链接当前的可访问性未复核，正文所说的“原文”均指这些已核对材料中的内容。</p>
+<h2>第一遍：快速筛选，判断要不要继续读</h2>
+<p><strong>目标</strong>（Keshav 原文）：快速掌握论文的总体印象，判断是否值得读更多遍。按作者经验，这一遍约需 <strong>5–10 分钟</strong>，两版一致。</p>
+<p><strong>怎么做</strong>（2016 修订版 [S01] 的五步）：</p>
+<ol><li>仔细读<strong>标题、摘要和引言</strong>。</li><li>读<strong>章节与子章节标题</strong>，忽略其余内容。</li><li>快速<strong>浏览数学内容</strong>（如有），判断它的理论基础。</li><li>读<strong>结论</strong>。</li><li>浏览<strong>参考文献</strong>，并在心里勾掉已经读过的文献。</li></ol>
+<p><strong>产出：五个 C</strong>（读完后应能各用一两句话回答）：</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">英文</th><th scope="col" class="align-left">中文</th><th scope="col" class="align-left">要回答的问题</th></tr></thead><tbody><tr><td class="align-left"><strong>Category</strong></td><td class="align-left">类别</td><td class="align-left">这是什么类型的论文？例如测量论文、对现有系统的分析，或研究原型的描述</td></tr><tr><td class="align-left"><strong>Context</strong></td><td class="align-left">背景</td><td class="align-left">它与哪些论文相关？分析问题时用了什么理论基础？</td></tr><tr><td class="align-left"><strong>Correctness</strong></td><td class="align-left">正确性</td><td class="align-left">文中的<strong>假设看起来是否成立</strong>——这里只做初步判断，并不表示已经验证论文结论正确</td></tr><tr><td class="align-left"><strong>Contributions</strong></td><td class="align-left">贡献</td><td class="align-left">主要贡献是什么？</td></tr><tr><td class="align-left"><strong>Clarity</strong></td><td class="align-left">清晰度</td><td class="align-left">论文写得是否清楚？</td></tr></tbody></table></div>
+<p><strong>什么时候可以停止</strong>：Keshav 列出三类情形——论文<strong>不相关</strong>、读者对该领域的<strong>背景了解不足</strong>、作者的<strong>假设明显不成立</strong>。出现这些情况就可以停止，不必进入第二遍。作者认为第一遍足以筛掉大部分论文；这一遍尤其适合处理“不在自己研究领域、但将来可能有用”的论文。</p>
+<h2>第二遍：抓住内容、检查证据，不纠缠细节</h2>
+<p><strong>目标</strong>：理解论文的主要脉络。读完后应能<strong>向别人概括论文的主旨，以及支持该主旨的证据</strong>。按 2016 修订版 [S01] 的估计，这一遍对熟练读者<strong>最多约需 1 小时</strong>。它适合处理“你感兴趣、但不属于自己专长”的论文。</p>
+<p><strong>怎么做</strong>：</p>
+<ul><li><strong>仔细看图表和插图</strong>：特别检查坐标轴是否标清、是否给出误差棒，以便判断结论的统计显著性。</li><li><strong>标记</strong>相关但尚未阅读的参考文献，留待以后查看。</li><li><strong>记下</strong>不懂的术语，或以后想问作者的问题（原文引述 Dominik Grusemann 的建议）。</li><li>重点是理解内容与证据，<strong>不必把全文逐字读完</strong>，也不必在证明或实验细节上停下来。</li></ul>
+<p><strong>读不懂时怎么办</strong>。原文先从几个方面找原因：主题较新、术语或缩写不熟；证明或实验技术不懂；论文写得差、断言缺少依据，或前向引用太多；也可能只是夜深疲倦。随后给出三个选项：</p>
+<ol><li><strong>先放一边</strong>；</li><li><strong>补足背景材料后再读</strong>；</li><li><strong>坚持进入第三遍</strong>。</li></ol>
+<h2>第三遍：虚拟复现，深入理解</h2>
+<p><strong>目标</strong>：充分理解论文。它主要面向<strong>审稿、复现或深度研究</strong>需要读懂的论文。</p>
+<p><strong>核心动作是“虚拟复现”（virtual re-implementation）</strong>：作出与作者相同的假设，在脑中重建这项工作，再把“实际论文”与脑中的“虚拟复现”对照。它要做的是围绕重建过程进行深入检查，并继续逐字重读：</p>
+<ul><li>识别论文的<strong>创新点</strong>、<strong>隐藏的失败</strong>与<strong>隐含假设</strong>；</li><li><strong>质疑每句话中的假设</strong>；</li><li>设想如果是自己，会如何呈现这个想法；</li><li>学习作者的证明与表达技巧，并记下未来工作想法。</li></ul>
+<p><strong>产出</strong>：能凭记忆重建论文的完整结构，并指出其<strong>强项与弱点、隐含假设、缺失的相关工作引用</strong>，以及实验或分析技术上的潜在问题。</p>
+<p><strong>时间</strong>（均为作者经验估计，非测量结果）：</p>
+<ul><li>2016 修订版 [S01]：初学者需要<strong>数小时</strong>；熟练读者也要<strong>一小时以上，甚至一两小时以上</strong>。</li><li>较早版本 [S02]：初学者<strong>四到五小时</strong>；熟练者<strong>约一小时</strong>。</li></ul>
+<h2>两个版本别混用</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">项目</th><th scope="col" class="align-left">较早版 [S02]</th><th scope="col" class="align-left">2016 修订版 [S01]</th></tr></thead><tbody><tr><td class="align-left">第一遍动作</td><td class="align-left">4 步</td><td class="align-left">5 步，增加“浏览数学内容，判断理论基础”</td></tr><tr><td class="align-left">第二遍时间</td><td class="align-left">最多约 1 小时</td><td class="align-left">熟练读者最多约 1 小时</td></tr><tr><td class="align-left">第二遍笔记</td><td class="align-left">检查图表、标记参考文献</td><td class="align-left">增加记录不懂的术语或问题</td></tr><tr><td class="align-left">第三遍时间</td><td class="align-left">初学者四到五小时；熟练者约一小时</td><td class="align-left">初学者数小时；熟练者一小时以上，甚至一两小时以上</td></tr><tr><td class="align-left">个人经验表述</td><td class="align-left">自述使用“15 年”，列出会议论文、写评审、背景调研、讨论前快速审阅四类用途</td><td class="align-left">改为“多年使用”，未再写“15 年”和具体用途清单</td></tr><tr><td class="align-left">审稿人建议</td><td class="align-left">较少</td><td class="align-left">增加面向审稿人的建议，如优化标题、摘要与图表</td></tr></tbody></table></div>
+<p>引用“第一遍有几步”或“第三遍要多久”时，<strong>注明依据哪一版</strong>，不要把两版数字拼成一套“标准答案”。原文没有说明版本调整的原因；这一点<strong>证据不足</strong>。</p>
+<h2>可选记录工具：McLean 矩阵</h2>
+<p>Iain H. McLean 的《Literature Review Matrix》[S04] 是一页公开模板，其中引用了 Keshav 的《How to Read a Paper》。它把三遍法转化为<strong>逐遍填写的字段</strong>，可以作为<strong>可选的记录检查表</strong>，用于实证论文尤其方便；但它<strong>不是 Keshav 原文的组成部分，也不是官方模板</strong>。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">对应遍数</th><th scope="col" class="align-left">模板标注的时间</th><th scope="col" class="align-left">填写字段（照录）</th></tr></thead><tbody><tr><td class="align-left">第一遍</td><td class="align-left">5 分钟</td><td class="align-left">五个 C；<code>Is this paper useful?</code></td></tr><tr><td class="align-left">第二遍</td><td class="align-left">1 小时</td><td class="align-left">Rationale、Aims、Hypothesis；Participants、Method；Findings、Implications、Falsifiable、Limitations</td></tr><tr><td class="align-left">第三遍</td><td class="align-left">2 小时以上</td><td class="align-left">Weaknesses（Pinpoint Implicit Assumptions、Experimental/Analytical Errors、Missing Citations）；Strengths（Presentation Techniques、Support for Conclusions、Internal Efficacy）</td></tr></tbody></table></div>
+<p>使用时注意：模板没有定义 <code>Internal Efficacy</code> 等标签，因此应照录而不擅自改写；模板本身没有日期、版本号或授权信息，也没有实际使用或效果证据。表中时间是模板自带的标注，不是 Keshav 原文数字。</p>
+<h2>速查清单</h2>
+<p>以下不是原文自带的清单，而是按 [S01] 整理的执行提示：</p>
+<ul><li><strong>开始前</strong>：我这次是筛选、读懂，还是审稿或复现？</li><li><strong>第一遍</strong>：标题、摘要、引言、章节标题、结论和参考文献都过了一遍？我能回答五个 C 吗？我决定继续还是停止？</li><li><strong>第二遍</strong>：我看懂图表和坐标轴、误差棒所说明的证据了吗？术语和疑问记下了吗？我能向别人概括主旨和证据了吗？我读不懂时选择放弃、补背景还是进入第三遍？</li><li><strong>第三遍</strong>：我能作出相同假设并虚拟重建这项工作吗？我能指出创新点、隐含假设、强弱项与缺失引用吗？通常只有少数论文值得走到这一步。</li></ul>
+<h2>证据边界</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">说法</th><th scope="col" class="align-left">证据性质</th></tr></thead><tbody><tr><td class="align-left">三遍法每遍目标不同，第一遍后可停止</td><td class="align-left">Keshav 原文直接陈述 [S01]</td></tr><tr><td class="align-left">各遍时间数字</td><td class="align-left">作者的经验估计，原文语气并非实验测量结果</td></tr><tr><td class="align-left">较早版“15 年”及四类用途</td><td class="align-left">作者个人实践自述 [S02]，不能当作效果证据</td></tr><tr><td class="align-left">2007 年发表于 *ACM SIGCOMM Computer Communication Review* 37(3): 83–84</td><td class="align-left">Crossref 书目元数据 [S03]；仅证明书目记录存在</td></tr><tr><td class="align-left">“按目的分层投入”是启发式</td><td class="align-left">综合概括，不是原文的实验结论</td></tr><tr><td class="align-left">McLean 矩阵可作为可选记录表</td><td class="align-left">模板级旁证 [S04]，不代表已获验证或普遍适用</td></tr></tbody></table></div>
+<p><strong>目前证据不足或未核实</strong>：</p>
+<ul><li>三遍法是否比线性阅读或普通重读更高效、是否适用于所有学科与论文类型，现有材料没有对照评估或量化效果研究；“未发现”不等于“证明不存在”。</li><li>McLean 矩阵是否有效、是否实际投入使用，没有证据。</li><li>2016 修订版 PDF 内未标期刊卷期或同行评审信息，不能据此认定它是 ACM 正式发表版；较早 3 页 PDF 自身也没有期刊页眉页脚。</li><li>出版方 ACM Digital Library 页面访问受阻，SIGCOMM 官方 PDF 地址未能打开，McLean 原博客返回 404；这些入口<strong>均未核实</strong>，本指南没有依据其内容。</li><li>原文也提到三遍法可用于文献综述，这属于延伸用法，本指南不展开。</li></ul>
+<h2>参考链接</h2>
+<ul><li><strong>[S01]</strong> S. Keshav. *How to Read a Paper*（2016 年 2 月 17 日修订版，2 页）. <a href="https://svr-sk818-web.cl.cam.ac.uk/keshav/papers/07/paper-reading.pdf" rel="noopener noreferrer">PDF</a></li></ul>
+<p>核对状态：前期已完整打开核对；本次成稿未重新访问。</p>
+<ul><li><strong>[S02]</strong> S. Keshav. *How to Read a Paper*（较早版本，3 页，Stanford 托管）. <a href="https://web.stanford.edu/class/ee384m/Handouts/HowtoReadPaper.pdf" rel="noopener noreferrer">PDF</a></li></ul>
+<p>核对状态：前期已完整打开核对；本次成稿未重新访问。</p>
+<ul><li><strong>[S03]</strong> Crossref 元数据：*How to read a paper*, *ACM SIGCOMM Computer Communication Review* 37(3): 83–84, 2007, DOI <code>10.1145/1273445.1273458</code>. <a href="https://api.crossref.org/works/10.1145/1273445.1273458" rel="noopener noreferrer">元数据记录</a></li></ul>
+<p>核对状态：前期已读取；仅书目元数据，未读到出版社页面或正式全文。</p>
+<ul><li><strong>[S04]</strong> Iain H. McLean. *Literature Review Matrix*（1 页模板）. <a href="https://svr-sk818-web.cl.cam.ac.uk/keshav/papers/07/paper_review_matrix.pdf" rel="noopener noreferrer">PDF</a></li></ul>
+<p>核对状态：前期已完整打开核对；本次成稿未重新访问。</p>
+<p><strong>最后提醒</strong>：先明确阅读目的，再决定读到哪一遍；第一遍之后允许停止。文中所有时间数字都是作者或模板的经验估计，方法本身的相对效果目前没有对照研究支持。</p>
+</article>
+<section class="sources" aria-labelledby="sources-title">
+<h2 id="sources-title">公开来源</h2>
+<p class="notice warn">来源材料不完整：仅有 URL 列表，缺少明确来源 ID，未建立 ID 映射；以下仅按原样列出 URL，未作独立核实。</p>
+<ul class="source-urls">
+<li><a href="https://svr-sk818-web.cl.cam.ac.uk/keshav/papers/07/paper-reading.pdf" rel="noopener noreferrer">https://svr-sk818-web.cl.cam.ac.uk/keshav/papers/07/paper-reading.pdf</a></li>
+<li><a href="https://web.stanford.edu/class/ee384m/Handouts/HowtoReadPaper.pdf" rel="noopener noreferrer">https://web.stanford.edu/class/ee384m/Handouts/HowtoReadPaper.pdf</a></li>
+<li><a href="https://api.crossref.org/works/10.1145/1273445.1273458" rel="noopener noreferrer">https://api.crossref.org/works/10.1145/1273445.1273458</a></li>
+<li><a href="https://svr-sk818-web.cl.cam.ac.uk/keshav/papers/07/paper_review_matrix.pdf" rel="noopener noreferrer">https://svr-sk818-web.cl.cam.ac.uk/keshav/papers/07/paper_review_matrix.pdf</a></li>
+<li><a href="http://psychologyinc.blogspot.com/" rel="noopener noreferrer">http://psychologyinc.blogspot.com/</a></li>
+<li><a href="https://dl.acm.org/doi/10.1145/1273445.1273458" rel="noopener noreferrer">https://dl.acm.org/doi/10.1145/1273445.1273458</a></li>
+<li><a href="https://ccr.sigcomm.org/online/files/p83-keshavA.pdf" rel="noopener noreferrer">https://ccr.sigcomm.org/online/files/p83-keshavA.pdf</a></li>
+<li><a href="https://psychologyinc.blogspot.com/" rel="noopener noreferrer">https://psychologyinc.blogspot.com/</a></li>
+</ul>
+</section>
+<p class="back-link bottom"><a href="../../index.html">← 返回全部题目</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

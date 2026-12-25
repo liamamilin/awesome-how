@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 学习陌生技术领域时怎么建立一份可持续维护的小词典？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">学习陌生技术领域时怎么建立一份可持续维护的小词典？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文｜学习陌生技术领域时如何建立一份可持续维护的小词典</h1>
+<h2>一、本步任务与交付对象</h2>
+<p>本步不面向最终读者成文，只完成综合与固定ID引用：把前序澄清、调研与综合收敛为交给成稿步骤的最终上下文，包括读者画像、问题界定、可用证据摘要、可引用的推论及其边界、逐条写作约束。成稿步骤只据此组织面向读者的完整回答，不再新增证据、不改变结论层级，也不引入映射之外的出处。</p>
+<p>本步的阅读范围严格限定在管理方可信记录给出的作者/标题、实读定位、短摘录与转述边界；超出该范围即属未获取原页正文／未复核，只能标注“证据不足”。来源表与真实链接由程序按可信记录确定性渲染，本步及成稿正文均不自行处理。</p>
+<h2>二、读者画像</h2>
+<h3>2.1 主要读者</h3>
+<ul><li>正在自学或转行进入陌生技术领域的在职学习者、学生与初级从业者：术语密集、资料多以外文为主、可支配时间有限，需要一份能支撑当前阅读、实作与沟通的术语小词典。</li><li>他们的核心诉求不是“拥有一个完美词库”，而是：查得到、看得懂、用得上、过几周还愿意打开、维护起来不压垮自己。</li><li>起点假设（成稿必须显式声明为假设，不得当作已知事实）：没有现成的领域概念框架；每周可投入维护的时间有限；工具以通用文本编辑、搜索与版本历史为主；对少量不完整或暂时过期的内容有一定容忍度。这些参数未知时，成稿应写出假设并按条件分情况讨论。</li></ul>
+<h3>2.2 次要读者</h3>
+<ul><li>需要向他人讲解术语、带新人或做个人交接的读者。仅限个人级做法；团队协作治理、角色权责与合规审查不在本题范围。</li></ul>
+<h3>2.3 典型误解（成稿需主动纠偏）</h3>
+<ul><li>把“小词典”等同于一份静态词表或某个现成模板；</li><li>追求收全所有术语，把“收录”当成“学会”；</li><li>把抄一句定义当作理解，缺少例子与自测；</li><li>期待一个通用数字（如收多少词、多久更新一次）而不看使用场景与预算；</li><li>把学习法建议当成已经验证过的长期维护制度，或把个人取舍包装成“研究证明”。</li></ul>
+<h3>2.4 阅读期待</h3>
+<ul><li>条件化、可执行、承认边界；每个建议能说清适用条件、代价与不适用情形；</li><li>能区分事实、他人做法、综合推论、迁移建议与个人取舍；</li><li>能提供一个最小可行起点和可观察的反馈方式，使“值不值得继续维护”可以被验证和推翻，而不是只能凭感觉。</li></ul>
+<h2>三、问题界定</h2>
+<h3>3.1 核心问题</h3>
+<p>在<strong>领域陌生、时间有限、术语与知识会变化</strong>的条件下，一个学习者怎样安排术语的<strong>收录、解释、查用与更新</strong>，使这份材料在数周或数月后仍然有用，并且维护成本可以接受？</p>
+<h3>3.2 必须分开的三类内容</h3>
+<ol><li><strong>可核实的事实问题</strong>：哪些做法被实践过、效果如何、常见失败模式是什么；</li><li><strong>依赖条件的判断问题</strong>：多小算“小”、多久维护一次、词条写多细，取决于用途、领域变化速度与预算；</li><li><strong>个人偏好问题</strong>：愿投入多少时间、偏好什么工具、接受多大不完整度，属于价值判断。</li></ol>
+<h3>3.3 范围</h3>
+<ul><li>范围内：个人学习或工作使用的术语小词典；收录边界、条目信息、来源留痕、更新触发、成本控制、迁移与退出；判断“是否值得继续维护”的指标与试点；不同条件下的取舍与反例。</li><li>不覆盖：完整教材、行业标准、本体论或企业级知识库；替代官方文档与系统课程；泛泛的笔记方法或记忆技巧总论；具体软件安装、开发与产品排名；未经核验的自动生成词条；团队协作治理与版权合规审查等专门问题。</li></ul>
+<h3>3.4 “小”“词典”“可持续维护”的操作口径</h3>
+<ul><li>“小”没有通用数量线，可由词条数、概念组、篇幅或维护时长共同约束，具体门槛必须写明使用场景与预算前提；</li><li>“词典”的用途决定词条字段与验收方式，“查得到”不等于“学会了”；</li><li>“可持续维护”指在给定时间范围内收益仍高于投入，需要用可观察项定义，不作“永远维护”的承诺。</li></ul>
+<h3>3.5 成功与否的观察口径（设计假设，非来源结论）</h3>
+<p>可观察项包括：查询是否解决了当下阻塞、单次维护耗时、过期或失效词条比例、修订/新增触发原因分布、放弃或搁置情况、他人能否接手读懂。统计口径、观察窗口与数据来源须由使用者在使用前定义。</p>
+<h3>3.6 需成稿显式处理的关键参数</h3>
+<p>主要用途（查义、阅读、写作、沟通、复习）、领域更新速度、每周可投入时间、资料语言与可获得性、工具硬性约束（搜索、版本历史、导出、离线、隐私、成本、可迁移性）、对不完整或过期内容的容忍度。缺少这些信息时写假设并分情况讨论。</p>
+<h2>四、可用证据摘要（仅固定ID，仅列映射登记项）</h2>
+<p>以下仅列固定出处编号、作者/标题、实读定位、短摘录与转述边界；不附任何链接与状态，来源表由程序渲染。</p>
+<h3>S01</h3>
+<ul><li>固定出处编号：S01</li><li>作者/标题：The Open University OpenLearn，Assessing contemporary science: 7.2 Preparing a glossary</li><li>实读定位：7.2 Preparing a glossary</li><li>短摘录：&quot;the terms that you include in such a glossary can be entirely of your choosing&quot;</li><li>转述边界：按当前阅读需求选词；通用字典与专业参考分工，依学习目标选择信息；转述注明出处。只借其学习法思路，不复制课程内容或例题。</li></ul>
+<h3>S02</h3>
+<ul><li>固定出处编号：S02</li><li>作者/标题：Central Connecticut State University，Learning New Terms</li><li>实读定位：How Do You Create A Glossary of New Terms?</li><li>短摘录：&quot;Choose an example you like and jot it down next to the new term&quot;</li><li>转述边界：用文本例子、原创例子、自定义表述、示意及自测验证理解。不复制原表与心理学案例，可用缓存或索引。原创小表列“词、语境、可信释义和来源、例子或反例、修订标记”；其中反例与更新规则是迁移建议，不是原始结论。</li></ul>
+<h3>两条记录共同未展开的缺口（一律标“证据不足”）</h3>
+<ol><li>停止规则或规模上限：收多少词、何时停止收录；</li><li>更新触发与维护周期：由什么事件触发修订、多久维护一次、单次耗时多少；</li><li>失效、过时与来源冲突的处理方式；</li><li>多人协作与交接；</li><li>反例字段与更新规则在实际维护中是否增加负担；</li><li>长期效果与可观察指标：查询成功率、维护耗时、过期/失效词条比例、放弃率及数周或数月后的结果数据；</li><li>条件适配：非教学场景、以外文资料为主、工具受限、团队交接、高速变化技术领域等条件下是否适用。</li></ol>
+<h2>五、可借鉴原则与边界</h2>
+<h3>5.1 证据级原则（可作“有记录支持的做法”引用，并带固定ID标注）</h3>
+<ul><li><strong>入口端（仅 S01）</strong>：收录哪些术语可由学习者自己决定；按当前学习与阅读目标选词，不追求穷尽；先用通用字典解决一般词义，再按需转向专业资料核对领域用法；转述他人释义时注明出处；不整体复制课程原文或例题。【直接归因｜S01】</li><li><strong>词条端（仅 S02）</strong>：为新术语配一个自己挑选的例子（可取自阅读文本，也可原创）；用自己的话表述术语含义；用示意性说明或示意图帮助把握关系与结构；用自测检验是否真正理解，而非仅凭“看过”判断；不复制原表与其中案例，需要保留结构时自行重组字段，可使用缓存或索引。【直接归因｜S02】</li><li>以上两条均为<strong>学习法线索</strong>，不是长期维护制度或效果研究；不得单独或合并用来证明“这样建起来的小词典可以长期维护”或“在高速变化领域同样适用”。【综合推导｜S01】【综合推导｜S02】</li></ul>
+<h3>5.2 弱互证（仅限原则层面）</h3>
+<p>两条记录在三点上方向一致，可称弱互证：学习者自主组织内容与表述；保留来源线索；不整体复制原资料，只借思路重组成自己的结构。弱互证不把学习法线索提升为维护制度证据。【综合推导｜S01】【综合推导｜S02】</p>
+<h3>5.3 单源与张力</h3>
+<ul><li>收词取舍、资料分工、转述注明出处仅见 S01；例子、自定义表述、示意、自测仅见 S02；反例字段与更新规则只出现在 S02 的迁移建议中。上述均为单源，不得写成“两条记录共同表明”。【直接归因｜S01】【直接归因｜S02】</li><li>未决张力并列呈现：S01 强调按当前目标取舍、入口克制；S02 的单条词目要素较多，可能抬高单条投入。两条记录均无维护周期、单次耗时或时间成本数据，无法判定哪侧更可行，不作评分或加权。【综合推导｜S01】【综合推导｜S02】</li><li>两条记录在共同涉及的问题上未见相反或互相否定的陈述；但“未提及”不等于“反对”。【综合推导｜S01】【综合推导｜S02】</li></ul>
+<h3>5.4 迁移建议（必须标注“迁移建议，非来源结论”）</h3>
+<ul><li>可把词条组织成原创小表，列为：词、语境、可信释义与来源、例子或反例、修订标记；其中“反例”和“更新规则”属于向维护场景的迁移建议。【直接归因｜S02】（迁移部分为设计建议）</li><li>候选试点拼装：用 S01 的思路控制入口（按当前目标选词、区分通用与专业资料、转述注明出处）；用 S02 的思路设计单条词目（例子、自定义表述、示意、自测，配迁移小表字段）。这是两条学习法线索的迁移拼装，不是已被验证的维护制度。【综合推导｜S01】【综合推导｜S02】</li></ul>
+<h3>5.5 综合推论（非来源结论，成稿须明示属性）</h3>
+<ol><li>停止规则、更新触发与周期、失效与冲突处理、交接方式、维护指标均无来源依据，只能作为需要本地试点的设计假设；【综合推导｜S01】【综合推导｜S02】</li><li>“可持续”不能由现有两条记录支持，只能靠本地使用中自行观察：何时停止收词、词条因何触发修订、维护耗时、过期或失效比例、放弃情况与交接可读性；【综合推导｜S01】【综合推导｜S02】</li><li>上述观察项是为填补共同缺口而提出的设计假设，不是来源结论，也不构成效果证据。【综合推导｜S01】【综合推导｜S02】</li></ol>
+<h3>5.6 禁止推论清单</h3>
+<ul><li>不得从学习法线索推出“长期可维护”“已被实践验证”；</li><li>不得从短摘录推出规模上限、更新频率、耗时上限等任何具体数字；</li><li>不得把反例字段、更新规则、小表字段写成任一来源的原始结论；</li><li>不得把“未提及”写成“来源反对”或“实践证明不可行”；</li><li>不得把单源做法写成“多方证实”，不得把弱互证用于维护制度层面；</li><li>不得用“研究证明”“研究表明”包装个人取舍或设计假设；</li><li>不得暗示超出实读定位与转述边界的内容，不得为来源补充结论。</li></ul>
+<h2>六、给成稿步骤（06）的逐条写作约束</h2>
+<ol><li><strong>只面向读者成文</strong>：正文不出现内部步骤编号、“上游产物”、流程说明或对写作过程的元叙述；不解释本流程本身。</li><li><strong>只写固定ID</strong>：出处一律写作【直接归因｜S01】【直接归因｜S02】【综合推导｜S01】【综合推导｜S02】四种形式；不重编号、不新增、不删除、不借号、不改写ID。</li><li><strong>绝不输出链接与来源表</strong>：不写任何网址、裸链接、Markdown 链接/图片、HTML 链接或自动链接；不自建来源表、来源清单、参考文献表，也不做含固定ID与链接或状态的伪表。来源表和真实链接只由程序渲染。</li><li><strong>不写任何来源获取或元数据声明</strong>：不写来源获取过程、网络或页面状态、日期、核验结论，也不写第一人称取证自述；不把任何来源写成“已获取原页正文”“已读原文”或类似表述。来源状态如需归属，只能写“管理方可信记录”，且仅限管理方可信记录中真实登记为已实读的来源（S01、S02 可按映射定位与短摘录使用）。</li><li><strong>保留边界</strong>：对映射未展开的内容一律写“证据不足”，不得改写成已知结论；超出实读定位与短摘录即属未获取原页正文／未复核。</li><li><strong>分层表述</strong>：把“有记录支持的做法”“两条记录的原则层一致”“迁移建议”“综合推论”“个人取舍”“证据不足”分色书写；迁移建议出现时必须紧跟“迁移建议，非来源结论”之类的明确标注。</li><li><strong>短摘录使用规范</strong>：可直接引用映射给出的短摘录原文，保持英文原样、与转述分开；不得把转述放进引号冒充原文，不得拼接造引。</li><li><strong>不造数字</strong>：不收词数量、更新天数、耗时分钟、字段数量等任何阈值性数字声称来自来源；若给出示例性预算或上限，须标明是条件性假设、可由读者调整。</li><li><strong>不夸大证据</strong>：单源做法只归单源；弱互证只用于三项原则；不作来源评分与权重排序；不宣称存在直接冲突，也不掩盖张力。</li><li><strong>条件化写作</strong>：每条建议写清适用前提、代价与不适用情形；先列关键假设（用途、领域更新速度、时间预算、资料语言、工具约束、容忍度），再展开做法。</li><li><strong>内容必备</strong>：最低可行起点与成本感；明确“收什么、不收什么”的入口规则；词条最小字段与完成标准；一套以设计假设形式给出的维护闭环（新增、修订、合并、归档或删除的触发、停止扩张条件、成本上限、退出与迁移条件）；可观察指标与最小试点方式；主要失败模式与预警信号（膨胀、只抄不理解、来源失效、工具锁定、维护债务）；明显不适用情形。</li><li><strong>不越界</strong>：不写教材式系统课程、工具安装与产品排名、团队治理制度、版权合规审查细节；不推荐未经核验的自动生成词条。</li><li><strong>不包装价值判断</strong>：时间预算、工具偏好、可接受的不完整度写成个人取舍或设计假设，不用研究口吻。</li><li><strong>结构建议</strong>：开头给出问题再定义与适用假设；中段按“入口规则—词条写法—维护与更新假设—失效与退出”推进；后段给最小试点、观察项与停止/调整条件；末尾给可直接上手的启动清单（可勾选动作）。普通 Markdown 表格可用于字段或条件对比，但不得构成本步禁止的来源表或证据清单伪表。</li><li><strong>收尾要求</strong>：正文末尾即止，不复述来源表与元数据；行动步骤由 06 展开，05 只提供上述约束与内容骨架。</li></ol>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

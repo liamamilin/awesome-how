@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>怎么用日历时间块把待办变成真正执行的计划？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="../../index.html">← 返回全部题目</a></p>
+<header class="page-head">
+  <p class="eyebrow">成稿指南 · AI 辅助整理</p>
+  <div class="page-title-row"><h1>怎么用日历时间块把待办变成真正执行的计划？</h1><span class="tag tag-done">成稿</span></div>
+  <p class="lead-note">估算、固定块、缓冲、周回顾</p>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link is-active" href="#step-06" aria-current="page"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown guide-body" id="step-06">
+<h1>日历时间块：把待办变成能执行的计划</h1>
+<p>&gt; 说明：本文依据四篇实践者文章写成。“综合推论/可以尝试”是据此提出的建议，不是效果研究结论；具体数字只代表单篇作者经验。</p>
+<h2>先纠正一个误解：排进日历不等于会执行</h2>
+<p>很多人试过把待办逐条拖进日历，两天后一块被会议挤掉，后面全乱，于是断定“时间块不适合我”。这混淆了“排进去”和“会执行”：前者只是占位；后者还需要选择、缓冲和恢复。</p>
+<p>日历时间块，是给任务预留明确起止时段，并在该时段内执行或尝试执行。Nir Eyal 把 timeboxing 与 time blocking 当作近义说法（<a href="https://www.nirandfar.com/timeboxing/" rel="noopener noreferrer">S03</a>）；本文不假定二者有学界统一定义。</p>
+<p>判断有没有“真正执行”，可以这样记录：任务是否在对应时段启动；结束时记为“完成”“部分完成且有明确剩余”或“未执行并改期/取消”，再写一句原因。这是试运行记录方式，不是标准量表。</p>
+<h2>一条可试跑的主线（综合推论）</h2>
+<p>把四篇材料放在一起，可以整理出六个环节：<strong>筛选与分组 → 写清动作 → 预留缓冲 → 偏离后接续 → 周复盘 → 检查总负荷</strong>。这是综合推论，不是某篇原文的统一模型，也没有比较研究证明它优于其他顺序。</p>
+<h3>1. 筛选与分组</h3>
+<p>先决定什么值得进入本周日历，而不是把所有待办都排进去。综合来看（综合推论），可以尝试把日程分成四类“容器”：服务当前重点的<strong>专属块</strong>、吸收外部请求的<strong>反应块</strong>、批量处理零散事务的 <strong>admin 块（管理块）</strong>，以及接住溢出的<strong>备份槽或溢出时间</strong>。“四类容器”是本文归纳，不是原文统一模型；也不必把每件事硬塞进某一类。</p>
+<p>Cal Newport 会留出开放式反应时段，并给时段设定一个次要用途，例如“处理客户请求；有空档就推进项目 X”（<a href="https://calnewport.com/deep-habits-the-importance-of-planning-every-minute-of-your-work-day/" rel="noopener noreferrer">S01</a>）。Nir Eyal 提醒别把所有小任务排进日历，而是留出 admin 块，在块内从非紧急待办中挑选（<a href="https://www.nirandfar.com/scheduling-for-surprises/" rel="noopener noreferrer">S04</a>）。Laura Vanderkam 则建议另设“备份槽”，承接溢出的额外工作（<a href="https://lauravanderkam.com/2019/10/tranquility-by-tuesday-time-blocking-back-up-slots-and-big-questions/" rel="noopener noreferrer">S02</a>）。不服务本周重点的事项，可以先留在清单里。</p>
+<h3>2. 写清动作</h3>
+<p>块里最好写一个能启动的动作，而不只是名词：<strong>动词 + 对象 + 可见产出或停止条件</strong>；一个专属块服务一个主任务，零散事务交给 admin 块批量处理。Cal Newport 按小时划块，块上写具体任务和备注（S01）；Nir Eyal 也主张一个时段对应一个任务（S03）。这是操作建议，不是研究结论；颗粒度没有统一答案，拆得太细反而可能更难启动。</p>
+<h3>3. 预留缓冲</h3>
+<p>缓冲要针对打断来源，而不是机械叠加比例（综合推论）：反复出现的“意外”——常超时的会议、临时来电、照护中断——适合用预案、反应块或备份槽承接；估时不足适合给任务加时；当天临时改动则靠块旁留白。</p>
+<p>Cal Newport 会在块旁留修正空间，并设置反应时段（S01）；Laura Vanderkam 建议用备份槽接住额外工作（S02）；Nir Eyal 会为常超时的会议多留半小时、每天留 30 分钟缓冲，并建议给任务多留 20% 甚至 50% 的时间（S04）。这些数字只是单篇作者建议，没有比较数据，不是标准处方；缓冲本身也占用执行时间。</p>
+<h3>4. 偏离后接续</h3>
+<p>错过一块后，先“结束它、接下一块”，而不是整天补救。Nir Eyal 建议避免连锁反应：错过的那块先作废，重新投入下一块；分心时记下发生了什么，再回到下一件事（S03、S04）。当天无法消化的溢出，可以转入备份槽、admin 块或周期性溢出时间，而不是自动牺牲受保护时段；把原因记下来留给复盘。</p>
+<p>这不是“永远不许失败”。同一类打断反复出现时，可能说明安排或总负荷需要调整，而不只是意志力不够。</p>
+<h3>5. 周复盘</h3>
+<p>周复盘用来调整系统，不是给自己打分。选一个主指标就够，例如“按计划启动率”或“改期率”，再看未启动、部分完成和反复打断的原因。Cal Newport 会按当天实际情况临时修正（S01）；Nir Eyal 每周留一个 15 分钟时间块回看上一周、安排下一周，并像做实验一样调整（S03）。15 分钟不是最佳时长，只是他的做法。可以只问三件事（综合推论）：哪类块最常没启动？原因是什么？下周只改哪一处？</p>
+<h3>6. 检查总负荷</h3>
+<p>加上缓冲和复盘仍长期守不住时，下一步不是继续压榨日历，而是检查总承诺量、照护支持、工作自主权和健康条件。Laura Vanderkam 记录的 Catherine 是同时在家教育五个孩子的策略顾问；被记录的一周里她计费工作 32 小时，下午主要由丈夫照护。她守住了周六写作，但收入压力会让她接更多项目，周六就可能自动变成工作日（S02）。同样的技巧在不同照护安排和收入条件下可行性不同，不能把一个案例当通用模板。</p>
+<p>Nir Eyal 把“经常守不住”归因于做法可能不对，并称生活忙不是不断破坏时间块安排的借口（S04）；但该篇也承认照护中断、临时来电需要预案与互助网络。结合 Catherine 的个案，更稳妥的推论是：先调整计划，再检查总负荷与支持条件，而不是把失败都归为自律。本文不是医疗建议。</p>
+<h2>最小起步：先试一个下午（综合推论/可以尝试）</h2>
+<p>在 1—2 周内，先选一天或一个下午：只排少量重点块，配一个 admin 块、一格缓冲或备份槽、一段收尾记录，再做一次短复盘，然后决定是否扩展。Nir Eyal 建议从每周一天甚至一个下午开始，先试几周再增加（S03）；这不是唯一路径，也不是必经阶段。关键不是日历排满，而是看出哪类安排在你这里行得通。</p>
+<h2>虚构示例：一个被会议切碎的周三</h2>
+<p>以下人物与安排均为<strong>虚构示例</strong>，只用于展示结构，不是真实个案模板。</p>
+<ul><li><strong>09:30—11:00 专属块</strong>：把“季度复盘提纲”写到“可以发出评审”：列出三个结论、两个待确认数据。</li><li><strong>11:00—11:30 缓冲</strong>：只处理刚冒出的零碎请求，不开启新任务。</li><li><strong>14:00—15:00 反应块</strong>：集中处理客户消息和临时请求；若没有请求，就整理报销单（次要用途）。</li><li><strong>16:00—16:30 admin 块</strong>：批量处理报销、预约、非紧急回复，不把每件小事单独占块。</li><li><strong>16:30—16:40 收尾</strong>：记录各块是完成、部分完成、未执行还是改期，并写原因。</li><li><strong>周五 16:00—17:00 备份槽</strong>：接住周三溢出，不自动占用晚上或周末。</li></ul>
+<p>假设周三 10:20 来了紧急客户请求，占去 25 分钟。到 11:00 就结束专属块，不占用缓冲“补回来”；收尾记录：“专属块部分完成，已写两个结论，剩余部分约需 30 分钟，改到周五备份槽；未执行块无。”偏离被记下，计划仍能接续。</p>
+<h2>证据边界：哪些话现在不能说</h2>
+<p>四篇材料都是实践者文章：Cal Newport 是个人做法自述，Laura Vanderkam 是单一个案记录，Nir Eyal 的两篇是个人经验与实践建议。本次核对范围内没有 A/B 级实证；它们没有对照组、基线或后续效果比较，S03 与 S04 还是同一位作者，只能算一条作者线索。因此，不能写成“研究证明时间块提高完成率”“对所有人都有效”或“多位专家一致证明”。</p>
+<p>以下内容证据不足，本文不展开：最佳块长、最佳缓冲比例、最佳复盘时长、不同职业与照护处境下的效果差异、长期习惯改变，以及日历软件的提醒、同步、共享或自动改期是否有助于执行。S02 中“想运动三次可先占四个时段”是作者经验，不是公式；S04 的 20%—50%、每天 30 分钟、每周三次九十分钟 admin 块与每几周一次的溢出时间等，也不能当标准处方。S01 自估“40 小时块状工作约等于 60 小时以上无结构工作”是作者估计，不是效果数据；S03 的“最被研究”“马斯克和盖茨也在用”等说法未给出处，本文不作为论据；“执行意图”“心理抗拒”等机制，S03 也未提供具体研究引文，只视为作者解释。</p>
+<h2>参考来源（成稿时已打开核对）</h2>
+<ul><li>[S01] Cal Newport, *Deep Habits: The Importance of Planning Every Minute of Your Work Day*, 2013-12-21. <a href="https://calnewport.com/deep-habits-the-importance-of-planning-every-minute-of-your-work-day/" rel="noopener noreferrer">https://calnewport.com/deep-habits-the-importance-of-planning-every-minute-of-your-work-day/</a></li><li>[S02] Laura Vanderkam, *Tranquility by Tuesday: Time blocking, back-up slots, and big questions*, 2019-10-16. <a href="https://lauravanderkam.com/2019/10/tranquility-by-tuesday-time-blocking-back-up-slots-and-big-questions/" rel="noopener noreferrer">https://lauravanderkam.com/2019/10/tranquility-by-tuesday-time-blocking-back-up-slots-and-big-questions/</a></li><li>[S03] Nir Eyal, *Timeboxing: Why It Works and How to Get Started in 2025*, 2021-07-11. <a href="https://www.nirandfar.com/timeboxing/" rel="noopener noreferrer">https://www.nirandfar.com/timeboxing/</a></li><li>[S04] Nir Eyal, *Scheduling for Life’s Surprises: When Timeboxing is Toast*, 2023-08-14. <a href="https://www.nirandfar.com/scheduling-for-surprises/" rel="noopener noreferrer">https://www.nirandfar.com/scheduling-for-surprises/</a></li></ul>
+</article>
+<section class="sources" aria-labelledby="sources-title">
+<h2 id="sources-title">公开来源</h2>
+<p class="notice warn">来源材料不完整：仅有 URL 列表，缺少明确来源 ID，未建立 ID 映射；以下仅按原样列出 URL，未作独立核实。</p>
+<ul class="source-urls">
+<li><a href="https://calnewport.com/deep-habits-the-importance-of-planning-every-minute-of-your-work-day/" rel="noopener noreferrer">https://calnewport.com/deep-habits-the-importance-of-planning-every-minute-of-your-work-day/</a></li>
+<li><a href="https://lauravanderkam.com/2019/10/tranquility-by-tuesday-time-blocking-back-up-slots-and-big-questions/" rel="noopener noreferrer">https://lauravanderkam.com/2019/10/tranquility-by-tuesday-time-blocking-back-up-slots-and-big-questions/</a></li>
+<li><a href="https://www.nirandfar.com/timeboxing/" rel="noopener noreferrer">https://www.nirandfar.com/timeboxing/</a></li>
+<li><a href="https://www.nirandfar.com/scheduling-for-surprises/" rel="noopener noreferrer">https://www.nirandfar.com/scheduling-for-surprises/</a></li>
+<li><a href="https://hbr.org/2018/12/how-timeboxing-works-and-why-it-will-make-you-more-productive" rel="noopener noreferrer">https://hbr.org/2018/12/how-timeboxing-works-and-why-it-will-make-you-more-productive</a></li>
+<li><a href="https://gettingthingsdone.com/insights/next-action-list/" rel="noopener noreferrer">https://gettingthingsdone.com/insights/next-action-list/</a></li>
+<li><a href="https://marczaosanders.com/articles/" rel="noopener noreferrer">https://marczaosanders.com/articles/</a></li>
+<li><a href="https://lauravanderkam.com/blog/" rel="noopener noreferrer">https://lauravanderkam.com/blog/</a></li>
+</ul>
+</section>
+<p class="back-link bottom"><a href="../../index.html">← 返回全部题目</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

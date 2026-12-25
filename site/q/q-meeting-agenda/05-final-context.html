@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么设计一份让会议不跑题的议程？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么设计一份让会议不跑题的议程？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文｜怎样设计一份让会议不跑题的议程</h1>
+<p>&gt; <strong>一句话交接</strong>：写一篇给中文职场会议召集人的实操文章，用“会前对齐—会中收束—会后闭环”回答怎样设计一份议程；把来源做法、企业自报实验、本文推论和待验证建议明确分开，不能让读者误以为“照模板就能保证不跑题”。</p>
+<p><strong>六步流程</strong>：01 澄清 → 02 实践者筛选 → 03 公开原文调研 → 04 综合 → 05 最终上下文（本步）→ 06 成稿。本稿只准备成稿所需上下文，不写成稿，不新增研究结论。
+<strong>核对日期</strong>：2026-12-21。
+<strong>上游限制</strong>：<code>03-research.md</code> 原文末尾 1,904 字符未提供，<code>04-synthesis.md</code> 已将这一点标为缺口；本步只使用可见内容，不对缺失部分作推断。
+<strong>本步核对</strong>：本步直接读取 S01–S04、S06、S08 的公开页面并核对正文；S05、S07、S09 只核对不可用状态，未读到正文。</p>
+<hr>
+<h2>一、读者画像：写给谁、他们卡在哪</h2>
+<p>&gt; 以下是写作假设，不是用户调研结论。若成稿面向特定组织，可以替换场景，但不要改变证据边界。</p>
+<h3>1.1 核心读者</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">维度</th><th scope="col" class="align-left">写作设定</th><th scope="col" class="align-left">对成稿的直接要求</th></tr></thead><tbody><tr><td class="align-left">身份</td><td class="align-left">中文职场中需要发起或主持工作会议的人：团队负责人、项目经理、产品、运营、HRBP 等；不是专职会议引导师</td><td class="align-left">不默认读者懂引导术语；把方法写成“下次开会就能改”的动作</td></tr><tr><td class="align-left">会议场景</td><td class="align-left">中小型常规工作会议：决策会、问题解决会、项目同步会、例会、复盘会；线上、线下或混合</td><td class="align-left">例子要像真实工作场景，不选大型典礼、董事会等特殊场景</td></tr><tr><td class="align-left">触发点</td><td class="align-left">已经发了议程，讨论还是跑偏、超时、没有结论；或者下周就要开一个难开的会</td><td class="align-left">开头先让读者认出自己的问题，不要先讲研究</td></tr><tr><td class="align-left">已有认知</td><td class="align-left">知道议程要有主题和时间，但往往把议程当成“议题清单”；对“最佳实践”有戒心，也怕模板太僵</td><td class="align-left">既要给模板，也要解释为什么这样设计、什么时候不适用</td></tr><tr><td class="align-left">阅读场景</td><td class="align-left">工作间隙在电脑或手机上读，目标阅读时间约 8–12 分钟；先看怎么做，再看依据</td><td class="align-left">先给方法和例子，再给证据和边界；不要写成文献综述</td></tr><tr><td class="align-left">读完能做到</td><td class="align-left">① 20 分钟内起草一份单页议程；② 向同事解释至少 3 个设计选择；③ 分清哪些有来源、哪些是推论、哪些只是待验证建议</td><td class="align-left">成稿必须有可复制模板、证据标签和边界说明</td></tr></tbody></table></div>
+<h3>1.2 次要读者</h3>
+<ul><li>需要向召集人提建议的参会者；</li><li>企业内做会议规范、团队协作培训的人；</li><li>想快速判断“这套说法靠不靠谱”的咨询顾问或内容同行。</li></ul>
+<p>次要读者会检查证据是否经得起细看，因此来源名称、数字口径和“不能推出什么”不能省略。</p>
+<h3>1.3 读者最常见的四个误区</h3>
+<ol><li><strong>“议程就是主题加时间。”</strong> 实际上，目的、范围、期望产出、唯一议程源和收尾闭环都会影响讨论走向。</li><li><strong>“不跑题主要靠主持人临场拉回来。”</strong> 主持当然重要，但本文只研究能提前写进议程的设计，不把主持人的控场能力当成议程设计的替代品。</li><li><strong>“模板越全越好。”</strong> 议程过满也可能挤压关键问题；这是需要警惕的风险，不是已被验证的结论。</li><li><strong>“没跑题就是好会议。”</strong> “跑题”是过程现象；超时、无决定、目标未达成是结果，不能混为一谈。</li></ol>
+<h3>1.4 对成稿的四个直接要求</h3>
+<ul><li><strong>能直接用</strong>：给出可复制的议程骨架，而不是只说“要明确目标”。</li><li><strong>不糊弄</strong>：每个关键主张都标出证据层级，不把企业自述写成科学证明。</li><li><strong>有分寸</strong>：说明适用会议类型、组织语境和证据缺口，不承诺普适有效。</li><li><strong>可检验</strong>：告诉读者哪些设计可以直接采用，哪些值得在真实会议中试用并观察。</li></ul>
+<hr>
+<h2>二、问题界定：文章回答什么、不回答什么</h2>
+<h3>2.1 核心问题</h3>
+<p><strong>在有召集人、有明确目标、时长有限的常规工作会议中，会前准备的议程应具备哪些设计特征，才能减少失控的议题偏离，并帮助会议朝既定目标推进？</strong></p>
+<p>这个问题问的是议程文本与会前安排，不回答“主持人怎样临场控场”，也不承诺“用了某种议程就一定不跑题”。议程只是影响会议结果的诸多因素之一。</p>
+<h3>2.2 “跑题”的工作定义</h3>
+<p>成稿采用下面这个可观察的工作定义，并明确它只是文章的操作性界定，不是学界公认的测量标准：</p>
+<p>&gt; <strong>跑题</strong>：讨论在没有被明确纳入议程、也没有得到参会者明示同意重排的情况下，持续偏离当前议题所服务的目标，并挤占原定议题的时间。</p>
+<p>据此区分三类情况：</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">类型</th><th scope="col" class="align-left">表现</th><th scope="col" class="align-left">文章态度</th></tr></thead><tbody><tr><td class="align-left">必要澄清或方案绕行</td><td class="align-left">暂时离开字面主题，但仍服务于当前议题目标，且时间可控</td><td class="align-left">不必消灭；它是讨论的一部分</td></tr><tr><td class="align-left">失控偏离</td><td class="align-left">离开当前议题目标，未被说明或同意，并挤占原定议题时间</td><td class="align-left">本文主要想减少的现象</td></tr><tr><td class="align-left">新议题</td><td class="align-left">有价值，但不属于当前议程，若任其展开会挤掉原议题</td><td class="align-left">可记录、暂存、另排；是否设“暂存区”属待验证设计</td></tr></tbody></table></div>
+<p>同时把“跑题”与结果约束分开：<strong>目标是否达成、时间是否守住、是否形成决定或行动项</strong>是结果指标；<strong>讨论是否持续偏离当前议题</strong>是过程指标。两者相关，但不是同一个东西，现有来源也没有把它们当作同一个指标测量。</p>
+<h3>2.3 覆盖与不覆盖</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">覆盖</th><th scope="col" class="align-left">不覆盖</th></tr></thead><tbody><tr><td class="align-left">有召集人、有目标、有限时长的决策会、问题解决会、项目同步会、例会、复盘会</td><td class="align-left">没有议程的临时讨论、大型会议、典礼、纯创意发散活动、团建</td></tr><tr><td class="align-left">线上、线下或混合形式，前提是议程可以在会前准备</td><td class="align-left">会议软件、场地设备、参会人选、会议频率、组织文化、激励制度</td></tr><tr><td class="align-left">议程层面可设计的变量：目的与范围、期望产出、唯一文档与提前量、议题表述与顺序、负责人与预读、决策或产出要求、收尾与取消规则</td><td class="align-left">主持人的现场干预、冲突调解、发言轮转等一般引导技巧；只有当其被写成议程推进规则时才可提及</td></tr><tr><td class="align-left">议题时间盒、离题暂存、超时处理等候选设计</td><td class="align-left">董事会、股东大会等法律或治理程序中的强制议程规则</td></tr><tr><td class="align-left">对证据强度、适用条件和失败模式的说明</td><td class="align-left">跨文化普适性结论；中文职场或其他行业的效果结论</td></tr></tbody></table></div>
+<h3>2.4 承诺与归因边界</h3>
+<p><strong>文章可以承诺</strong>：提供一套有来源依据的议程设计方法、一份可复制模板，并如实说明哪些地方证据强、哪些地方只是经验或推论。</p>
+<p><strong>文章不能承诺</strong>：</p>
+<ul><li>保证会议不跑题、不超时、一定出决定；</li><li>给出“用了议程后跑题减少多少”的效果数字；</li><li>宣称某种模板、某种时长、某个提前量是唯一最优；</li><li>把主持人技巧、参会者动机、组织文化等作用全部归因于议程设计。</li></ul>
+<p><strong>原因</strong>：本步核对的可读来源中，没有一个直接测量跑题次数、离题时长或超时率。议程设计能做的，是把目标、边界、讨论主线和收尾规则提前写清楚，降低几类常见诱因；它不能替代主持、也不能解决所有会议问题。</p>
+<hr>
+<h2>三、可用证据清单（带链接）</h2>
+<h3>3.1 可直接读取正文的一手来源</h3>
+<h4>S01｜Amazon《2017 Letter to Shareholders》</h4>
+<ul><li><strong>链接</strong>：<a href="https://www.aboutamazon.com/news/company-news/2017-letter-to-shareholders" rel="noopener noreferrer">https://www.aboutamazon.com/news/company-news/2017-letter-to-shareholders</a></li><li><strong>性质与日期</strong>：Amazon 公开致股东信，一手实践自述；页面标注“Published: April 18, 2018”，署名 Amazon Staff，正文落款 Jeffrey P. Bezos。</li><li><strong>可直接引用</strong>：公司不用 PowerPoint 或其他幻灯片，而使用叙事结构的六页备忘录；每次会议开场像“自习室”一样静读备忘录；原文称高质量备忘录能为高质量讨论创造条件；优秀备忘录可能需要一周或更久，需反复写、请同事改进、搁置后再编辑。</li><li><strong>关键边界</strong>：没有议程顺序、时间分配、离题处理、决策规则或效果数据；“六页”和“开场静读”是 Amazon 单组织做法，不能推及所有会议，也不能证明能减少跑题。</li></ul>
+<h4>S02｜Atlassian《Page-Led Meetings》操作页</h4>
+<ul><li><strong>链接</strong>：<a href="https://www.atlassian.com/team-playbook/plays/page-led-meeting?tab=instructions" rel="noopener noreferrer">https://www.atlassian.com/team-playbook/plays/page-led-meeting?tab=instructions</a></li><li><strong>性质与日期</strong>：Atlassian Team Playbook 操作说明，一手实践框架；页面未见发布日期或作者署名。</li><li><strong>可直接引用</strong>：页面主导会议在需要做决定或达成共识时最有力，不适用于所有会议；页首写会议目的、范围、期望产出和关键讨论点，可补充问题陈述、背景、建议方案、下一步和 FAQ；会前把页面放进会议邀请；会中说明目的，静读页面约 5 分钟或按篇幅延长，参会者评论并为想现场讨论的内容点赞或投票，讨论以页面和评论为线索；收尾确认决定、下一步和负责人；涉及审批时，用“同意、不同意、附条件”勾选；会后在页面记录“决定了什么、为什么”，并分享给参会者和缺席的相关方。</li><li><strong>关键边界</strong>：操作说明，没有效果数据；没有直接证明减少跑题；没有逐项时间盒或离题暂存规则；与 S03 同属 Atlassian，不是独立佐证。操作页五步估时为 5、30、20、10、10 分钟，只是步骤估时，不是推荐会议时长。</li></ul>
+<h4>S03｜Atlassian / Dr. Molly Sands《New research: better meetings start with a page》</h4>
+<ul><li><strong>链接</strong>：<a href="https://www.atlassian.com/blog/productivity/page-led-meetings" rel="noopener noreferrer">https://www.atlassian.com/blog/productivity/page-led-meetings</a></li><li><strong>性质与日期</strong>：Atlassian 企业博客，署名 Dr. Molly Sands，页面日期 2024-05-31；企业自报内部对照实验与调查，非同行评审研究。</li><li><strong>可直接引用</strong>：<ul><li>对 5,000 名知识工作者的调查称：77% 经常参加以“再约一次会”收场的会议；54% 经常在离场时仍不清楚下一步或任务归属。</li><li>34 名 Atlassian 员工分两组：对照组按常规方式主持；第二组先接受“如何用页面主持会议”的课程培训，再写页面并用页面主持；会后调查 104 名参会者与主持人，并分析所用页面。</li><li>页面称：页面主导会议达成目标的比例为 85%，对照组为 69%；参会者“更有精力”的可能性高 29%、“更少挫败”的可能性高 23%；受训组页面平均 3 分钟读完，未受训但自愿使用页面者为 5.7 分钟；16 名主持人中 14 名愿意推荐。</li></ul></li><li><strong>关键边界</strong>：未说明是否随机分配，未报告显著性检验、置信区间、问卷量表、样本流失或原始数据；干预同时包含培训、写页面和用页面主持；测的是目标达成、精力、挫败感和时间利用，<strong>没有直接测量跑题</strong>。只能写“Atlassian 自报的内部实验称”，不能写“研究证明”或“议程结构导致”。</li></ul>
+<h4>S04｜GitLab《All-Remote Meetings》手册页</h4>
+<ul><li><strong>链接</strong>：<a href="https://handbook.gitlab.com/handbook/company/culture/all-remote/meetings/" rel="noopener noreferrer">https://handbook.gitlab.com/handbook/company/culture/all-remote/meetings/</a></li><li><strong>性质</strong>：GitLab 公开手册，机构制度与操作规范；本步读取现行页面。</li><li><strong>可直接引用</strong>：工作相关会议应有单一的 live doc 议程，附在日历邀请上；议程应包含会议标题、参会者、背景或上下文、期望结果、日期、问题或细节，以及供参会者同步或异步补充想法的位置；会议 DRI 应至少提前 72 小时准备议程；邀请和议程提前 72 小时（至少 24 小时）发出；出现多份议程是有问题的，发现后应尽快停下会议，确认使用哪一份，废弃其余版本，并在废弃文档中链接唯一议程源；如果没有明确结果、缺少关键材料或参会者准备不足，会议可以考虑取消；手册称 GitLab 约有 1% 的会议应在前一分钟内结束；准时开始和结束，可用 25 或 50 分钟的“speedy meetings”；会中实时记录，行动项进入 GitLab issue 或 merge request；每次会议结束时，DRI 应评估是否取消或缩短该会议。</li><li><strong>关键边界</strong>：制度文本，不是效果评估；没有执行率、偏离率、超时率或决策质量数据；“约 1%”没有给出统计来源或测量方法，不能当基准值；72 小时和 24 小时是 GitLab 一家规则，不是通用最优提前量；与 S06 同属 GitLab，不是两项独立验证。</li></ul>
+<h4>S06｜GitLab《Live Doc Meetings》指南页</h4>
+<ul><li><strong>链接</strong>：<a href="https://handbook.gitlab.com/handbook/company/culture/all-remote/live-doc-meetings/" rel="noopener noreferrer">https://handbook.gitlab.com/handbook/company/culture/all-remote/live-doc-meetings/</a></li><li><strong>性质</strong>：GitLab 公开操作指南，机构制度与操作说明；与 S04 同一组织。</li><li><strong>可直接引用</strong>：议程用编号列表而非项目符号；Context 部分写会议目标、预读或预看材料、意图和期望产出；预读材料至少提前 24 小时通过邮件发出；主持人可用开场 1–2 分钟概括要点，多数会议不应是演示；问题应提前写出并列入议程；尽可能提出一个可以用“是”回答的具体提议；相关文本附链接；笔记直接写在议程对应位置，不另设“笔记区”，鼓励多人实时记录；严格按问题顺序讨论，不前后跳跃，原文称这样可避免“声音最大的人”主导讨论；点名请提问者本人口头说明，否则主持人代为说明；即使文档中已有问答，也口头复述问题；除非涉及非公开信息，尽量录制。</li><li><strong>关键边界</strong>：页面称这些是 GitLab 的“proven principles”，但未给效果证据；没有执行数据、跑题数据或超时数据；与 S04 同属 GitLab；页面所链模板即 S07，已无法读取，不能声称看过模板中的时间盒、暂存区或具体栏目。</li></ul>
+<h3>3.2 二手来源（只作线索，不作一手实践证据）</h3>
+<h4>S08｜Asana《Meeting agenda templates &amp; examples for better meetings》</h4>
+<ul><li><strong>链接</strong>：<a href="https://asana.com/resources/meeting-agenda" rel="noopener noreferrer">https://asana.com/resources/meeting-agenda</a></li><li><strong>性质</strong>：Asana 的二手通用指南与产品内容，署名 Team Asana；不是 Asana 自身会议的一手记录，也不是研究。</li><li><strong>可直接引用其“主张”</strong>：议程应说明目的、参会者、讨论主题、时间分配和预读材料；页面称议程能防止团队跑偏，既避免讨论非议程事项，也避免某一项超时；会中冒出的额外事项可先写入会议记录，之后再回来讨论；建议给每项议题分配时间并留缓冲；45 分钟教学示例为状态更新 10 分钟、头脑风暴 20 分钟、行动项与下一步 10 分钟、缓冲 5 分钟；可给每项议题指定 facilitator。</li><li><strong>关键边界</strong>：D 级二手内容，仅用于发现线索，不能作为“实践者自己这样做”的一手证据。逐项时间盒和“离题先记下、稍后返回”在 S01–S04、S06 的可见正文中都没有同样明确的规则；只能写成“Asana 的二手指南建议……”，并标为待验证，不能写成“GitLab 做法”或“最佳实践”。</li></ul>
+<h3>3.3 不可核对来源（无正文，不得引用其中任何做法）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">链接</th><th scope="col" class="align-left">本步核对状态</th><th scope="col" class="align-left">成稿处理</th></tr></thead><tbody><tr><td class="align-left">S05</td><td class="align-left">https://docs.google.com/document/d/1WQe-0oiMCzB3MPBNdKluCEIfgTRpaIi-SJ8FmUJ2xHo/edit?usp=sharing</td><td class="align-left">本步访问返回 HTTP 401；04 记录为 403；均无正文</td><td class="align-left">不描述其栏目、措辞或示例；不能声称核对过该模板</td></tr><tr><td class="align-left">S07</td><td class="align-left">https://docs.google.com/document/d/1eH-adpjfyo_RnlfbPvJ3i0e1Qb-aVoNc4yajnkZgJcU/edit</td><td class="align-left">本步返回 HTTP 410，无正文；04 记录页面提示文件已删除</td><td class="align-left">不能声称 GitLab 模板包含时间盒、暂存区或特定字段</td></tr><tr><td class="align-left">S09</td><td class="align-left">https://rework.withgoogle.com/guides/managers-guide-to-meetings/steps/introduction/</td><td class="align-left">页面显示 404、响应为软 404，无指南正文</td><td class="align-left">不引用其中任何做法、主张或数据</td></tr></tbody></table></div>
+<h3>3.4 数字与事实使用口径</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">数字或事实</th><th scope="col" class="align-left">来源</th><th scope="col" class="align-left">只能这样写</th><th scope="col" class="align-left">不能这样写</th></tr></thead><tbody><tr><td class="align-left">85% 对 69%</td><td class="align-left">S03</td><td class="align-left">“Atlassian 自报的内部实验中，页面主导会议达成目标的比例为 85%，对照组为 69%；干预包含培训，未直接测跑题。”</td><td class="align-left">“议程把会议效率提高 16%”“研究证明页面议程更有效”</td></tr><tr><td class="align-left">29% / 23%</td><td class="align-left">S03</td><td class="align-left">“参会者更有精力、更少挫败的可能性分别高 29%、23%（企业自报）。”</td><td class="align-left">“效率提升 29%”“满意度提高 23 个百分点”</td></tr><tr><td class="align-left">34 人、104 人、14/16</td><td class="align-left">S03</td><td class="align-left">“34 名员工分两组，会后调查 104 人；16 名主持人中 14 名愿推荐。”</td><td class="align-left">推断因果、代表性或行业普遍性</td></tr><tr><td class="align-left">3 分钟对 5.7 分钟</td><td class="align-left">S03</td><td class="align-left">“受训组页面平均 3 分钟读完；未受训但自愿使用页面者为 5.7 分钟。”</td><td class="align-left">“最佳阅读时长是 3 分钟”“培训让阅读快一倍”</td></tr><tr><td class="align-left">5,000 人、77%、54%</td><td class="align-left">S03</td><td class="align-left">“Atlassian 自报调查称，5,000 名知识工作者中，77% 经常参加以再约一次会收场的会议，54% 经常离场时仍不清楚下一步或归属。”</td><td class="align-left">“77% 的会议都无效”“议程能消除这个问题”</td></tr><tr><td class="align-left">72 小时 / 24 小时</td><td class="align-left">S04、S06</td><td class="align-left">“GitLab 手册和指南的提前量规则：邀请和议程提前 72 小时、至少 24 小时；预读至少提前 24 小时。”</td><td class="align-left">“所有会议都应提前 72 小时”“这是科学最佳提前量”</td></tr><tr><td class="align-left">约 1%</td><td class="align-left">S04</td><td class="align-left">“GitLab 手册称约 1% 的会议应在前一分钟内结束；手册未给统计来源。”</td><td class="align-left">“行业基准是 1%”“实测有 1% 的会议被取消”</td></tr><tr><td class="align-left">1–2 分钟</td><td class="align-left">S06</td><td class="align-left">“GitLab 指南称主持人可用开场 1–2 分钟概括要点。”</td><td class="align-left">“开场只能 1–2 分钟”</td></tr><tr><td class="align-left">约 5 分钟静读</td><td class="align-left">S02</td><td class="align-left">“Atlassian 建议静读约 5 分钟，可按页面篇幅增加时间。”</td><td class="align-left">“所有议程都必须静读 5 分钟”</td></tr><tr><td class="align-left">45 分钟示例</td><td class="align-left">S08</td><td class="align-left">“Asana 二手指南给出的 45 分钟教学示例：10＋20＋10＋5 分钟缓冲。”</td><td class="align-left">“最佳会议时长是 45 分钟”“经过验证的时间表”</td></tr><tr><td class="align-left">五步估时合计 75 分钟</td><td class="align-left">S02</td><td class="align-left">“操作页五步估时分别为 5、30、20、10、10 分钟，只是步骤估时。”</td><td class="align-left">“标准会议应开 75 分钟”</td></tr></tbody></table></div>
+<p><strong>停止检索说明</strong>：现有 5 页可读一手材料和 1 页二手材料，足以支撑一篇“做法层”的实操文章和一份模板，但不足以支撑任何“减少跑题 X%”“最优时长”“最优提前量”的效果断言。成稿阶段不再扩展检索；若必须补证，优先找同行评审且直接测量跑题、超时或决策质量的实验或实地研究，并继续使用同一套来源编号与核对标准。</p>
+<hr>
+<h2>四、可引用的推论及其边界</h2>
+<p>&gt; <strong>总原则</strong>：来源直接写明的，写成“某组织公开的制度、操作说明或自述”；企业自己报告的数字，写成“自报实验称”；跨来源归纳的，写成“本文把它归纳为”或“可以理解为”；只有二手建议或没有来源的，写成“待验证”或“风险假设”。四类不能混用。</p>
+<h3>4.1 可直接写为“来源做法或来源主张”的句子</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">成稿可以这样写</th><th scope="col" class="align-left">依据</th><th scope="col" class="align-left">必须保留的限定</th></tr></thead><tbody><tr><td class="align-left">D1</td><td class="align-left">Amazon 在公开致股东信中说，他们用六页叙事备忘录替代幻灯片，并在会议开场静读。</td><td class="align-left">S01</td><td class="align-left">只是 Amazon 自述；不证明六页或静读优于其他形式，不推出减少跑题。</td></tr><tr><td class="align-left">D2</td><td class="align-left">Atlassian 的页面主导会议把目的、范围、期望产出和关键讨论点放在页首，会中静读、评论和投票，收尾确认决定与负责人。</td><td class="align-left">S02</td><td class="align-left">操作说明，无效果数据；原文定位为决策或共识场景，不适用于所有会议；与 S03 同组织。</td></tr><tr><td class="align-left">D3</td><td class="align-left">Atlassian 自报的内部实验中，页面主导会议达成目标的比例为 85%，对照组为 69%；干预包含培训，且未直接测量跑题。</td><td class="align-left">S03</td><td class="align-left">自报、非同行评审、方法细节有限；不能把结果归因于议程结构，不能写成“研究证明”。</td></tr><tr><td class="align-left">D4</td><td class="align-left">GitLab 要求工作相关会议使用附在邀请中的单一 live doc 议程；出现多份议程时，应停下确认一份、废弃其余并留下链接。</td><td class="align-left">S04</td><td class="align-left">机构制度，不是效果评估；无执行或跑题数据；仅代表 GitLab 语境。</td></tr><tr><td class="align-left">D5</td><td class="align-left">GitLab 的 live doc 指南建议用编号列表、按问题顺序讨论、把笔记写在对应议题下，并至少提前 24 小时发预读材料。</td><td class="align-left">S06</td><td class="align-left">与 S04 同组织，不是独立验证；“proven principles”是自述；所链模板已删除；无效果数据。</td></tr><tr><td class="align-left">D6</td><td class="align-left">Asana 的二手指南建议给每项议题分配时间，并称会中额外事项可先记下、稍后再谈。</td><td class="align-left">S08</td><td class="align-left">二手产品内容，只能作为线索；这是待验证建议，不能写成一手实践或研究结论。</td></tr></tbody></table></div>
+<h3>4.2 只能写为“本文综合推论”的句子</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">推论表述（成稿须标注为归纳或推论）</th><th scope="col" class="align-left">依据</th><th scope="col" class="align-left">边界与措辞</th></tr></thead><tbody><tr><td class="align-left">I1</td><td class="align-left">可以把不跑题理解为一条控制链：会前对齐目的、范围和产出，会中用唯一文档与顺序收束，会后用决定、负责人和记录闭环。</td><td class="align-left">S02、S04、S06 的分散做法</td><td class="align-left">这是本步跨来源归纳，不是任一来源提出的统一模型，也未被整体检验。写“本文把它归纳为”，不要写“研究表明三层模型有效”。</td></tr><tr><td class="align-left">I2</td><td class="align-left">把讨论收在同一份可见文档里，至少能减少版本或理解不一致这一诱因；是否因此直接减少跑题，没有被测量。</td><td class="align-left">S02、S04、S06</td><td class="align-left">“减少版本冲突”有制度主张和机制支撑；“减少跑题”是推论。用“可能”“至少”，不要用“已被证明”。</td></tr><tr><td class="align-left">I3</td><td class="align-left">会前预读和开场静读是两种可选入口，不是必须叠加的固定动作；现有来源没有比较哪种更好。</td><td class="align-left">S01、S02 对开场静读；S04、S06 对提前预读</td><td class="align-left">可以写“如果来不及预读，可考虑开场静读，但这是组合建议”；不能说“必须静读六页”或“预读优于静读”。</td></tr><tr><td class="align-left">I4</td><td class="align-left">收尾写清决定、下一步、负责人和理由，更可能减少“散会后仍不清楚要做什么”；这是结果闭环，不等于会中不跑题。</td><td class="align-left">S02、S03 调查、S04、S06</td><td class="align-left">77% 和 54% 是自报调查，不能推因果；S03 未测跑题。用“帮助降低风险”，不用“消除”“保证”。</td></tr><tr><td class="align-left">I5</td><td class="align-left">如果会议没有明确结果、缺少关键材料或准备不足，改异步或取消是值得考虑的选项。</td><td class="align-left">S04 的取消规则；S02 的适用性限定</td><td class="align-left">这是 GitLab 制度加 Atlassian 适用边界的归纳；“约 1%”不是基准。用“可以考虑”，不要写“所有没准备好的会都应该取消”。</td></tr><tr><td class="align-left">I6</td><td class="align-left">固定编号顺序的价值在于防止“声音最大的人”带跑讨论；但评论、点赞、投票是另一种动态排序路线，现有证据不能判断谁更优。</td><td class="align-left">S06 的按序规则；S02 的评论与投票</td><td class="align-left">两条路线并列，不排名；GitLab 两页同组织。不要把“按编号顺序”写成唯一正确答案。</td></tr></tbody></table></div>
+<h3>4.3 只能写为“待验证设计项或风险假设”的内容</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">项目</th><th scope="col" class="align-left">目前证据</th><th scope="col" class="align-left">成稿可以怎样写</th><th scope="col" class="align-left">不能写成</th></tr></thead><tbody><tr><td class="align-left">逐项时间盒、到点收口</td><td class="align-left">仅 S08 二手指南明确建议逐项分配时间；S01–S04、S06 未见同样明确的逐项时间盒规则</td><td class="align-left">“如果担心某一项超时，可以给每项设时间盒并留缓冲；Asana 的二手指南这样建议，但其效果在本步核对的一手来源中未得到验证。”</td><td class="align-left">“GitLab 或 Atlassian 的已验证做法”“设了时间盒就不会超时”</td></tr><tr><td class="align-left">离题暂存区、稍后返回</td><td class="align-left">仅 S08 二手指南明确提到会中额外事项先记下、稍后再谈</td><td class="align-left">“可以把会中冒出的新议题先记入暂存区，会后决定去留；这是待验证的设计建议。”</td><td class="align-left">“研究证明暂存能防止跑题”“GitLab 模板里有暂存区”</td></tr><tr><td class="align-left">未预读则开场静读</td><td class="align-left">S01、S02 支持开场静读；S04、S06 支持提前预读；两者组合未被比较</td><td class="align-left">“如果来不及预读，可考虑开场静读；这是把两种做法接起来的组合建议，效果未比较。”</td><td class="align-left">“最佳实践是必须先静读”“预读加静读一定更好”</td></tr><tr><td class="align-left">每项议题标提出人或负责人</td><td class="align-left">S02 有关键讨论点和审批人；S04 有 DRI；S06 建议提出提议；但“每项都标负责人”是本步操作化写法</td><td class="align-left">在模板中列为可填字段，并标“操作化写法”，不要说成所有来源的共同原文要求。</td><td class="align-left">“GitLab 要求每项议题必须标负责人”</td></tr><tr><td class="align-left">议程过满会压制关键问题</td><td class="align-left">无来源直接验证</td><td class="align-left">“议程排得过满，可能让关键问题没有空间展开；这是需要警惕的风险。”</td><td class="align-left">“研究发现议程太满会降低决策质量”</td></tr><tr><td class="align-left">暂存区变成永久搁置</td><td class="align-left">无来源直接验证</td><td class="align-left">“如果没有回收机制，暂存区可能变成冷宫；这是需要预留出口的风险。”</td><td class="align-left">“暂存区最终都会失效”</td></tr><tr><td class="align-left">提前收口制造虚假共识</td><td class="align-left">无来源直接验证</td><td class="align-left">“为了按时结束而过早收口，可能把未解决的异议压下去；这是需要警惕的风险。”</td><td class="align-left">“提前收口会导致虚假共识”</td></tr></tbody></table></div>
+<h3>4.4 禁止升级的表达（黑名单）</h3>
+<ul><li><strong>“研究表明或科学证明：用了这种议程，跑题减少 X%。”</strong> 没有来源直接测量跑题。</li><li><strong>“85% 对 69% 证明页面主导会议能防止跑题或提高效率 16%。”</strong> 原文测的是自报目标达成，不是跑题或效率；比较的是两个比例，不是“提高 16%”。</li><li><strong>“六页备忘录是最佳长度，开场静读是必要步骤。”</strong> S01 是单组织自述，没有与其他长度或读法比较。</li><li><strong>“所有会议都应提前 72 小时发议程。”</strong> 这是 GitLab 一家规则，不是通用最优。</li><li><strong>“GitLab 模板包含时间盒、暂存区或负责人栏目。”</strong> S05、S07 均不可读，不能描述模板内容。</li><li><strong>“离题暂存、稍后返回是 GitLab、Atlassian 或 Amazon 的做法。”</strong> 本步核对的一手页面未见同样明确的规则，只有 S08 二手指南提到。</li><li><strong>“只要照这个模板就能不跑题，或任何跑题都不允许。”</strong> 这是效果保证，也是对“有边界的绕行”的误读。</li><li><strong>“三项独立研究或多家公司研究一致证明。”</strong> 实际是 3 家科技公司的公开材料，其中只有 1 项企业自报内部实验，其余是实践自述或机构制度。</li><li><strong>“中文职场、跨文化情境和所有会议类型同样适用。”</strong> 没有相应证据，必须标为迁移缺口。</li></ul>
+<hr>
+<h2>五、逐条写作约束</h2>
+<h3>5.1 定位与结构</h3>
+<ol><li><strong>先场景，后方法，最后才提来源。</strong> 开头 150–250 字用一个常见会议场景或两份议程的对比，让读者认出“议程发了，但还是跑偏、超时、没结论”的痛点；不要在开头堆来源编号或研究背景。</li><li><strong>承诺降级。</strong> 全文禁用“保证、彻底、从此、零跑题、万能模板”；优先用“减少一个常见诱因、把边界前移到会前、帮助会议回到主线、降低失控风险”。</li><li><strong>主线不超过五部分。</strong> 推荐：① 场景与界定；② 会前、会中、会后的设计动作；③ 可复制模板；④ 证据边界、待验证项与失败模式；⑤ 自检与收尾。不要写成文献综述或来源逐篇介绍。</li><li><strong>每个设计动作必须写清“为什么、怎么做、证据到哪”。</strong> “为什么”给机制，“怎么做”给一句可直接写进议程的话或一个字段，“证据到哪”标来源直接支持、综合推论或待验证。不能只有清单。</li><li><strong>关键设计动作控制在 4–5 个。</strong> 建议围绕：写清目的、范围与期望产出；只保留一份议程源并提前共享；用编号顺序和就地记录收束讨论；收尾确认决定、下一步与负责人；准备不足时设取消或改异步的门槛。其余做法放到模板或待验证区，避免文章散成建议大全。</li></ol>
+<h3>5.2 证据与引用</h3>
+<ol><li><strong>四类标签必须在正文可见。</strong> 至少用“来源直接支持、企业自报数据、本文综合推论、二手建议或待验证”四类标记；不能只在文末写一句“仅供参考”。</li><li><strong>来源类型不能叫错。</strong> S01 是实践自述；S02 是操作说明；S03 是企业自报内部实验；S04、S06 是机构制度与操作指南；S08 是二手指南。除 S03 外，不要说“实验”或“研究”；S03 也不能写成“同行评审研究”。</li><li><strong>同一组织不算独立佐证。</strong> S02 与 S03 同属 Atlassian，S04 与 S06 同属 GitLab；全文只能说是 3 家公司的公开材料，不是 5 项独立研究。可以写“跨公司做法相互呼应”，不能写“多项研究一致证明”。</li><li><strong>所有数字按 3.4 口径表出现。</strong> 每处数字要么带来源和限定，要么删掉；不得自行换算、外推或平均。</li><li><strong>不得声称来源测量了跑题。</strong> 成稿必须明确：本步来源没有直接测量跑题次数、离题时长或超时率；页面主导实验测的是目标达成、精力、挫败感和时间利用。任何“减少跑题”的机制都只能写成推论或待验证。</li><li><strong>时间盒、暂存区、到点强制收口只能作为待验证建议。</strong> 若写入模板，必须带“待验证”标记，并说明“Asana 的二手指南这样建议，本步核对的一手页面未见同样明确的规则”；不得归给 GitLab、Atlassian 或 Amazon。</li><li><strong>不可用来源不得补写。</strong> S05、S07、S09 没有可读正文；不描述其栏目、引文、日期或示例，不用它们支撑任何做法。文末如需列出，只写“链接不可用或未读到正文”。</li><li><strong>“某人说某做法”必须给链接。</strong> 首次提到来源时给可点击链接，文末再做来源表；不能写“有专家说”“某大厂实践表明”而不署名不附链接。本步未核对到的内容标“未核实”或直接不写。</li></ol>
+<h3>5.3 概念、范围与语气</h3>
+<ol><li><strong>“跑题”与“结果”分开。</strong> 文章要区分过程现象（讨论偏离）与结果约束（超时、无决定、目标未达成）；不能用“跑题”一词同时指代质量和效率问题。</li><li><strong>允许有边界的绕行。</strong> 不把“不跑题”写成“任何题外话都不许说”；用“必要澄清、失控偏离、新议题”三类帮助读者判断，并标明这是文章的工作定义，不是研究结论。</li><li><strong>主持与议程分界。</strong> GitLab 的“主持人复述问题、按顺序推进”只能作为“写进议程的推进规则”提及，不能扩展为一般主持技巧；不要贬低主持人的作用，也不要把主持能力当作议程设计的替代品。</li><li><strong>适用边界写在正文。</strong> 至少明确：来源集中在科技公司，GitLab 还是全远程语境；未见中文职场、跨文化、不同会议类型的对照证据；不覆盖董事会等法定议程；长期执行效果未知。不要只在文末脚注一笔带过。</li><li><strong>失败模式只能写成风险假设。</strong> 议程过满、暂存区变冷宫、过早收口制造虚假共识等，没有来源直接验证；必须用“可能、需要警惕、值得预留出口”等措辞，不能写成“研究发现”。</li><li><strong>不造案例、不造引语。</strong> 需要例子时标“示例”或“假设场景”，不得写“某公司张经理用了以后……”；不得给来源人物编直接引语，转述来源观点要忠实。</li><li><strong>语气平实，不羞辱读者。</strong> 不写“你连议程都不会写”；不把跑题归咎于某个人。术语首次出现给英文或解释，如 live doc agenda、DRI；能用“唯一议程文档”就不用“单一事实源”这类堆叠行话。</li></ol>
+<h3>5.4 模板、格式与篇幅</h3>
+<ol><li><strong>必须给一份可复制的单页议程骨架。</strong> 不超过 12 行，读者可以复制到文档里直接填；模板中的每类字段都要能对应到正文证据层级。</li><li><strong>模板字段要标来源性质。</strong> 目的、范围、期望产出、唯一议程链接、预读、收尾等标“直接支持”或“操作化”；逐项时间盒、离题暂存标“待验证”；“预读加静读”标“综合推论”。不能把操作化字段写成来源原文要求。</li><li><strong>建议正文 2,500–3,500 字</strong>（不含来源表和模板）。如果篇幅冲突，优先保留：可复制模板、证据边界、待验证项、失败模式；删历史背景和重复解释。</li><li><strong>文末必须有“来源与核对说明”。</strong> 列出可读来源链接、核对日期、不可用链接及状态；说明“本步直接读取”和“仅核对状态”的区别。</li></ol>
+<hr>
+<h2>六、成稿骨架与交付自检</h2>
+<h3>6.1 推荐成稿骨架（可选）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">部分</th><th scope="col" class="align-left">必须完成的任务</th><th scope="col" class="align-left">建议字数</th></tr></thead><tbody><tr><td class="align-left">1. 开头场景</td><td class="align-left">用一个“议程发了但仍跑偏或超时”的会议场景切入，提出核心问题</td><td class="align-left">150–250 字</td></tr><tr><td class="align-left">2. 界定与承诺</td><td class="align-left">区分跑题与结果；说明有边界的绕行；声明文章不保证“零跑题”</td><td class="align-left">250–350 字</td></tr><tr><td class="align-left">3. 设计动作</td><td class="align-left">展开 4–5 个动作，每个都写“为什么、怎么做、证据到哪”</td><td class="align-left">1,200–1,600 字</td></tr><tr><td class="align-left">4. 可复制模板</td><td class="align-left">给单页骨架，逐项标注“直接支持、操作化、推论、待验证”</td><td class="align-left">300–450 字</td></tr><tr><td class="align-left">5. 证据边界与失败模式</td><td class="align-left">说明研究缺口、迁移限制、待验证项和三个风险假设</td><td class="align-left">400–600 字</td></tr><tr><td class="align-left">6. 收尾与自检</td><td class="align-left">给读者三到五个检查问题，回到“议程只能降低风险，不能替代主持与判断”</td><td class="align-left">150–250 字</td></tr></tbody></table></div>
+<h3>6.2 可直接沿用的模板骨架（带证据标记）</h3>
+<p>标记说明：<code>【直】</code>来源直接支持；<code>【操】</code>本步操作化写法；<code>【推】</code>综合推论；<code>【待】</code>待验证。</p>
+<pre><code class="language-markdown"># 会议名｜日期
+
+目的：【直】
+范围：今天讨论 / 今天不讨论【直＋操】
+期望产出：决定 / 方案 / 反馈【直】
+唯一议程链接（附在邀请中）：【直】
+预读材料（至少提前 24 小时）：【直】
+决策方式（如审批：同意 / 不同意 / 附条件）：【直，仅审批场景】
+
+开场：1–2 分钟说明目的；需要时静读【直；“预读＋静读”组合为推，未比较】
+1. 问题一（提议：……；提出人：……；__分钟*）【编号、提议：直；提出人：操；逐项时间盒*：待】
+2. 问题二（……）
+   记录：直接写在本议题下【直】
+
+收尾：决定｜下一步｜负责人｜理由【直】
+离题暂存：……【*待：仅 S08 二手建议】</code></pre>
+<h3>6.3 发布前 10 项自检</h3>
+<ul><li>[ ] 开头 250 字内出现了具体会议场景，读者能认出“议程有，但仍跑偏、超时或无结论”的痛点。</li><li>[ ] 全文区分了“跑题”（过程）与“超时、无决定、目标未达成”（结果）。</li><li>[ ] 至少有 4 个设计动作，每个都有“为什么、怎么做、证据到哪”。</li><li>[ ] 每个关键主张都带四类标签之一；没有把 S03 写成同行评审研究或“研究证明”。</li><li>[ ] 所有数字按 3.4 口径表出现；没有“跑题减少 X%”“效率提高 16%”之类表达。</li><li>[ ] 时间盒、暂存区、未预读则静读都标为待验证或综合推论，没有归给 GitLab、Atlassian 或 Amazon。</li><li>[ ] 没有描述 S05、S07 的模板内容；没有把 S09 当作可用来源。</li><li>[ ] 适用范围（科技公司、英文公开材料、常规工作会议）写在正文，不只在脚注。</li><li>[ ] 失败模式用“可能、需警惕”等措辞，没有伪装成研究结论。</li><li>[ ] 文末有可复制模板、来源链接、核对日期和不可用链接说明；读者能在 20 分钟内照着填出一份议程。</li></ul>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>怎么向非技术同事解释一个技术方案？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="../../index.html">← 返回全部题目</a></p>
+<header class="page-head">
+  <p class="eyebrow">成稿指南 · AI 辅助整理</p>
+  <div class="page-title-row"><h1>怎么向非技术同事解释一个技术方案？</h1><span class="tag tag-done">成稿</span></div>
+  <p class="lead-note">类比、边界、取舍与影响</p>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link is-active" href="#step-06" aria-current="page"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown guide-body" id="step-06">
+<h1>怎么向非技术同事解释一个技术方案：一份可执行指南</h1>
+<p>&gt; <strong>核验状态与证据标签</strong>：本步未能重新访问外部网页；以下来源内容均转述自上游 <code>05-final-context.md</code> 的核查记录，<strong>未在本步二次核实</strong>，链接沿用上游索引。正式对外引用前，请打开原页复核。
+&gt;
+&gt; - <code>来源级*</code>：来源原文直接表述，但本步未二次核实。
+&gt; - <code>综合推论</code>：跨来源拼合，或迁移到“非技术同事”场景，原文未验证。
+&gt; - <code>操作建议</code>：为便于执行整理的草案，不是实证结论。
+&gt; - <code>证据不足</code>：本步未读到、无法核对，或上游上下文被截断。
+&gt;
+&gt; <strong>默认场景</strong>：题目未指定解释类型，本稿按“决策型”展开：对方需要在选项间作取舍，或批准资源、确认排期、接受风险、配合变更。这是写作假设，不是调研数据。“非技术同事”也不是同质群体；本稿不假设他们“应该知道”，也不把他们当成需要“降智”的对象。
+&gt;
+&gt; <strong>截断说明</strong>：上游上下文原文另有 5650 字符未提供，可引用的 R10 条目在“后果要写全……”处截断。本稿只使用可见部分，不猜测、不补写缺失内容；可能位于缺失部分的细节，均按“证据不足”处理。</p>
+<p><strong>来源简称</strong></p>
+<ul><li><strong>A</strong>：<a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions" rel="noopener noreferrer">Documenting Architecture Decisions</a>，Michael Nygard，2011-11-15，实践者经验文章。</li><li><strong>B</strong>：<a href="https://www.industrialempathy.com/posts/design-docs-at-google/" rel="noopener noreferrer">Design Docs at Google</a>，Malte Ubl，页面标注 2020-07-06，个人博客，不是 Google 官方规范。</li><li><strong>C</strong>：<a href="https://digital.gov/guides/plain-language" rel="noopener noreferrer">Digital.gov《Plain language guide series》</a>，含<a href="https://digital.gov/guides/plain-language/principles" rel="noopener noreferrer">原则页</a>与<a href="https://digital.gov/guides/plain-language/test" rel="noopener noreferrer">测试页</a>；机构规范指南，页面正文未见署名与日期。</li></ul>
+<hr>
+<h2>一、先定终点：这次要让对方“能做什么”</h2>
+<p>先别问“我要怎么讲清楚技术”，先问“对方听完要能判断或做什么”。下面四种终点是写作分类，不是三份来源的实证分类。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">终点</th><th scope="col" class="align-left">对方的任务</th><th scope="col" class="align-left">成功标志</th><th scope="col" class="align-left">内容重点</th></tr></thead><tbody><tr><td class="align-left">理解型</td><td class="align-left">建立概念模型</td><td class="align-left">能用自己的话复述问题、思路与关键取舍</td><td class="align-left">问题、整体思路、取舍；比喻要说清边界</td></tr><tr><td class="align-left">决策型（默认）</td><td class="align-left">在选项间取舍、批资源、确认风险</td><td class="align-left">能说出成本、风险、替代选项并作判断</td><td class="align-left">背景、目标与非目标、理由、替代方案、后果、请求</td></tr><tr><td class="align-left">协作型</td><td class="align-left">知道自身环节如何受影响</td><td class="align-left">知道何时做什么、找谁确认</td><td class="align-left">影响范围、时间点、交接点、联系人、异常处理</td></tr><tr><td class="align-left">传播型</td><td class="align-left">向他人转述</td><td class="align-left">转述后不失真</td><td class="align-left">一句话结论、关键数字、常见误解、可转发摘要</td></tr></tbody></table></div>
+<p><strong>操作建议</strong>：如果这次不是决策型，不要硬套后面的“批准/取舍”模板，应删减或替换相应模块。例如协作型应把“替代方案”压缩，把“时间点、交接点、找谁”写清。</p>
+<hr>
+<h2>二、七步操作法</h2>
+<h3>第 1 步：把“介绍方案”改写成一句可回应的请求</h3>
+<p>先写一句完整的话，让对方知道要做什么：</p>
+<p>&gt; 我们建议【方案】，用于解决【问题】；需要您在【时间】前【批准 / 选择 / 确认 / 提供】。</p>
+<ul><li>A 要求“决策”用完整句子、主动语态表达，例如“我们将……”（A，<code>来源级*</code>）。</li><li>C 建议组织信息让读者有预期，长文档先给摘要（C 原则页，<code>来源级*</code>）。</li><li>把两者合成“一句话请求”放在开头，是 <code>综合推论</code>，不是来源原文模板。</li></ul>
+<p>如果只是理解型，一句话可改为“这次要说明的核心结论是……”；协作型则改为“这次变更会在【时间】影响【环节】，需要您【动作】”。</p>
+<h3>第 2 步：背景只写对方判断所需的中性事实</h3>
+<p>背景回答“为什么现在要处理这件事”，不替对方下结论。</p>
+<ul><li>A：背景应写技术、政治、社会、项目局部等力量，价值中立地陈述事实（A，<code>来源级*</code>）。</li><li>B：背景与范围只写客观事实，保持简洁；可假定部分已有知识，细节用链接（B，<code>来源级*</code>）。</li></ul>
+<p><strong>操作建议</strong>：按“现状—触发事件—硬约束—不写会让对方误判的事实”检查背景。把“方案很先进”“必须马上做”之类评价移出背景；如果它确实是约束，就改写成可核验的事实。</p>
+<h3>第 3 步：写清目标与非目标</h3>
+<p>目标说明“这次要达成什么”；非目标说明“这次明确不做什么”。</p>
+<ul><li>B：非目标不是“系统不应崩溃”这类否定式目标，而是<strong>本可合理成为目标、却明确不设为目标</strong>的事项（B，<code>来源级*</code>）。</li></ul>
+<p>示例：</p>
+<ul><li>目标：在【日期】前让【对象】能够【结果】。</li><li>非目标：本次不覆盖【本可一起做但明确不做的范围】；不改变【本可一起改但这次不动的部分】。</li></ul>
+<p>“系统不能崩”通常是底线，不是非目标；不要拿底线充数。</p>
+<h3>第 4 步：摆出真实考虑过的替代方案与选择理由</h3>
+<p>这一节回答：“为什么是这个方案，而不是别的？”</p>
+<ul><li>B：替代方案应列出本可合理达到相近结果的其它设计，重点写各自权衡，以及这些权衡如何导致最终选择；这是最重要的章节之一（B，<code>来源级*</code>）。</li><li>A：项目中最难追踪的是决策背后的理由；后来者若不了解理由与后果，只能在盲目接受与盲目改动之间二选一（A，<code>来源级*</code>）。</li></ul>
+<p><strong>操作建议</strong>：用表格列出“真的考虑过的选项—关键权衡—未选原因”。只写真实考虑过、可比较的方案，不虚构被否决的选项。若确实没有真实取舍，B 的强经验判断是：只有“我们打算这样实现”的文档，不如直接写程序；原型和快速迭代也可能不适合写设计文档（B，<code>来源级*</code>）。这与 A “架构上重要的决策应记录”的侧重点不同，应按组织对长期可追溯性的需要取舍，不能写成普适规则。</p>
+<h3>第 5 步：把代价、风险和受影响者写全</h3>
+<p>只讲好处会留下追问，也会让决策质量变差。</p>
+<ul><li>A：后果应列出正面的、负面的、中性的，不要只列收益（A，<code>来源级*</code>）。</li><li>默认决策型场景还要求对方能说出“谁受影响、代价是什么”；把受影响者单列，是对问题界定的操作化，属于 <code>综合推论</code>。</li></ul>
+<p><strong>操作建议</strong>：</p>
+<ul><li>正面后果：……</li><li>负面后果与代价：……</li><li>中性变化：……</li><li>谁会受影响、如何受影响：……</li><li>哪些风险需要对方接受或另行安排：……</li></ul>
+<p>如果写不出任何负面后果，应先回查是否漏项，而不是写“无风险”。</p>
+<h3>第 6 步：按对方已有知识校准语言，而不是把对方当外行降智</h3>
+<ul><li>C：平实语言的第一条规则是“为你的受众写作”；常见误区是必须把内容“dumb down”才能让所有人读懂，页面明确说这不是真的；应按受众当前知识水平、专长与兴趣选语言，不要对博士候选人、小企业主或在职父母按八年级课堂写，除非受众确实如此（C 原则页，<code>来源级*</code>）。</li><li>C 的具体做法包括：有主题句、使用主动语态、组织信息让读者有预期、长文档先给摘要、合适处用表格、用列表快速传达细节（C 原则页，<code>来源级*</code>）。</li><li>A 也主张用完整句子组成段落，列表只用于视觉呈现，不能成为写句子片段的借口（A，<code>来源级*</code>）。</li></ul>
+<p><strong>操作建议</strong>：</p>
+<ul><li>关键判断、理由、权衡和后果用完整句子写；清单和表格用于扫读定位。A 与 C 对列表的侧重不同，这个“分工”是 <code>综合推论</code>，不是原文共同结论。</li><li>术语不是一律禁用。对方日常使用的词可以保留；对方不熟悉的词，用“它会影响什么”来解释，而不是堆定义。</li><li>不要用“其实很简单”“一句话讲不清”来降低对方的知识地位；把对方当作在自己领域很专业、只是缺少这次方案上下文的人。</li></ul>
+<h3>第 7 步：先同行评审，再用真实听众做理解检验</h3>
+<ul><li>B 描述的流程是：先与最懂问题的同事快速迭代，再向更大范围评审；评审价值在于及早纳入组织经验、在变更还便宜时发现问题；计划与现实碰撞后更新文档（B，<code>来源级*</code>）。</li><li>C 要求测试贯穿写作与规划，一有足够材料就开始测试，不要等全部写完；测试、按反馈修正、再测试，计划至少测试两轮（C 测试页，<code>来源级*</code>）。</li></ul>
+<p><strong>操作建议</strong>：两者解决不同问题。同行评审帮助发现设计问题，不能替代真实非技术听众的理解检验；反过来，复述测试也不能替代技术设计评审。把两者串起来，是 <code>综合推论</code>。</p>
+<hr>
+<h2>三、可直接套用的短版结构</h2>
+<p>下面的结构把 A 的“背景—决策—后果”、B 的“目标与非目标、替代方案与权衡”、C 的“摘要前置与受众语言”拼在一起，属于 <code>综合推论</code>；不是唯一模板，也未在非技术场景验证。</p>
+<pre><code class="language-text">【一句话请求】
+我们建议……，用于解决……；需要您在……前……。
+
+【背景】
+只写事实：现状、触发事件、硬约束。
+
+【目标与非目标】
+目标：……
+非目标：……（本可做，但这次明确不做）
+
+【方案与替代方案】
+我们考虑过：A、B、……
+关键权衡：……
+因此选择：……，主要理由是……。
+
+【后果】
+正面：……
+负面/代价：……
+中性变化：……
+受影响者及影响：……
+
+【下一步】
+谁、何时、做什么、找谁确认。</code></pre>
+<p><strong>篇幅怎么定</strong></p>
+<p>A 的单个决策记录是 1—2 页；B 说大型项目设计文档的“甜蜜点似乎是 10—20 页左右”，也可写 1—3 页的迷你设计文档，分别用于增量改进或子任务（A、B，<code>来源级*</code>）。两者对象不同，不能合成一个“最佳页数”。<strong>给非技术同事的固定最佳篇幅，证据不足</strong>。可以先用 1—2 页短版作为试写起点，再由内容与测试决定是否加长或拆分；这是 <code>综合推论</code>。</p>
+<p><strong>交付前检查</strong></p>
+<ul><li>[ ] 开头有一句明确的结论或请求。</li><li>[ ] 背景只写事实，没有把评价混进去。</li><li>[ ] 非目标是“本可做但这次不做”，不是“系统不能崩”。</li><li>[ ] 列出了真实考虑过的替代方案及未选原因；如果没有，说明何时不需要写长文。</li><li>[ ] 写了负面后果、代价和受影响者。</li><li>[ ] 关键理由用完整句子，清单只用于扫读。</li><li>[ ] 已请真实非技术同事复述，并按偏差修改、准备再测。</li><li>[ ] 没有把“发了文档/给了链接”当成“对方理解了”。</li></ul>
+<hr>
+<h2>四、复述测试怎么做：一份操作草案</h2>
+<p>C 的测试页只读到方法名称、适用场景和“尽早测试、至少两轮、迭代”等原则；<strong>具体提问脚本、样本量、评分方式与通过标准，上游未读到，属证据不足</strong>。下面是便于起步的操作草案，属于 <code>综合推论 / 操作建议</code>，不是 C 的原步骤，也不能保证效果。</p>
+<ol><li><strong>找真实听众</strong>：找会被这份说明影响或要做决定的非技术同事，不要只找工程师或最熟悉项目的同事。样本量无证据；不要以单个同事代表全体，不同职能最好分别看。</li><li><strong>请对方复述四件事</strong>：<ul><li>要解决什么问题，为什么现在解决；</li><li>为什么选这个方案，还考虑过什么；</li><li>代价、风险和谁会受影响；</li><li>自己需要确认、批准或做什么，下一步找谁。</li></ul></li><li><strong>记录偏差，不急着辩论</strong>：标出对方卡住、误读、跳过或自行补全的地方。对方说“懂了”不算完成，能用自己的话说出上述四件事才算有材料可分析。</li><li><strong>按偏差修改后再测</strong>：例如把结论提前、补上缺失的取舍、把抽象词换成对方工作里的说法。C 说计划至少测试两轮；这是迭代原则，不是“两轮一定通过”的保证。</li><li><strong>选对方法</strong>（C 测试页，<code>来源级*</code>）：<ul><li>短网页、短文档、问卷问题：复述测试更合适；</li><li>较长文档、网站中找信息、表单：可用性测试更合适；</li><li>大规模、不见面的回答统计：对照比较研究，宜先做小规模复述与可用性测试；</li><li>焦点小组：更适合写作前了解态度与期待，不是用来检验“能否找到并理解信息”。</li></ul></li></ol>
+<p>复述测试能暴露具体偏差，但不能称为“证明对方真的懂了”。</p>
+<hr>
+<h2>五、常见失败与修正</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">失败模式</th><th scope="col" class="align-left">问题</th><th scope="col" class="align-left">修正动作</th></tr></thead><tbody><tr><td class="align-left">“我讲过了”当成“对方懂了”</td><td class="align-left">发出、给链接只是可访问，不等于读过、读懂或据此决策（A 只说明链接可访问，未提供理解证据）</td><td class="align-left">另设复述测试；把可访问与理解分开检查（<code>综合推论</code>）</td></tr><tr><td class="align-left">只写“我们打算这样实现”</td><td class="align-left">没有解释权衡，读者看不到为什么选它（B）</td><td class="align-left">补真实替代方案、关键权衡和选择理由（B）</td></tr><tr><td class="align-left">把“非目标”写成“系统不应崩溃”</td><td class="align-left">混淆底线与非目标（B）</td><td class="align-left">改写成“本可合理做、但这次明确不做”的事项（B）</td></tr><tr><td class="align-left">只列好处，不写代价</td><td class="align-left">对方无法判断风险与资源含义（A）</td><td class="align-left">列正面、负面、中性后果（A）；补充受影响者（<code>综合推论</code>）</td></tr><tr><td class="align-left">通篇要点碎片，没有完整论证</td><td class="align-left">关键理由被切碎，读者难以追问（A）</td><td class="align-left">关键解释用完整句子；列表与表格用于扫读（A、C 的张力处理，<code>综合推论</code>）</td></tr><tr><td class="align-left">把非技术同事当成需要“降智”的人</td><td class="align-left">语言与对方知识水平错位，也不尊重对方专长（C）</td><td class="align-left">按对方当前知识、专长、兴趣选语言；不按固定低年级水平写（C）</td></tr><tr><td class="align-left">让最懂技术的同事评审后就发出</td><td class="align-left">同行评审解决设计问题，不等于真实受众能理解（B、C 语境不同）</td><td class="align-left">保留同行评审，另加真实非技术听众测试（<code>综合推论</code>）</td></tr><tr><td class="align-left">用焦点小组测“是否理解”</td><td class="align-left">焦点小组更适合了解态度与期待，不是理解测试本身（C）</td><td class="align-left">用复述测试或可用性测试检验理解；焦点小组可放在写作前（C）</td></tr><tr><td class="align-left">套用“10—20 页”或“一页纸”</td><td class="align-left">A 与 B 的篇幅对象不同，且都不是“非技术同事说明”的实证结论</td><td class="align-left">先用短版试写，再由内容与测试决定篇幅（<code>综合推论</code>）</td></tr></tbody></table></div>
+<hr>
+<h2>六、证据边界与本文不展开</h2>
+<p><strong>这些来源能支持到什么程度</strong></p>
+<ul><li><strong>A</strong>：作者报告使用 ADR 的项目中有 6—10 名开发者轮换参与，所有人表示欣赏读到的背景；客户与开发者早期反馈积极（A，<code>来源级*</code>）。这是小样本自述，无对照，也没有理解度或决策质量测量；不能写成“ADR 已被证明有效”。作者说可发私有仓库链接、渲染后像 wiki 一样易读，但这不等于项目经理或客户实际读了、读懂了或用它做了决策。</li><li><strong>B</strong>：这是个人博客，不是 Google 官方规范；没有理解度、决策质量或组织共识的量化数据；“10—20 页”是作者用“似乎是”限定的经验判断，对象是大型工程设计文档；读者默认是工程师同行与资深评审者，原文基本未讨论非技术同事。</li><li><strong>C</strong>：这是面向美国联邦公共沟通的机构规范指南，不是实证研究，也不是企业内部技术方案说明的直接对象。测试页没有给出复述测试或可用性测试的通过率、样本量或效果对比；“避免行话”只有章节标题，正文未读到，因此不能把具体“去行话”方法归给 C。</li></ul>
+<p><strong>明确标注为证据不足、本文不展开的内容</strong></p>
+<ul><li>给非技术同事的“最佳篇幅”是多少页：<code>证据不足</code>。</li><li>复述测试应找几个人、问哪些标准问题、如何评分、多少分算通过：<code>证据不足</code>。</li><li>“避免行话”的具体系统方法：<code>证据不足</code>（C 的该节正文未读到）。</li><li>这套写法能否提高审批通过率、缩短决策时间：<code>证据不足</code>，来源未提供此类效果数据。</li><li>上游上下文缺失的 5650 字符及被截断的 R10 后半部分：未读到，不推测、不补写。</li><li>以下内容不在本稿范围：具体方案的技术正确性评审、说服或操纵技巧、完整技术写作规范、PPT 视觉设计与演讲台风、跨语言翻译、组织评审流程改造、对具体同事的能力判断或标签化。</li></ul>
+<hr>
+<h2>七、来源索引</h2>
+<p>以下链接沿用上游索引；本步未能实际打开，均未二次核实。</p>
+<ol><li>Michael Nygard, *Documenting Architecture Decisions* (2011-11-15)</li></ol>
+<p>https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions</p>
+<ol><li>Malte Ubl, *Design Docs at Google* (页面标注 2020-07-06)</li></ol>
+<p>https://www.industrialempathy.com/posts/design-docs-at-google/</p>
+<ol><li>Digital.gov, *Plain language guide series*</li></ol>
+<p>https://digital.gov/guides/plain-language</p>
+<ol><li>Digital.gov, *Plain language principles*</li></ol>
+<p>https://digital.gov/guides/plain-language/principles</p>
+<ol><li>Digital.gov, *Test plain language*</li></ol>
+<p>https://digital.gov/guides/plain-language/test</p>
+</article>
+<section class="sources" aria-labelledby="sources-title">
+<h2 id="sources-title">公开来源</h2>
+<p class="notice warn">来源材料不完整：仅有 URL 列表，缺少明确来源 ID，未建立 ID 映射；以下仅按原样列出 URL，未作独立核实。</p>
+<ul class="source-urls">
+<li><a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions" rel="noopener noreferrer">https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions</a></li>
+<li><a href="https://www.industrialempathy.com/posts/design-docs-at-google/" rel="noopener noreferrer">https://www.industrialempathy.com/posts/design-docs-at-google/</a></li>
+<li><a href="https://digital.gov/guides/plain-language" rel="noopener noreferrer">https://digital.gov/guides/plain-language</a></li>
+<li><a href="https://digital.gov/guides/plain-language/principles" rel="noopener noreferrer">https://digital.gov/guides/plain-language/principles</a></li>
+<li><a href="https://digital.gov/guides/plain-language/test" rel="noopener noreferrer">https://digital.gov/guides/plain-language/test</a></li>
+<li><a href="https://www.plainlanguage.gov/guidelines/" rel="noopener noreferrer">https://www.plainlanguage.gov/guidelines/</a></li>
+<li><a href="https://github.com/gsa/plainlanguage.gov" rel="noopener noreferrer">https://github.com/gsa/plainlanguage.gov</a></li>
+<li><a href="https://github.com/GSA/plainlanguage.gov/tree/main/_pages/guidelines" rel="noopener noreferrer">https://github.com/GSA/plainlanguage.gov/tree/main/_pages/guidelines</a></li>
+</ul>
+</section>
+<p class="back-link bottom"><a href="../../index.html">← 返回全部题目</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

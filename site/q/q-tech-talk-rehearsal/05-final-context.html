@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么为一场技术演讲排练？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么为一场技术演讲排练？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：怎么为一场技术演讲排练？</h1>
+<p>&gt; 用途：本文件交给成稿步骤，提供读者画像、问题界定、可用证据、可引用推论与写作约束，不代替成稿。
+&gt; 核对说明：据上游 04 记录，其在本次任务中重新打开 20 条公开链接，20/20 返回 HTTP 200，无需登录或付费，所引段落未因长度截断而缺失。本步 05 沿用该核对记录，未新增网页抓取，因此不声称本步独立复核。以下对原文均为中文转述，不是逐字译文。</p>
+<h2>一、读者画像</h2>
+<p>写作时面向的默认读者如下。这是基于 01 的默认场景构建的写作假设，不是调研结论。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">维度</th><th scope="col" class="align-left">默认画像</th></tr></thead><tbody><tr><td class="align-left">身份</td><td class="align-left">一般技术从业者，可能是工程师或技术负责人；不是职业讲师，不假设有舞台经验</td></tr><tr><td class="align-left">任务</td><td class="align-left">即将参加技术大会、Meetup 或较为正式的内部分享，需要为一场 20–40 分钟、配幻灯片、含现场问答的线下演讲做准备</td></tr><tr><td class="align-left">当前进度</td><td class="align-left">主题、大纲和幻灯片已基本成型，主要问题不是“讲什么”，而是“怎么练、练什么、怎么知道练到位”</td></tr><tr><td class="align-left">听众</td><td class="align-left">数十至数百人；语言以中文为主，技术术语夹英文</td></tr><tr><td class="align-left">可用资源</td><td class="align-left">不假设有职业教练、专门试听团队、排练室或录像设备；更可能只有本人、手机录音/录像、少数同事或朋友</td></tr><tr><td class="align-left">核心目标</td><td class="align-left">让听众听懂并带走核心观点，不以表演效果或掌声为首要目标</td></tr><tr><td class="align-left">典型痛点</td><td class="align-left">内容超时、舍不得删、讲不顺、不知道要练几遍、没人给有效反馈、担心 Q&amp;A 被问倒、担心现场演示失败</td></tr><tr><td class="align-left">阅读期待</td><td class="align-left">能照着执行的阶段、动作和判断信号；想知道每种做法适用于什么情况、证据有多硬，而不是一堆“要自信、多练习”的空话</td></tr><tr><td class="align-left">不可假设</td><td class="align-left">专业舞台经验、充足排练预算、专职音视频团队、纯线上场景、英语母语环境</td></tr></tbody></table></div>
+<p><strong>写作提醒</strong>：读者是“技术内行、演讲新手”。不要用职业演讲教练的口吻训人，也不要用泛泛的成功学语言；技术术语可保留英文，但第一次出现时应顺手解释。</p>
+<h2>二、问题界定</h2>
+<h3>2.1 文章要回答的核心问题</h3>
+<p>&gt; 在主题、大纲和幻灯片已基本成型的前提下，一位没有职业教练的一般技术从业者，如何为一场 20–40 分钟、带幻灯片和现场问答的线下技术演讲做排练，并判断自己什么时候可以上台？</p>
+<p>这个问题包含三个层次：</p>
+<ul><li><strong>A. 排练前</strong>：当前内容是否装得进真实时段？是否围绕听众能带走的东西？</li><li><strong>B. 排练中</strong>：怎么练、练几遍、练什么？包括出声跑场、时间控制、真人反馈、录音/录像自检、演示走查与 Q&amp;A 预演。</li><li><strong>C. 排练后</strong>：怎么知道练到位？有哪些可观察的验收信号和修正回路？</li></ul>
+<p><strong>文章重点回答 B，A 作为前置检查，C 作为收束与验收。</strong> 不要把文章写成“怎么准备一场技术演讲”，否则会滑向选题、大纲和幻灯片设计。</p>
+<h3>2.2 默认场景</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">变量</th><th scope="col" class="align-left">本任务默认值</th></tr></thead><tbody><tr><td class="align-left">演讲时长</td><td class="align-left">20–40 分钟</td></tr><tr><td class="align-left">听众规模</td><td class="align-left">数十至数百人</td></tr><tr><td class="align-left">形式</td><td class="align-left">线下、配幻灯片、含现场问答</td></tr><tr><td class="align-left">语言</td><td class="align-left">以中文为主，术语夹英文</td></tr><tr><td class="align-left">演讲者</td><td class="align-left">一般技术从业者，非职业讲师</td></tr><tr><td class="align-left">目标</td><td class="align-left">听众听懂并带走核心观点，不以表演效果为首要目标</td></tr></tbody></table></div>
+<p>若读者实际场景偏离默认值，文章只能提示“需要重新加权”，不能直接外推整套方法。例如 5 分钟 lightning talk 的排练重心几乎全在时间压缩；纯线上或录制课程涉及机位、剪辑、提词器，不在本文范围。</p>
+<h3>2.3 子问题与范围</h3>
+<p>文章应覆盖 01 拆出的六个子任务：</p>
+<ol><li><strong>S1 排练清单与流程</strong>：技术演讲排练通常包含哪些阶段。</li><li><strong>S2 时间控制</strong>：如何验证 20–40 分钟内容不超时，计时排练怎么做。</li><li><strong>S3 模拟反馈</strong>：无教练条件下，如何用录音、录像、自评、目标听众或同行试听获取反馈。</li><li><strong>S4 Q&amp;A 排练</strong>：如何预演追问、跑题、错误信息和“不会答”。</li><li><strong>S5 排练次数与收敛判据</strong>：练到什么信号可以停。</li><li><strong>S6 最后一周/最后一小时</strong>：临场前的收尾动作。</li></ol>
+<p><strong>明确不覆盖</strong>：选题、大纲编写、幻灯片设计与制作；克服演讲恐惧的心理治疗；线上直播或录制课程的机位、剪辑、提词器流程；英语演讲与同传；职业教练式的发声和肢体专项训练；对具体排练法做效果比较、评分或排名。</p>
+<h2>三、可用证据清单</h2>
+<h3>3.1 证据口径与核对边界</h3>
+<ul><li><strong>证据性质</strong>：全部来源都是个人经验、自述、建议、公开书章或索引页，没有对照实验、随机分组、样本调查或长期跟踪。因此只能陈述“谁在哪篇文章里这样写、这样做过”，不能声称任何方法“被证明有效”。</li><li><strong>互证口径</strong>：同一作者的多页只算同一位实践者，不算独立互证；多位实践者说法相近，也只是自述层面的互证。</li><li><strong>核对范围</strong>：04 记录已打开 20 条链接；未递归打开 LH4 指向的外部文章，未查看 ZH6 的幻灯片图像或演讲视频，也未查看任何演讲录像。</li><li><strong>截断说明</strong>：上游 03 在 Scott Hanselman 部分被截断，04 已重开 20 条链接并补读 SH2–SH4、LH1–LH4、ZH1–ZH6；本步收到的 04 文本在“单一来源”表处截断，故以下不引用截断后的任何具体细节。</li></ul>
+<h3>3.2 核心来源</h3>
+<h4>1. Ned Batchelder</h4>
+<p><strong>NB1｜<a href="https://nedbatchelder.com/blog/201002/25_minutes_is_a_bitch" rel="noopener noreferrer">25 minutes is a bitch</a>｜2010-02-06｜博客</strong></p>
+<ul><li><strong>可用事实</strong>：据该文，当时 PyCon 一般给半小时时段，最后 5 分钟留作提问，实际讲述只有 25 分钟；他那个月看过的 8 份草稿全部放不进时段。他主张先确定唯一真正要讲清的核心观点，做“残酷删减”，让故事弧线装进时段，再加笑话、轶事和旁白。听众不必离场时和讲者一样专业，只要在意这个话题、愿意之后自己补细节，也算达到目标。</li><li><strong>使用边界</strong>：8 份草稿是个人观察样本，不是统计调查。原文没有写一场排练如何组织、练几次、是否计时、反馈表或通过标准，也没有 Q&amp;A 排练细节。25＋5 是 2010 年 PyCon 语境，不能当作今天所有技术演讲的统一规格。</li></ul>
+<p><strong>NB2｜<a href="https://nedbatchelder.com/blog/201102/pycon_presentations_hollywood_style" rel="noopener noreferrer">PyCon presentations, Hollywood style</a>｜2011-02-26｜博客</strong></p>
+<ul><li><strong>可用事实</strong>：技术演讲应像讲者专长的“预告片”，不是把整部“电影”塞进去：短、有压缩的故事、有可共情的情感，最好有演示作为“动作”。文章提到 Boston Python Meetup 每年在 PyCon 前举办 “PyCon on the Charles” 练习活动。Ned 在文章评论区的回复中说，他“几乎从不做现场演示”，理由是风险太大，而且很多类型的代码演示中“现场感”带来的价值不大。</li><li><strong>使用边界</strong>：只证明社区排练活动存在，没有练习流程、每轮时长、轮数、人数或反馈方式。“几乎不做现场演示”是他个人的选择，不能写成普遍结论。同页读者评论中“现场代码演示至少彩排 3 次”是读者意见，不是 Ned 或本次实践者的方法。</li></ul>
+<p><strong>NB3｜<a href="https://nedbatchelder.com/site/aboutned" rel="noopener noreferrer">About Ned</a></strong>：仅用于核对 Python 核心团队、Boston Python 组织者等身份，没有排练做法。</p>
+<h4>2. Julia Evans</h4>
+<p><strong>JV1｜<a href="https://jvns.ca/blog/2016/06/06/make-better-conference-talks/" rel="noopener noreferrer">Ideas for making better conference talks &amp; conferences</a>｜2016-06-06｜博客</strong></p>
+<ul><li><strong>可用事实</strong>：她认为好演讲的标准是听众学到新东西或改变看法，明确说自己不太在意“um”多少或幻灯片多漂亮。她说一小时演讲极难讲好，30 分钟演讲也可能只有 10–15 分钟的有效内容；她会问：“如果我只有 10 分钟，我会砍掉什么？”她的反馈做法是：先写出演讲或其中一段，讲给一个属于目标听众的人听，只问两件事——“你学到了什么？”“哪里没听懂？”对方说不出任何学到的东西，就继续改。她认为即使只有一个人诚实试听，也可能带来明显改进；练习时常出现“这部分完全没讲通”。</li><li><strong>使用边界</strong>：这是反馈方法，不是完整排练方案；没有次数、计时容差、录屏做法或 Q&amp;A 演练。文中其他讲者的案例，以及她明确说“刚想出来、还没试过”的组织者建议，不能写成她本人的实践或已验证做法。</li></ul>
+<p><strong>JV2｜<a href="https://jvns.ca/talks/" rel="noopener noreferrer">Talks</a></strong>、<strong>JV3｜<a href="https://jvns.ca/about/" rel="noopener noreferrer">About</a></strong>：仅用于核对演讲经历和身份，没有排练做法。JV2 抓取时清单最新条目为 2023 年，不能据此推断她之后的演讲或方法更新。</p>
+<h4>3. Scott Hanselman</h4>
+<p><strong>SH1｜<a href="https://www.hanselman.com/blog/tips-for-preparing-for-a-technical-presentation" rel="noopener noreferrer">Tips for Preparing for a Technical Presentation</a>｜2008-11-03｜博客</strong></p>
+<ul><li><strong>可用事实</strong>：他会在纸上把整场按每 15 分钟分段，标出 15、30、45 分钟应到达的位置；例如 75 分钟演讲分 5 段，有时把第一段和最后一段拆成 5/10 与 10/5 分钟。他举例说，讲 PLINQ 演示时到 20 分钟才讲完，就知道自己太快了。他给演示编号：标 #1 的不能删，删了会毁掉整体；标 #2 的可为省时间临时砍掉。他常找 Phil Haack、Rob Conery 等约半打熟人反复讲叙事弧线，直到真正顺口；会问听众为何来、是谁、怎样不浪费他们的时间、唯一收获是什么。他常用“这是什么—这就是它—刚才那是什么”的弧线，重要观点有意重复四五遍；更复杂的演讲设一个不断返回的“pivot point”。他还列出上台前清单和演示复位脚本。</li><li><strong>使用边界</strong>：15 分钟分段主要写成临场节奏控制；没有证据说他在台下每次完整排练都做计时记录。与熟人反复过的是叙事或故事弧线，不是有名单、有反馈表的正式试讲小组。原文没有规定完整排练次数、计时误差标准或 Q&amp;A 排练。文中的 2008 年工具细节已过时，只能借用原则，不能当作今日设备建议。</li></ul>
+<p><strong>SH2｜<a href="https://www.hanselman.com/blog/11-top-tips-for-a-successful-technical-presentation" rel="noopener noreferrer">11 Top Tips for a Successful Technical Presentation</a>｜2008-05-16｜博客</strong></p>
+<ul><li><strong>可用事实</strong>：他会完整重看自己的 Mix 演讲录像，称这很痛苦，但若重视持续改进就要做不舒服的事；他主张挑两三个影响表达的个人习惯去改，不要过度分析或自责。他还建议为演示准备“一键复位”脚本或虚拟机快照，提前熟悉演示工具，并预想可能出错的地方。</li><li><strong>使用边界</strong>：他回看的是实际演讲录像，不一定等同于“录排练”。同页评论只作页面内容，不能计入作者观点。SH2 没有重复 SH1 的 15 分钟分段和 #1/#2 编号法。</li></ul>
+<p><strong>SH3｜<a href="https://www.hanselman.com/speaking" rel="noopener noreferrer">Speaking</a></strong>、<strong>SH4｜<a href="https://www.hanselman.com/about" rel="noopener noreferrer">About</a></strong>：仅用于核对演讲经历与身份。SH3 中“过去 25 年向近 50 万人演讲、规模从 10 人到 2.5 万人”均为本人页面自述，未用第三方数据核验。</p>
+<h4>4. Lara Hogan</h4>
+<p><strong>LH1｜<a href="https://demystifying-public-speaking.com/practicing-and-gathering-feedback.html" rel="noopener noreferrer">Practicing and Gathering Feedback</a>｜2016 年原书第 5 章，2021 年免费网页版</strong></p>
+<ul><li><strong>可用事实</strong>：她建议单练前先列出这次跑场想要什么，例如不停顿走完整场、习惯自己的声音、检查幻灯片或整体流程与时间、打磨措辞、熟悉演示模式。她建议站起来练，因为站姿会改变语速、身体语言和手势，也可以模拟讲台、遥控器和电脑的距离；练习中口误时继续往下讲，练习“讲着绕过去”。她自己通常在找同事试听前先独自过“半打”次数，并主张一次只聚焦一个方面。随后找小范围听众，起初限制在 3–4 人，可从同事、朋友、同行中找，最好有不同的职位和资历；试讲时观察对方是否困惑、分心或投入。她会事先告诉反馈组演讲时长、讲述与 Q&amp;A 各占多少、听众背景等，并准备具体问题清单，覆盖主题深度、幻灯片、叙事、表达风格、Q&amp;A；反馈以具体、可行动为主，听完后筛选，不是每条都采纳。</li><li><strong>Q&amp;A 部分</strong>：她明确主张 Q&amp;A 也要练。先请反馈组问主题相关的追问，熟练后再请他们模拟更棘手的情况：误解你的观点、跑题、给出错误信息、抛出常见的无效争论，甚至有点傻或带攻击性的问题。她把“可以在台上说‘我不知道’”视为重要突破，并给出几种正面表达方式。</li><li><strong>临场前</strong>：只有她明确主张上台前一天完全不练，以保持新鲜感并避免“昨天已经说过”的错觉。</li><li><strong>使用边界</strong>：没有实验数据或统一次数；“半打”、3–4 人、前一天停练都是她的做法或建议，不能写成所有演讲者的硬规则。</li></ul>
+<p><strong>LH3｜<a href="https://larahogan.me/blog/demystifying-public-speaking-online/" rel="noopener noreferrer">Demystifying Public Speaking: Now Online For Free!</a>｜2021-08-24｜博客</strong></p>
+<ul><li><strong>可用事实</strong>：她推荐把单练录下来发给别人做异步反馈，认为这样可以把“练习”和“接收反馈”分开，尤其适合远程试讲；她还将第 5 章的 Q&amp;A 练习建议延伸到远程演讲，认为仍然应该练 Q&amp;A。</li><li><strong>使用边界</strong>：与 LH1 为同一作者，不算独立互证。</li></ul>
+<p><strong>LH2｜<a href="https://demystifying-public-speaking.com/" rel="noopener noreferrer">Demystifying Public Speaking 全书首页</a></strong>：仅用于核对原书、免费网页版与作者简介。<strong>LH4｜<a href="https://larahogan.me/on-presenting/" rel="noopener noreferrer">Resources for Giving Talks</a></strong>：资源索引页，指向的外部文章本次未逐一打开。</p>
+<h4>5. Zach Holman</h4>
+<p><strong>ZH1｜<a href="https://speaking.io/prep/practicing-it/" rel="noopener noreferrer">Practicing It</a>｜页面无发布日期</strong></p>
+<ul><li><strong>可用事实</strong>：他建议先把整套幻灯片做到“完成”状态，再从头到尾走两三遍，主要看整体感觉和总时长；他强调必须把话说出声，因为“在脑子里说”太快；新手紧张时可以跑五到七遍。他也说，在构建演讲的那一周里会不断在脑中过演讲，每张幻灯片至少想过十几次。</li><li><strong>使用边界</strong>：页面无日期；2–3 遍、5–7 遍是他的建议，不是行业标准；脑中过演讲不等于出声计时跑场。原文没有给计时误差标准。</li></ul>
+<p><strong>ZH2｜<a href="https://speaking.io/prep/recording-your-talk/" rel="noopener noreferrer">Recording Your Talk</a>｜页面无发布日期</strong></p>
+<ul><li><strong>可用事实</strong>：他推荐录下自己的演讲或练习，认为这是很好的学习工具；回听时才会注意到当时没注意到的“um”“ah”等习惯。</li><li><strong>使用边界</strong>：只说明录音/录像自检的价值，没有规定录几遍、如何分析。</li></ul>
+<p><strong>ZH3｜<a href="https://speaking.io/prep/live-demos/" rel="noopener noreferrer">Live Tech Demos</a>｜页面无发布日期</strong></p>
+<ul><li><strong>可用事实</strong>：现场演示“以容易失败著称”；可以提前录好演示 screencast 在幻灯片里播放，也可以只做“有脚本的现场演示”，从文本文件复制粘贴命令以避免打字错误。预录旁白可以做，但不要过度，否则就变成给观众放电影。</li><li><strong>使用边界</strong>：这些是降低演示风险的可选做法，不等于“禁止现场演示”。</li></ul>
+<p><strong>ZH6｜<a href="https://speakerdeck.com/holman/the-talk-on-talks" rel="noopener noreferrer">The Talk on Talks</a>｜2014-05-16｜121 页幻灯片的 HTML 文字稿</strong></p>
+<ul><li><strong>可用事实</strong>：文字稿的 Q&amp;A 部分写有“停顿并思考问题”“我不知道”“你有真正的问题吗？”等要点。</li><li><strong>使用边界</strong>：只阅读了文字稿，未核对幻灯片图像、现场讲述或演讲视频；这不构成完整的 Q&amp;A 排练流程，只能作为态度层面的旁证。</li></ul>
+<p><strong>ZH4｜<a href="https://zachholman.com/" rel="noopener noreferrer">zachholman.com</a></strong>、<strong>ZH5｜<a href="https://speakerdeck.com/holman" rel="noopener noreferrer">Speaker Deck：@holman</a></strong>：仅用于核对个人站、文章与幻灯片索引，无排练做法。</p>
+<h3>3.3 仅用于身份与经历核对的辅助页</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">页面</th><th scope="col" class="align-left">用途</th><th scope="col" class="align-left">不能用于</th></tr></thead><tbody><tr><td class="align-left"><a href="https://nedbatchelder.com/site/aboutned" rel="noopener noreferrer">NB3 About Ned</a></td><td class="align-left">Python 核心团队、Boston Python 组织者身份</td><td class="align-left">排练做法</td></tr><tr><td class="align-left"><a href="https://jvns.ca/talks/" rel="noopener noreferrer">JV2 Talks</a></td><td class="align-left">演讲清单与经历</td><td class="align-left">排练方法；也不能推断 2023 年后的情况</td></tr><tr><td class="align-left"><a href="https://jvns.ca/about/" rel="noopener noreferrer">JV3 About</a></td><td class="align-left">身份简介</td><td class="align-left">排练做法</td></tr><tr><td class="align-left"><a href="https://www.hanselman.com/speaking" rel="noopener noreferrer">SH3 Speaking</a></td><td class="align-left">本人自述的演讲规模与年限</td><td class="align-left">独立核验数据、排练流程</td></tr><tr><td class="align-left"><a href="https://www.hanselman.com/about" rel="noopener noreferrer">SH4 About</a></td><td class="align-left">身份简介</td><td class="align-left">排练做法</td></tr><tr><td class="align-left"><a href="https://demystifying-public-speaking.com/" rel="noopener noreferrer">LH2 全书首页</a></td><td class="align-left">书籍目录、作者简介</td><td class="align-left">具体排练步骤</td></tr><tr><td class="align-left"><a href="https://larahogan.me/on-presenting/" rel="noopener noreferrer">LH4 资源索引</a></td><td class="align-left">资源入口</td><td class="align-left">未打开的外链内容</td></tr><tr><td class="align-left"><a href="https://zachholman.com/" rel="noopener noreferrer">ZH4 个人站</a></td><td class="align-left">身份与文章索引</td><td class="align-left">排练做法</td></tr><tr><td class="align-left"><a href="https://speakerdeck.com/holman" rel="noopener noreferrer">ZH5 Speaker Deck</a></td><td class="align-left">幻灯片档案索引</td><td class="align-left">排练做法</td></tr></tbody></table></div>
+<h3>3.4 明确证据缺口</h3>
+<ol><li><strong>没有统一遍数、计时公差或验收阈值</strong>。原文只有不同实践者的个人建议和做法。</li><li><strong>完整 Q&amp;A 演练流程只有 Lara 一人给出</strong>；Zach 只有文字稿要点，Ned 只提到 Q&amp;A 时段。</li><li><strong>“最后一小时/最后一整天”证据较薄</strong>：可见的只有 Lara 的“前一天不排练”和 Scott 的上台前检查、演示复位。没有来源给出完整统一的临场前流程。</li><li><strong>社区排练只有存在性证据</strong>：Ned 提到社区练习活动，但没有流程、轮数、人数或反馈方式。</li><li><strong>未核对图像与视频</strong>：ZH6 只有文字稿；未查看任何演讲录像；LH4 外链未递归打开。</li><li><strong>没有效果研究</strong>：不能证明哪种排练法更有效，也不能证明这些做法导致更好的演讲效果。</li></ol>
+<h2>四、可引用的推论及其边界</h2>
+<h3>4.1 可作为文章主旨的综合判断</h3>
+<p>&gt; <strong>排练不是把稿子背熟，而是用一系列有目标的整场跑练、真人反馈和专项走查，把内容压进真实时段，让目标听众听懂并带走核心观点，同时把演示与 Q&amp;A 的风险提前演练到可应对。</strong></p>
+<p>这是一条<strong>综合推论</strong>，不是任何一位实践者的原话；成稿应明确标注为“本文综合判断”，不能写成“研究表明”。</p>
+<h3>4.2 可引用推论卡</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">可引用推论</th><th scope="col" class="align-left">证据基础</th><th scope="col" class="align-left">性质与边界</th></tr></thead><tbody><tr><td class="align-left">I1</td><td class="align-left">五份文本可拼出一个排练闭环：先把内容压进真实时段，再出声完成整场单练，再找目标听众或小范围同行试听，按反馈修改，并单独处理演示与 Q&amp;A。</td><td class="align-left"><a href="https://nedbatchelder.com/blog/201002/25_minutes_is_a_bitch" rel="noopener noreferrer">NB1</a>、<a href="https://jvns.ca/blog/2016/06/06/make-better-conference-talks/" rel="noopener noreferrer">JV1</a>、<a href="https://www.hanselman.com/blog/tips-for-preparing-for-a-technical-presentation" rel="noopener noreferrer">SH1</a>、<a href="https://demystifying-public-speaking.com/practicing-and-gathering-feedback.html" rel="noopener noreferrer">LH1</a>、<a href="https://speaking.io/prep/practicing-it/" rel="noopener noreferrer">ZH1</a>、<a href="https://speaking.io/prep/live-demos/" rel="noopener noreferrer">ZH3</a></td><td class="align-left"><strong>综合推论</strong>：不是任何一位作者规定的固定流程，也没有被比较验证过是最优顺序。</td></tr><tr><td class="align-left">I2</td><td class="align-left">排练开始时应先做“时段—取舍”体检，而不是直接背稿：先确认内容能否装进真实时长、是否围绕听众收获，再进入表达练习。</td><td class="align-left"><a href="https://nedbatchelder.com/blog/201002/25_minutes_is_a_bitch" rel="noopener noreferrer">NB1</a>、<a href="https://nedbatchelder.com/blog/201102/pycon_presentations_hollywood_style" rel="noopener noreferrer">NB2</a>、<a href="https://jvns.ca/blog/2016/06/06/make-better-conference-talks/" rel="noopener noreferrer">JV1</a>、<a href="https://www.hanselman.com/blog/tips-for-preparing-for-a-technical-presentation" rel="noopener noreferrer">SH1</a>、<a href="https://demystifying-public-speaking.com/practicing-and-gathering-feedback.html" rel="noopener noreferrer">LH1</a></td><td class="align-left"><strong>综合推论</strong>：从多位实践者的取舍原则推出的操作顺序，不是原文直述；没有统一的幻灯片密度或演示数量公式。</td></tr><tr><td class="align-left">I3</td><td class="align-left">单练应出声走完整场；只在脑中过会低估实际用时。</td><td class="align-left"><a href="https://speaking.io/prep/practicing-it/" rel="noopener noreferrer">ZH1</a> 明确说“在脑子里说”太快；<a href="https://demystifying-public-speaking.com/practicing-and-gathering-feedback.html" rel="noopener noreferrer">LH1</a> 建议站起来、模拟讲台与设备并完整跑场</td><td class="align-left"><strong>原文说法</strong>：属于实践者经验，没有对照实验证明“出声一定比默练好”，但可作为操作原则。</td></tr><tr><td class="align-left">I4</td><td class="align-left">每次跑场可设一个主要目标：首轮主要看整体感觉与总时长，后续一次聚焦一个方面，如措辞、节奏、手势、技术操作或演示模式。</td><td class="align-left"><a href="https://speaking.io/prep/practicing-it/" rel="noopener noreferrer">ZH1</a> 的前两三遍主要看整体与时间；<a href="https://demystifying-public-speaking.com/practicing-and-gathering-feedback.html" rel="noopener noreferrer">LH1</a> 明确主张单练前设目标、一次只聚焦一个方面</td><td class="align-left"><strong>综合推论</strong>：把两人的做法合成为分轮建议，不是他们共同提出的固定规则。</td></tr><tr><td class="align-left">I5</td><td class="align-left">真人反馈按目的分工：目标听众检查“学到了什么、哪里没懂”；3–4 位多元背景同行用问题清单检查主题深度、幻灯片、叙事、表达与 Q&amp;A；熟人可用来磨顺叙事弧线。</td><td class="align-left"><a href="https://jvns.ca/blog/2016/06/06/make-better-conference-talks/" rel="noopener noreferrer">JV1</a>、<a href="https://demystifying-public-speaking.com/practicing-and-gathering-feedback.html" rel="noopener noreferrer">LH1</a>、<a href="https://www.hanselman.com/blog/tips-for-preparing-for-a-technical-presentation" rel="noopener noreferrer">SH1</a></td><td class="align-left"><strong>综合推论</strong>：三人的反馈对象与目的不同，不能互相替代，也没有来源比较过哪种更有效。Scott 的“约半打熟人”主要练叙事弧线，不等于带全套幻灯片的正式试讲。</td></tr><tr><td class="align-left">I6</td><td class="align-left">演示与技术环境要单独走查，并准备失败时的退路，例如复位脚本、快照、预录 screencast、脚本化现场演示或可删演示。</td><td class="align-left"><a href="https://www.hanselman.com/blog/tips-for-preparing-for-a-technical-presentation" rel="noopener noreferrer">SH1</a>、<a href="https://www.hanselman.com/blog/11-top-tips-for-a-successful-technical-presentation" rel="noopener noreferrer">SH2</a>、<a href="https://speaking.io/prep/live-demos/" rel="noopener noreferrer">ZH3</a></td><td class="align-left"><strong>互证只到“应专门准备”</strong>：是否做现场演示有分歧——<a href="https://nedbatchelder.com/blog/201102/pycon_presentations_hollywood_style" rel="noopener noreferrer">NB2</a> 中 Ned 说几乎从不做现场演示，而 Scott、Zach 给出降低风险的做法。成稿必须并列，不能写成“大家都建议现场演示”或“大家都反对”。</td></tr><tr><td class="align-left">I7</td><td class="align-left">Q&amp;A 要单独排练；完整渐进流程目前只有 Lara 给出：先主题追问，再模拟误解、跑题、错误信息、常见无效争论、有点傻或带攻击性的问题，并练习坦然说“我不知道”。</td><td class="align-left"><a href="https://demystifying-public-speaking.com/practicing-and-gathering-feedback.html" rel="noopener noreferrer">LH1</a>；<a href="https://larahogan.me/blog/demystifying-public-speaking-online/" rel="noopener noreferrer">LH3</a> 为同作者远程补充，不算独立互证；<a href="https://speakerdeck.com/holman/the-talk-on-talks" rel="noopener noreferrer">ZH6</a> 文字稿在停顿、思考、“我不知道”上相近</td><td class="align-left"><strong>单一来源流程 + 局部旁证</strong>：不能写成“多位实践者共同推荐完整流程”，也不能说已被验证有效。</td></tr><tr><td class="align-left">I8</td><td class="align-left">没有通用排练遍数或“练到位”数值。可用的可观察信号包括：整场总用时、能否不停顿走完、目标听众能否说出学到什么、是否练过 Q&amp;A、演示退路是否走通。</td><td class="align-left"><a href="https://speaking.io/prep/practicing-it/" rel="noopener noreferrer">ZH1</a>、<a href="https://demystifying-public-speaking.com/practicing-and-gathering-feedback.html" rel="noopener noreferrer">LH1</a>、<a href="https://jvns.ca/blog/2016/06/06/make-better-conference-talks/" rel="noopener noreferrer">JV1</a>、<a href="https://www.hanselman.com/blog/tips-for-preparing-for-a-technical-presentation" rel="noopener noreferrer">SH1</a>、<a href="https://speaking.io/prep/live-demos/" rel="noopener noreferrer">ZH3</a></td><td class="align-left"><strong>边界判断</strong>：这些信号来自不同实践者，不是统一验收表。遍数也不一致：Zach 说整场 2–3 遍、紧张新手 5–7 遍；Lara 说她找同事前通常独练“半打”次数。不能平均成“统一练 5 遍”。</td></tr><tr><td class="align-left">I9</td><td class="align-left">临场前可确认的做法只有零散点：Lara 建议前一天不排练以保持新鲜感；Scott 有上台前设备、演示复位清单。完整的“最后一小时”流程证据不足。</td><td class="align-left"><a href="https://demystifying-public-speaking.com/practicing-and-gathering-feedback.html" rel="noopener noreferrer">LH1</a>、<a href="https://www.hanselman.com/blog/tips-for-preparing-for-a-technical-presentation" rel="noopener noreferrer">SH1</a>、<a href="https://www.hanselman.com/blog/11-top-tips-for-a-successful-technical-presentation" rel="noopener noreferrer">SH2</a></td><td class="align-left"><strong>综合建议可写，但须标为经验判断</strong>：不能把“前一天不练”写成所有人必须遵守的规则，也不能虚构其他来源的最后一小时流程。</td></tr></tbody></table></div>
+<h3>4.3 不可写成事实的内容</h3>
+<ul><li>不能写“研究表明”“已被证明有效”“最佳做法”“最有效的方法”。</li><li>不能把 25＋5 分钟、2–3 遍、5–7 遍、约 6 遍、3–4 人、15 分钟一段、重复四五遍、30 分钟只有 10–15 分钟有效内容等数字，写成跨场景通用标准。它们都属于特定作者、特定语境下的做法或观察。</li><li>不能把单一来源方法写成群体共识：Lara 的完整 Q&amp;A 流程、Julia 的两问反馈配方、Scott 的 15 分钟纸面分段与 #1/#2 标记、Lara 的前一天停练，均只有各自一位实践者明确给出。</li><li>不能把综合推论记到个人名下，例如“Zach 和 Lara 都主张每轮只练一个重点”——Zach 的前几遍是看整体与时间，Lara 主张一次聚焦一个方面，把两者合成“首轮整体、后续单项”的序列是本任务的综合推论。</li><li>不能把评论区意见算作作者观点：NB2 中“现场代码演示至少彩排 3 次”是读者评论；SH2 的评论也不计入 Hanselman 的观点。</li><li>不能把 Julia 文中其他讲者的案例、或她自称“还没试过”的组织者建议，写成她本人已验证的实践。</li><li>不能把 Scott 回看实际演讲录像改写成“他每次排练都录像”；不能把 Zach 的脑中过演讲等同于出声计时跑场。</li><li>不能把 ZH6 的文字稿当成已核对现场讲述或幻灯片图像。</li><li>不能把 01 提出的验收示例（用时偏差 ±10%、连续 2 次达标、预演 N 个难题加 1 个“完全不会答”、开场 60 秒脱稿）说成有公开来源支持。它们若进入成稿，必须标注为“本任务操作化经验阈值，非行业标准或研究结论”。</li></ul>
+<h2>五、逐条写作约束</h2>
+<h3>A. 定位与结构</h3>
+<ol><li><strong>开篇先声明默认场景</strong>：20–40 分钟、线下、配幻灯片、含现场问答、数十至数百人、中文为主、非职业讲师、目标是听懂并带走观点。同时说明：场景若偏离，方法需要重新加权，不能直接照搬。</li><li><strong>文章主要回答“排练中怎么做”，兼带“排练前体检”和“排练后验收”</strong>。不要用大量篇幅讲选题、写大纲、做幻灯片或克服恐惧。</li><li><strong>主旨句可以使用 4.1 的综合判断，但必须标明“综合判断”</strong>，不能伪装成某位实践者的原话。</li><li><strong>正文按可执行阶段组织</strong>，建议顺序为：确认真实时段与内容取舍 → 出声整场单练 → 找真人试听并筛选反馈 → 专项演练 Q&amp;A → 演示与环境走查 → 临场前收尾与验收。这个顺序本身是综合推论，应在文中说明。</li><li><strong>每个阶段都要写清三件事</strong>：本轮目标、具体动作、完成后的可观察信号。不要只写“多练几遍”“注意节奏”“要自信”。</li><li><strong>至少给出两种可独立操作的反馈方式</strong>，并说明取舍：目标听众两问法、录音/录像自检、3–4 人小范围试讲。无教练、远程条件下可补充 LH3 的异步录音反馈，但标明是同一作者的建议。</li></ol>
+<h3>B. 证据与归属</h3>
+<ol><li><strong>全文区分三类内容</strong>，建议固定标签：【原文】、【综合推论】、【经验判断】。不要混在同一段里让读者分不清。</li><li><strong>凡写到“某位实践者说、做、建议”，首次出现时给出姓名、年份或页面性质、内联原链接</strong>。所有链接限定在第三节清单内，不新增未核对来源。</li><li><strong>核对状态如实写</strong>：可写“本文所引链接由本任务调研步骤于 2026-12-21 打开核对，20/20 返回 HTTP 200；网页内容可能更新”。不要声称本步新增了抓取，也不要暗示查看过图片、视频或外链全文。</li><li><strong>禁用效果性断言</strong>：不写“研究表明”“被证明有效”“最佳”“最有效”“科学排练法”。可写“某实践者在其文章中建议”“多份个人经验文本都提到”。</li><li><strong>单一来源必须带归属，不得泛化</strong>。尤其注意：完整 Q&amp;A 流程只归 Lara；两问反馈只归 Julia；15 分钟纸面分段与 #1/#2 演示编号只归 Scott；前一天不排练只归 Lara。</li><li><strong>来源冲突并列呈现，不评分、不排序、不加权</strong>。至少写清两处：是否做现场演示（Ned 几乎不做，Scott 与 Zach 给出降低风险的做法）；排练遍数（Zach 2–3 遍、新手 5–7 遍；Lara 找同事前约“半打”遍）。不要折中成统一数字。</li><li><strong>数字必须带语境</strong>：25＋5 是 2010 年 PyCon 语境；8 份草稿是个人观察；“半打”按原文写约六遍；3–4 人是 Lara 建议的起始规模；“72 页幻灯片、8 个演示、75 分钟”是 Scott 的个人案例，不是推荐密度。</li><li><strong>不要把“综合建议”写成“原文事实”</strong>。例如“先找一位目标听众做理解检查，再用小范围同行检查表达与 Q&amp;A”是把 Julia 与 Lara 的目的拼在一起，原文没有比较过这种组合，也没有说必须两步都做。写成建议时应标注为综合推论或经验判断。</li><li><strong>不要用泛泛演讲技巧填充证据缺口</strong>。找不到来源的部分直接写“证据不足”，或提供明确标注为“经验判断，供参考”的操作建议。</li></ol>
+<h3>C. 关键内容口径</h3>
+<ol><li><strong>时间控制</strong>：先区分“时段总长”和“净讲述时间”。若主办方时段含 Q&amp;A，排练目标应按净讲述时间计算。可写 Scott 的纸面检查点和演示可删标记、Zach 的整场总时长、Lara 单练目标中的时间/流程检查；但不能说他们给出了统一的计时公差。</li><li><strong>验收标准</strong>：先列出来源可直接支持的可观察信号，再列本任务设定的操作化阈值。01 中的“偏差 ±10%、连续 2 次达标、预演 N 个难题与 1 个‘不会答’、开场 60 秒脱稿”可以作为经验阈值使用，但必须：把 N 换成具体数字、明确写“经验判断/本任务建议”、说明它不是行业标准或研究结论。</li><li><strong>Q&amp;A 部分</strong>：完整流程只归 Lara，并写清“先主题追问，再升级到误解、跑题、错误信息、无效争论、敌意或不友善问题”；把“可以在台上说‘我不知道’”作为她强调的突破。Zach 的幻灯片文字稿只能用于“停顿、思考、我不知道”的局部旁证，不能包装成第二套完整流程。</li><li><strong>演示部分</strong>：先承认现场演示风险，再并列两条路线：Ned 的“几乎不做现场演示”；Scott 的复位脚本、快照、分优先级演示；Zach 的预录 screencast、脚本化复制粘贴。不要把任何一条写成唯一正确答案，也不要把 Ned 的个人选择写成“技术演讲不应做现场演示”的规范。</li><li><strong>反馈部分</strong>：Julia 的两问法用于检查“目标听众有没有学到”；Lara 的 3–4 人问题清单用于多维度反馈，并提醒筛选、不必全盘采纳；Zach 与 Lara 都看重录音/录像自检，但 Scott 回看的是实际演讲录像，措辞要区分。</li><li><strong>临场前部分</strong>：如果要给“最后一周/最后一小时”清单，只能把 Lara 的前一天停练和 Scott 的上台前检查、演示复位作为有来源的锚点，其余步骤标为“综合建议/经验判断”。不要写成所有演讲者都必须遵守的统一仪式。</li><li><strong>场景外推只做提示，不展开成另一篇文章</strong>。例如说明“5 分钟闪电演讲需把权重重放到时间压缩；纯线上录制涉及机位和剪辑，不在本文范围”，不要给出未经核对的完整替代方案。</li></ol>
+<h3>D. 语言、格式与引用</h3>
+<ol><li><strong>语言面向非职业讲师</strong>：中文清楚直白，技术术语可保留英文，首次出现时用括号简释；避免舞台表演黑话和空洞励志语。</li><li><strong>版式优先可扫读</strong>：阶段标题、要点清单、对照表、验收清单。表格适合并列“做法—目的—边界”或“来源冲突”，但不要用表格堆砌长段落。</li><li><strong>引用采用“正文内联链接＋文末来源列表”</strong>。正文每处归属都直接链接到原页面；文末按实践者分组列出全部使用来源，并标注页面性质、日期和“个人经验/书章/文字稿/索引页”等证据级别。</li><li><strong>对读者诚实收束</strong>：结尾应再次说明这些做法来自个人经验，不是效果验证；说明哪些数字、顺序和阈值是本文为了可操作而设定的经验值；并给出一个简短的“可以上台”自查表，让读者区分“有来源的信号”和“本任务建议的阈值”。</li></ol>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

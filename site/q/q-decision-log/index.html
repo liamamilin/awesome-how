@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>怎么在团队里建立决策记录？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="../../index.html">← 返回全部题目</a></p>
+<header class="page-head">
+  <p class="eyebrow">成稿指南 · AI 辅助整理</p>
+  <div class="page-title-row"><h1>怎么在团队里建立决策记录？</h1><span class="tag tag-done">成稿</span></div>
+  <p class="lead-note">背景、选项、决定、后果与复审</p>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link is-active" href="#step-06" aria-current="page"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown guide-body" id="step-06">
+<h1>怎么在团队里建立决策记录：从一条记录到可运行的闭环</h1>
+<p>如果团队已经认同“应该记决策”，真正要解决的就是四件事：什么值得记、记成什么、由谁在什么时候写和拍板、后来的人怎么找到并判断它是否仍然有效。</p>
+<p>&gt; <strong>先给结论（综合建议，不是来源的实证结论）</strong>：先选一类决策做小范围试点，把“纳入与排除、模板、负责人、存放位置、评审截止、替代与重开条件”跑成一个闭环，再决定是否推广。不要先买工具、先写制度大全，或要求所有人无差别记录。评价标准不是记录数量，而是：关键决策能持续被写下来，读者能找到它，能识别哪条当前有效，旧记录不会误导后来者。</p>
+<p>文中来源包括实践者指南、厂商经验总结、单一团队自述、组织手册和一份仍在定义中的设计稿。它们能说明“有人这样做过”或“某个组织这样规定”，但都不是对照研究。除明确标为“来源做法”的内容外，跨来源拼合的建议均标为<strong>综合建议</strong>；没有证据的地方标为<strong>证据不足/本文不展开</strong>。</p>
+<hr>
+<h2>一、先定边界：什么算决策记录</h2>
+<h3>1. 决策记录不等于会议纪要</h3>
+<p>会议纪要通常回答“谁说了什么”；决策记录至少要回答：<strong>决定了什么、为什么、当时还考虑过什么、带来什么后果、现在是否有效、被哪条替代</strong>。它不必然是 ADR，也不绑定某一种软件。本文核对到的载体至少有四种：</p>
+<ul><li>会议记录里的决策栏，加上单独的决策日志（<a href="https://www.chiefofstaff.network/guides/leadership-team-meeting-agenda" rel="noopener noreferrer">Chief of Staff Network：领导会议议程</a>、<a href="https://www.chiefofstaff.network/guides/chief-of-staff-context-file" rel="noopener noreferrer">上下文管理</a>）；</li><li>项目仓库里的 ADR 文件，和代码放在一起（<a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions" rel="noopener noreferrer">Nygard, 2011</a>；<a href="https://www.bennett.ox.ac.uk/blog/2024/07/recording-technical-decisions-using-adrs/" rel="noopener noreferrer">Bennett Institute, 2024</a>）；</li><li>版本化设计文档中的决策章节或 ADR 子页（<a href="https://handbook.gitlab.com/handbook/engineering/architecture/workflow/" rel="noopener noreferrer">GitLab Architecture Design Workflow</a>）；</li><li>附着在工作项上的 decision log（<a href="https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/spec_driven_development/decision_log/" rel="noopener noreferrer">GitLab Decision log 设计页</a>，页面标注 <code>Maturity: Still defining</code>，不是成熟实践）。</li></ul>
+<p>所以，判断一份东西是不是可用的决策记录，关键不在它叫不叫 ADR，而在它是否保留了上述内容。</p>
+<h3>2. 用“纳入/排除”清单代替空泛的“重大决策”</h3>
+<p>多数来源都承认，不可能把所有决定都记下来。可以先把来源中的信号整理成一张清单：</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">场景信号</th><th scope="col" class="align-left">处理</th><th scope="col" class="align-left">来源</th></tr></thead><tbody><tr><td class="align-left">影响结构、非功能特性、依赖、接口或构建技术</td><td class="align-left">属于“架构上重要”的决策，记 ADR</td><td class="align-left"><a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions" rel="noopener noreferrer">Nygard</a></td></tr><tr><td class="align-left">需要跨职能、跨团队、跨部门协调；影响系统稳定性、可用性或性能；跨多个里程碑；显著改变组织或运营；引入特殊分发部署处理；新增模块化服务或数据源</td><td class="align-left">建议进入设计与决策流程</td><td class="align-left"><a href="https://handbook.gitlab.com/handbook/engineering/architecture/workflow/" rel="noopener noreferrer">GitLab</a></td></tr><tr><td class="align-left">修复 flaky test、小重构、小幅性能改进、升级依赖版本、团队已重复多次的熟悉复杂工作</td><td class="align-left">通常不需要进入完整流程</td><td class="align-left"><a href="https://handbook.gitlab.com/handbook/engineering/architecture/workflow/" rel="noopener noreferrer">GitLab</a></td></tr><tr><td class="align-left">已有被认可的做法，但从未写下来</td><td class="align-left">补记 ADR</td><td class="align-left"><a href="https://engineering.atspotify.com/2020/04/when-should-i-write-an-architecture-decision-record" rel="noopener noreferrer">Spotify</a></td></tr><tr><td class="align-left">变更很大</td><td class="align-left">先用 RFC 或设计评审收敛方案，结论出来后再写 ADR</td><td class="align-left"><a href="https://engineering.atspotify.com/2020/04/when-should-i-write-an-architecture-decision-record" rel="noopener noreferrer">Spotify</a>；<a href="https://handbook.gitlab.com/handbook/engineering/architecture/workflow/" rel="noopener noreferrer">GitLab</a></td></tr><tr><td class="align-left">变更不大，但已有明确解法</td><td class="align-left">可直接写 ADR</td><td class="align-left"><a href="https://engineering.atspotify.com/2020/04/when-should-i-write-an-architecture-decision-record" rel="noopener noreferrer">Spotify</a></td></tr><tr><td class="align-left">有人会因为这条决定改变行动</td><td class="align-left">值得记</td><td class="align-left"><a href="https://www.chiefofstaff.network/guides/chief-of-staff-context-file" rel="noopener noreferrer">Chief of Staff Network：上下文管理</a></td></tr><tr><td class="align-left">“我们再想想”</td><td class="align-left">不记</td><td class="align-left">同上</td></tr><tr><td class="align-left">“暂缓到某个条件；在此之前由某人在某日前决定”</td><td class="align-left">记</td><td class="align-left">同上</td></tr></tbody></table></div>
+<p>Spotify 明确说，什么算 <code>significant impact</code> 由各团队自行对齐；GitLab 也强调用务实的成本收益判断，而不是一套机械阈值。<strong>证据不足</strong>：不存在可直接套用的统一量化标准，本文不展开“重大”的行业统一定义。</p>
+<p><strong>综合建议</strong>：试点阶段只选一类决策，用三个维度做本地校准：</p>
+<ol><li><strong>后果高</strong>：难以撤回，或影响多个团队、客户、系统稳定性；</li><li><strong>容易反复</strong>：没有记录就会被重新争论；</li><li><strong>涉及不止一人</strong>：需要他人配合执行，或需要后来者理解。</li></ol>
+<p>把这三个维度写成半页纸的“纳入/排除清单”，每类各配两三个真实例子，由试点负责人和决策者确认。它是本地规则，不是经过验证的量表。</p>
+<hr>
+<h2>二、最小可用记录：一页模板加一条日志</h2>
+<h3>1. 完整记录：ADR 式一页模板</h3>
+<p>Nygard 建议一份 ADR 只写一个重大决策，整份一到两页；Bennett 团队把“超过一页”当作检查信号，先看是不是混进了多个决策；GitLab 也建议拆分复杂决策。综合这些经验，<strong>目标可以定在一页左右</strong>。两者口径不完全相同：Nygard 允许一到两页，Bennett 更强调一页左右，不必把它们合并成精确的“行业标准”。</p>
+<p>可直接使用的模板如下：</p>
+<pre><code class="language-markdown"># ADR-NNN：&lt;用一句话写清决定&gt;
+
+- 日期：
+- 状态：提议中 / 已采纳 / 已废弃 / 已被替代
+- 决定者（DRI）：
+- 起草与维护：
+- 替代关系：无 / 替代 ADR-XXX / 被 ADR-XXX 替代
+
+## 背景与约束
+写清当时起作用的事实、力量与约束，不写立场。
+
+## 决定
+用完整句、主动语态写“我们将……”。
+一条记录只写一个决定。
+
+## 考虑过的选项，以及为什么不选
+- 选项 A：
+  未选原因：
+- 选项 B：
+  未选原因：
+
+## 后果
+- 正面：
+- 负面：
+- 中性或待观察：
+
+## 何时重开或复审
+- 触发条件或日期：
+- 重开时由谁决定：</code></pre>
+<p>字段的来源如下：</p>
+<ul><li>标题、背景、决定、状态、后果：来自 <a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions" rel="noopener noreferrer">Nygard</a>；</li><li>日期、状态，以及正面/负面/中性后果：来自 <a href="https://www.bennett.ox.ac.uk/blog/2024/07/recording-technical-decisions-using-adrs/" rel="noopener noreferrer">Bennett Institute</a>；</li><li>“备选方案及未选理由”：来自 <a href="https://github.blog/engineering/architecture-optimization/why-write-adrs/" rel="noopener noreferrer">GitHub Blog</a>、<a href="https://www.bennett.ox.ac.uk/blog/2024/07/recording-technical-decisions-using-adrs/" rel="noopener noreferrer">Bennett Institute</a>、<a href="https://handbook.gitlab.com/handbook/engineering/architecture/workflow/" rel="noopener noreferrer">GitLab</a> 和 <a href="https://www.chiefofstaff.network/guides/chief-of-staff-context-file" rel="noopener noreferrer">Chief of Staff Network</a>；</li><li>“DRI 最终拍板、咨询相关方”：来自 <a href="https://handbook.gitlab.com/handbook/engineering/architecture/workflow/" rel="noopener noreferrer">GitLab</a>；</li><li>“重开触发条件、谁决定、咨询了谁”：来自 <a href="https://www.chiefofstaff.network/guides/chief-of-staff-context-file" rel="noopener noreferrer">Chief of Staff Network：上下文管理</a> 和 <a href="https://www.chiefofstaff.network/guides/leadership-team-meeting-agenda" rel="noopener noreferrer">领导会议议程</a>。</li></ul>
+<h3>2. 轻量日志：适合会议和快速流转</h3>
+<p>如果团队主要记录管理层决策，或不想每条都写成长文，可以维护一张日志表。Chief of Staff Network 的模板是一条决策一行，并链接到更长的文档：</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">日期</th><th scope="col" class="align-left">决定（一句话）</th><th scope="col" class="align-left">为什么</th><th scope="col" class="align-left">考虑过但未选的选项</th><th scope="col" class="align-left">谁决定</th><th scope="col" class="align-left">咨询了谁</th><th scope="col" class="align-left">状态</th><th scope="col" class="align-left">何时/因何重开</th><th scope="col" class="align-left">链接</th></tr></thead><tbody><tr><td class="align-left"></td><td class="align-left"></td><td class="align-left"></td><td class="align-left"></td><td class="align-left"></td><td class="align-left"></td><td class="align-left">有效 / 已替代 / 已废弃</td><td class="align-left"></td><td class="align-left"></td></tr></tbody></table></div>
+<p>使用规则：</p>
+<ul><li>一条决策一行；有长版文档就链接过去（<a href="https://www.chiefofstaff.network/guides/chief-of-staff-context-file" rel="noopener noreferrer">Chief of Staff Network</a>）。</li><li>旧行保留；决定被反转时新增一行，写清“改了什么、谁决定”，不要悄悄改旧行（同上）。</li><li>状态要显式，读者一眼能看出哪条当前有效（综合建议，依据 Nygard 的替代规则）。</li></ul>
+<h3>3. 写法规则</h3>
+<ul><li><strong>一条一个决策。</strong> 超过一页先检查是否混入了多个决策，必要时拆开（<a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions" rel="noopener noreferrer">Nygard</a>；<a href="https://www.bennett.ox.ac.uk/blog/2024/07/recording-technical-decisions-using-adrs/" rel="noopener noreferrer">Bennett</a>）。</li><li><strong>写完整句，不写口号。</strong> Nygard 要求用完整句、主动语态，避免只写要点碎片；GitHub 的经验是 ADR 不能只有一句 PR 标题（<a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions" rel="noopener noreferrer">Nygard</a>；<a href="https://github.blog/engineering/architecture-optimization/why-write-adrs/" rel="noopener noreferrer">GitHub</a>）。</li><li><strong>写下落选方案和未选原因。</strong> 落选方案最容易回来；不写清原因，下次还会重开（<a href="https://github.blog/engineering/architecture-optimization/why-write-adrs/" rel="noopener noreferrer">GitHub</a>；<a href="https://www.chiefofstaff.network/guides/chief-of-staff-context-file" rel="noopener noreferrer">Chief of Staff Network</a>）。</li><li><strong>在决策当下写。</strong> GitHub 团队建议在提交 PR 前写好 ADR，以便获得更好的评审；Bennett 团队发现拖到工作快结束时补记，明显更难（<a href="https://github.blog/engineering/architecture-optimization/why-write-adrs/" rel="noopener noreferrer">GitHub</a>；<a href="https://www.bennett.ox.ac.uk/blog/2024/07/recording-technical-decisions-using-adrs/" rel="noopener noreferrer">Bennett</a>）。</li><li><strong>状态和替代关系不能省。</strong> 否则读者只能盲从或盲目推翻（<a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions" rel="noopener noreferrer">Nygard</a>）。</li></ul>
+<p><strong>证据不足</strong>：没有证据证明某个固定模板、固定字段数或固定页数一定提高记录质量。低风险决策可以只用日志行，但上述五个核心要素，即决定、背景与理由、备选方案、后果、状态或替代关系，不应同时缺失。</p>
+<hr>
+<h2>三、放在哪里、由谁负责</h2>
+<h3>1. 先选一个主入口</h3>
+<p>来源中存在四种典型存放方式，各有适用条件：</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">主入口</th><th scope="col" class="align-left">适用条件</th><th scope="col" class="align-left">来源案例</th><th scope="col" class="align-left">注意事项</th></tr></thead><tbody><tr><td class="align-left">代码仓库，与代码同目录或同仓库文件夹</td><td class="align-left">架构、接口、代码库决策；读者主要是工程人员</td><td class="align-left">Nygard：<code>doc/arch/adr-NNN.md</code>；Bennett：与源代码同仓库文件夹；GitLab：MR 中的版本化设计文档和 ADR 子页</td><td class="align-left">Nygard 也指出，只存在版本控制里可能降低非工程角色的可访问性；他所在项目中用 GitHub 链接分享缓解了这个问题</td></tr><tr><td class="align-left">所有项目成员都能访问的中心位置</td><td class="align-left">跨团队、跨职能读者需要稳定查找</td><td class="align-left"><a href="https://aws.amazon.com/blogs/architecture/master-architecture-decision-records-adrs-best-practices-for-effective-decision-making/" rel="noopener noreferrer">AWS ProServe</a></td><td class="align-left">要确保与代码、设计文档互相链接，否则容易形成另一份过期副本</td></tr><tr><td class="align-left">领导团队的共享决策日志，加会议记录或预读材料</td><td class="align-left">定价、招聘、预算、优先级等管理决策</td><td class="align-left"><a href="https://www.chiefofstaff.network/guides/chief-of-staff-context-file" rel="noopener noreferrer">Chief of Staff Network</a></td><td class="align-left">通常只面向领导团队；敏感人员和人事事项不写入共享日志</td></tr><tr><td class="align-left">工作项旁的 decision log</td><td class="align-left">需要把某个工作项的决策留在其上下文中</td><td class="align-left"><a href="https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/spec_driven_development/decision_log/" rel="noopener noreferrer">GitLab Decision log 设计页</a></td><td class="align-left">仍是 <code>Still defining</code>；这一版的日志寿命与工作项绑定，不是长期保存的工件，替代机制等仍被推迟</td></tr></tbody></table></div>
+<p><strong>综合建议</strong>：</p>
+<ol><li>先选<strong>一个主入口</strong>，放在受影响读者本来就会去的地方。代码决策放仓库，跨部门管理决策放共享日志；不要假设所有人都会去代码仓库。</li><li>再建<strong>一个索引</strong>。索引可以是一张表、一个 README 或一个带标签的列表，指向每条记录的当前位置。如果同时存在会议日志和 ADR，索引负责链接，不重复维护两份全文。</li><li>ADR 用连续递增的编号，不复用编号（<a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions" rel="noopener noreferrer">Nygard</a>）。</li><li>用真实读者做一次可访问性测试：让不参与撰写的人试着找到一条决策。找不到，就换入口或补索引，而不是先怪读者。</li></ol>
+<p><strong>证据不足/本文不展开</strong>：具体软件选型、权限配置、部署、迁移，以及“仓库内还是中心化存放更好”的定论。来源只提供了不同情境下的做法，没有比较效果的数据。</p>
+<h3>2. 每条记录都要能回答“谁拍板”</h3>
+<ul><li><strong>有 DRI 时，把最终决定权写清楚。</strong> GitLab 的流程里，作者就是 DRI，负责推动文档；DRI 必须咨询相关方，但拥有最终决定权，并负责判断需要咨询谁（<a href="https://handbook.gitlab.com/handbook/engineering/architecture/workflow/" rel="noopener noreferrer">GitLab</a>）。</li><li><strong>会议决策至少分清“谁决定”和“谁参与影响”。</strong> Chief of Staff Network 的日志同时保留 <code>Decided by</code> 和 <code>Shaped by</code>；会议记录则保留 <code>Owner</code>、<code>By when</code>、<code>Who needs to know</code> 和 <code>Can be reopened if</code>（<a href="https://www.chiefofstaff.network/guides/chief-of-staff-context-file" rel="noopener noreferrer">上下文管理</a>；<a href="https://www.chiefofstaff.network/guides/leadership-team-meeting-agenda" rel="noopener noreferrer">领导会议议程</a>）。</li><li><strong>起草人可以不是决定者，但必须标明。</strong> 如果由幕僚、项目经理或记录员起草，记录里要写清谁最终拍板，避免“写的人以为自己在决定，决定的人以为别人在跟进”。</li><li><strong>区分咨询角色与否决角色。</strong> GitLab 明确区分只能咨询、不能阻塞的角色，以及可否决的角色，例如安全事项中的 App Sec；这种区分应写入设计文档。<strong>综合建议</strong>：在启动规则里只给真正拥有否决权的角色写“可否决”，其余都是必须听取意见但不能拖延决定的咨询角色（<a href="https://handbook.gitlab.com/handbook/engineering/architecture/workflow/" rel="noopener noreferrer">GitLab</a>）。</li><li><strong>作者对文档负责。</strong> AWS 的经验是作者必须拥有文档，定稿前收集所有受影响团队的反馈；所有评论要么落实到修改，要么与评论者讨论达成一致。GitLab 还要求：即使反馈未被采纳，也要确认收到并记录理由（<a href="https://aws.amazon.com/blogs/architecture/master-architecture-decision-records-adrs-best-practices-for-effective-decision-making/" rel="noopener noreferrer">AWS</a>；<a href="https://handbook.gitlab.com/handbook/engineering/architecture/workflow/" rel="noopener noreferrer">GitLab</a>）。</li><li><strong>分歧本身也要留痕。</strong> 可写成：“某人因为某理由反对；决定仍然生效。”这样后来者能看到分歧，而不是只看到表面一致（<a href="https://www.chiefofstaff.network/guides/chief-of-staff-context-file" rel="noopener noreferrer">Chief of Staff Network</a>）。</li></ul>
+<p><strong>证据不足/本文不展开</strong>：当 DRI 与会议主席意见冲突、或组织没有明确授权时，最终该由谁裁决。GitLab 指定 DRI 有最终决定权，Chief of Staff Network 说会议主席可以结束讨论并拍板；超出这个层级的升级路径，来源没有给出，本文不编造。</p>
+<hr>
+<h2>四、怎么跑：从提出到发布的闭环</h2>
+<h3>1. 最小流程</h3>
+<ol><li><strong>入队。</strong> 把待决事项放进一个可见的决策队列，每条写清事项、负责人、需要决定的日期、预读材料是否就绪。这是 Chief of Staff Network 领导会议指南的做法（<a href="https://www.chiefofstaff.network/guides/leadership-team-meeting-agenda" rel="noopener noreferrer">链接</a>）。代码类决策可以先用 RFC 或设计文档收敛，再转 ADR（<a href="https://engineering.atspotify.com/2020/04/when-should-i-write-an-architecture-decision-record" rel="noopener noreferrer">Spotify</a>；<a href="https://handbook.gitlab.com/handbook/engineering/architecture/workflow/" rel="noopener noreferrer">GitLab</a>）。</li><li><strong>起草。</strong> 作者写一页左右的记录，至少包含背景、决定、备选方案及未选原因、后果、状态或替代关系。设计文档可以先从一个段落开始，不必一开始写成完整蓝图（<a href="https://handbook.gitlab.com/handbook/engineering/architecture/workflow/" rel="noopener noreferrer">GitLab</a>）。代码类决策尽量在提交 PR 前写好 ADR（<a href="https://github.blog/engineering/architecture-optimization/why-write-adrs/" rel="noopener noreferrer">GitHub</a>）。</li><li><strong>通知与评审。</strong> 提案一出现就通知利益相关者，把相关人员加为 MR reviewer，并给出清晰的评审期限和决定日期（<a href="https://handbook.gitlab.com/handbook/engineering/architecture/workflow/" rel="noopener noreferrer">GitLab</a>）。默认走书面异步评审；需要同步讨论时再加一次 readout。</li><li><strong>在截止日决定。</strong> GitLab 的 ADR 评审期通常为 10 天，截止日提前告知，到期由 DRI 决定并合并。AWS 的 readout 经验是 30 到 45 分钟、最多 1 到 3 次；如果超过 3 次仍定不下来，就重新检查依赖、邀请范围或 ADR 范围是否过大（<a href="https://handbook.gitlab.com/handbook/engineering/architecture/workflow/" rel="noopener noreferrer">GitLab</a>；<a href="https://aws.amazon.com/blogs/architecture/master-architecture-decision-records-adrs-best-practices-for-effective-decision-making/" rel="noopener noreferrer">AWS</a>）。</li><li><strong>当天发布。</strong> Chief of Staff Network 的默认做法是：会后两小时内发出决定、负责人和日期；如果两小时不现实，至少当天发出；更完整的日志行在 24 小时内补齐，并发给决定者校正。会议记录里应附一个回复期限，让人指出“我听到的不是这个意思”（<a href="https://www.chiefofstaff.network/guides/leadership-team-meeting-agenda" rel="noopener noreferrer">领导会议议程</a>；<a href="https://www.chiefofstaff.network/guides/chief-of-staff-context-file" rel="noopener noreferrer">上下文管理</a>）。</li><li><strong>衔接执行。</strong> 把承诺单独放进承诺清单，每条有负责人和日期；下次会议只先看逾期和受阻事项，而不是逐条念完整清单（<a href="https://www.chiefofstaff.network/guides/chief-of-staff-context-file" rel="noopener noreferrer">Chief of Staff Network</a>）。</li><li><strong>维护与重开。</strong> 每周维护日志和状态；重开时按触发条件处理，替代时新增记录（见下一节）。</li></ol>
+<p><strong>关于具体天数</strong>：GitLab 的 10 天是该组织手册中的典型值；AWS 的 30 到 45 分钟和 1 到 3 次 readout 是顾问团队的经验值。<strong>证据不足</strong>：没有证据证明所有团队都该采用同一评审时长。<strong>综合建议</strong>：在发出草稿时就写死一个截止日期，按决策的可逆性和影响范围调整；跨团队、高风险决策可以参考 10 天，普通决策更短，但不要没有期限。</p>
+<h3>2. 可直接照搬的 readout 结构</h3>
+<p>来自 <a href="https://aws.amazon.com/blogs/architecture/master-architecture-decision-records-adrs-best-practices-for-effective-decision-making/" rel="noopener noreferrer">AWS ProServe 的实践总结</a>：</p>
+<ul><li>会议控制在 30 到 45 分钟；</li><li>先静默阅读 10 到 15 分钟；</li><li>参与者在需要澄清或有异议的章节、段落、句子上写书面评论；</li><li>参与者跨职能但精简，作者建议总人数控制在 10 人以下；</li><li>集中讨论并解决评论：要么改文本，要么与评论者讨论达成一致；</li><li>只聚焦一个决策；设计探索放在单独的设计文档里，并在 ADR 中引用；</li><li>会后确认决定、状态和后续动作。</li></ul>
+<h3>3. 如果决策发生在领导例会上</h3>
+<p>可以直接借用三件套：</p>
+<ul><li><strong>一页预读</strong>：写清需要决定什么、选项与建议、取舍、咨询过谁。该指南甚至采用“没有预读，就没有决策议程位”的规则（<a href="https://www.chiefofstaff.network/guides/leadership-team-meeting-agenda" rel="noopener noreferrer">Chief of Staff Network</a>）。</li><li><strong>会议决策栏</strong>：<code>决定 | 负责人 | 截止时间 | 需要知会谁 | 在什么新信息下可以重开</code>（同上）。</li><li><strong>两小时跟进</strong>：会后两小时内发出决定、负责人和日期，并请人纠错；更完整的理由与落选方案在 24 小时内进入决策日志（<a href="https://www.chiefofstaff.network/guides/chief-of-staff-context-file" rel="noopener noreferrer">Chief of Staff Network</a>）。</li></ul>
+<p>这是一份会议实践指南，不是所有团队的强制流程。<strong>综合建议</strong>：只对需要会议决定的争议性事项启用“无预读不占议程位”，不要把日常小决定也卡在预读上。</p>
+<hr>
+<h2>五、旧记录怎么处理：替代、重开与维护</h2>
+<h3>1. 先固定一套状态词</h3>
+<p>Nygard 的 ADR 状态是：<code>proposed</code>、<code>accepted</code>、<code>deprecated</code>、<code>superseded</code>。后续 ADR 改变或反转决定时，旧 ADR 标记为 <code>deprecated</code> 或 <code>superseded</code>，并引用替代它的新 ADR（<a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions" rel="noopener noreferrer">Nygard</a>）。</p>
+<p>注意不要混用状态：</p>
+<ul><li>GitLab 设计文档有 <code>proposed / accepted / ongoing / implemented / rejected</code>，这是<strong>设计文档状态</strong>，不是 ADR 状态（<a href="https://handbook.gitlab.com/handbook/engineering/architecture/workflow/" rel="noopener noreferrer">GitLab</a>）。</li><li>GitLab 工作项 decision log 的 <code>active / resolved / archived</code> 是<strong>工作项决策日志</strong>的状态，而且该功能仍在定义中（<a href="https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/spec_driven_development/decision_log/" rel="noopener noreferrer">GitLab 设计页</a>）。</li></ul>
+<p><strong>综合建议</strong>：长期保存的决策记录只用一套简单状态，例如“提议中 / 有效 / 已被替代 / 已废弃”；轻量日志表可用“有效 / 已替代 / 已废弃”。全团队统一，不把设计文档或工作项的状态搬进来。</p>
+<h3>2. 替代：新增一条，旧条不删</h3>
+<p>来源在这个方向上高度一致：</p>
+<ol><li>新建一条记录，写清新决定、新理由和变化了什么（<a href="https://www.chiefofstaff.network/guides/chief-of-staff-context-file" rel="noopener noreferrer">Chief of Staff Network</a>）。</li><li>把旧记录标为 <code>superseded</code> 或“已被替代”，并链接到新记录（<a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions" rel="noopener noreferrer">Nygard</a>；<a href="https://handbook.gitlab.com/handbook/engineering/architecture/workflow/" rel="noopener noreferrer">GitLab</a>；<a href="https://aws.amazon.com/blogs/architecture/master-architecture-decision-records-adrs-best-practices-for-effective-decision-making/" rel="noopener noreferrer">AWS</a>）。</li><li>在新记录里写明它替代了哪条旧记录（综合建议，便于双向追溯）。</li><li>旧记录正文保留；日志表里旧行保留，新增一行（<a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions" rel="noopener noreferrer">Nygard</a>；<a href="https://www.chiefofstaff.network/guides/chief-of-staff-context-file" rel="noopener noreferrer">Chief of Staff Network</a>）。</li><li>更新索引。</li></ol>
+<p>这是多来源同向的经验与流程规定，不是“保留旧记录一定优于覆盖修改”的实证结论。但至少在这些来源里，保留旧记录是让后来者理解演变、避免重新争论的共同做法。</p>
+<h3>3. 重开：写“触发条件”，不写“以后再看”</h3>
+<p>Chief of Staff Network 的规则是：只有在“重开条件”发生时，或决定者主动提出时，才重新讨论；日志里直接写“当 X 发生时重开”或具体日期（<a href="https://www.chiefofstaff.network/guides/chief-of-staff-context-file" rel="noopener noreferrer">上下文管理</a>）。会议决策栏的写法是：<code>Can be reopened if [new information that would change it]</code>（<a href="https://www.chiefofstaff.network/guides/leadership-team-meeting-agenda" rel="noopener noreferrer">领导会议议程</a>）。</p>
+<p>可执行的写法：</p>
+<ul><li>弱：“以后市场变了再看。”</li><li>强：“当续约率达到某条件，或第二个大客户签约后，由原决定者决定是否重开。”</li><li>强：“到某日期由某角色复审；复审前决定继续有效。”</li></ul>
+<h3>4. 维护：每周一次小检查</h3>
+<p>Chief of Staff Network 建议每周检查一次所有记录，作为更新周报前的一项固定动作，示例约为 20 分钟；漏了一周时，不要全面补记，只补别人已经在执行的决策，并标注最后核对日期（<a href="https://www.chiefofstaff.network/guides/chief-of-staff-context-file" rel="noopener noreferrer">上下文管理</a>）。</p>
+<p><strong>综合建议</strong>的周检清单：</p>
+<ul><li>新决策是否已入日志，状态是否明确；</li><li>是否有决策已触发重开条件；</li><li>是否有旧记录已被替代但未更新链接；</li><li>索引是否还能指向正确位置；</li><li>是否有“暂缓决定”没有写清谁在何时决定。</li></ul>
+<p><strong>证据不足/本文不展开</strong>：所有记录固定每季度或每半年全量复审一次的频率与效果；来源没有给出统一规则或对照数据。可执行的是“给每条记录写触发条件，并在周检时检查是否触发”，而不是假设没有触发条件的定期复审一定有效。</p>
+<hr>
+<h2>六、小范围试点：四周把闭环跑一遍</h2>
+<p>以下为<strong>综合建议</strong>，不是来源验证过的固定方案；AWS 的建议是“先从小范围试点开始，建立清晰模板与评审周期”（<a href="https://aws.amazon.com/blogs/architecture/master-architecture-decision-records-adrs-best-practices-for-effective-decision-making/" rel="noopener noreferrer">链接</a>）。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">时间</th><th scope="col" class="align-left">要做的事</th><th scope="col" class="align-left">产出</th></tr></thead><tbody><tr><td class="align-left">开始前</td><td class="align-left">选一个试点团队和一类决策；写半页纳入/排除清单；确定主入口、索引、模板、DRI、评审截止规则、重开与替代规则</td><td class="align-left">一页试点规则；一个空索引；一份模板</td></tr><tr><td class="align-left">第 1 周</td><td class="align-left">找一条真实、即将发生的目标决策，按流程起草、评审、在截止日决定；当天发布</td><td class="align-left">第一条完整记录；一次时间记录</td></tr><tr><td class="align-left">第 2 周</td><td class="align-left">再跑一条真实决策；书面评审停滞时，才加一次 30 到 45 分钟 readout；如有分歧，按格式记下</td><td class="align-left">第二条记录；如有分歧留痕；readout 是否必要的判断</td></tr><tr><td class="align-left">第 3 周</td><td class="align-left">找一位没参与撰写的人做检索测试：不看作者解释，能否找到当前有效记录、说出理由和重开条件</td><td class="align-left">检索失败点清单</td></tr><tr><td class="align-left">第 4 周</td><td class="align-left">检查状态与替代关系；如发生真实变更，按替代流程处理；对照指标复盘，决定扩大、调整或停止</td><td class="align-left">试点复盘；下一轮规则修订</td></tr></tbody></table></div>
+<p>试点指标建议从 AWS 提出的候选项里选两三个，再加两个可操作的观察项：</p>
+<ul><li><strong>决策耗时</strong>：从进入队列到形成记录用了多久（AWS 候选指标）；</li><li><strong>团队满意度</strong>：参与者和受影响读者是否觉得有用、是否过重（AWS 候选指标）；</li><li><strong>架构返工或跨团队协作改善</strong>：AWS 候选指标，但短期难以归因，建议只做定性记录；</li><li><strong>目标决策覆盖率</strong>：事先约定要记的那类决策里，有多少真的留下了记录（综合建议）；</li><li><strong>可检索性</strong>：未参与撰写的人能否不依赖作者找到并判断当前有效版本（综合建议）；</li><li><strong>状态完整度</strong>：记录是否有明确状态、重开条件或替代链接（综合建议）。</li></ul>
+<p>不要用“写了多少条”作为唯一指标。Bennett 团队的经验是，记录积累到很多条之后才开始看到好处；但数量本身不等于质量（<a href="https://www.bennett.ox.ac.uk/blog/2024/07/recording-technical-decisions-using-adrs/" rel="noopener noreferrer">Bennett</a>）。</p>
+<p><strong>综合判断扩大或停止的条件</strong>：如果目标决策能持续被记录，未参与的人能找到并读懂，维护负担可接受，再扩大范围；如果记录变成额外负担、读者找不到或不再信任，先缩小范围、改模板和入口，不要先加制度或换工具。</p>
+<hr>
+<h2>今天就能开始的三步</h2>
+<ol><li>写下半页“纳入/排除清单”，只选一类决策开始。</li><li>把一页模板和一个索引放到受影响读者都能访问的地方，指定每条记录的 DRI 和日志维护者。</li><li>给下一条真实决策写清评审截止日、重开条件和替代规则；决定后当天发布，24 小时内入日志，四周后复盘。</li></ol>
+<hr>
+<h2>附录：证据边界与来源</h2>
+<h3>1. 本文实际核对的来源</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">来源</th><th scope="col" class="align-left">材料性质</th><th scope="col" class="align-left">本文用它支持什么</th><th scope="col" class="align-left">不能用来证明什么</th></tr></thead><tbody><tr><td class="align-left"><a href="https://www.chiefofstaff.network/guides/leadership-team-meeting-agenda" rel="noopener noreferrer">Chief of Staff Network：Leadership Team Meeting Agenda</a></td><td class="align-left">实践者指南与会议模板；页面未标注发布日期</td><td class="align-left">会议决策栏字段、重开规则、预读与两小时内跟进</td><td class="align-left">不是独立决策日志的实证研究；模板示例是推荐做法，不是效果证据</td></tr><tr><td class="align-left"><a href="https://www.chiefofstaff.network/guides/chief-of-staff-context-file" rel="noopener noreferrer">Chief of Staff Network：How a Chief of Staff manages context</a></td><td class="align-left">实践者指南与模板；页面未标注发布日期</td><td class="align-left">日志字段、24 小时内记录、周检、重开与替代规则、敏感信息边界</td><td class="align-left">页面说明示例为说明性示例；无采用率、查阅量或效果数据</td></tr><tr><td class="align-left"><a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions" rel="noopener noreferrer">Michael Nygard, Documenting Architecture Decisions</a>（2011-11-15）</td><td class="align-left">实践者博文</td><td class="align-left">ADR 适用范围、五段结构、状态词、保留旧记录、连续编号</td><td class="align-left">作者自述在小范围项目使用，6–10 名开发者轮换；样本小、周期短、无量化效果；只针对架构重要决策；未规定评审与复审机制</td></tr><tr><td class="align-left"><a href="https://aws.amazon.com/blogs/architecture/master-architecture-decision-records-adrs-best-practices-for-effective-decision-making/" rel="noopener noreferrer">AWS ProServe, Master architecture decision records</a>（2025-03-20）</td><td class="align-left">顾问经验总结；自报 200 多份 ADR、三年以上经验</td><td class="align-left">readout 流程与时长、跨职能小组、作者负责、集中存放、试点与候选指标</td><td class="align-left">匿名化自报经验，无客户名、样本或前后指标；未说明僵局最终裁决。文中 20% 到 30% 的跨团队协调时间是其项目背景估计，<strong>不是 ADR 带来的收益</strong></td></tr><tr><td class="align-left"><a href="https://engineering.atspotify.com/2020/04/when-should-i-write-an-architecture-decision-record" rel="noopener noreferrer">Spotify Engineering, When Should I Write an Architecture Decision Record</a>（2020-04-14）</td><td class="align-left">单一团队自述；原文称 Spotify 内部只有少数团队使用</td><td class="align-left">补记、先 RFC 后 ADR、小变更直接 ADR、<code>significant</code> 由团队自定义</td><td class="align-left">不是 Spotify 全公司制度；没有模板、存放位置、审批角色、状态字段或复审节奏；收益为定性观察</td></tr><tr><td class="align-left"><a href="https://github.blog/engineering/architecture-optimization/why-write-adrs/" rel="noopener noreferrer">GitHub Blog, Why Write ADRs</a>（2020-08-13）</td><td class="align-left">移动团队经验随笔</td><td class="align-left">决策当下写、PR 前写、写备选方案与利弊、用 ADR 回答后来者</td><td class="align-left">单团队经验；无模板、数据、审批流程或长期持续情况</td></tr><tr><td class="align-left"><a href="https://www.bennett.ox.ac.uk/blog/2024/07/recording-technical-decisions-using-adrs/" rel="noopener noreferrer">Bennett Institute, Recording technical decisions using ADRs</a>（2024-07-09）</td><td class="align-left">单一项目、单一团队试用自述</td><td class="align-left">日期、状态、背景、决定、后果；同仓库存放；超过一页时检查拆分；尽快写</td><td class="align-left">单项目单团队、定性自述；无数量、频率、对照数据；未说明评审与复审机制</td></tr><tr><td class="align-left"><a href="https://handbook.gitlab.com/handbook/engineering/architecture/workflow/" rel="noopener noreferrer">GitLab Handbook, Architecture Design Workflow</a>（页面显示最后修改 2026-12-09）</td><td class="align-left">组织公开手册；规定流程</td><td class="align-left">纳入与排除情形、MR 版本化设计文档、DRI、咨询与否决角色、通常 10 天评审期、透明记录</td><td class="align-left">是手册规定，不是依从率或效果数据；设计文档状态不能当 ADR 状态；以 GitLab 工程组织为背景</td></tr><tr><td class="align-left"><a href="https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/spec_driven_development/decision_log/" rel="noopener noreferrer">GitLab Handbook, Decision log (Spec-Driven Development)</a>（页面显示最后修改 2026-12-16）</td><td class="align-left">设计稿；页面标注 <code>Maturity: Still defining</code></td><td class="align-left">工作项附着日志的设计现状、第一版必需字段、<code>active/resolved/archived</code> 状态、寿命与工作项绑定；替代与审批生命周期等被推迟</td><td class="align-left">不是成熟实践，不能证明这些机制已在 GitLab 落地；不能推出“决策日志应随工作项删除”或“替代机制很简单”</td></tr></tbody></table></div>
+<p>网页核对日期：2026-12-21。</p>
+<h3>2. 证据不足或本文不展开的问题</h3>
+<ul><li><strong>工具与自动化</strong>：选哪款软件、如何配置权限、如何迁移旧文档、是否用 AI 自动生成或维护决策记录。<strong>证据不足/本文不展开。</strong></li><li><strong>统一标准</strong>：什么算“重大决策”的量化阈值、最佳模板长度、最佳存放位置、最佳评审天数。来源只给出情境化经验或组织规定。<strong>证据不足/本文不展开。</strong></li><li><strong>效果保证</strong>：决策记录能节省多少时间、减少多少返工、提高多少满意度或带来什么财务回报。现有来源没有可靠的效果对照数据。<strong>证据不足/本文不展开。</strong></li><li><strong>固定全量复审周期</strong>：所有记录每年或每季度复审一次是否必要、是否有效。<strong>证据不足/本文不展开。</strong></li><li><strong>超出 DRI 或会议主席的僵局升级</strong>：多方否决、跨 DRI 冲突、组织没有明确授权时如何裁决。<strong>证据不足/本文不展开。</strong></li><li><strong>合规、审计、法律留档</strong>：哪些记录必须保留多久、如何满足监管或诉讼保全要求。<strong>证据不足/本文不展开。</strong></li><li><strong>敏感信息处理细则</strong>：涉及人员绩效、薪酬、健康、法律争议或保密事项的记录，来源建议不要放进共享日志或 AI 工具；具体法律与合规要求<strong>本文不展开</strong>。</li><li><strong>组织改革</strong>：决策权重新分配、组织架构调整、会议文化改造。<strong>证据不足/本文不展开。</strong></li><li><strong>工作项 decision log 的后续功能</strong>：审批生命周期、否定决定、负责人、从子工作项汇总、分类排序、替代机制。GitLab 页面明确把它们推迟到后续迭代，<strong>当前不能当成成熟做法引用</strong>。</li></ul>
+</article>
+<section class="sources" aria-labelledby="sources-title">
+<h2 id="sources-title">公开来源</h2>
+<p class="notice warn">来源材料不完整：仅有 URL 列表，缺少明确来源 ID，未建立 ID 映射；以下仅按原样列出 URL，未作独立核实。</p>
+<ul class="source-urls">
+<li><a href="https://handbook.gitlab.com/handbook/company/culture/all-remote/live-doc-meetings/" rel="noopener noreferrer">https://handbook.gitlab.com/handbook/company/culture/all-remote/live-doc-meetings/</a></li>
+<li><a href="https://handbook.gitlab.com/handbook/company/culture/all-remote/meetings/" rel="noopener noreferrer">https://handbook.gitlab.com/handbook/company/culture/all-remote/meetings/</a></li>
+<li><a href="https://www.atlassian.com/team-playbook/plays/page-led-meeting?tab=instructions" rel="noopener noreferrer">https://www.atlassian.com/team-playbook/plays/page-led-meeting?tab=instructions</a></li>
+<li><a href="https://www.atlassian.com/blog/productivity/page-led-meetings" rel="noopener noreferrer">https://www.atlassian.com/blog/productivity/page-led-meetings</a></li>
+<li><a href="https://www.chiefofstaff.network/guides/leadership-team-meeting-agenda" rel="noopener noreferrer">https://www.chiefofstaff.network/guides/leadership-team-meeting-agenda</a></li>
+<li><a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions" rel="noopener noreferrer">https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions</a></li>
+<li><a href="https://aws.amazon.com/blogs/architecture/master-architecture-decision-records-adrs-best-practices-for-effective-decision-making/" rel="noopener noreferrer">https://aws.amazon.com/blogs/architecture/master-architecture-decision-records-adrs-best-practices-for-effective-decision-making/</a></li>
+<li><a href="https://engineering.atspotify.com/2020/04/when-should-i-write-an-architecture-decision-record" rel="noopener noreferrer">https://engineering.atspotify.com/2020/04/when-should-i-write-an-architecture-decision-record</a></li>
+<li><a href="https://github.blog/engineering/architecture-optimization/why-write-adrs/" rel="noopener noreferrer">https://github.blog/engineering/architecture-optimization/why-write-adrs/</a></li>
+<li><a href="https://www.bennett.ox.ac.uk/blog/2024/07/recording-technical-decisions-using-adrs/" rel="noopener noreferrer">https://www.bennett.ox.ac.uk/blog/2024/07/recording-technical-decisions-using-adrs/</a></li>
+<li><a href="https://handbook.gitlab.com/handbook/engineering/architecture/workflow/" rel="noopener noreferrer">https://handbook.gitlab.com/handbook/engineering/architecture/workflow/</a></li>
+<li><a href="https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/spec_driven_development/decision_log/" rel="noopener noreferrer">https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/spec_driven_development/decision_log/</a></li>
+</ul>
+</section>
+<p class="back-link bottom"><a href="../../index.html">← 返回全部题目</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

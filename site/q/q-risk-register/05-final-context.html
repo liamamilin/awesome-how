@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么维护一份项目风险清单？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么维护一份项目风险清单？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：怎么维护一份项目风险清单</h1>
+<p>&gt; <strong>交接对象</strong>：成稿步骤。
+&gt; <strong>用途</strong>：提供读者画像、问题界定、可用证据、可引用推论及其边界、逐条写作约束。
+&gt; <strong>不是成稿</strong>：本文件不代替最终文章，也不新增外部事实。
+&gt; <strong>资料截止</strong>：2026-12-23。以下三个主来源及一个摘要页均由 03 实际打开核对；04 只做跨来源综合。本步只做交接整理，链接、引语、页码和限制均沿用 03 的核对记录。</p>
+<p><strong>一句话交接</strong>：请写一篇面向项目负责人的方法说明，以“让风险清单持续被使用”为主线，用三个已核对来源支撑条件性做法，严格区分原文结论、综合推论与证据缺口；不要写成工具教程、标准汇编或法律合规意见。</p>
+<hr>
+<h2>一、读者画像</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">维度</th><th scope="col" class="align-left">画像</th><th scope="col" class="align-left">对成稿的直接含义</th></tr></thead><tbody><tr><td class="align-left"><strong>核心读者</strong></td><td class="align-left">项目负责人、项目经理；正在建立或已经拥有一份风险清单，需要对项目结果负责</td><td class="align-left">先给可执行框架，再给依据；不要让他们先读一遍标准目录</td></tr><tr><td class="align-left"><strong>次要读者</strong></td><td class="align-left">项目办公室/PMO、风险责任人、应对责任人、部门负责人或治理委员会成员</td><td class="align-left">让每类人都能看到“我该做什么、什么时候被问到、凭什么检查”</td></tr><tr><td class="align-left"><strong>知识基础</strong></td><td class="align-left">有项目管理经验，知道“风险登记册”一词，但未必受过正式风险管理训练</td><td class="align-left">术语首次出现可附英文；用平实语言解释，不堆缩写</td></tr><tr><td class="align-left"><strong>典型处境（写作假设，不是调研结论）</strong></td><td class="align-left">清单建完就锁进抽屉；字段越加越多；更新靠催；会上不怎么看；或被要求“做得更正式”但不知道怎么落地</td><td class="align-left">用这些处境组织痛点，但不得写成“调查显示大多数团队都……”</td></tr><tr><td class="align-left"><strong>阅读目标</strong></td><td class="align-left">找到一套不压垮团队、能上会、能跟进、能留下证据的维护办法</td><td class="align-left">读者读完应能判断自己该用轻量还是更正式的做法，并知道第一步做什么</td></tr><tr><td class="align-left"><strong>读完应能</strong></td><td class="align-left">说出谁负责、何时评审、什么事件触发、记什么字段、怎么进入会议、怎么检查清单还“活着”</td><td class="align-left">成稿必须回答这五个问题，不能只停留在原则口号</td></tr></tbody></table></div>
+<p><strong>可用来组织文章的常见误区（写作假设，不是调研结论）</strong>：</p>
+<ul><li>清单建好就算完成；</li><li>字段越全越专业；</li><li>评审越频繁越好；</li><li>表格填满就等于有效；</li><li>买一个工具就能自动维护；</li><li>风险清单主要是给审计或领导看的。</li></ul>
+<p><strong>语气要求</strong>：先给答案，再解释；用条件句而非万能断言；不居高临下，不卖关子，不把读者默认成大型企业或受监管行业的风险管理专家。</p>
+<hr>
+<h2>二、问题界定</h2>
+<h3>2.1 中心问题</h3>
+<p>&gt; <strong>在项目推进中，如何让一份风险清单持续保持准确、最新、有责任人、能支持决策，并留下可查的维护记录？</strong></p>
+<h3>2.2 工作定义</h3>
+<ul><li><strong>“风险清单”</strong>：本稿暂按“记录已识别风险及其属性、责任归属、应对安排和状态的受控清单”理解，通俗对应 <strong>risk register</strong>。这是 01 的工作定义，<strong>不是已经核实的标准术语裁定</strong>；不同组织可能区分 risk register、risk log、issue log，成稿不替读者裁定术语，只需交代工作定义。</li><li><strong>“维护”</strong>：本稿暂按“让清单在项目推进中持续保持准确、可用、可追溯的活动集合”理解，包括评审、更新、升级、沟通、留痕和检查；<strong>不包括</strong>首次识别风险的完整方法、具体风险应对的执行，也不等于全面风险管理体系。</li></ul>
+<h3>2.3 成稿要回答的五个问题</h3>
+<ol><li><strong>谁负责</strong>：每项风险由谁负责？是否需要另设清单维护者？</li><li><strong>何时评审</strong>：固定周期怎么定？哪些事件会触发额外评审或即时升级？</li><li><strong>记什么</strong>：哪些字段真正支持决策？如何避免字段和风险数量失控？</li><li><strong>怎么被使用</strong>：清单怎样进入会议、报告和重大决策，而不是停留在表格里？</li><li><strong>怎么检查</strong>：用什么可观察的信号判断清单仍在被维护，而不是流于形式？</li></ol>
+<h3>2.4 范围</h3>
+<p><strong>纳入：</strong></p>
+<ul><li>单项目层面的持续维护；</li><li>轻量做法与正式制度两种情境；</li><li>风险责任人与清单维护角色的分工；</li><li>固定评审、事件触发与升级；</li><li>字段设置、数据负担与风险数量控制；</li><li>清单进入会议和决策；</li><li>评审记录、信息新鲜度、逾期行动与可追溯性；</li><li>判断清单是否“活着”的观察信号。</li></ul>
+<p><strong>不纳入：</strong></p>
+<ul><li>完整的企业风险管理（ERM）、内部控制、合规审计、业务连续性管理；</li><li>特定行业法定要求；</li><li>具体风险应对方案、危机公关、保险或合同转移；</li><li>软件选型、采购、供应商比较；</li><li>组织文化与变革管理的完整方案；</li><li>为某个真实项目代做风险识别或评级；</li><li>从零编制清单的完整教程（只作背景一句带过）；</li><li>任何本地项目资料、真实组织数据或未公开材料。</li></ul>
+<p>&gt; <strong>注意</strong>：成稿可以给“最小例行动作”和“字段示例”，但必须说明它们是示例或建议，<strong>不是可直接照抄的强制模板</strong>；也不写成某软件的点击教程。</p>
+<h3>2.5 主线、假设与中心论点</h3>
+<p><strong>建议主线</strong>：以“持续维护的操作方法”为主，把“轻量做法/正式制度”作为条件分支，把“是否活着”的诊断信号作为收束；不写成“最小做法、制度化、诊断改进”三篇并列长文。</p>
+<p><strong>采用的写作假设</strong>：</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">维度</th><th scope="col" class="align-left">本上下文采用</th><th scope="col" class="align-left">若假设不成立</th></tr></thead><tbody><tr><td class="align-left">项目层级</td><td class="align-left">单项目层面的清单</td><td class="align-left">多项目组合不在本稿直接覆盖范围；只能提示需另核适用做法</td></tr><tr><td class="align-left">当前阶段</td><td class="align-left">已有清单或正准备建立</td><td class="align-left">若从零开始，只用一两句交代“先定用途和责任人”，不展开完整编制流程</td></tr><tr><td class="align-left">行业</td><td class="align-left">不限定，优先通用框架</td><td class="align-left">受监管行业只作一般性提示，不能代替法务、合规或安全审查</td></tr><tr><td class="align-left">正式程度</td><td class="align-left">不预设；同时给轻量与正式两档的适用条件</td><td class="align-left">若组织已有强制框架，应以其为准，本文不替代组织制度</td></tr><tr><td class="align-left">清单范围</td><td class="align-left">以风险/威胁为主</td><td class="align-left">是否纳入机会、问题、变更、依赖尚未确定；如提及必须说明范围</td></tr><tr><td class="align-left">地域与证据</td><td class="align-left">三个主来源均为英国语境</td><td class="align-left">不暗示可无条件迁移到其他地区、行业或小团队</td></tr><tr><td class="align-left">成功标准</td><td class="align-left">准确、最新、有责任人、能支持决策、可追溯</td><td class="align-left">这是工作标准，不是经过验证的绩效模型</td></tr></tbody></table></div>
+<p><strong>建议中心论点（综合推论，不是原文结论）</strong>：</p>
+<p>&gt; 维护一份项目风险清单，核心不是把表填全，而是让它持续被使用：每项风险有人负责，按固定节奏和事件触发评审，只保留支持决策的字段，让清单进入会议和决策，并用评审记录、信息新鲜度、逾期行动和会议议程来检查它是否还“活着”。正式制度与轻量做法各有适用条件，现有证据不足以给出唯一最优的频率或模板。</p>
+<hr>
+<h2>三、可用证据清单</h2>
+<p><strong>来源状态</strong>：以下 S1—S3 的原始链接均由 03 实际打开；PDF 原始链接返回 HTTP 200，全文读取，无截断。S4 为同一篇文章的网页摘要版，非全文。查阅日期均为 <strong>2026-12-23</strong>。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">来源</th><th scope="col" class="align-left">类型与证据级</th><th scope="col" class="align-left">在本稿中的用途</th></tr></thead><tbody><tr><td class="align-left">S1</td><td class="align-left">NHS England, *Annex 3 — NHS England Risk Management Framework*</td><td class="align-left">政府官方框架，A 级；但属企业级制度文件</td><td class="align-left">正式制度样本：责任人、季度评审、事件触发、升级、统一平台</td></tr><tr><td class="align-left">S2</td><td class="align-left">Martin Hopkinson, *Risk Registers: A brief guide*</td><td class="align-left">有署名的实践者指南，C 级；非同行评议实证研究</td><td class="align-left">轻量设计：字段负担、风险数量、数据质量、工具审计追踪</td></tr><tr><td class="align-left">S3</td><td class="align-left">National Audit Office, *Risk management in government: improving capability and decision-making*</td><td class="align-left">国家审计机构官方报告，A 级；其中案例为定性案例</td><td class="align-left">审计视角与案例：清单进入会议、仪表盘、逾期行动、“活文件”</td></tr><tr><td class="align-left">S4</td><td class="align-left">同 S2 的网页摘要版</td><td class="align-left">非全文，仅用于核对文章存在与要点</td><td class="align-left">不独立支撑细节，不作为“第二来源”</td></tr></tbody></table></div>
+<h3>S1. NHS England 风险管理框架</h3>
+<ul><li><strong>原文链接</strong>：<a href="https://www.england.nhs.uk/wp-content/uploads/2025/07/item-5-risk-management-annex-3.pdf" rel="noopener noreferrer">https://www.england.nhs.uk/wp-content/uploads/2025/07/item-5-risk-management-annex-3.pdf</a></li><li><strong>版本与核对</strong>：封面日期 2025-06-30；版本表记为 V4.0，2025 年全面修订；PDF 19 页；全文读取。</li><li><strong>证据级</strong>：A（政府官方框架）。但它是 NHS England 的企业级框架，<strong>不是通用项目模板</strong>。</li><li><strong>可直接支持</strong>：<ul><li>区分<strong>风险责任人</strong>与<strong>清单责任人</strong>：风险责任人是某项风险的联络点，负责确保风险被识别、评估、管理和监测，清单信息至少按季度更新，并保证信息质量足以支持评审和保证；清单责任人负责保存清单、至少每季度评审一次清单上的风险，并按规定升级。</li><li><strong>最低评审节奏</strong>：风险责任人至少每季度评审，适当的管理论坛按同一时间尺度集体审议；评估遵守情况时可能被要求提供评审证据。</li><li><strong>新风险即发现即加入</strong>；风险被接受后不意味着从清单消失，仍须定期监测。</li><li><strong>重大决策触发</strong>：战略、业务规划、重大项目和新建项目等重大决策中应考虑风险，而不仅是在固定评审会上。</li><li><strong>紧急升级</strong>：新出现的高影响、高可能性风险，超出风险偏好的风险，或严重程度快速上升至红色的风险，应立即向执行董事和业务负责人升级，不等季度周期。</li><li><strong>统一平台与层级</strong>：所有风险须记录在 CoreStream，不能只保存在本地；第 4 级清单覆盖个人团队、工作项和项目。</li></ul></li><li><strong>关键限制</strong>：<ul><li>这是企业级框架，项目层面的具体操作需另看其程序手册；该手册在 03 中<strong>未打开</strong>，生命周期步骤、评分规则、升级阈值未核实。</li><li>“至少每季度”是制度最低期望，<strong>不是最优频率</strong>。</li><li>没有项目级实施案例，也没有合规率或效果数据。</li><li>CoreStream 是组织特定安排，不能据此推断其他工具无效。</li><li>英国语境，可迁移性未核实。</li></ul></li></ul>
+<h3>S2. Martin Hopkinson《Risk Registers: A brief guide》</h3>
+<ul><li><strong>原文链接</strong>：<a href="https://pmworldjournal.com/wp-content/uploads/2023/04/pmwj128-Apr2023-Hopkinson-risk-registers-a-brief-guide.pdf" rel="noopener noreferrer">https://pmworldjournal.com/wp-content/uploads/2023/04/pmwj128-Apr2023-Hopkinson-risk-registers-a-brief-guide.pdf</a></li><li><strong>摘要页</strong>：<a href="https://pmworldjournal.com/article/risk-registers-a-brief-guide" rel="noopener noreferrer">https://pmworldjournal.com/article/risk-registers-a-brief-guide</a></li><li><strong>版本与核对</strong>：PM World Journal，Vol. XII，Issue IV，2023 年 4 月，3 页；PDF 全文读取；网页摘要版注明全文需点击 PDF。</li><li><strong>作者背景</strong>：作者介绍称其为英国项目管理和项目风险咨询实践者，有 30 年经验，曾任 APM《PRAM Guide》工具与技术部分的主要作者之一；这些背景来自作者自述及期刊介绍，<strong>未另行独立核实</strong>。</li><li><strong>证据级</strong>：C（有署名的实践者指南）。<strong>不是标准，也不是同行评议的实证研究</strong>。</li><li><strong>可直接支持</strong>：<ul><li><strong>先定用途</strong>：风险登记册用于保存风险和应对数据，并用于风险评审和报告；建立清单前应先想清楚数据将怎样使用。</li><li><strong>五组“通常最重要”的字段</strong>：描述（风险标题、风险状态、风险描述）；责任（风险责任人、风险承担组织）；行动（行动描述、行动责任人、计划完成日期、行动状态）；估计（发生概率，以及对进度、成本、产品的影响）；排序或筛选（项目阶段、升级状态等）。</li><li><strong>字段压力测试</strong>：设想“一项风险配五个缓解行动”，把所有字段填满，看要维护多少数据，再判断哪些字段真正用于决策。</li><li><strong>控制风险数量</strong>：风险太多会造成注意力分散和不可持续的行政负担；拆分过细还会把责任从最有影响力的管理者手中移走；建议从较少的关键风险开始，等流程取得信任后再增加。</li><li><strong>四个数据质量检查问题</strong>：风险责任人是否定期评审、信息是否用于报告；风险是否被清楚理解并描述清楚；责任分配是否合适；行政负担和风险总数是否适当。</li><li><strong>工具选择</strong>：应问能否方便查找、更新和共享数据，能否生成支持评审和决策的报告，是否提供易于访问的数据变更审计追踪，是否易于使用。</li><li><strong>常见故障</strong>：维护对管理价值很小的字段；没有按使用需要及时刷新数据；工具造成不必要的行政负担；把风险登记册当成默认流程，即使其他方法更合适。</li></ul></li><li><strong>关键限制</strong>：<ul><li>实践者经验指南，没有样本、对照或效果数据，也没有具体项目案例。</li><li><strong>没有规定固定评审频率</strong>，没有版本号规则、归档格式或保留年限。</li><li>“通常最重要的字段”是作者建议，<strong>不是标准强制要求</strong>。</li><li>文章发表于 2023 年，英国实践者语境。</li></ul></li></ul>
+<h3>S3. 英国国家审计署（NAO）报告</h3>
+<ul><li><strong>原文链接</strong>：<a href="https://www.nao.org.uk/wp-content/uploads/2026/11/Risk-management-in-government-improving-capability-and-decisionmaking.pdf" rel="noopener noreferrer">https://www.nao.org.uk/wp-content/uploads/2026/11/Risk-management-in-government-improving-capability-and-decisionmaking.pdf</a></li><li><strong>版本与核对</strong>：HC 768，2026-11-18，52 页；PDF 全文读取。</li><li><strong>证据级</strong>：A（国家审计机构官方报告）。但其中的英国水文局案例是<strong>单一定性案例</strong>，不能当作 A 级效果证据使用。</li><li><strong>可直接支持</strong>：<ul><li>审计案例研究审阅了风险管理框架、风险登记册、风险偏好声明和委员会文件等材料，说明风险登记册是审计取证的一部分。</li><li><strong>英国水文局案例</strong>：该机构基于用户研究开发内部风险登记册和仪表盘，为风险责任人提供个性化视图；仪表盘成为月度部门管理会议和执行领导会议的常设议程。</li><li><strong>可观察的维护信号</strong>：仪表盘让高级管理者监测风险信息是否最新、缓解行动是否逾期，并据此跟进个人和团队；报告称引入仪表盘后逾期行动数量显著下降。</li><li><strong>“活文件”</strong>：报告图 2 将“确保风险登记册稳健，是反映重大风险的‘活文件’”列为持续监测和报告的做法；该图注明来源为 NAO 2023 年的另一份报告。</li><li><strong>失效现象</strong>：有些领导者不把风险管理视为支持知情决策的手段，在治理论坛中对其重视有限；这可能导致风险信息没有被用于支持决策。</li></ul></li><li><strong>关键限制</strong>：<ul><li>报告明确说案例研究提供的是定性证据，<strong>不具统计代表性</strong>；没有独立对照评估。</li><li>逾期行动减少是案例收益，<strong>不等于项目成功率、成本或进度改善</strong>。</li><li>没有规定统一评审频率，也没有提供项目级维护模板或完整清单模板。</li><li>英国政府范围，其他行业、地区或小团队的可迁移性未核实。</li><li>“活文件”表述转引自 NAO 2023 年报告，2023 年原文在 03 中<strong>未单独打开</strong>。</li></ul></li></ul>
+<h3>S4. 网页摘要版</h3>
+<ul><li><strong>链接</strong>：<a href="https://pmworldjournal.com/article/risk-registers-a-brief-guide" rel="noopener noreferrer">https://pmworldjournal.com/article/risk-registers-a-brief-guide</a></li><li><strong>用途</strong>：只用于核对文章存在、标题和摘要要点；不是全文，<strong>不是独立第二来源</strong>，不能用来支撑 S2 未覆盖的细节。</li></ul>
+<h3>三源可直接支持的共同最小范围</h3>
+<p>三份来源分别支持以下四个要素：</p>
+<ol><li><strong>责任到人</strong>：每项风险有明确责任人；</li><li><strong>定期评审</strong>：有固定节奏的复核；</li><li><strong>进入会议与决策</strong>：清单要被讨论、报告并用于决策；</li><li><strong>持续更新并留可查记录</strong>：反对“建完即归档”，维护过程应留下证据。</li></ol>
+<p>&gt; <strong>注意</strong>：这四个要素是分别有来源支撑的；把它们串成一个完整“维护闭环”是 04 的综合推论，不是任何单一原文的表述。</p>
+<h3>可直接加引号的原文引语库</h3>
+<p>&gt; 仅以下引语可逐字加引号直接引用；其他内容一律转述，中文转述不加引号。引用时保留原句的限定语境，不得截断后改变原意。</p>
+<p><strong>S1（NHS England）</strong></p>
+<ol><li>“It is NHSE’s minimum expectation that risks will be reviewed quarterly by risk owners and considered collectively by the appropriate management forum on the same timescale.”</li><li>“Evidence of such reviews may be required to assess compliance with the framework across the organisation.”</li><li>“In these cases, staff should not wait for the quarterly reporting cycle.”</li></ol>
+<p><strong>S2（Hopkinson）</strong></p>
+<ol><li>“Attempts to maintain too much data have an adverse effect on management efficiency, data quality and the clarity of reports.”</li><li>“Does the tool provide an easily accessible audit trail for changes to data?”</li><li>“Failure to keep data refreshed as appropriate to the needs for which it is used.”</li></ol>
+<p><strong>S3（NAO）</strong></p>
+<ol><li>“The dashboard also allows senior leaders to monitor whether risk information is up to date and whether mitigating actions are overdue, and to follow up with individuals and teams.”</li><li>“The number of overdue actions reduced significantly after the dashboard was introduced.”</li><li>“Ensure risk registers are robust and ‘living documents’ that reflect significant risks.”</li></ol>
+<p>&gt; 第 9 条位于 NAO 2026 年报告图 2，图表注明来源为 NAO 2023 年报告；引用时应注明这一转引关系，不能写成“NAO 2026 年新研究证明”。</p>
+<h3>不可用或未核实的内容</h3>
+<ul><li><strong>ISO 31000、PMI 等</strong>：入口在 03 中返回 403，具体条款未核实；不得写成“ISO/PMI 要求……”。</li><li><strong>PRINCE2 等标准</strong>：未在 03 的核对范围内，不得当作已核实依据。</li><li><strong>NHS《Risk management process and procedures manual》</strong>：未打开；生命周期步骤、评分规则、升级阈值不能引用。</li><li><strong>NAO 2023 年原报告</strong>：“活文件”仅通过 2026 年报告图 2 转引，未独立核对 2023 年原文。</li><li><strong>公开模板与供应商模板</strong>：03 主证据链未采用；模板存在不等于其方法经过验证。</li><li><strong>最优评审频率、触发阈值比较</strong>：没有比较不同频率或阈值效果的研究。</li><li><strong>版本号规则、保留年限、归档格式、恢复机制</strong>：三份原文均未规定。</li><li><strong>小团队、受监管项目、多项目组合的比较</strong>：没有直接比较证据。</li><li><strong>维护做法与项目结果之间的因果关系</strong>：证据不足。</li><li><strong>英国以外情境的可迁移性</strong>：未核实。</li><li><strong>风险数量上限与移出规则</strong>：没有来源给出规则。</li><li><strong>工具比较与数据迁移</strong>：没有来源比较；不能推荐或否定具体软件。</li><li><strong>评分规则、合规率、失败率、具体降幅</strong>：未核实或无来源，不得补写数字。</li></ul>
+<hr>
+<h2>四、可引用的推论及其边界</h2>
+<h3>4.1 可直接作为证据结论使用的内容</h3>
+<p>以下内容可带来源直接写入，但必须保留来源限定：</p>
+<ul><li><strong>三源分别支持</strong>：每项风险有明确责任人；定期评审；清单进入会议与决策；持续更新并留下可查记录。注意：NAO 主要通过案例支持，Hopkinson 属于实践者建议，NHS 属于企业制度要求，三者证据性质不同。</li><li><strong>只有 NHS England 明确写出的</strong>：清单责任人与风险责任人分工；“至少每季度”的最低评审期望；新风险立即加入；接受风险仍须监测；重大决策触发；符合条件时立即升级；CoreStream 统一平台；第 4 级清单覆盖团队、工作项和项目。</li><li><strong>只有 Hopkinson 明确写出的</strong>：五组“通常最重要”字段；“一项风险配五个缓解行动”的压力测试；控制风险总数、从少量关键风险开始；四个数据质量检查问题；工具应提供可访问的变更审计追踪；若干常见故障。</li><li><strong>只有 NAO 明确写出的</strong>：英国水文局的内部登记册与仪表盘案例；仪表盘进入月度常设议程；监测信息是否最新、行动是否逾期；引入后逾期行动显著下降；“活文件”图 2 表述（转引 NAO 2023）。</li></ul>
+<h3>4.2 综合推论：可以引用，但必须标注</h3>
+<p>&gt; 以下每一条都是 04 的综合推论，<strong>没有任何一条是原文直接结论或已验证的因果结论</strong>。成稿中应使用“综合来看”“可以推论”“这意味着”等提示，或放在明确标注为“综合推论”的段落；不得写成“某机构指出”“研究表明”。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">可引用的推论表述</th><th scope="col" class="align-left">依据</th><th scope="col" class="align-left">边界与禁用写法</th></tr></thead><tbody><tr><td class="align-left">I1</td><td class="align-left">可把维护理解为一条闭环：<strong>责任人清楚 → 固定评审与事件触发 → 只维护支持决策的字段 → 清单进入会议和决策 → 用记录、信息新鲜度、逾期行动和议程检查它是否还在用</strong>。</td><td class="align-left">三源分别支持各环节；04 综合</td><td class="align-left">没有单一原文提出完整闭环；不是因果模型。不得写“标准推荐的闭环”或“实践证明”。</td></tr><tr><td class="align-left">I2</td><td class="align-left"><strong>清单的价值很大程度上取决于它是否被会议和决策使用，而不只是被保存。</strong></td><td class="align-left">NHS 要求重大决策考虑风险；Hopkinson 先问数据怎么用；NAO 指出领导者若不视其为决策支持，信息就不会被使用</td><td class="align-left">这是综合判断，不是统计结论。不得写“不被使用一定失效”或“使用必然提升项目绩效”。</td></tr><tr><td class="align-left">I3</td><td class="align-left"><strong>评审频率宜与项目决策节拍匹配：固定周期提供底线，重大变化即时触发。</strong></td><td class="align-left">NHS 季度最低期望 + 重大决策/紧急升级；NAO 月度常设议程；Hopkinson 按使用需要刷新</td><td class="align-left">没有比较不同频率效果的研究。不得写“月度优于季度”或“每季度最佳”；“固定周期保底”直接来自 NHS 制度，不能普遍化为所有项目规范。</td></tr><tr><td class="align-left">I4</td><td class="align-left"><strong>资源和注意力有限时，可先从少量关键风险和少量真正用于决策的字段起步，再随使用和信任增加。</strong></td><td class="align-left">Hopkinson 的实践者建议；NHS 的“信息质量足以支持评审”有部分呼应</td><td class="align-left">没有研究小团队；不要写“小团队就该这样”或“这是小团队的有效方法”。</td></tr><tr><td class="align-left">I5</td><td class="align-left"><strong>推行统一清单平台前，应先核对它是否易用、能否生成评审和决策报告、是否便于跟进逾期行动、是否提供可访问的变更记录。</strong></td><td class="align-left">NHS 的统一平台安排；Hopkinson 的工具选择问题</td><td class="align-left">没有工具比较证据。不得据此推荐或否定 CoreStream、任何软件或本地表格；不要写“统一平台必然更好”。</td></tr><tr><td class="align-left">I6</td><td class="align-left"><strong>可用四类信号检查清单是否还“活着”：评审有无记录、信息是否最新、缓解行动是否逾期、清单是否出现在会议或决策材料中。</strong></td><td class="align-left">NHS 的评审证据要求；NAO 的最新/逾期/议程观察；Hopkinson 的定期评审与刷新</td><td class="align-left">四类合为检查表是 04 的推论，尚未验证；不是 KPI 体系或审计标准。不得编阈值、达标率或评分。</td></tr><tr><td class="align-left">I7</td><td class="align-left"><strong>正式制度与轻量做法各有产生情境；现有证据不足以判断哪一种在特定项目中更有效。</strong></td><td class="align-left">NHS 的企业级制度 vs Hopkinson 对数据负担的警告；04 的张力分析</td><td class="align-left">这不是“两者同样有效”。成稿可以给条件性建议，但不得排名或宣称某一档“最佳”。</td></tr></tbody></table></div>
+<h3>4.3 推论使用规则</h3>
+<ul><li>推论只能用于<strong>解释、串联和提出条件性建议</strong>，不能当作规范要求或效果证明。</li><li>每条推论至少跟一句边界说明；如果篇幅有限，可把边界集中放在“证据边界”一节，但不能删。</li><li>不把推论改写成“研究证明”“标准要求”“业内共识”。</li><li>不把推论继续外推为新的具体数字、阈值、模板或工具结论。</li></ul>
+<hr>
+<h2>五、逐条写作约束</h2>
+<h3>5.1 定位与结构</h3>
+<ol><li><strong>开篇直接回答“怎么维护”</strong>，不要先花大段篇幅解释“什么是风险”或复述标准定义；定义只在必要时用一两句交代。</li><li><strong>全文以“持续维护”为主线</strong>，按“谁负责 → 何时评审/触发 → 记什么/不记什么 → 怎样进入会议与决策 → 怎样留下证据并检查是否有效”推进；首次编制、风险识别方法、应对执行只作边界说明。</li><li><strong>采用“轻量做法/正式制度”两档条件性对照</strong>，不写成两套互斥方案，不排名，不称某一档“最佳”。</li><li><strong>不写成软件操作教程、模板全文、供应商比较、法律合规意见或完整 ERM 指南</strong>；如提到工具，只谈应核对的问题，不点名推荐。</li><li><strong>保留“综合推论”和“证据缺口”的明确位置</strong>；不要为了可读性把边界全部删掉。</li><li><strong>让读者能回答五个问题</strong>：谁维护、何时更新、记什么、怎么用、怎么查；不要停留在“要重视风险”“要形成文化”这类口号。</li><li><strong>中心论点可使用 2.5 的表述</strong>；若改写，不得把它写成“标准要求”或“研究证明”。</li></ol>
+<h3>5.2 证据与引用</h3>
+<ol><li><strong>严格区分三类内容</strong>：来源原文事实/引语；来源自身的限制；本稿综合推论。三者不得混写。</li><li><strong>“必须/应当/最佳/有效/证明”等强词，只能由 A/B 级来源直接支持</strong>；C 级来源只能写“实践者建议”“经验做法”“作者认为”。</li><li><strong>不把 Hopkinson 写成“标准”“研究”或“行业共识”</strong>；应写“实践者指南作者”“PM World Journal 文章”。</li><li><strong>不把 NHS England 的制度写成所有项目都必须遵守</strong>；应写“NHS England 在其框架中设定”“适用于该组织框架”。引用“至少每季度”时必须保留“该框架的最低期望”这一限定。</li><li><strong>不把 NAO 的水文局案例写成普遍因果或普遍做法</strong>；必须限定“报告中的案例”“在该案例中”；不写“仪表盘能显著减少逾期行动”这种无限定句。</li><li><strong>不把“活文件”当作 NAO 2026 年报告的新研究结论</strong>；如引用，注明“报告图 2 转引 NAO 2023 年报告”，且不编造 2023 年原文细节。</li><li><strong>不把 NHS 的 CoreStream 写成必需工具</strong>，也不据此贬低其他工具；<strong>不把“清单责任人”写成所有项目的必备角色</strong>。</li><li><strong>不把 Hopkinson 的五组字段、五项行动压力测试、少量关键风险起步写成强制标准或已验证方法</strong>；写“作者建议”“一种自检思路”。</li><li><strong>直接引语必须逐字照录并保留上下文</strong>；中文转述不加引号，且不得改变原意；不改写英文引语中的限定词。</li><li><strong>只使用本文件列出的已核对链接</strong>；不新增未打开的来源、数据或案例。文末来源列表照抄链接；若成稿确需新来源，应先另行核对，不能凭记忆补。</li><li><strong>不写“ISO 31000/PMI/PRINCE2 要求……”</strong>：ISO 31000、PMI 等入口在 03 中未核实（返回 403），PRINCE2 未在 03 核对范围内，NHS 程序手册未打开；这些都不能作为规范依据。</li></ol>
+<h3>5.3 边界与缺口</h3>
+<ol><li><strong>明确“风险清单/风险登记册”是工作用语</strong>，不宣称这是唯一标准术语；如提及机会、问题、变更、依赖，必须说明是否在范围内。</li><li><strong>涉及“最优频率”“升级阈值”“版本号规则”“保留年限”“归档格式”“恢复机制”时，只能写“现有材料未规定/证据不足”</strong>，不得编造。</li><li><strong>不自行裁决“接受的风险仍保留”与“控制风险总数”的张力</strong>：并列两边，说明没有来源给出数量上限或移出规则。</li><li><strong>不把英国三源的经验无条件迁移到其他行业、地区、小团队或受监管项目</strong>；涉及这些情境时，用“可参考/需另行核对适用要求”，不要断言有效。</li><li><strong>不提供法律、合规、安全或审计意见</strong>；受监管场景只作一般性提示，建议读者另行核对适用法规。</li><li><strong>不写没有来源的比例、失败率、合规率、节省工时、项目成功率或调查数据</strong>；NAO 案例没有给出具体降幅，不得补数字。</li><li><strong>不把“NAO 审阅了风险登记册”写成“所有清单都必须接受审计”</strong>；不把“评审证据可能被要求提供”写成“必须保留某年限”。</li></ol>
+<h3>5.4 语言与交付</h3>
+<ol><li><strong>用清晰的中文写，面向项目管理者</strong>；首次出现 risk register、risk owner、register owner 等术语可附英文，之后统一中文；避免堆标准缩写。</li><li><strong>用“在……情况下/可考虑/建议/需要留意”表达条件性建议</strong>；只有来源明确要求时才用“必须/应当”，并写明主体和语境。</li><li><strong>可给“一页最小例行”和“四类信号自检”</strong>，但必须标注为综合推论或供参考，不是标准模板或经过验证的指标。</li><li><strong>不添加营销语气、标题党或未经证实的“最佳实践”标签</strong>；不把“实践者建议”包装成“研究证实”。</li><li><strong>交稿前逐条核对</strong>：每个强结论有出处；每个案例有限定；每个推论有标签；每个缺口未补写；所有链接与引语和 03 一致；读者能据此采取下一步。</li></ol>
+<hr>
+<h2>六、建议成稿骨架（供参考，可合并但不可缺边界）</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">顺序</th><th scope="col" class="align-left">段落任务</th><th scope="col" class="align-left">主要证据锚点</th><th scope="col" class="align-left">必须标注</th></tr></thead><tbody><tr><td class="align-left">1</td><td class="align-left"><strong>开篇直接回答</strong>：维护不是保存，而是让清单持续被使用；给出维护闭环总览</td><td class="align-left">I1、I2；S1/S2/S3 分别支持各环节</td><td class="align-left">明确“综合推论”</td></tr><tr><td class="align-left">2</td><td class="align-left"><strong>先定用途与责任人</strong>：每项风险有人负责；清单维护角色是否单设要看组织安排</td><td class="align-left">S1 风险责任人/清单责任人；S2 责任字段；S3 跟进到人</td><td class="align-left">“清单责任人”仅 NHS 明确区分</td></tr><tr><td class="align-left">3</td><td class="align-left"><strong>设定评审节奏与触发</strong>：固定评审 + 重大决策/紧急风险触发；频率与决策节拍匹配</td><td class="align-left">S1 季度最低期望、重大决策、即时升级；S3 月度议程案例；S2 按需刷新</td><td class="align-left">不写“最优频率”；S1 是企业制度</td></tr><tr><td class="align-left">4</td><td class="align-left"><strong>控制字段与负担</strong>：只维护支持决策的字段；控制数量；接受风险仍保留与数量控制的张力</td><td class="align-left">S2 五组字段、压力测试、数量控制；S1 接受风险仍监测</td><td class="align-left">字段是作者建议；风险移出规则证据不足</td></tr><tr><td class="align-left">5</td><td class="align-left"><strong>让清单进入会议和决策</strong>：清单要上会、进报告、被用于重大决策</td><td class="align-left">S1 重大决策考虑风险；S2 先问数据怎么用；S3 仪表盘/月度议程</td><td class="align-left">案例不具统计代表性；“活文件”为转引</td></tr><tr><td class="align-left">6</td><td class="align-left"><strong>留下证据并检查是否“活着”</strong>：评审记录、信息新鲜度、逾期行动、会议议程</td><td class="align-left">S1 评审证据；S2 审计追踪；S3 最新/逾期/议程；I6</td><td class="align-left">四类信号是综合推论，不是 KPI 标准</td></tr><tr><td class="align-left">7</td><td class="align-left"><strong>情境差异与边界</strong>：轻量与正式两档；英国语境；小团队/受监管/多项目组合缺证</td><td class="align-left">S1/S2 对照；04 张力与缺口</td><td class="align-left">不排名，不无条件迁移</td></tr><tr><td class="align-left">8</td><td class="align-left"><strong>收束</strong>：最小例行 + 自检 + 来源列表</td><td class="align-left">I1/I6；全部已核对来源</td><td class="align-left">自检表标明“供参考”</td></tr></tbody></table></div>
+<hr>
+<h2>七、交稿前最后检查</h2>
+<ul><li>[ ] 开篇是否直接回答了“怎么维护”，而不是先写定义或标准目录？</li><li>[ ] 每个“必须/应当/最佳/有效”是否都有合适的 A/B 级来源，并保留语境？</li><li>[ ] 每个综合推论是否都有“综合来看/可以推论”等标签，没有写成来源结论？</li><li>[ ] 每个案例是否都有限定，没有写成普遍因果？</li><li>[ ] 是否避开了最优频率、版本规则、保留年限、数量上限等缺证内容？</li><li>[ ] 是否没有新增未核对链接、数据、模板或工具推荐？</li><li>[ ] 是否没有把英国企业框架写成所有项目都必须遵守的规范？</li><li>[ ] 读者读完是否能回答：谁负责、何时评审、记什么、怎么用、怎么查？</li></ul>
+<p>&gt; <strong>交接优先级</strong>：证据边界 &gt; 推论标签 &gt; 结构与语言。若可读性与证据限制发生冲突，优先保留限制与不确定性，不要用确定语气覆盖证据缺口。</p>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

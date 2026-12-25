@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>02 从业者 · 怎么为小软件的一条路径制作可手动切换的纸面交互原型？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么为小软件的一条路径制作可手动切换的纸面交互原型？ · 六步成稿</p>
+  <h1><span class="step-no">02</span> 从业者</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link is-active" href="02-practitioners.html" aria-current="page"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-02">
+<h1>02 实践者筛选：小软件单路径的可手动切换纸面交互原型</h1>
+<h2>一、筛选依据</h2>
+<p>本步只依据固定来源映射中的两条固定出处记录 [S01]、[S02]，围绕“小软件、一条路径、纸面交互原型、可手动切换”这四个限定，筛选作者或机构并判断适用性。以下按固定映射顺序列示，不代表优先级，评分或排名均不涉及；不引入固定映射以外的来源，也不把固定映射之外的推断当作来源结论。固定映射未展开的内容，均按“证据不足”处理。</p>
+<h2>二、入选作者或机构与做法判断</h2>
+<h3>（一）Kelley Gordon（NN/g）：《Paper Prototyping: A Cutout Kit》[S01]</h3>
+<p><strong>入选依据：</strong> 该记录直接针对纸面原型，且覆盖屏幕与状态绘制、局部纸片、滚动模拟和切换预演，与本题“纸面交互原型、可手动切换”的核心限定直接对应 [S01]。</p>
+<p><strong>记录所载做法要点：</strong></p>
+<ul><li>以低成本方式绘制屏幕和状态；菜单、浮层等局部界面使用小纸片表达，长纸用于模拟滚动 [S01]。</li><li>演示前预演切换，使界面转换能够在人工操作下按预期发生 [S01]。</li><li>明确标注未绘制的页面属于超范围，避免把未覆盖状态误当作已覆盖 [S01]。</li><li>在观察测试后修改草稿，而不是把首版纸面原型视为固定成品 [S01]。</li><li>强调屏幕保真度保持一致，映射所载短句为“Be consistent with the fidelity of your screens.” [S01]。</li></ul>
+<p><strong>对当前问题的适用性：</strong></p>
+<ul><li>可直接对应纸面原型的界面绘制、局部叠加表达、滚动模拟和人工切换预演，适合用来讨论“一条路径中界面状态如何被画出、如何被切换” [S01]。</li><li>“标明未画页面超范围”和“观察后改草稿”可直接用于管理单路径原型的覆盖边界与迭代方式 [S01]。</li><li>“屏幕保真度保持一致”可约束同一条路径演示中的页面风格与精细程度，减少因保真度混杂造成的误读 [S01]。</li></ul>
+<p><strong>不适用边界：</strong></p>
+<ul><li>该记录不负责选择“哪一条路径”，也不提供从多条候选路径中取舍的标准 [S01]。</li><li>记录虽涉及局部纸片、长纸和切换预演，但未在完整程度上比较“整页换卡”“叠加或抽拉部件”“用户亲手操作”“人工控制幻灯片”等不同手动切换理解，不能据此判定哪一种最适合提问者 [S01]。</li><li>“不复制套件”是记录明确列出的边界；套件做法只能作为方法参照，不能照搬为本题的固定模板 [S01]。</li><li>固定映射只给出定位、短句与转述边界，套件的完整制作步骤、部件规格和切换操作细节未展开，证据不足；不能据此编写具体制作教程或机关方案 [S01]。</li><li>该记录不提供纸面原型在提问者场景中的效果证明，不能据此承诺可用性或测试成效 [S01]。</li></ul>
+<h3>（二）GOV.UK Service Manual Design community：《Making prototypes》[S02]</h3>
+<p><strong>入选依据：</strong> 该记录讨论原型类型与使用时机，提供“按问题选择保真度”的判断框架，并涉及早期草图探索的条件与升级边界，可用于约束本题“纸面原型是否足够”的判断 [S02]。</p>
+<p><strong>记录所载做法要点：</strong></p>
+<ul><li>按问题选择保真度；早期探索多用草图，草图有助于与同事探索和讨论基本想法，映射所载短句为“Sketches are useful for exploring and discussing basic ideas with colleagues.” [S02]。</li><li>遇到真实交互需求或辅助技术需求时，应升级为适当的原型，而不是始终停留在草图阶段 [S02]。</li><li>固定映射的转述边界还记录了一个“虚构图书清单”单路径的轻量示例，产出包括草图、状态卡和假设试走记录；该示例限定不接触真实人员数据、不编程部署，也不宣称证明生产可行 [S02]。</li></ul>
+<p><strong>对当前问题的适用性：</strong></p>
+<ul><li>可用于判断本题是否处于适合草图或纸面原型的早期探索阶段，以及原型应服务于“探索与讨论”还是更具体的交互验证 [S02]。</li><li>“按问题选择保真度”可与 [S01] 的“屏幕保真度保持一致”结合：整体保真度按问题确定，同一原型的各屏幕之间保持一致，避免同一路径内高低保真混杂 [S01][S02]。</li><li>虚构图书清单单路径示例提供了一种边界参照：以草图、状态卡和假设试走记录推进单路径探索，同时不接触真实人员数据、不进入编程部署、不作生产可行性宣称 [S02]。</li></ul>
+<p><strong>不适用边界：</strong></p>
+<ul><li>该记录讨论一般原型，不专门针对纸面手动切换机关，不能从中直接推出具体切换部件或操作流程 [S02]。</li><li>“真实交互或辅助技术需求”的具体判定标准、升级到何种原型、如何与单路径纸面原型衔接，固定映射均未展开，证据不足 [S02]。</li><li>“升级为适当原型”不能直接等同于在当前问题中进入高保真数字原型、可点击电子原型、编程部署或生产实现；这些不在第一步澄清所界定的问题范围内，也不应被当作该记录的支持结论 [S02]。</li><li>虚构图书清单示例是否与提问者的软件类型、路径特征和使用场景同构，未知；只能作为边界参照，不能当作提问者的既定场景 [S02]。</li><li>该记录同样不提供纸面原型效果的可迁移证据，不能据此承诺原型在提问者场景中有效 [S02]。</li></ul>
+<h2>三、合并适用性判断</h2>
+<h3>可支撑的判断</h3>
+<ol><li><strong>原型定位：</strong> 纸面或草图适合低成本早期探索、讨论和单路径状态表达 [S01][S02]。</li><li><strong>状态表达：</strong> 屏幕与状态需要被明确画出；菜单或浮层可用小纸片表达，滚动可用长纸模拟；未绘制页面应明确标为超范围 [S01]。</li><li><strong>保真度控制：</strong> 整体保真度按问题选择，同一条路径的屏幕保真度应保持一致，以避免误读 [S01][S02]。</li><li><strong>切换准备与迭代：</strong> 演示前预演切换，观察后修改草稿；这两点可与状态卡、假设试走记录结合为轻量探索方式 [S01][S02]。</li><li><strong>边界管理：</strong> 不接触真实人员数据、不编程部署、不宣称证明生产可行，可作为本阶段探索的明确约束 [S02]。</li></ol>
+<h3>不能支撑的判断</h3>
+<ul><li>不能支撑“选哪一条路径”或“路径筛选标准应是什么” [S01][S02]。</li><li>不能支撑“整页换卡、局部叠层、用户亲手操作或人工控制幻灯片这四种手动切换理解中哪一种最适合提问者” [S01][S02]。</li><li>不能支撑具体切换机关或纸面部件的优劣比较与唯一方案选择 [S01][S02]。</li><li>不能支撑“纸面原型在该小软件、该路径、该类参与者中一定有效”的效果承诺 [S01][S02]。</li><li>不能支撑“生产可行”“可交付开发”或“已验证可用性”等结论 [S02]。</li><li>对状态卡的具体粒度、假设试走记录如何编写、切换预演如何映射到单一路径，固定映射未展开，证据不足 [S01][S02]。</li></ul>
+<h2>四、待核实项</h2>
+<h3>（一）需向提问者确认</h3>
+<ol><li>软件类型、载体（桌面、移动端或网页）、使用者及核心任务是什么。</li><li>选定的“一条路径”以什么标准选取，起止点在哪里，是否包含分支、异常或空状态。</li><li>原型的用途以及观察者是谁：用于可用性测试、需求沟通、方案探索还是演示汇报。</li><li>“可手动切换”由谁操作、切换对象是整页、局部层还是弹窗，以及切换时机如何判断。</li><li>提问者是否接受打印件、混合材料、透明胶片、便签，或人工控制幻灯片等半纸面变体。</li><li>可投入的时间、材料和参与者数量。</li></ol>
+<h3>（二）固定映射未展开、证据不足</h3>
+<ol><li>[S01] 套件的具体裁剪件做法、状态纸片规格、滚动模拟细节与切换预演步骤，固定映射未展开，证据不足。</li><li>[S01] “观察后修改草稿”如何操作、修改到什么程度可以称为有效调整，固定映射未作说明，证据不足。</li><li>[S02] “遇到真实交互或辅助技术需求”如何判定、升级到何种原型、由谁决定，固定映射未展开，证据不足。</li><li>纸面原型在单条路径上的实际效果、适用条件与局限，固定映射未提供可迁移的证据细节；本步也未开展任何实测，证据不足。</li><li>[S02] 中的虚构图书清单示例与提问者实际软件是否同构，未知；该示例仅可作为边界参照。</li><li>半纸面变体（拍照或幻灯片人工控制播放）是否属于本题可接受范围，两条记录均未直接讨论，证据不足。</li></ol>
+<h2>五、明确排除项</h2>
+<ol><li>排除固定映射之外的来源、自行检索所得材料和未在映射中列出的作者或机构。</li><li>排除对作者或机构进行评分、排名、优先级排序或成熟度评级。</li><li>排除照搬或复制 [S01] 的套件及其具体部件；只能借鉴其方法边界，具体采用需结合提问者场景另行论证 [S01]。</li><li>排除把 [S02] 的“升级为适当原型”直接解释为高保真数字原型、可点击电子原型、编程部署或生产实现 [S02]。</li><li>排除以纸面原型证明生产可行、保证可用性或承诺测试效果 [S01][S02]。</li><li>排除多条路径、完整信息架构、全应用流程、真实人员数据接触以及真实用户测试执行；这些超出第一步已界定的问题范围 [S01][S02]。</li><li>排除具体工具、材料品牌、软件、模板或套件的采购与选型推荐。</li><li>排除把 [S02] 转述边界中的虚构图书清单示例当作提问者的实际软件或既定路径 [S02]。</li><li>排除把未绘制页面、未覆盖状态或异常分支默认视为已覆盖；[S01] 明确要求标注未绘制页面属于超范围 [S01]。</li><li>排除将本步待核实项自行补全为确定答案。</li></ol>
+<h2>六、本步结论</h2>
+<p>入选的固定来源记录为两条：Kelley Gordon（NN/g）的纸面原型套件记录 [S01]，以及 GOV.UK Service Manual Design community 的原型制作记录 [S02]。前者直接对应纸面原型的屏幕与状态绘制、局部纸片、长纸滚动、切换预演和超范围标注；后者提供按问题选择保真度、早期草图探索以及遇真实交互或辅助技术需求时升级原型的适用条件。</p>
+<p>综合判断：两条记录可支撑“小软件单路径的纸面或草图探索、状态表达、保真度控制与切换预演边界”；不能支撑“如何选定路径、哪种手动切换理解最合适、具体切换机关方案、效果证明或生产可行性”。在路径、切换方式、用途和参与者等开放项未确认前，只能条件性地采用上述原则；本步不生成制作步骤、模板或效果结论。</p>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么把一款普通娱乐桌游教给第一次玩的朋友，让对方能自主走完第一回合？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么把一款普通娱乐桌游教给第一次玩的朋友，让对方能自主走完第一回合？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：把普通娱乐桌游教给第一次玩的朋友，并让对方自主走完第一回合</h1>
+<h2>一、读者画像（成稿设定，非证据结论）</h2>
+<p>成稿读者是准备带朋友玩一款普通娱乐桌游的普通玩家或桌游主持人，希望朋友能自己走完第一个个人回合，不需要自己在旁边一步步指挥。读者以中文阅读，通常没有研究背景，想要的是开局前和首回合能实际采用的做法，同时需要知道哪些说法只是实践者经验、哪些问题目前没有答案。</p>
+<p>成稿基调应务实、克制、少用术语：不写成学术综述，不写成“包教会”攻略，也不把待检验的组合写成已经证实的教学法。读者最关心三件事：开局前后究竟能做什么；怎样判断朋友是否真的“自主走完”；哪些说法不能当作结论使用。</p>
+<h2>二、问题界定</h2>
+<p><strong>核心问题</strong>：在限定为普通娱乐桌游、成年新手、实体同场对局的情境下，教者采用某种开局前或对局中的教学介入，能否让第一次玩该游戏的朋友以约定水平的自主性，独立发起、执行并合法结算自己的第一个个人回合，并在结束后交接回合。</p>
+<p>以下操作化约定来自 01 步澄清框架，是研究约定而非经验发现：</p>
+<ul><li><strong>第一回合</strong>：指学习者第一次拥有并执行个人行动机会，也就是第一个 personal turn，不是所有人行动完的完整一轮（round）。没有标准个人回合的同时行动、实时、团队或纯讨论类游戏需要另判，不默认适用。</li><li><strong>走完</strong>：分三个维度分别判定，即完成度（能否从回合开始走到交接）、合法性（行动与结算是否符合规则）、自主性（需要什么级别的提示）。三者不得合并成一个模糊的成败。</li><li><strong>自主</strong>：暂分 L0 完全独立；L1 仅学习者主动提问，教者只作规则澄清或确认；L2 需教者提示下一步或选项；L3 需直接指令或代操作。最低门槛暂定不低于 L1。提问是否算自主、门槛定在哪里，都是约定而非自然事实，成稿须说明这一点。</li><li><strong>开局准备</strong>：发牌、摆盘、选角色、设置公共目标等设置动作不计入核心成功判据，只作为影响新手负担的边界条件记录。</li><li><strong>暂定情境</strong>：一款游戏、一名成年新手、一名教者或观察者在同场；以实体桌游为主；教者可以旁观记录但不主动给程序性提示；允许游戏自带规则书或官方提示卡，自制“把下一步写出来”的流程卡视为教学介入；只关心第一个个人回合，不把胜负、乐趣、第二局表现或长期规则记忆当作主要标准；其他玩家的提示、催促、代操作记为干扰变量。</li><li><strong>明确不覆盖</strong>：重度策略、战棋、集换式卡牌、跑团或 TRPG、赌博类游戏；儿童、有认知或感官障碍的学习者、跨语言教学；集体授课、商业培训或桌游吧员工培训；规则精通、长期记忆、竞技提升；以让朋友赢或放水为目标的策略；乐趣、沉浸感、社交满意度的因果测量；平台或规则版本故障；对“所有桌游、所有新手”的一般化保证。</li></ul>
+<h2>三、可用证据清单（仅限固定ID映射）</h2>
+<ul><li><strong>S01</strong>｜作者/标题：Ali Shamsi，Euro Gaming League of San Francisco，Tips for Teaching Board Games｜实读定位：仅博客正文 When pitching your game / Warning Signs｜短摘录：“As table host, your primary goal should be to ensure that everyone at your table is engaged &amp; enjoying themselves”｜转述边界：主持人熟悉规则，匹配经验与复杂度，简明交代目标、玩法和预计时长，说明学习局、观察全桌参与。不使用AI评论。</li><li><strong>S02</strong>｜作者/标题：Emily Bradshaw，Asmodee Canada，How to Teach Complex Board Games to New Players｜实读定位：Know the Game Thoroughly / Start Simple, Build Up / Use Examples and Visuals / Keep the First Game Low-Stakes｜短摘录：“Act out a mock turn — walking through a round before starting can solidify understanding.”｜转述边界：提前布置，先讲目标与回合，只给眼下的必要规则，模拟回合、允许试错。新人自己决定是适配原则，不称原话；按游戏手册，不随意公开隐藏手牌。交一页讲解提纲、模拟回合和观察反馈。仅一般娱乐桌游。</li></ul>
+<p>清单使用边界：以上仅照录固定ID映射所列字段，不增不减；只能按所列作者/标题、实读定位、短摘录与转述边界使用。实读定位之外的章节与未列入映射的内容，一律以“未获取原页正文／未复核”对待，标注证据不足，不推断同文其他章节或其他资源。两条记录的来源链接、状态块与来源表由程序按管理方可信记录渲染，正文不自行声明或复写。</p>
+<h2>四、可引用推论、实践原则及边界</h2>
+<h3>4.1 证据级内容（可直接写入，标直接归因）</h3>
+<ol><li><strong>教者先熟悉规则或游戏。</strong> S01 要求主持人先熟悉规则；S02 要求提前准备并吃透游戏。两条记录在这一点上可以直接互证。【直接归因｜S01】【直接归因｜S02】</li><li><strong>开局说明先核心、后细节。</strong> S01 主张简短交代目标、基本玩法和预计时长，不一次倾倒全部规则；S02 主张先讲目标与回合，只给眼下必要的规则，从简单开始逐步增加。共同方向是“先核心后细节”，但“先讲回合”的明确表述只来自 S02，S01 只列“基本玩法”。【直接归因｜S01】【直接归因｜S02】</li><li><strong>仅 S01 支持的内容</strong>：按参与者已有经验匹配游戏复杂度；明确说明这是学习局；过程中观察全桌是否投入、是否掉队。这些不能写成两条来源共同支持。【直接归因｜S01】</li><li><strong>仅 S02 支持的内容</strong>：开局前模拟一个回合或走一遍流程；用示例与视觉材料辅助；首局保持低风险并允许试错；按游戏手册行事、涉及隐藏信息时不随意替新手亮牌；一页讲解提纲、模拟回合与观察反馈作为落地形式。这些不能写成两条来源共同支持。【直接归因｜S02】</li><li><strong>观察只有部分交集</strong>：S01 的落点是全桌参与，S02 的落点是教学反馈，观察对象与用途不同，只能算部分互证，不能说成同一做法。【直接归因｜S01】【直接归因｜S02】</li></ol>
+<h3>4.2 综合推论与实践原则（待检验组合，须标综合推导，不得写成来源结论）</h3>
+<ol><li><strong>开局前准备。</strong> 教者先熟悉规则；选一款与朋友已有经验大致匹配的普通娱乐桌游；准备一页讲解提纲与示例或视觉辅助。其中“匹配经验”来自 S01，“一页讲解提纲、示例与视觉辅助”来自 S02；匹配没有分级标准，“大致匹配”如何判断是待解问题。【直接归因｜S01】【直接归因｜S02】</li><li><strong>开局前短讲。</strong> 简短说明目标、基本玩法或回合与预计时长，明确这是学习局；首局保持低风险，并允许试错；按游戏手册进行，不随意替新手公开隐藏手牌。把“说明学习局”与“首局低风险”并置为降低首局压力的安排，属于综合推论，二者不是同一概念的直接互证。【直接归因｜S01】【直接归因｜S02】【综合推导｜S01】【综合推导｜S02】</li><li><strong>开局前模拟。</strong> 按规则手册，在正式开局前用示例走一遍流程。把模拟重点放在新手即将面对的第一个个人回合，是综合推论，因为 S02 的短摘录同时出现 mock turn 与 walking through a round，记录未区分单个个人回合与完整一轮。【直接归因｜S02】【综合推导｜S02】</li><li><strong>第一回合进行中。</strong> 让新手自己决定行动，这是依据 S02 整理的适配原则，不是原话；教者观察全桌参与状态，但不要把节奏调整直接变成程序性提示；若必须提示，另行记录提示内容、时机与提示前后的行为变化。S01 支持“观察全桌”，来源未给提示层级，“另行记录提示”是为区分教者介入与新手自主行为而提出的推论。【直接归因｜S01】【直接归因｜S02】【综合推导｜S01】【综合推导｜S02】</li><li><strong>回合结束后。</strong> 把“是否自行发起回合、是否完成操作与合法结算、是否在结束后交接回合”作为待检验的观察维度，同时记录教者是否介入以及介入发生在哪一步。这些维度不是两条来源提出的标准，来源也没有给出完成度或合法性判定标准。【综合推导｜S01】【综合推导｜S02】</li><li><strong>复盘与检验。</strong> 用现场观察反馈调整下一次讲解与模拟；若要判断这套组合是否有效，需要另设可比条件，并把教者提示与新手自主行为分开记录。检验思路超出两条记录的直接支持，不构成本步的效果结论。【综合推导｜S01】【综合推导｜S02】</li></ol>
+<h3>4.3 不能据此写成的结论</h3>
+<ul><li>不能写“模拟一个回合即可保证新手自主走完第一回合”，也不能写两条来源共同证明某套首回合教学法最优或有效。【综合推导｜S02】【综合推导｜S01】</li><li>不能给两条记录评分、排名或加权，也不应把 S01 的主持人观察直接当作自主性测量工具。【综合推导｜S01】</li><li>不能把“新人自己决定”写成 S02 的原话，也不能把 S02 标题中的“复杂桌游”外推为对重度策略或复杂桌游的推荐；按映射转述边界，只按一般娱乐桌游使用。【直接归因｜S02】</li><li>不能把 S01 与 S02 未见直接矛盾当作互相验证；两条来源没有彼此否定的陈述，但这不等于拼合出的流程已被证实。【综合推导｜S01】【综合推导｜S02】</li></ul>
+<h3>4.4 证据缺口（成稿须保留为“证据不足”）</h3>
+<ol><li><strong>首回合操作定义缺口</strong>：两条记录都没有给出新手第一个个人回合的分步流程，也未讨论如何发起回合、完成合法结算、结束后交接回合。【综合推导｜S01】【综合推导｜S02】</li><li><strong>自主性与提示层级缺口</strong>：没有“自主”的操作化定义、提示层级、提示计数规则，也未说明主持人观察转为程序性提示时如何避免干扰“自主完成”的判断。【综合推导｜S01】【综合推导｜S02】</li><li><strong>模拟回合范围缺口</strong>：mock turn 与 walking through a round 指单个个人回合还是完整一轮，记录未明确区分。【综合推导｜S02】</li><li><strong>匹配标准缺口</strong>：S01 提出按经验匹配复杂度，但没有分级依据、判断口径或可操作标准。【综合推导｜S01】</li><li><strong>建议的证据属性缺口</strong>：S02 的建议来自教学经验还是系统证据，记录未说明；两条记录都没有具体游戏名称、具体新手画像或带结果的完整教学案例。【综合推导｜S01】【综合推导｜S02】</li><li><strong>适用条件缺口</strong>：人数、语言、游戏类型、新手基础均未在记录中说明；S02 标题指向复杂桌游，转述边界却只允许按一般娱乐桌游使用，两者关系记录未进一步说明。【综合推导｜S01】【综合推导｜S02】</li><li><strong>内部张力未解</strong>：S02 一方面要求“只给眼下必要规则”“从简单开始”，另一方面要求“按游戏手册行事”，如何兼顾没有操作口径。这是 S02 单条记录内部的待解问题，不是两条来源之间的冲突。【综合推导｜S02】</li><li><strong>效果比较缺口</strong>：两条记录都不构成教学法优劣比较或效果证据，只能作为实践线索与待检验假设。【综合推导｜S01】【综合推导｜S02】</li></ol>
+<h2>五、逐条写作约束</h2>
+<ol><li><strong>输出形态</strong>：只交一份 Markdown 正文，不附加解释、前言或后记；不整段复制 01–04 步，只作综合与约束。</li><li><strong>来源限制</strong>：只使用 S01、S02 两个固定ID；不新增、不重编号、不删除、不借号；不引入其他研究、游戏案例、人物或“业内常识”。</li><li><strong>引用格式</strong>：需要出处时只写【直接归因｜S01】【直接归因｜S02】【综合推导｜S01】【综合推导｜S02】这类固定ID标记；证据级陈述用直接归因，组合顺序、观察维度、流程设计与缺口判断用综合推导，不得把综合推论写成来源结论。</li><li><strong>直接归因门槛</strong>：只有映射所列实读定位、短摘录与转述边界直接支持的内容才可标直接归因；单源内容只标该源，不能写成两源共同支持；未核实或超出范围的内容不得标直接归因。</li><li><strong>禁止链接与自建来源表</strong>：正文不写任何 URL、裸链接、Markdown 链接或图片、HTML 链接或自动链接；不自建来源清单、参考文献表，也不做含固定ID与URL或固定ID与状态的伪表；真实链接、状态块与来源表由程序渲染。</li><li><strong>禁止取证与状态自述</strong>：不写“我刚打开”“我刚核实”“HTTP验证了”“本机抓取”“已读原文”“已获取原页正文”等个人取证或联网自述；不回填访问状态、HTTP状态码或访问日期；如确需写明状态归属，只能写“管理方可信记录”，且不得把未核实来源写成已核实。</li><li><strong>保留未复核限制</strong>：实读定位之外的内容按“未获取原页正文／未复核”处理，标注“证据不足”，不得改写成已复核；不推断同文其他章节或外部资源的存在与内容。</li><li><strong>措辞禁令</strong>：不评最优、不排名、不加权、不给来源打分；不写“保证有效”“所有新手都能”“研究表明”“业内公认”；无效果证据时明确写“待检验”或“证据不足”，但“尚未证实”不等于“已证伪”。</li><li><strong>原话与原则区分</strong>：只有映射所列两句可作短摘录引用；“新人自己决定”只能写成依据 S02 整理的适配原则，不得加引号当作原话；其余一律转述。</li><li><strong>范围约束</strong>：只写普通娱乐桌游、成年且能阅读组件与规则文字、无影响参与障碍、对该游戏无先前经验的新手，以实体同场为主；不外推到重度策略、战棋、集换式卡牌、跑团或 TRPG、赌博、儿童、有障碍学习者、跨语言教学、集体课堂、商业培训、长期记忆、竞技、胜负或乐趣。</li><li><strong>结果口径</strong>：涉及“走完”必须区分完成度、合法性、自主性三个维度，不合并为单一成败；自主层级 L0–L3 及最低暂定 L1、开局准备不计入核心判据、阈值只是约定，成稿须说明。</li><li><strong>歧义与张力保留</strong>：S02 的模拟回合不区分单个个人回合与完整一轮；S02 标题“复杂桌游”与转述边界“仅一般娱乐桌游”并列保留，只按后者使用；S02 内部“只给必要规则”与“按手册”的张力写成未解问题，不写成两源冲突。</li><li><strong>观察与提示分开</strong>：S01 的全桌观察不能当作自主性测量工具；现场节奏调整可能变成程序性提示，须写成待检验风险，不写成已发生事实。</li><li><strong>语气与诚实</strong>：中文、清晰短段，先给问题与可用的实践线索，再给边界与缺口；不虚构游戏名、新手故事或来源案例来充实成稿；没有具体游戏案例、没有效果证据这两点须如实保留。</li></ol>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

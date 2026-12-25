@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>怎么为一条三分钟短片画分镜？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="../../index.html">← 返回全部题目</a></p>
+<header class="page-head">
+  <p class="eyebrow">成稿指南 · AI 辅助整理</p>
+  <div class="page-title-row"><h1>怎么为一条三分钟短片画分镜？</h1><span class="tag tag-done">成稿</span></div>
+  <p class="lead-note">镜头目的、景别、运镜、转场</p>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link is-active" href="#step-06" aria-current="page"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown guide-body" id="step-06">
+<h1>怎么为一条三分钟短片画分镜</h1>
+<p>如果你现在只确定了“大约三分钟”，还没有确定短片类型、镜头数、使用软件，也不确定要不要做动态分镜，先不要急着找模板。更可行的路线是：<strong>先用最粗的方式把全片走通，再用粗定时、盲读和连续性检查，把这条三分钟压实。</strong></p>
+<p>&gt; <strong>证据与核验说明</strong>
+&gt; 本步未能实际打开任何公开网页，因此下文引用页面内容均来自上游资料摘录，统一标为“未核实”；链接只供你复核，不代表本步已确认页面当前内容。文中“操作化”表示把来源做法改写成执行动作，并非来源原话；“证据不足”表示本轮材料不够，本文不展开。
+&gt;
+&gt; <strong>工作假设</strong>：三分钟约等于 180 秒；类型未定；起点是文字大纲、剧本或 beat outline；用途以自己预演或小团队沟通为主；读者不一定会画画。这些都是待你确认的假设，不是对你的判断。</p>
+<hr>
+<h2>先给结论：分镜不是先画满 180 秒</h2>
+<p>三分钟短片没有一套被证据确认的“标准镜头数”。来源中：</p>
+<ul><li>一个被页面称为“3-minute animated short film”的动画项目，视频页元数据时长为 170 秒，但没有公开完整镜头表、镜头总数或每镜时长（<a href="https://motionographer.com/2023/03/14/project-breakdown-for-between-lines/" rel="noopener noreferrer">Motionographer 项目拆解</a>、<a href="https://vimeo.com/792244354" rel="noopener noreferrer">Vimeo 成片页</a>，未核实）。</li><li>一部一分钟动画的创作者把整部片子的分镜画在赠品记事本上，但没有给出镜头数或每镜秒数（<a href="https://blog.nfb.ca/blog/2011/05/06/hothouse-7-evolution-of-a-shot/" rel="noopener noreferrer">NFB 博客</a>，未核实）。</li><li>一部 17 分钟真人短片的作者估计自己的项目至少需要 60 个机位；这个数字不能换算成三分钟应有多少镜（<a href="https://medium.com/@dickychalmers/how-to-storyboard-a-short-film-6307675fbf80" rel="noopener noreferrer">Medium 预演复盘</a>，未核实）。</li></ul>
+<p>因此，本指南不回答“三分钟画多少镜”，而是回答：<strong>先做什么、每页放什么、怎么试节奏、怎么删改、什么时候算完成。</strong></p>
+<p>开工前，先按“这份分镜要帮谁做什么决定”选择版本：</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">要解决的决策</th><th scope="col" class="align-left">可以先做的版本</th><th scope="col" class="align-left">来源线索</th></tr></thead><tbody><tr><td class="align-left">自己确认故事是否讲得通</td><td class="align-left">四栏粗分镜加粗定时</td><td class="align-left">StoryboardArt 教程（未核实）</td></tr><tr><td class="align-left">让团队或搭档照着执行</td><td class="align-left">粗分镜加动作、运镜、方向和连续性注记</td><td class="align-left">Skwigly 教程（未核实）</td></tr><tr><td class="align-left">向客户或评审说明整体气质</td><td class="align-left">粗分镜之外，按项目另加少量风格帧或声音小样</td><td class="align-left">《Between Lines》提案个案（未核实），不是固定模板</td></tr><tr><td class="align-left">演员或场地受限，担心现场试错</td><td class="align-left">用虚拟预演逐个机位检查可行性</td><td class="align-left">《ANGEL》个案（未核实），不构成软件推荐</td></tr></tbody></table></div>
+<p>同一项目可以分阶段做不同版本。上表不是“精度等级”，而是不同用途的最低可用版本。</p>
+<hr>
+<h2>开工前：先填一张规格单</h2>
+<p><a href="https://storyboardart.org/storyboard-tutorials/how-to-make-storyboard-short-film/" rel="noopener noreferrer">StoryboardArt 的分步教程</a>（未核实）建议，开始前先确定剧本或 beat outline 的版本，列出硬限制，并确认画幅、注释区、交付格式和文件命名。下面这张规格单可直接抄用，最后三项是按同一思路补的操作项：</p>
+<pre><code class="language-text">片名 / 日期 / 版本：
+这份分镜给谁看、要促成什么决定：
+文字底本：文件名 + 版本号
+硬限制：交稿时间 / 不能改的场景或台词 / 其他
+目标时长：约 180 秒
+  - 时长容差：待确认
+  - 是否包含片头片尾：待确认
+画幅与发布平台：待确认
+交付物：粗略分镜 / 粗定时 / 动态分镜 / 其他
+每格固定字段：镜号 / 景别 / 运镜 / 一句动作
+评审人与反馈方式：
+版本规则：从 v01 起保留每一版；补镜用 12A</code></pre>
+<p>“时长容差”和“是否含头尾”在本轮资料中没有可引用标准，所以先写成待确认，不要替项目做主。“画幅与平台规格”也没有核实依据；如果发布平台有硬性要求，请以平台当前官方文档为准，本文不展开。</p>
+<p>如果哪一格填不出来，就保留“待确认”。<strong>未确定的事项不应在图里被伪装成已确定。</strong></p>
+<hr>
+<h2>第 1 步：把文字压成 beat 和镜头任务</h2>
+<p>依据：<a href="https://storyboardart.org/storyboard-tutorials/how-to-make-storyboard-short-film/" rel="noopener noreferrer">StoryboardArt 教程</a>（未核实）。</p>
+<ol><li>先用一句话回答：<strong>结尾相比开头，什么变了？</strong> 教程认为，答不出这一点，材料可能还只是“一个地点里站着几个人”，不足以支撑分镜。</li><li>把剧本或大纲拆成 beat。</li><li>每个 beat 至少配一个镜头。</li><li>每个镜头写明任务。教程举的任务包括：建立空间、澄清动作、给反应、隐藏或揭示信息。</li></ol>
+<p>把这一步做成一张文字表，再开始画：</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">Beat</th><th scope="col" class="align-left">镜号</th><th scope="col" class="align-left">这一镜的任务</th><th scope="col" class="align-left">一句动作</th><th scope="col" class="align-left">删掉后观众会失去什么</th></tr></thead><tbody><tr><td class="align-left">1</td><td class="align-left">1</td><td class="align-left">建立空间</td><td class="align-left">中景：她坐在空房间唯一的桌前</td><td class="align-left">不知道她身处何处</td></tr><tr><td class="align-left">1</td><td class="align-left">2</td><td class="align-left">揭示信息</td><td class="align-left">插入：桌角压着一只没有署名的信封</td><td class="align-left">不知道异常物是什么</td></tr><tr><td class="align-left">1</td><td class="align-left">3</td><td class="align-left">给反应</td><td class="align-left">近景：她伸手又停住，抬头看门口</td><td class="align-left">不知道她如何理解这件事</td></tr></tbody></table></div>
+<p>上表只是结构示意，不是来源案例。最后一列“删掉后会失去什么”是操作化检查：如果答不出来，这一镜可能可以合并或删除。</p>
+<p>如果起点只有一句话想法，先把它整理成可指认的 beat 列表，再进入这一步。这是工作假设与操作建议，不是来源结论。</p>
+<hr>
+<h2>第 2 步：用四栏画完整片粗分镜</h2>
+<p>依据：<a href="https://storyboardart.org/storyboard-tutorials/how-to-make-storyboard-short-film/" rel="noopener noreferrer">StoryboardArt 教程</a> 与 <a href="https://www.studiobinder.com/guides/storyboards/how-to-create-a-storyboard-for-a-short-film/" rel="noopener noreferrer">StudioBinder 短片分镜指南</a>（均未核实）。</p>
+<h3>每格最少放什么</h3>
+<p>教程给出的最小字段是四栏：</p>
+<ol><li><strong>镜头号</strong></li><li><strong>景别</strong></li><li><strong>摄影机运动</strong></li><li><strong>一条动作短句</strong></li></ol>
+<p>初稿的景别可先用四类：wide、medium、close、insert。这四栏与四类景别是教程的最小集，不是完整行业模板；教程本身也没有把时长、对白、转场、音效或光影方向都列为固定栏。</p>
+<pre><code class="language-text">┌ 镜号：12（补镜用 12A）｜景别：中景｜运镜：固定
+│ 动作：她把信封翻过来，露出背面。
+│ 粗定时：2.5 秒（进入粗定时阶段再填）
+└ 声音/对白：无（或：临时对白第 2 句）</code></pre>
+<p>后两行是在最小四栏之外，按粗定时和声音需要增加的字段。连续性信息可写在旁注区，不必把每格塞满。</p>
+<h3>先画完整片，不先精修一格</h3>
+<ul><li>先做整段缩略图，不先精修。</li><li>一镜先画一格。</li><li>有真实运动的镜头可拆成 2–3 格，并用箭头连接。</li><li>火柴人、粗草图都可以，前提是清楚传达“发生了什么”。图片的价值在信息，不在画工（<a href="https://www.studiobinder.com/guides/storyboards/how-to-create-a-storyboard-for-a-short-film/" rel="noopener noreferrer">StudioBinder</a>，未核实）。</li><li>动作和运镜说明要让不同地点、不同语言的执行者也能看懂（<a href="https://www.skwigly.co.uk/storyboarding-tutorial-pt-1-the-dos-and-donts/" rel="noopener noreferrer">Skwigly 教程</a>，未核实）。</li></ul>
+<h3>编号与版本</h3>
+<ul><li>修改时不要在 12 和 13 之间重排全表，用 12A 之类编号插入。</li><li>版本从 v01 开始，保留每一版。</li><li>再留一张变更记录，写明改了什么、为什么改；这是操作化补充，不是教程原文。</li></ul>
+<h3>连续性旁注</h3>
+<p><a href="https://www.skwigly.co.uk/storyboarding-tutorial-pt-1-the-dos-and-donts/" rel="noopener noreferrer">Skwigly 教程</a>（未核实）列出的检查点包括：切镜要有叙事理由；摄影机不要无必要地动；新角度的距离、景别或构图应明显不同；对白方向、出入画方向要接得上；人物位置、移动轨迹、道具和背景物件跨镜头一致；有阴影时标光源方向；关键动作放在安全框内，姿势靠剪影能读懂；一个镜头至少有起始和结束姿势，必要时补中间姿势。</p>
+<p>这些是该教程作者的做法，属于单一实践者经验；其中“越轴时先切到轴线上再换边”只见于这一来源，本轮没有第二来源核对，不应写成普遍规范。</p>
+<hr>
+<h2>第 3 步：做粗定时，让 180 秒变成可检查的总和</h2>
+<p>依据：<a href="https://storyboardart.org/storyboard-tutorials/how-to-make-storyboard-short-film/" rel="noopener noreferrer">StoryboardArt 教程</a>（未核实）。</p>
+<p>教程的做法是：导出编号帧，放进时间线，给每格一个粗略时长；节奏重要时加临时对白或 scratch audio；完整看一遍，记下哪里迷路、哪里节拍来早或来晚。</p>
+<h3>三分钟怎么加总</h3>
+<ol><li>给每镜填一个粗时长。</li><li>算出总和，例如 <code>总时长 = 各镜粗时长之和</code>。</li><li>记录与目标的差距：<code>差距 = 180 秒 − 总时长</code>。</li><li>逐段检查差距来自哪里：是开头建立太慢、中段反应镜头过多，还是某段事件本身没写完。</li><li>如果项目只要求“约三分钟”，就把差距和依据写清楚，不必假装精确到 180 秒。</li></ol>
+<p>算术上，180 秒分给 40 镜，平均每镜 4.5 秒；分给 80 镜，平均每镜 2.25 秒。这只说明镜头数会摊薄每镜时长，不说明哪种更好。比如 60 镜各 3 秒确实加总为 180 秒，但“60 镜”不是由此获得的建议值。</p>
+<p>“约三分钟”本身可以含偏差：被来源称为三分钟动画短片的《Between Lines》，其视频页元数据是 170 秒（<a href="https://motionographer.com/2023/03/14/project-breakdown-for-between-lines/" rel="noopener noreferrer">Motionographer</a>、<a href="https://vimeo.com/792244354" rel="noopener noreferrer">Vimeo</a>，未核实）。如果你的交付要求是精确 180 秒，或明确包含、不包含片头片尾，就按你的实际要求重新计算；本文没有统一容差可引用。</p>
+<h3>声音什么时候进来</h3>
+<ul><li>《Between Lines》在分镜很早期就让作曲介入，音乐小样被用于 animatic 阶段判断节奏和基调，锁定剪辑后才做完整配乐（<a href="https://motionographer.com/2023/03/14/project-breakdown-for-between-lines/" rel="noopener noreferrer">Motionographer</a>，未核实）。</li><li>一分钟动画《Missed Connection》的创作者以音轨为指导给所有场景定时，粗动画出来后仍进剪辑室检查全片 timing（<a href="https://blog.nfb.ca/blog/2011/05/06/hothouse-7-evolution-of-a-shot/" rel="noopener noreferrer">NFB 博客</a>，未核实）。</li></ul>
+<p>这两个都是个案，不是“必须先找作曲”或“必须用临时音轨”的规定。若片子的节奏依赖音乐、旁白或对白，可先加临时声轨再判断时长；若节奏不依赖声音，先把粗时长加总和通读做完。</p>
+<p>动态分镜（animatic）也不是所有项目的硬门槛：本轮没有证据能证明它适用于每种短片。把它当作测试节奏的工具；时间或节奏确实是风险时，就做。</p>
+<hr>
+<h2>第 4 步：删改与连续性检查</h2>
+<p>看完粗定时或 animatic 后，先改结构，再精修画面。</p>
+<h3>删镜与并镜</h3>
+<ul><li>教程原则是：一份读得清楚的短清单好些一份塞满无用画格的冗长清单（<a href="https://storyboardart.org/storyboard-tutorials/how-to-make-storyboard-short-film/" rel="noopener noreferrer">StoryboardArt</a>，未核实）。</li><li>《ANGEL》作者在拆解剧本后合并镜头，删掉“想要但可以不要”的镜头，以应对演员和场地只能拍两天的限制；他用虚拟预演提前发现不可行镜头（<a href="https://medium.com/@dickychalmers/how-to-storyboard-a-short-film-6307675fbf80" rel="noopener noreferrer">Medium</a>，未核实）。</li><li>StudioBinder 也指出，看到分镜后会更清楚哪些内容可以编辑或删掉，使叙事与预算更紧（<a href="https://www.studiobinder.com/guides/storyboards/how-to-create-a-storyboard-for-a-short-film/" rel="noopener noreferrer">StudioBinder</a>，未核实）。</li></ul>
+<p>操作时逐镜问三句：</p>
+<ol><li>这一镜的任务是什么？说不出来，就合并或删除。</li><li>删掉后哪一拍不成立？如果哪一拍都不受影响，就重新确认它为什么存在。</li><li>在现有演员、场地、时间和绘画能力下，这一镜是否不可行？如果不可行，尽早改机位、并镜或删掉，不要等到现场才处理。</li></ol>
+<h3>连续性检查</h3>
+<ul><li>每次切镜是否有叙事理由？不要只因为“镜头太长了”就切近景。</li><li>摄影机运动是否有必要？</li><li>新角度是否在距离、景别或构图上明显不同？</li><li>对白方向、视线、出入画方向是否接得上？</li><li>轴线两侧是否清楚？如果换边，是否有明确设计？</li><li>人物位置、移动轨迹、道具、背景物件是否跨镜头一致？</li><li>有阴影时，光源方向是否标清？</li><li>起止姿势是否可读？关键动作是否在安全框内？</li></ul>
+<p>以上依据 <a href="https://www.skwigly.co.uk/storyboarding-tutorial-pt-1-the-dos-and-donts/" rel="noopener noreferrer">Skwigly 教程</a>（未核实）。再次提醒：这是 2011 年以 2D 动画为主的个人教程，不是三分钟短片的普遍标准，也没有第二来源逐条验证。它可以作为检查表，不宜当成不可违反的规范。</p>
+<hr>
+<h2>第 5 步：用四项验收判断“画完了”</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">验收项</th><th scope="col" class="align-left">通过标准</th><th scope="col" class="align-left">依据</th></tr></thead><tbody><tr><td class="align-left">文本覆盖</td><td class="align-left">每个 beat 至少有一镜；每镜写得出任务</td><td class="align-left">StoryboardArt（未核实）</td></tr><tr><td class="align-left">时长</td><td class="align-left">粗定时总和已计算，与目标的差距已记录；容差未定则标“待确认”</td><td class="align-left">操作化</td></tr><tr><td class="align-left">整片节奏</td><td class="align-left">整片粗分镜或 animatic 已看完，“迷路/节拍早晚”清单已处理或明确保留</td><td class="align-left">StoryboardArt（未核实）</td></tr><tr><td class="align-left">盲读</td><td class="align-left">未听解释的读者能按 beat 复述主要事件与因果</td><td class="align-left">StoryboardArt（未核实）</td></tr><tr><td class="align-left">可执行</td><td class="align-left">另一位执行者能根据动作和运镜注记说出要拍或画什么</td><td class="align-left">Skwigly（未核实）</td></tr><tr><td class="align-left">连续性</td><td class="align-left">方向、轴线、位置、道具、光源、起止姿势检查通过</td><td class="align-left">Skwigly（未核实）</td></tr><tr><td class="align-left">版本</td><td class="align-left">v01 起每版留档；补镜用 12A；变更可追溯</td><td class="align-left">StoryboardArt（未核实）</td></tr><tr><td class="align-left">评审</td><td class="align-left">评审人已查看并留下意见；按约定格式导出，如 PDF</td><td class="align-left">StudioBinder（未核实）</td></tr></tbody></table></div>
+<p><strong>盲读的具体做法</strong>：把粗分镜或 animatic 给对方看一遍，不解释；请对方按 beat 复述“发生了什么、为什么、接下来以为会发生什么”；记下漏掉、误解或自行补出的内容，回到对应镜头修改（依据 <a href="https://storyboardart.org/storyboard-tutorials/how-to-make-storyboard-short-film/" rel="noopener noreferrer">StoryboardArt 盲读做法</a>，未核实）。</p>
+<p>StudioBinder 还建议邀请他人查看、评论和编辑，最后导出 PDF 发给制作部门或同事（<a href="https://www.studiobinder.com/guides/storyboards/how-to-create-a-storyboard-for-a-short-film/" rel="noopener noreferrer">StudioBinder</a>，未核实）。是否使用 PDF、是否需要多人协作，由你的交付格式决定。</p>
+<h3>可直接勾选的交付清单</h3>
+<pre><code class="language-text">[ ] 规格单已填：文字底本版本、用途、画幅、交付格式、时长口径
+[ ] 能用一句话说清“结尾相比开头什么变了”
+[ ] 每个 beat 至少一镜；每镜有任务
+[ ] 每格四栏齐全：镜号 / 景别 / 运镜 / 一句动作
+[ ] 整片缩略图已画完，未提前精修单格
+[ ] 补镜用 12A，旧版全部留档
+[ ] 粗定时总和 = ___ 秒；与 180 秒差 ___ 秒
+[ ] 整片已通读/看完，迷路与节拍问题已记录
+[ ] 每切有理；方向、轴线、位置、道具、光源、姿势已查
+[ ] 盲读者能按 beat 复述
+[ ] 评审意见已回收；按约定格式交付</code></pre>
+<p>全部通过，才叫“这一版分镜完成”。如果只通过一半，就把未通过项写成下一版要改的内容，不要用“先画细一点”掩盖结构问题。</p>
+<hr>
+<h2>证据不足与本文不展开</h2>
+<p>以下问题在本轮资料中没有足够证据，本文不给出定论：</p>
+<ul><li>三分钟短片应有多少镜、平均镜头长度、每镜几秒、总共多少页、每页几格。</li><li>真人、广告、MV、纪录片、AI 生成等不同类型的具体分镜流程差异。</li><li>发布平台的画幅、安全框尺寸和具体技术规格。</li><li>“三分钟”是否包含片头片尾、常见时长容差是多少。</li><li>动画、真人或其他类型是否必须做 animatic。</li><li>具体的镜头数、页数、修改轮数或团队规模能否推广到其他项目。</li><li>某款软件的当前版本、价格、许可、操作步骤，以及 AI 视频提示词模板。</li><li>分镜一定能提高完成度、控制预算或获奖之类的保证。</li><li>《Between Lines》的完整镜头表、每镜时长和 animatic 成片链接；该项目的公开提案共 25 页，第 6 页是脚本并标“Read time: about 1:30”，第 9–12 页是 storyboard，第 13–21 页是 styleframes（<a href="https://docs.google.com/presentation/d/14Y-WnPiBAFMvJ2bizz7NZUk2a4XNMzsb96rTU-Xriyg/htmlpresent" rel="noopener noreferrer">公开提案</a>，未核实），但本步未能打开核对，不能据此确定每页镜头数或栏位。</li><li>该项目团队规模的自述存在“30+”“近 40”“40+”等不同口径，不宜当作精确统计（<a href="https://motionographer.com/2023/03/14/project-breakdown-for-between-lines/" rel="noopener noreferrer">Motionographer</a>，未核实）。</li><li>《Missed Connection》资料中的“Leica”只是作者对带定时分镜或 animatic 的叫法，页面没有定义它与普通 animatic 的术语差别，不能当成行业统一术语（<a href="https://blog.nfb.ca/blog/2011/05/06/hothouse-7-evolution-of-a-shot/" rel="noopener noreferrer">NFB 博客</a>，未核实）。</li><li>StoryboardArt 页面中的商业课程、模板与作品集评审入口，以及作者对“多数短片/工作室”的概括，不能据此称为独立调查或行业标准（<a href="https://storyboardart.org/storyboard-tutorials/how-to-make-storyboard-short-film/" rel="noopener noreferrer">StoryboardArt</a>，未核实）。</li></ul>
+<hr>
+<h2>来源与复核入口</h2>
+<p>以下页面均<strong>未由本步实际打开核对</strong>，仅作为复核入口。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">页面</th><th scope="col" class="align-left">链接</th></tr></thead><tbody><tr><td class="align-left">C1</td><td class="align-left">Motionographer：《Between Lines》项目拆解</td><td class="align-left">https://motionographer.com/2023/03/14/project-breakdown-for-between-lines/</td></tr><tr><td class="align-left">C1</td><td class="align-left">Vimeo：《Between Lines》成片页</td><td class="align-left">https://vimeo.com/792244354</td></tr><tr><td class="align-left">C1</td><td class="align-left">公开提案幻灯片</td><td class="align-left">https://docs.google.com/presentation/d/14Y-WnPiBAFMvJ2bizz7NZUk2a4XNMzsb96rTU-Xriyg/htmlpresent</td></tr><tr><td class="align-left">C1</td><td class="align-left">导演项目页</td><td class="align-left">https://www.sarahbethmorgan.com/between-lines</td></tr><tr><td class="align-left">C2</td><td class="align-left">NFB 博客：Hothouse 7: Evolution of a Shot</td><td class="align-left">https://blog.nfb.ca/blog/2011/05/06/hothouse-7-evolution-of-a-shot/</td></tr><tr><td class="align-left">C2</td><td class="align-left">NFB 影片页</td><td class="align-left">https://www.nfb.ca/film/hothouse_7_missed_connection/</td></tr><tr><td class="align-left">C2</td><td class="align-left">NFB Hothouse 第 7 季合集页</td><td class="align-left">https://www.nfb.ca/collection/hothouse/edition7/</td></tr><tr><td class="align-left">C2</td><td class="align-left">作者介绍帖</td><td class="align-left">https://blog.nfb.ca/blog/2011/03/21/hothouse-7-intro-tabitha-fisher/</td></tr><tr><td class="align-left">C3</td><td class="align-left">StoryboardArt：短片分镜分步教程</td><td class="align-left">https://storyboardart.org/storyboard-tutorials/how-to-make-storyboard-short-film/</td></tr><tr><td class="align-left">C4</td><td class="align-left">Skwigly：Storyboarding Tutorial – The Do’s and Don’ts</td><td class="align-left">https://www.skwigly.co.uk/storyboarding-tutorial-pt-1-the-dos-and-donts/</td></tr><tr><td class="align-left">C4</td><td class="align-left">Skwigly 作者页</td><td class="align-left">https://www.skwigly.co.uk/author/wadekonowalchuk/</td></tr><tr><td class="align-left">C5</td><td class="align-left">Medium：How To Storyboard A Short Film</td><td class="align-left">https://medium.com/@dickychalmers/how-to-storyboard-a-short-film-6307675fbf80</td></tr><tr><td class="align-left">C7</td><td class="align-left">StudioBinder：How to Create a Storyboard for a Short Film</td><td class="align-left">https://www.studiobinder.com/guides/storyboards/how-to-create-a-storyboard-for-a-short-film/</td></tr></tbody></table></div>
+</article>
+<section class="sources" aria-labelledby="sources-title">
+<h2 id="sources-title">公开来源</h2>
+<p class="notice warn">来源材料不完整：仅有 URL 列表，缺少明确来源 ID，未建立 ID 映射；以下仅按原样列出 URL，未作独立核实。</p>
+<ul class="source-urls">
+<li><a href="https://motionographer.com/2023/03/14/project-breakdown-for-between-lines/" rel="noopener noreferrer">https://motionographer.com/2023/03/14/project-breakdown-for-between-lines/</a></li>
+<li><a href="https://vimeo.com/792244354" rel="noopener noreferrer">https://vimeo.com/792244354</a></li>
+<li><a href="https://docs.google.com/presentation/d/14Y-WnPiBAFMvJ2bizz7NZUk2a4XNMzsb96rTU-Xriyg/edit?usp=sharing" rel="noopener noreferrer">https://docs.google.com/presentation/d/14Y-WnPiBAFMvJ2bizz7NZUk2a4XNMzsb96rTU-Xriyg/edit?usp=sharing</a></li>
+<li><a href="https://www.sarahbethmorgan.com/between-lines" rel="noopener noreferrer">https://www.sarahbethmorgan.com/between-lines</a></li>
+<li><a href="https://blog.nfb.ca/blog/2011/05/06/hothouse-7-evolution-of-a-shot/" rel="noopener noreferrer">https://blog.nfb.ca/blog/2011/05/06/hothouse-7-evolution-of-a-shot/</a></li>
+<li><a href="https://www.nfb.ca/film/hothouse_7_missed_connection/" rel="noopener noreferrer">https://www.nfb.ca/film/hothouse_7_missed_connection/</a></li>
+<li><a href="https://www.nfb.ca/collection/hothouse/edition7/" rel="noopener noreferrer">https://www.nfb.ca/collection/hothouse/edition7/</a></li>
+<li><a href="https://blog.nfb.ca/blog/2011/03/21/hothouse-7-intro-tabitha-fisher/" rel="noopener noreferrer">https://blog.nfb.ca/blog/2011/03/21/hothouse-7-intro-tabitha-fisher/</a></li>
+<li><a href="https://storyboardart.org/storyboard-tutorials/how-to-make-storyboard-short-film/" rel="noopener noreferrer">https://storyboardart.org/storyboard-tutorials/how-to-make-storyboard-short-film/</a></li>
+<li><a href="https://www.skwigly.co.uk/storyboarding-tutorial-pt-1-the-dos-and-donts/" rel="noopener noreferrer">https://www.skwigly.co.uk/storyboarding-tutorial-pt-1-the-dos-and-donts/</a></li>
+<li><a href="https://www.skwigly.co.uk/author/wadekonowalchuk/" rel="noopener noreferrer">https://www.skwigly.co.uk/author/wadekonowalchuk/</a></li>
+<li><a href="https://medium.com/@dickychalmers/how-to-storyboard-a-short-film-6307675fbf80" rel="noopener noreferrer">https://medium.com/@dickychalmers/how-to-storyboard-a-short-film-6307675fbf80</a></li>
+<li><a href="https://sciencebehindpixar.org/pipeline/story-and-art" rel="noopener noreferrer">https://sciencebehindpixar.org/pipeline/story-and-art</a></li>
+<li><a href="https://www.studiobinder.com/guides/storyboards/how-to-create-a-storyboard-for-a-short-film/" rel="noopener noreferrer">https://www.studiobinder.com/guides/storyboards/how-to-create-a-storyboard-for-a-short-film/</a></li>
+<li><a href="https://boords.com/how-to-storyboard" rel="noopener noreferrer">https://boords.com/how-to-storyboard</a></li>
+<li><a href="https://saintjamesstudios.com/from-script-to-storyboard-heres-how-i-do-it/" rel="noopener noreferrer">https://saintjamesstudios.com/from-script-to-storyboard-heres-how-i-do-it/</a></li>
+</ul>
+</section>
+<p class="back-link bottom"><a href="../../index.html">← 返回全部题目</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

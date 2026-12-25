@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么改造工作环境减少手机和通知干扰？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么改造工作环境减少手机和通知干扰？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：改造工作环境减少手机与通知干扰</h1>
+<p>&gt; 用途：交给成稿步骤的写作上下文，不是最终文章。成稿不能把本文件中的“综合推论”写成“已经证实的效果”。</p>
+<h2>0. 核查状态与使用前提</h2>
+<ul><li>上游 03、04 于 2026-12-23 以只读方式打开并核对了 5 个公开链接。本步尝试重新打开这些链接时被运行环境拒绝，因此<strong>本步未独立复核任何外部页面</strong>；下文涉及来源的说明均转述自上游核对记录。凡属外部内容，本步按“未核实（未在本会话重新打开）”管理。</li><li>定稿前如条件允许，应重新打开 S01–S05，核对直接引语、数字和页面状态。不能复核时，正文不要写“本步已查证”“经本文独立验证”等第一人称核实表述，改为“据公开页面记录”或“公开文本显示”，并在来源区写明访问日期和打开范围。</li><li><code>04-synthesis.md</code> 传入时已截断：原文 10,192 字符，保留 8,000 字符，遗漏 2,192 字符。<strong>不得推测缺失部分</strong>，也不得把本上下文未出现的内容当作已知。</li><li>本文件不新增任何外部事实，链接仅来自上游 S01–S05。</li></ul>
+<h2>1. 读者画像</h2>
+<p>以下为写作假定，不是用户调研结果。原始问题没有给出受众身份，成稿必须用条件化表述兼容不同岗位。</p>
+<h3>1.1 主要读者</h3>
+<ul><li>在工作时间被手机、电脑或协作工具通知频繁打断的职场成年人，想动手改造环境，但担心漏掉重要消息或影响协作关系。</li><li>可能已经试过“忍一忍”“关静音”等个人办法，发现效果不稳定，或发现就算自己关了通知，同事仍期待即时回复。</li><li>想知道：<strong>从哪一层改、谁有权改、代价是什么、证据到哪一步、什么情况下不该照做</strong>。</li><li>反感意志力说教、产品广告、绝对化结论、精确到百分比却没有出处的“研究证明”，以及把个案说成普遍规律。</li><li>默认没有行为科学背景，希望先看到可操作的选项，再看证据与限制；愿意看表格和条件说明，不愿意读长篇文献综述。</li></ul>
+<h3>1.2 次要读者</h3>
+<ul><li>团队负责人、运营管理者、HR 或行政人员：能改团队规范、会议与通信约定，或推动组织层面的保护时段。</li><li>他们更关心：团队规则怎样表述、实施要什么资源、是否会被员工理解为监控、会不会影响响应效率。成稿不必展开完整组织变革方案，但要标出“需团队协商”与“需组织授权”的区别。</li></ul>
+<h3>1.3 写作启示</h3>
+<ul><li>开头直接回答，不先讲“注意力很重要”的泛论。</li><li>少讲“你应该自律”，多讲“环境里哪个条件可以改、谁有控制权”。</li><li>每给一个做法，都让读者能判断：这适不适合我的岗位、我要付出什么、证据到什么程度。</li></ul>
+<h2>2. 问题界定与统一口径</h2>
+<h3>2.1 一句话问题</h3>
+<p>在真实工作场景中，当事人、团队或组织可以怎样改造物理空间、数字默认设置和沟通规范，以<strong>可能减少</strong>手机与数字通知造成的打断；这些做法在什么条件下适用，证据有多强，代价和风险是什么？</p>
+<h3>2.2 六个统一口径</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">概念</th><th scope="col" class="align-left">成稿采用口径</th><th scope="col" class="align-left">写作提醒</th></tr></thead><tbody><tr><td class="align-left">工作环境</td><td class="align-left">同时覆盖物理空间、设备与软件默认设置、团队规范、组织制度三个层面</td><td class="align-left">只谈桌面布局会漏掉数字设置和团队期待；每项改造标明由谁控制</td></tr><tr><td class="align-left">改造</td><td class="align-left">改变布局、设备状态、软件默认值、沟通规则或组织政策</td><td class="align-left">不把“仅靠意志力忍住不看”单独视为环境改造</td></tr><tr><td class="align-left">手机干扰</td><td class="align-left">手机在场、可见、可及、使用习惯，以及他人通过手机发来的联系</td><td class="align-left">手机不响也可能占用注意力；“干扰”不等于“使用手机”</td></tr><tr><td class="align-left">通知干扰</td><td class="align-left">工作时间内所有数字提醒，包括手机、电脑、协作工具、穿戴设备提醒</td><td class="align-left">只处理手机通知可能把干扰转移到电脑；紧急通知可能必须保留</td></tr><tr><td class="align-left">减少干扰</td><td class="align-left">打断次数、单次打断时长、恢复时间、主观分心、任务表现、压力等多指标</td><td class="align-left">不把“每天看手机几次”直接等同于“干扰减少”</td></tr><tr><td class="align-left">工作场景</td><td class="align-left">专注型知识工作、高频协作岗位、一线服务、待命或 on-call 岗位等</td><td class="align-left">不假定存在通用最优答案；结论必须带适用场景</td></tr></tbody></table></div>
+<h3>2.3 覆盖与不覆盖</h3>
+<p><strong>覆盖：</strong></p>
+<ul><li>工作时间内、与工作相关的手机和数字通知干扰；</li><li>物理、数字、社会—组织三层环境中的可操作改造；</li><li>效果证据、适用条件、成本、副作用和实施障碍；</li><li>“功能存在”“减少干扰”“改善绩效或福祉”三类主张的区分。</li></ul>
+<p><strong>不覆盖：</strong></p>
+<ul><li>下班后的数字排毒、休闲手机使用、睡眠卫生等非工作场景；</li><li>把严重或持续性的注意力、焦虑、抑郁、倦怠问题当作单纯环境问题处理；这类情况超出本文范围，应寻求专业评估；</li><li>员工监控、纪律处罚、劳动法合规或完整组织变革方案；</li><li>假定手机或通知天然有害。必要通信、安全告警、无障碍支持和紧急联络属于必须保留的边界条件。</li></ul>
+<h3>2.4 信息不足时的默认写法</h3>
+<p>若成稿没有获得以下信息，不得编造统一答案，应直接说明条件差异：</p>
+<ol><li>目标工作类型：专注型、协作型、一线服务还是待命型；</li><li>可改造范围：个人工位、个人设备、团队规则还是组织政策；</li><li>手机与通知是否承担紧急联络、安全告警或无障碍功能；</li><li>“减少干扰”优先看哪个结果：打断频率、专注时长、任务表现、压力还是团队响应效率。</li></ol>
+<h2>3. 可用证据清单</h2>
+<h3>3.1 五个来源卡</h3>
+<h4>S01：BCG“可预测休假”案例</h4>
+<ul><li><strong>链接</strong>：<a href="https://hbr.org/2009/10/making-time-off-predictable-and-required" rel="noopener noreferrer">Making Time Off Predictable—and Required（HBR，2009-10-01）</a></li><li><strong>类型与打开范围</strong>：Perlow 与 Porter 的组织案例文章，不是独立研究论文。上游记录为 HTTP 200，内嵌 articleBody 约 26,221 字符；核对了摘要、可预测休假定义、两项实验和四条实施要点，未逐字复核所有段落。</li><li><strong>可用内容</strong>：<ul><li>在项目开始时设定“可预测休假”，休假期间完全不查邮件或语音信箱；</li><li>第一项实验：四人咨询团队每人每周休一个完整工作日，并增加一名顾问补足投入；</li><li>第二项实验：每名顾问每周有一个固定夜晚，18:00 后不工作，也不查看或回复邮件及其他消息；</li><li>文章报告第一项实验 90% 的休息日落在指定周、68% 落在指定日；第二项实验 98% 的夜晚落在指定周、86% 落在指定夜；其后五个月另有 10 个团队开始尝试；</li><li>“我感到边界被尊重”（1–7 分）的平均评分从第 1 个月的 3.7 升至第 5 个月的 5.2；</li><li>文章还记录了初期抵触、内疚和业绩评价担忧，并强调严格机制、高层支持与持续沟通。</li></ul></li><li><strong>不能证明什么</strong>：不是独立对照试验，数据由作者团队报告；指标主要是遵守率和自报变化；没有统一效应量；长期维持、外部适用性未核实；也不是对“手机/通知干扰”的直接测量。</li><li><strong>本步复核</strong>：未核实（本步未重新打开；转述上游 03、04 的核对记录）。</li></ul>
+<h4>S02：GitLab 公开手册中的沟通与通知规则</h4>
+<ul><li><strong>链接</strong>：<a href="https://handbook.gitlab.com/handbook/communication/" rel="noopener noreferrer">GitLab Communication</a></li><li><strong>类型与打开范围</strong>：公开的公司手册和制度文本。上游记录为 HTTP 200，页面约 2.49 MB；通过关键词定位并核对 Slack、异步沟通、通知和响应期待相关段落，未读完整本手册，未核对历史版本。</li><li><strong>可用内容</strong>：<ul><li>以异步沟通为起点，优先使用议题和合并请求，把实时聊天当作有限补充；</li><li>写明“人们应能在不被聊天打断的情况下完成工作”；</li><li>Slack 消息应视为异步沟通，不应期待即时回复；下班后没有义务回复；</li><li>用话题串回复，非实时聊天时不要把同一话题拆成多条消息，因为每条都会产生通知；</li><li><code>@here</code>、<code>@channel</code> 仅用于既紧急又重要的事；只在确实需要对方处理或回复时 @ 人；</li><li>手册提到可在 Slack 偏好设置中调整通知方式，例如让通知发到邮箱；</li><li>紧急事务可以发 Slack 并附议题或合并请求链接，但仍提醒对方可能不会马上看到；</li><li>同页也承认异步与同步各有用途，并指出“async-only”可能使决策变慢。</li></ul></li><li><strong>不能证明什么</strong>：只能证明手册这样规定，不能证明员工实际执行，也不能证明打断减少、绩效改善或员工体验改善；没有执行检查和效果数据；相关段落未涉及手机推送、穿戴设备或非 Slack 系统。</li><li><strong>本步复核</strong>：未核实（本步未重新打开；转述上游 03、04 的核对记录）。</li></ul>
+<h4>S03：37signals／Basecamp 内部沟通指南</h4>
+<ul><li><strong>链接</strong>：<a href="https://basecamp.com/guides/how-we-communicate" rel="noopener noreferrer">The 37signals Guide to Internal Communication</a></li><li><strong>类型与打开范围</strong>：原则性指南，页面自述这些是“我们尽量记住的一般原则”，不是硬性要求。上游记录为 HTTP 200，全文可读，约 53 KB，未截断；未找到页面发布日期或修订记录。</li><li><strong>可用内容</strong>：<ul><li>“实时有时，多数时候异步”；</li><li>以长篇写作为主，减少会议、视频、电话等实时打断；会议是最后手段；</li><li>除非是真正的紧急情况，不期待也不要求别人立即回复；页面把“期待即时回复”称为“有毒的”；</li><li>注意发送时间：下午 5 点或周日发出内容，可能把别人拉回工作。</li></ul></li><li><strong>不能证明什么</strong>：没有执行情况或效果数据；未规定手机通知设置、免打扰时段或具体工具配置；无法据此声称打断减少或绩效提升。</li><li><strong>本步复核</strong>：未核实（本步未重新打开；转述上游 03、04 的核对记录）。</li></ul>
+<h4>S04：Cal Newport 记录的手机物理隔离个案</h4>
+<ul><li><strong>链接</strong>：<a href="https://calnewport.com/on-the-surprising-benefits-of-an-un-mobile-phone/" rel="noopener noreferrer">On the Surprising Benefits of an Un-Mobile Phone（2019-09-03，页面修改时间 2023-01-26）</a></li><li><strong>类型与打开范围</strong>：作者转述的单一匿名案例。上游记录为 HTTP 200，正文完整可读；评论区不作为证据。</li><li><strong>可用内容</strong>：<ul><li>化名 Brady 的大四学生每天去校园上课、学习时把手机留在家里；</li><li>通常约 18:00 回家，用约 20 分钟集中回复邮件和短信；</li><li>之后把手机插在墙上插座，使其固定在墙上，晚上不再随身携带；</li><li>提前做每周和每日计划，用校园活动、爱好等填补原本刷手机的时间；</li><li>Brady 自报“完成了更多工作”，并自报更愿意与人交谈、结识新朋友。</li></ul></li><li><strong>不能证明什么</strong>：单个匿名案例、作者转述、自报结果，无对照条件、无客观产出指标；场景是校园而非工作场所；未讨论待命、紧急联络或无障碍提醒岗位是否适用。</li><li><strong>本步复核</strong>：未核实（本步未重新打开；转述上游 03、04 的核对记录）。</li></ul>
+<h4>S05：Maura Thomas 的注意力管理与“增加摩擦”建议</h4>
+<ul><li><strong>链接</strong>：<a href="https://hbr.org/2019/12/how-to-overcome-your-checks-email-distraction-habit" rel="noopener noreferrer">How to Overcome Your (Checks Email) Distraction Habit（HBR，2019-12-04）</a></li><li><strong>类型与打开范围</strong>：实践者建议文章。上游记录为 HTTP 200，HTML 内嵌 articleBody 约 7,130 字符，全文可读。</li><li><strong>可用内容</strong>：<ul><li>主张以“注意力管理”替代单纯时间管理；</li><li>每次无意识切换任务时，在纸上记下这次切换和触发线索；</li><li>询问自己和同事：有什么办法防止被打断；如果仍被打断，可以怎样回应；</li><li>把任务拆成很小、容易开始的步骤；</li><li>给不想要的习惯增加摩擦：例如下班后在手机设置中把工作邮件账号从 on 改为 off，打开邮件 App 只见空白页，需要多花几秒重新开启；</li><li>作者自述“在近 2,000 家组织做过培训”，但未附数据。</li></ul></li><li><strong>不能证明什么</strong>：没有样本、对照或效果测量；最具体的手机设置示例针对下班后、夜间查看工作邮件，与工作时间内并不完全一致；“近 2,000 家组织”是作者自述且未核实；文中引用的 Gloria Mark 等研究未附原始论文，不能把那些效果陈述当作本组来源已核实的结论。</li><li><strong>本步复核</strong>：未核实（本步未重新打开；转述上游 03、04 的核对记录）。</li></ul>
+<h3>3.2 证据强度判定</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">来源</th><th scope="col" class="align-left">按任务标准的证据位置</th><th scope="col" class="align-left">可以承担的主张</th></tr></thead><tbody><tr><td class="align-left">S01 BCG 案例</td><td class="align-left">弱／案例证据：组织案例报告，非独立对照；有过程数据和自报变化</td><td class="align-left">可证明“这套组织做法被公开报告过”，以及实施中的困难、资源和自报变化；不能证明因果效果或效应量</td></tr><tr><td class="align-left">S02 GitLab 手册</td><td class="align-left">背景证据：规则文本</td><td class="align-left">可证明“手册写明了这些规范”；不能证明执行情况或效果</td></tr><tr><td class="align-left">S03 Basecamp 指南</td><td class="align-left">背景证据：原则文本</td><td class="align-left">可证明“该指南公开表达了这些原则”；不能证明执行情况或效果</td></tr><tr><td class="align-left">S04 Newport 个案</td><td class="align-left">线索级／弱证据：单一匿名个案、自报、校园场景</td><td class="align-left">可作为物理隔离思路的个案说明；不能推广到工作场所或效果结论</td></tr><tr><td class="align-left">S05 Thomas 文章</td><td class="align-left">线索级：实践者建议</td><td class="align-left">可说明一种“增加摩擦”的实践思路；不能作为有效性证据</td></tr></tbody></table></div>
+<p><strong>总体判断：</strong> 五个来源中，没有任何一个达到“较强证据”，也没有独立对照的直接效果证据。最接近组织干预的是 S01，但它是作者报告的组织案例，不是独立对照试验；S02、S03 是规则或原则文本；S04 是个案；S05 是实践者建议。成稿不能给这些做法排“效果名次”，也不能声称哪一种最有效。</p>
+<h3>3.3 可写入成稿的做法清单（不是效果排名）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">环境层面</th><th scope="col" class="align-left">来源中出现的做法</th><th scope="col" class="align-left">控制主体</th><th scope="col" class="align-left">证据性质与限制</th></tr></thead><tbody><tr><td class="align-left">物理空间</td><td class="align-left">上课、学习时把手机留在家里；回家集中处理后再把手机固定在墙上插座（S04）</td><td class="align-left">个人</td><td class="align-left">单一校园个案、自报，无对照；不能当作职场有效方案</td></tr><tr><td class="align-left">数字设备</td><td class="align-left">下班后把手机上的工作邮件账号从 on 改为 off，使打开 App 时需要多花步骤重新开启（S05）</td><td class="align-left">个人</td><td class="align-left">实践者建议，场景主要是下班后；无效果测量</td></tr><tr><td class="align-left">数字／团队规则</td><td class="align-left">Slack 线程回复、不把同一话题拆成多条、限制 <code>@here</code>／<code>@channel</code>、只在需要处理时 @ 人（S02）</td><td class="align-left">个人可部分设置；群 @ 与规范需团队约定</td><td class="align-left">规则存在；无执行和效果数据；未覆盖手机推送、穿戴设备</td></tr><tr><td class="align-left">团队沟通规范</td><td class="align-left">异步优先、长文写作、会议最后、注意发送时机、不默认秒回、除非真正紧急否则不要求立即回复（S02、S03）</td><td class="align-left">团队／组织</td><td class="align-left">手册或原则文本；没有执行、合规或结果数据</td></tr><tr><td class="align-left">组织制度</td><td class="align-left">固定可预测离线时段：整日休息或 18:00 后不工作、不查不回消息；高层支持、严格机制、增加顾问补足投入（S01）</td><td class="align-left">组织</td><td class="align-left">组织案例报告；有遵守率和自报变化；不是手机/通知干扰的直接效果证据，成本较高</td></tr><tr><td class="align-left">团队协作</td><td class="align-left">请同事配合防止打断，并事先想好被打断时如何回应（S05）</td><td class="align-left">个人发起，需同事配合</td><td class="align-left">实践者建议；无效果测量</td></tr></tbody></table></div>
+<h3>3.4 可引用的数字与正确口径</h3>
+<ul><li><strong>S01：90%／68%，98%／86%</strong>——分别指第一项实验中休息日、第二项实验中夜晚落在指定周／指定日的比例，是<strong>遵守情况</strong>，不是打断减少比例。</li><li><strong>S01：10 个团队、五个月</strong>——文章报告其后有 10 个团队开始尝试；没有独立追踪，不能当作效果扩散证据。</li><li><strong>S01：3.7 → 5.2</strong>——“我感到边界被尊重”的 1–7 分自报平均分变化；不是任务绩效或干扰指标。现有上下文未提供完整样本量与统计检验信息，不要补写。</li><li><strong>S05：近 2,000 家组织</strong>——作者自述的培训规模，没有数据支撑，标注“作者自述／未核实”；成稿最好不用。</li><li><strong>所有来源都没有提供</strong>：可比的打断次数、专注时长、客观工作产出、错误率、压力或恢复时间数据。</li></ul>
+<h3>3.5 证据缺口</h3>
+<ol><li><strong>真实工作场所的直接效果缺口</strong>：没有来源独立检验“减少手机或通知干扰”的因果效果。</li><li><strong>工作时段与手机通知缺口</strong>：BCG 的夜晚、Thomas 的夜间邮件、Newport 的课后与晚上，多指向边界时段或校园；GitLab 的通知规则主要面向 Slack 工作聊天。手机推送、锁屏通知、免打扰、专注模式、角标、穿戴设备等均未在五个来源中具体讨论。</li><li><strong>岗位与例外缺口</strong>：待命、客户紧急响应、安全联络、无障碍提醒、跨时区协作、轮班或一线服务岗位，原文基本未讨论。</li><li><strong>结果指标缺口</strong>：没有共同指标；无法判断某做法是减少打断、改变打断质量，还是只改变主观感受。</li><li><strong>代价与公平缺口</strong>：成本、维护负担、长期可持续性、工作负担转移、自主权、监控、公平性等，多无来源测量。</li><li><strong>相对效果缺口</strong>：没有来源比较“改个人设备或空间”“改团队规范”“改组织制度”的相对作用、替代关系或组合效果。</li></ol>
+<h2>4. 可引用的推论及其边界</h2>
+<p>以下均为<strong>综合推论或描述性判断</strong>，不是单一来源已经证明的效果结论。成稿引用时必须带上对应边界。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">可引用推论</th><th scope="col" class="align-left">依据</th><th scope="col" class="align-left">性质与边界</th></tr></thead><tbody><tr><td class="align-left">P1</td><td class="align-left">工作环境至少可以拆成物理空间、数字设备与默认设置、社会—组织规范三个层面</td><td class="align-left">S01–S05 分别涉及不同层面</td><td class="align-left">分类框架，不是效果比较。不能写成某一层更重要或更有效</td></tr><tr><td class="align-left">P2</td><td class="align-left">公开材料中的做法大致落在四类着力点：物理隔离、数字访问加摩擦、沟通与通知规则、可预测的保护时段</td><td class="align-left">S01–S05</td><td class="align-left">描述性地图，不是完整清单，也不是效果排名。四类之间互相重叠</td></tr><tr><td class="align-left">P3</td><td class="align-left">“不默认即时回复、非紧急不要求立即回应”是多个组织文本共同指向的规范方向</td><td class="align-left">S01、S02、S03</td><td class="align-left">规范方向上的趋同，不是效果互证。不能写“研究一致证明”或推断员工已照做</td></tr><tr><td class="align-left">P4</td><td class="align-left">物理隔离或增加查看步骤，可能打断“顺手就看”的自动行为</td><td class="align-left">S04、S05，S02 的通知设置可作旁证</td><td class="align-left">机制假设／实践者解释，未在真实职场经对照验证。不能写成“增加摩擦已被证明有效”</td></tr><tr><td class="align-left">P5</td><td class="align-left">他人的回应期待是环境的一部分；改团队规范要处理关系、公平和评价担忧，往往需要资源与高层支持</td><td class="align-left">S01 的初期抵触、内疚、业绩评价担忧；S02、S03 的规范文本；S05 的同事配合建议</td><td class="align-left">不能比较“改团队”与“改个人设备”的相对作用；S01 是高投入案例，不能当作轻量通用方案</td></tr><tr><td class="align-left">P6</td><td class="align-left">可预测的保护时段和提前告知，可能减少“什么时候该回、什么时候不该回”的模糊性</td><td class="align-left">S01 的固定可预测休假；S04 的集中处理和固定放置；S02 的下班后无义务回复</td><td class="align-left">综合机制假设，未直接测量“预测性”对打断的影响。不能写成“可预测性已被证明减少干扰”</td></tr><tr><td class="align-left">P7</td><td class="align-left">减少通知与保留同步沟通、紧急通道之间存在取舍，不能把“异步优先”理解为完全取消实时沟通</td><td class="align-left">S02 承认 async-only 可能拖慢决策；S03 称“实时有时”；S02 保留紧急联系渠道；S01 使用完全离线时段</td><td class="align-left">来源确认的是张力与规则设计问题，没有测量取舍大小。不能断言完全离线最好或异步总是更好</td></tr><tr><td class="align-left">P8</td><td class="align-left">不同改造的控制权不同：个人可改设备与空间，团队可改规范，组织才能安排带资源的保护时段</td><td class="align-left">S01 为组织安排；S02、S03 为团队或组织规范；S04、S05 为个人做法</td><td class="align-left">可行性分类，没有成本或效果比较。不能暗示个人靠自控就能解决结构性问题</td></tr><tr><td class="align-left">P9</td><td class="align-left">现有最具体的材料多集中在工作边界、下班后或校园场景；工作时间的手机与通知改造证据明显不足</td><td class="align-left">S01、S04、S05 的场景；“工作时段与手机通知缺口”</td><td class="align-left">这是证据分布判断，不是“下班后做法在工作时间无效”的结论。不能把两者直接等同</td></tr></tbody></table></div>
+<p><strong>可用的总结句：</strong></p>
+<ul><li>“现有公开材料足以勾画改造地图，但不足以给这些做法排效果名次。”</li><li>“最具体的做法多发生在下班后、校园或组织边界时段；工作时间内手机与通知的直接证据很少。”</li><li>“因此更诚实的回答是按场景给条件化的选项，并同时说明谁有权改、代价是什么、哪些后果还没有证据。”</li></ul>
+<h2>5. 逐条写作约束</h2>
+<h3>5.1 建议结构（非硬性）</h3>
+<ol><li>开头直接回答：不是单一技巧，而是物理、数字、团队与组织三层环境共同作用；现有材料主要能证明做法存在与实施条件，不能证明效果大小。</li><li>用一张“三层环境 × 做法 × 控制主体 × 证据状态”的地图，帮读者快速找到自己能动的杠杆。</li><li>按“个人可做／需团队协商／需组织授权”分组展开，说明每组做法的机制、成本、适用条件和副作用。</li><li>单列“岗位与例外”：专注型、高频协作、一线服务和待命／安全／无障碍场景分别要注意什么。</li><li>收束到证据缺口与取舍，不用常识把空白补成确定结论。</li></ol>
+<h3>5.2 硬约束</h3>
+<ol><li><strong>先回答，后限定。</strong> 开头必须直接回应“怎么改造”，不能只讲证据不足；随后再说明证据强弱和适用限制。</li><li><strong>每个选项必须写清六件事。</strong> 改变哪一层环境、针对什么干扰机制、谁有权实施、成本或维护负担、适用场景、证据状态。缺项就用“未核实／证据不足”标注，不能省略。</li><li><strong>严格区分三类主张。</strong> “功能或规则存在”不等于“能减少干扰”，“能减少干扰”不等于“能提升任务表现或福祉”。没有直接效果证据时，不写“有效”“管用”“能提升专注”。</li><li><strong>引用只限 S01–S05。</strong> 每个外部主张给出对应链接；文末写访问日期 2026-12-23 和打开范围（全文／内嵌正文／相关段落）。不新增未核对来源，不引用来源内部提到但本组未打开的研究当作已核实证据。</li><li><strong>遵守 04 截断边界。</strong> 不推测被截断的 2,192 字符，不写“根据 04 的完整缺口清单”之类无法核对的话。</li><li><strong>数字必须带口径。</strong> 只用 3.4 列出的数字，并写清它们是遵守比例、自报评分、团队数量或作者自述，不得改写成“打断减少”“效率提升”。</li><li><strong>不把 BCG 写成对照实验证明。</strong> 使用“组织案例”“文章报告”“作者团队报告”等表述；提及其初期抵触、内疚和业绩评价担忧，以及增加顾问、高层支持等实施成本。</li><li><strong>不把规则文本写成执行效果。</strong> GitLab 和 Basecamp 只能写“手册／指南写明”“公开原则是”，不能写“员工因此减少打断”“公司已经成功”。</li><li><strong>个案和实践者建议必须降级。</strong> Newport 是单一匿名学生的校园自报个案；Thomas 的账号设置例子主要发生在下班后，“近 2,000 家组织”是未核实自述。不能把个案写成职场规律。</li><li><strong>主动处理工作时段与下班后的错位。</strong> 明确说明多数具体材料指向下班后、夜间、校园或边界时段；不能把“下班后离线”的效果等同于“工作时间内专注”。</li><li><strong>必须区分岗位和例外。</strong> 对一线服务、待命、on-call、安全告警、无障碍提醒、跨时区协作等场景，不得给“直接关掉所有通知”的统一建议；应说明现有来源未讨论，需保留人工升级或例外通道。</li><li><strong>必须写副作用。</strong> 至少覆盖：响应或决策变慢、协作与信任、内疚和业绩评价担忧、工作负担转移或不公平、无障碍与安全、自主权与监控、维护成本。除 BCG 报告初期抵触、内疚和业绩评价担忧外，本组来源没有测量这些副作用，须用“可能”“需考虑”，不能写成“已证明”。</li><li><strong>必须写明控制权与成本。</strong> 每项标“个人／团队／组织”；不要把结构性期待说成个人自控问题。BCG 的成本是增加顾问和高层支持，不能包装成零成本技巧；没有成本来源的写“未核实”。</li><li><strong>“减少干扰”按多指标写。</strong> 区分打断频率、单次时长、恢复时间、主观分心、任务表现、压力和团队响应效率；读者未给优先级时，不默认“通知越少越好”。</li><li><strong>语气克制、商业中立。</strong> 不用“神器”“必试”“最有效”“彻底解决”“科学证明”；不推荐具体产品，不把 Slack 通知发到邮箱这类设置存在写成推荐或有效方案。</li><li><strong>可操作，但不伪造确定性。</strong> 必须给读者可考虑的改造方向和条件化选项，不能只写“证据不足”；但只能把来源中的做法写成“可考虑的尝试方向／实践线索”，不能写成“已验证方案”。</li><li><strong>不出现内部流程信息。</strong> 正文不出现 01／03／04／05 等步骤编号、“上游”“本步”等流程词；来源核查说明用普通读者能懂的话写在来源区。</li><li><strong>边界声明简短明确。</strong> 不构成医疗、心理、法律或人力资源管理建议；如提及严重或持续的注意力、焦虑、抑郁、倦怠等情况，说明其超出环境调整范围并建议专业评估，不做诊断。</li></ol>
+<h3>5.3 可用与禁用表述对照</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">场景</th><th scope="col" class="align-left">可以写</th><th scope="col" class="align-left">不要写</th></tr></thead><tbody><tr><td class="align-left">描述公开做法</td><td class="align-left">“公开手册写明……”，“该案例报告采用……”</td><td class="align-left">“研究证明该公司已经消除干扰”</td></tr><tr><td class="align-left">使用 BCG 数字</td><td class="align-left">“文章报告指定休息日／夜晚的比例为……”</td><td class="align-left">“BCG 实验使打断减少 90%”</td></tr><tr><td class="align-left">谈团队规范</td><td class="align-left">“多个组织文本都反对默认秒回”</td><td class="align-left">“团队规则已被证明最有效”</td></tr><tr><td class="align-left">谈物理隔离</td><td class="align-left">“一个校园个案把手机留在家里，自报完成了更多工作”</td><td class="align-left">“把手机放远能显著提升职场效率”</td></tr><tr><td class="align-left">谈下班后做法</td><td class="align-left">“多数具体材料集中在边界时段”</td><td class="align-left">“下班后离线就能解决工作时分心”</td></tr><tr><td class="align-left">谈待命／安全岗位</td><td class="align-left">“现有来源未讨论，需保留例外和升级通道”</td><td class="align-left">“所有岗位都应关闭通知”</td></tr><tr><td class="align-left">给出方向</td><td class="align-left">“可作为条件化的尝试方向，效果尚无直接证据”</td><td class="align-left">“首选方案”“最有效”“照着做就行”</td></tr></tbody></table></div>
+<h3>5.4 定稿验收清单</h3>
+<ul><li>[ ] 开头直接回答“怎么改造”，没有用“证据不足”回避问题。</li><li>[ ] 每个做法都写清环境层面、机制、控制主体、成本、适用场景和证据状态。</li><li>[ ] 三类主张没有混用，没有把规则存在写成效果证明。</li><li>[ ] 外部主张均链接到 S01–S05，附访问日期和打开范围，没有新增未核对来源。</li><li>[ ] BCG、GitLab、Basecamp、Newport、Thomas 的证据性质都没有被拔高。</li><li>[ ] 明确区分工作时段与下班后／校园场景。</li><li>[ ] 覆盖不同岗位与例外情形，没有给所有岗位的统一禁令。</li><li>[ ] 写明副作用、控制权、成本和多指标口径。</li><li>[ ] 证据缺口与“未核实／证据不足”标注清楚，没有用常识补位。</li><li>[ ] 未出现内部步骤编号或流程性元话语。</li></ul>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

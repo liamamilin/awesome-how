@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么给自己的非贵重爱好收藏建立一份可检索目录？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么给自己的非贵重爱好收藏建立一份可检索目录？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：06 成稿写作底稿</h1>
+<p>&gt; 本文件只供 06 成稿使用，给出读者画像、问题界定、正文提纲、证据原则与逐条写作约束。06 的业务正文不得出现&quot;本步／05／06／上游／映射&quot;等过程性用语。</p>
+<h2>一、读者画像</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">维度</th><th scope="col" class="align-left">设定</th><th scope="col" class="align-left">对 06 写作的要求</th></tr></thead><tbody><tr><td class="align-left">身份</td><td class="align-left">想给自己非贵重爱好收藏建立目录的个人；单人维护、单人使用</td><td class="align-left">用&quot;你／本人&quot;的视角行文，不默认团队协作</td></tr><tr><td class="align-left">收藏属性</td><td class="align-left">普通、低风险、非贵重；品类与数量未确认</td><td class="align-left">用一般化表述，不写品类专属字段与计数方案</td></tr><tr><td class="align-left">起点</td><td class="align-left">可能从零开始，也可能已有零散记录；未确认</td><td class="align-left">不假设已有表格、相册或旧系统需要迁移</td></tr><tr><td class="align-left">技术与预算</td><td class="align-left">未知；不预设会用电子表格、数据库或脚本，不预设付费意愿</td><td class="align-left">不推荐工具、软件或服务，不评价方案优劣</td></tr><tr><td class="align-left">阅读动机</td><td class="align-left">想知道从哪里开始、记什么、以后怎么查得到、如何不让目录半途失效</td><td class="align-left">先给稳定方向，再给候选要素，最后交代参数留白</td></tr><tr><td class="align-left">阅读后应能</td><td class="align-left">复述&quot;对象或组—编号—记录&quot;的对应关系；说出候选核心信息、低干预标记与维护位置；识别哪些事项现有资料无法回答</td><td class="align-left">每章结尾可用一句话收束&quot;这一章能确定什么、不能确定什么&quot;</td></tr><tr><td class="align-left">语气</td><td class="align-left">平实、可核对、不营销</td><td class="align-left">少用绝对化词；不用&quot;最佳&quot;&quot;必备&quot;&quot;神器&quot;等措辞</td></tr></tbody></table></div>
+<h2>二、问题界定</h2>
+<h3>2.1 原问的六个成分</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">成分</th><th scope="col" class="align-left">原词</th><th scope="col" class="align-left">未定之处</th></tr></thead><tbody><tr><td class="align-left">主体</td><td class="align-left">自己</td><td class="align-left">是否允许他人查看或协作未说明</td></tr><tr><td class="align-left">价值限定</td><td class="align-left">非贵重</td><td class="align-left">排除高价值物品，暗示建档成本应低、损毁后果可承受</td></tr><tr><td class="align-left">对象</td><td class="align-left">爱好收藏</td><td class="align-left">品类、数量、单件还是成套、是否含数字对象均未定</td></tr><tr><td class="align-left">动作</td><td class="align-left">建立</td><td class="align-left">从无到有，还是从散乱到结构化；是否含持续维护未明</td></tr><tr><td class="align-left">产物</td><td class="align-left">目录</td><td class="align-left">粒度、字段、载体均未定义</td></tr><tr><td class="align-left">属性</td><td class="align-left">可检索</td><td class="align-left">检索维度、查询频率、使用者均未定义</td></tr></tbody></table></div>
+<h3>2.2 五种候选解读</h3>
+<p>原问可能同时指向五层含义，正文不替读者选定唯一层级，但应说明重点：</p>
+<ol><li><strong>方法流程</strong>：从零开始应按什么顺序与规则建档。</li><li><strong>记录内容</strong>：一条记录应包含哪些信息，如何描述一件或一组对象。</li><li><strong>载体工具</strong>：用什么表格、文档、数据库或软件承载目录。</li><li><strong>持续维护</strong>：入藏后如何更新、备份、抽查，避免目录随时间腐化。</li><li><strong>检索与验收</strong>：按什么条件能查到，如何验证查得到，何时算建成。</li></ol>
+<p>06 正文主答第 1、2、4 层中现有资料能够支持的方向；第 3、5 层只给待决问题与边界，不做工具选型，不设验收阈值。</p>
+<h3>2.3 覆盖、不覆盖与灰色地带</h3>
+<p><strong>覆盖</strong>：普通、低风险、非贵重个人收藏的记录与编号关系；候选核心记录信息；低干预标记；目录建立后的维护位置；证据边界；显式假设与待用户拍板事项。</p>
+<p><strong>不覆盖</strong>（只作边界声明，不展开做法）：贵重物品的专业估值与鉴定；保险、法律、税务、文物合规；危险物管理；实物保管、防潮防霉、陈列展示与修复保养；交易、拍卖、定价与变现；团队协作权限；评分排名；已有数据的一次性清洗或迁移执行。</p>
+<p><strong>灰色地带</strong>（列而不决，交用户确认）：照片是否必须进入目录及照片如何存储命名；证书、票据、购买记录是否归档；借出与位置追踪是否独立台账；数字藏品是否与实体收藏同一目录、&quot;一份&quot;如何计数；成套藏品记 1 条还是 N 条。</p>
+<h3>2.4 本任务工作定义</h3>
+<p>以下均为本任务的工作约定，不是对任何外部标准或权威定义的引用：</p>
+<ul><li><strong>对象</strong>：收藏中可被独立辨认、计数或成组处理的一个实物或数字单元。</li><li><strong>组</strong>：按某一口径合并记录的两个及以上对象；具体口径待用户确认。</li><li><strong>编号</strong>：分配给对象或组、用于把其与记录对应起来的稳定且唯一的标识。</li><li><strong>记录</strong>：围绕一个编号保存的一组信息。</li><li><strong>字段</strong>：记录中一类信息的位置，例如名称、位置、状态。</li><li><strong>条目</strong>：目录中与一个编号对应的一条记录。</li><li><strong>目录</strong>：由条目组成、可按条件查找的结构化集合。</li><li><strong>可检索</strong>：能按至少一个明确条件定位到条目；具体条件待用户确认。</li><li><strong>维护</strong>：建档后的更新、分类整理、查找支持、备份、抽查等活动。</li><li><strong>抽查</strong>：按一定样本核对目录与对象是否一致；样本量与阈值待定。</li></ul>
+<h3>2.5 06 开篇必须显式声明的假设</h3>
+<p>原问的约束确认清单 Q1–Q12 未获回答，06 必须把所依赖的假设写在开头或对应章节，不得把假设写成事实：</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">正文采用的显式假设</th><th scope="col" class="align-left">假设被推翻时的影响</th></tr></thead><tbody><tr><td class="align-left">A1（Q1）</td><td class="align-left">不限定具体品类，按&quot;普通、低风险、非贵重爱好收藏&quot;泛指</td><td class="align-left">分类维度与品类专属字段需另定；核心方向不变</td></tr><tr><td class="align-left">A2（Q2）</td><td class="align-left">不假设数量级，不评价检索性能与录入成本</td><td class="align-left">规模相关取舍需重估；仍无来源参数</td></tr><tr><td class="align-left">A3（Q3）</td><td class="align-left">假设从零或零散记录开始，不假设已有系统可迁移</td><td class="align-left">需另加迁移边界，现有资料不覆盖迁移做法</td></tr><tr><td class="align-left">A4（Q4）</td><td class="align-left">不设定典型检索场景，只把&quot;搜索&quot;列为维护位置</td><td class="align-left">需另行设计检索维度与验收测试</td></tr><tr><td class="align-left">A5（Q5）</td><td class="align-left">不假设只在电脑、手机、离线或共享场景使用</td><td class="align-left">载体选型的问题清单需按场景重排</td></tr><tr><td class="align-left">A6（Q6）</td><td class="align-left">不假设单次录入时间与建档总工期</td><td class="align-left">字段精简程度需重估</td></tr><tr><td class="align-left">A7（Q7）</td><td class="align-left">不假设读者会使用电子表格、数据库或脚本</td><td class="align-left">载体可行域改变，但不产生推荐结论</td></tr><tr><td class="align-left">A8（Q8）</td><td class="align-left">不假设预算约束</td><td class="align-left">载体可行域改变，不产生推荐结论</td></tr><tr><td class="align-left">A9（Q9）</td><td class="align-left">不假设目录可以放到云端，也不假定信息不敏感</td><td class="align-left">本地与云端边界需另行取舍</td></tr><tr><td class="align-left">A10（Q10）</td><td class="align-left">不把价格与购买信息列入候选核心字段</td><td class="align-left">可在字段层增补，但现有资料不支持具体字段设计</td></tr><tr><td class="align-left">A11（Q11）</td><td class="align-left">不假设未来扩展为多用户、共享或出售</td><td class="align-left">数据结构是否预留扩展需另行设计</td></tr><tr><td class="align-left">A12（Q12）</td><td class="align-left">不假设数字藏品纳入同一目录，也不设&quot;一份&quot;的计数规则</td><td class="align-left">需另定双轨口径与分组规则</td></tr></tbody></table></div>
+<p><strong>稳健性说明</strong>：在&quot;普通、非贵重、低风险&quot;范围内，无论上述假设如何变化，&quot;编号连接对象与记录、记录候选核心信息、保留维护位置、低干预标记&quot;这一方向均成立【综合推导｜S01】【综合推导｜S02】。但具体字段取舍、分类树、编号格式、维护频率、备份份数、抽查比例、验收阈值与工具载体，都会随 Q1–Q12 的答案改变；若收藏中出现需估值、保险、法律合规、专业鉴定或危险物管理的物品，即超出本资料所述范围，须另行处理【综合推导｜S01】【直接归因｜S02】。</p>
+<h2>三、正文提纲</h2>
+<p><strong>建议标题</strong>：非贵重爱好收藏的可检索目录：能确定的方向与需要你拍板的边界</p>
+<h3>摘要（约 150–250 字）</h3>
+<p>先给方向，再给边界：</p>
+<ul><li>对普通、低风险、非贵重个人收藏，现有资料能够支持的基本方向是：为每件或每组对象建立稳定唯一编号，让编号连接对象与记录，围绕编号记录候选核心信息，并为目录建立后的分类、搜索、交叉引用、备份与抽查更新保留位置；个人用途可以精简，但不应取消编号与记录的对应关系，也不应据此宣称达到馆藏标准【综合推导｜S01】【综合推导｜S02】。</li><li>紧接着声明：具体工具、字段字典、分类树、编号格式、更新与备份参数、抽查比例与验收阈值，现有资料未给出；下文基于 A1–A12 的显式假设展开。</li></ul>
+<h3>第 1 章 先界定：这份目录管什么、不管什么</h3>
+<p><strong>目的</strong>：把原问拆开，避免把&quot;建档&quot;误读为&quot;馆藏级管理&quot;或&quot;工具选型&quot;。</p>
+<p><strong>段落顺序与要点</strong>：</p>
+<ol><li>复述原问六个成分：自己、非贵重、爱好收藏、建立、目录、可检索；逐项指出未定之处。</li><li>列出五种候选解读（方法流程、记录内容、载体工具、持续维护、检索与验收），说明正文重点与不展开项。</li><li>给出覆盖、不覆盖与灰色地带；不覆盖项只作边界声明，不写具体做法。</li><li>给出工作定义，并说明这些定义是本任务的工作约定，不是外部标准。</li><li>列出 A1–A12 假设及影响；说明假设被推翻时哪些结论仍然成立。</li></ol>
+<p><strong>引用与边界</strong>：本章的六成分、五种解读、覆盖清单与工作定义属于问题界定，不挂直接归因。涉及范围时可写：S01 的所述范围不含估值、保险、法律、税务、隐私、云端存储与共享权限【综合推导｜S01】；S02 明确不鉴价、不使用专业系统、不涉及危险物【直接归因｜S02】。</p>
+<p><strong>易越界点</strong>：把&quot;不覆盖&quot;写成&quot;不重要&quot;；把工作定义说成行业标准；在尚未获得用户回答时替用户选定品类、数量或工具。</p>
+<h3>第 2 章 核心方向：编号把对象与记录连起来</h3>
+<p><strong>目的</strong>：给出全文最硬、最可互证的一条方向。</p>
+<p><strong>段落顺序与要点</strong>：</p>
+<ol><li>S01 的方向：为每件或每组对象建立记录，并让记录可以按对象编号访问【直接归因｜S01】。</li><li>S02 的方向：编号用于连接对象与文档；应为单件或合理一组分配稳定且唯一的编号【直接归因｜S02】。</li><li>综合：两处能够互证的是&quot;对象或组—唯一编号—记录&quot;之间的对应关系；不能据此形成编号格式、标签材质或编号规则方面的结论【综合推导｜S01】【综合推导｜S02】。</li><li>分组边界：两处都未给出&quot;什么算合理一组&quot;的判断标准；不能把&quot;合理&quot;解释为按抽屉、购买批次或主题合并，也不能把&quot;每件或每组&quot;理解为允许随意合并【综合推导｜S01】【综合推导｜S02】。</li><li>缺口：编号格式、标签或卡片的材质与放置位置、耐久性、标签丢失后的补号或重号处理，现有资料未给出，标为证据不足。</li></ol>
+<p><strong>易越界点</strong>：写成&quot;必须采用某种编号格式&quot;；把编号的稳定性要求写成馆藏强制规范；把两处对&quot;组&quot;的不同表述说成互相矛盾或互相覆盖。</p>
+<h3>第 3 章 记录里放什么：候选核心信息与未知标记</h3>
+<p><strong>目的</strong>：回答&quot;记什么&quot;，同时守住&quot;不是最终字段字典&quot;。</p>
+<p><strong>段落顺序与要点</strong>：</p>
+<ol><li>S01 的记录内容：应考虑唯一编号、名称、数量、描述、位置、出处或依据，按需补充特征与日期，不确定处标为未知【直接归因｜S01】。</li><li>S02 的记录要求：准确记录细节、状态与位置，并持续更新【直接归因｜S02】。</li><li>综合：可以以编号为入口，组织名称、数量、描述、位置、出处或依据，按需补充特征与日期，不确定处标未知；同时记录需要维护的细节、状态与位置【综合推导｜S01】【综合推导｜S02】。</li><li>边界：上述只是候选核心内容，不是最终字段字典；状态、照片、证书、票据、价格、借出信息是否纳入均无结论。名称、数量、描述、出处或依据、未知标记以及&quot;按需补特征与日期&quot;只由 S01 提出，不得写成两处共同要求【综合推导｜S01】【综合推导｜S02】。</li><li>放宽理解：&quot;按需增加特征与日期&quot;不等于所有字段都必须填满；&quot;不确定标未知&quot;不等于必须把所有未知查清后才能建档【综合推导｜S01】。</li><li>缺口：字段字典、受控词表、名称规范、单件记录与组记录的取舍标准、状态与位置记录到何种粒度，现有资料未给出，标为证据不足。</li></ol>
+<p><strong>易越界点</strong>：把候选字段直接做成唯一模板；把&quot;未知&quot;写成不合格；把&quot;状态&quot;写成 S01 也要求；把价格当作默认字段。</p>
+<h3>第 4 章 怎么标：低干预标记与图片的位置</h3>
+<p><strong>目的</strong>：把&quot;编号对应&quot;落到可执行的物理或外部标记边界上。</p>
+<p><strong>段落顺序与要点</strong>：</p>
+<ol><li>S02 的低干预做法：对普通纸模型或书签这类对象，可在容器或卡片上编号；不应在原物上涂写或粘贴；图片只帮助本人辨识对象【直接归因｜S02】。</li><li>S01 的个人化空间：个人用途可以精简做法，但不应据此声称达到馆藏标准【直接归因｜S01】。</li><li>综合推论：对普通、低风险、能通过外部方式标记且不损伤原物的个人收藏，低干预标记与个人用途的精简可以并行；但应保留编号与记录的对应关系，不宣称达到馆藏标准【综合推导｜S01】【综合推导｜S02】。</li><li>边界：不能把&quot;可在容器或卡片上编号&quot;外推为&quot;可以直接在原物上标记&quot;；不能把&quot;图片帮助本人辨识&quot;外推为图片足以用于鉴定、展示或共享【综合推导｜S02】。该方向只适用于普通低风险且不涉及危险物的收藏。</li><li>缺口：标签材质、放置位置、耐久性及标签丢失后的处理没有展开；照片是否进入目录、如何存储命名也没有规定，均标为证据不足。</li></ol>
+<p><strong>易越界点</strong>：把&quot;容器或卡片&quot;写成具体载体推荐或购买建议；把个人化精简理解为可以省略编号；把图片用途扩大为对外证明。</p>
+<h3>第 5 章 建好之后：目录要保留的维护位置</h3>
+<p><strong>目的</strong>：回答&quot;目录建成后靠什么不腐化&quot;，但不编造频率与阈值。</p>
+<p><strong>段落顺序与要点</strong>：</p>
+<ol><li>S01 的维护环节：目录建立后，分类、搜索、交叉引用、备份与抽查更新都属于维护环节【直接归因｜S01】。</li><li>S02 的持续更新：细节、状态与位置需要记录，并持续更新【直接归因｜S02】。</li><li>综合推论：可以把分类、搜索、交叉引用、备份、抽查更新保留为最小流程的维护范围，并随细节、状态、位置的变化更新对应记录【综合推导｜S01】【综合推导｜S02】。</li><li>边界：这一推论只确定&quot;应当保留这些位置&quot;，不解决方法、更新频率、备份份数、抽查比例或验收阈值；也不能说 S02 共同要求了分类、搜索、交叉引用、备份与抽查更新【综合推导｜S01】【综合推导｜S02】。</li><li>可检索的落点：检索问题只在这里作为&quot;搜索属于维护环节&quot;出现，以及作为 A4（Q4）待用户确认；不设计具体检索式、不编验收测试。</li><li>缺口：更新触发条件与频率、备份频率与副本数量、恢复演练方式、抽查样本量与错误率阈值、录入批次与工期、投产验收判据，现有资料均未给出，标为证据不足。</li></ol>
+<p><strong>易越界点</strong>：给出&quot;每周更新一次&quot;&quot;备份三份&quot;&quot;抽查百分之十&quot;之类无依据数字；把&quot;搜索&quot;扩写成检索系统设计；把 S02 未提及的维护环节说成两处共同结论。</p>
+<h3>第 6 章 两处记录的异同、共同缺口与不能外推处</h3>
+<p><strong>目的</strong>：把&quot;能互证&quot;与&quot;只由一处支持&quot;分开，防止结论升级。</p>
+<p><strong>段落顺序与要点</strong>：</p>
+<ol><li><strong>相同与可互证</strong>：编号与记录的对应关系可互证【综合推导｜S01】【综合推导｜S02】；位置需要记录、更新需要保留，也可由两处互相印证，但分类、搜索、交叉引用、备份、抽查更新以及&quot;状态&quot;字段不能写成两处共同提出的要求【综合推导｜S01】【综合推导｜S02】；两处都不支持把馆藏程序整体照搬到个人收藏，但路径不同——S01 明确允许个人用途精简，S02 依托低干预标记并受馆藏语境约束【直接归因｜S01】【直接归因｜S02】【综合推导｜S02】。</li><li><strong>差异并列</strong>：覆盖重点不同，S01 侧重记录内容与维护环节，S02 侧重编号连接、低干预标记与图片边界；个人用途简化与馆藏语境之间存在表面张力；两处对分组的表述不同；对排除范围的表述也不同。以上差异并列呈现，不评分、不加权，不合并成更高层级的统一结论【综合推导｜S01】【综合推导｜S02】。</li><li><strong>单处独有，不得互证</strong>：名称、数量、描述、出处或依据、未知标记、分类、搜索、交叉引用、备份、抽查更新不得写成 S02 也要求；容器或卡片编号、不在原物上涂写粘贴、图片只助本人辨识、不鉴价、不使用专业系统、不涉及危险物不得写成 S01 也要求【综合推导｜S01】【综合推导｜S02】。</li><li><strong>共同缺口</strong>：字段与分类、编号与标签、分组与记录粒度、维护参数、对象范围与共享、载体与软件、验收阈值，均无规定【综合推导｜S01】【综合推导｜S02】。</li><li><strong>排除范围并列</strong>：S01 的所述范围不含估值、保险、法律、税务、隐私、云端存储与共享权限【综合推导｜S01】；S02 明确不鉴价、不使用专业系统、不涉及危险物【直接归因｜S02】。这些排除范围应并列保留，不理解为冲突，也不能反推这些事项对个人收藏不重要或已经被处理过【综合推导｜S01】【综合推导｜S02】。</li><li><strong>证据不足声明</strong>：更完整的程序、例外条款、版本差异与具体操作示例超出固定映射所载范围，标为证据不足，不补全。</li></ol>
+<p><strong>易越界点</strong>：把&quot;一处未写&quot;说成&quot;两处都同意&quot;；把&quot;没有相反规定&quot;写成&quot;互相支持&quot;；把并列差异写成优劣判断；把这些缺口当成&quot;可以自行设定&quot;的许可。</p>
+<h3>第 7 章 综合推论：一个不越界的候选框架</h3>
+<p><strong>目的</strong>：把相容要素整理成读者可以理解的候选方向，并明确其推论性质。</p>
+<p><strong>段落顺序与要点</strong>：</p>
+<ol><li>声明性质：以下内容是把两处相容要素组合后形成的综合推论，并非任一来源直接规定的统一流程，也不具备馆藏规范地位【综合推导｜S01】【综合推导｜S02】。</li><li>四条推论及适用限制：<ul><li><strong>对应关系</strong>：先为对象或组分配稳定唯一编号，再让记录按编号可定位；不确定编号格式、标签材质或软件【综合推导｜S01】【综合推导｜S02】。</li><li><strong>候选记录内容</strong>：以编号为入口组织候选核心信息；不是最终字段字典，照片、证书、价格、借出信息等是否纳入无结论【综合推导｜S01】【综合推导｜S02】。</li><li><strong>维护位置</strong>：保留分类、搜索、交叉引用、备份、抽查更新的位置，并随细节、状态、位置变化更新；不解决方法、频率、份数、比例或阈值【综合推导｜S01】【综合推导｜S02】。</li><li><strong>低干预与个人精简并行</strong>：对普通低风险对象，可在容器或卡片等外部位置编号、不在原物上涂写粘贴，图片只作本人辨识辅助；精简不取消编号与记录的对应，不宣称馆藏标准【综合推导｜S01】【综合推导｜S02】。</li></ul></li><li><strong>候选顺序</strong>（仅属综合推论层面的排列，不是任一来源直接规定的步骤）：先由用户确认纳入范围与&quot;单件还是成组&quot;的暂定口径；再分配稳定唯一编号；再以编号为入口建立记录并标未知；再在外部位置做低干预标记，图片只作辅助；最后把分类、搜索、交叉引用、备份、抽查更新保留为维护位置并随变化更新。</li><li><strong>工具选型不推荐</strong>：只列选型必须回答的问题，例如访问场景（仅固定电脑／手机随时／离线／分享）、技术条件、预算、隐私敏感度、数量级、录入时间；不列具体软件、不排名、不打分。</li><li><strong>参数留白</strong>：任何示例数字都必须标为待用户确认的占位，并说明不是来源结论；能不给就不给。</li></ol>
+<p><strong>易越界点</strong>：把四条推论写成&quot;标准流程&quot;；把候选顺序写成唯一正确步骤；把&quot;容器或卡片&quot;变成工具推荐；把示例参数写成经验结论。</p>
+<h3>第 8 章 结论：已经能确定的与必须留白的</h3>
+<p><strong>目的</strong>：收束全文，回到&quot;能答什么、不能答什么、需要用户决定什么&quot;。</p>
+<p><strong>段落顺序与要点</strong>：</p>
+<ol><li><strong>已经能确定的方向</strong>：在普通、非贵重、低风险个人收藏范围内，可先围绕&quot;对象或组—唯一编号—记录&quot;建立对应，围绕编号记录候选核心信息，采用低干预标记，并为分类、搜索、交叉引用、备份、抽查更新保留维护位置；个人用途可以精简，但不取消对应关系，不宣称馆藏标准【综合推导｜S01】【综合推导｜S02】。</li><li><strong>必须留白的内容</strong>：具体工具与载体；最终字段清单、字段字典、受控词表与分类树；编号格式与标签方案；更新频率、备份份数、抽查比例与验收阈值；照片、证书、票据、价格、借出状态是否纳入；数字藏品与成套计数规则；多人共享与隐私边界。以上均标为证据不足或待用户确认。</li><li><strong>建议优先拍板的问题</strong>（作为任务建议提出，不冒充来源结论）：Q1 品类与 Q2 数量级；Q3 现有记录状态；Q4 典型检索场景；Q5 访问场景；Q7 技术条件与 Q8 预算；Q9 隐私边界；Q6、Q10–Q12 作为次级确认项。</li><li><strong>收束句</strong>：在现有资料能支持的范围内，可先立起编号与记录的对应关系，并把候选核心信息、低干预标记与维护位置留齐；其余参数与工具，等约束明确后再定【综合推导｜S01】【综合推导｜S02】。</li></ol>
+<p><strong>易越界点</strong>：结尾突然给出工具清单或字段模板；把&quot;留白&quot;写成&quot;这些不重要&quot;；写&quot;照此即可建成&quot;或&quot;达到馆藏标准&quot;。</p>
+<h2>四、证据原则</h2>
+<h3>4.1 三种标注口径</h3>
+<ul><li><strong>直接归因</strong>：只用于来源明确支持、且未超出其转述边界的判断。写法为【直接归因｜S01】或【直接归因｜S02】。只复述，不跨来源拼接，不外推格式、工具或参数。</li><li><strong>综合推导</strong>：用于把两处相容要素组合后的判断；涉及两处时同时标为【综合推导｜S01】【综合推导｜S02】。必须能指出组合了哪两处要素，不得写成任一来源直接&quot;规定&quot;，不得称为标准或最佳实践。</li><li><strong>证据不足</strong>：现有资料没有给出的内容，正文写&quot;现有资料未给出&quot;或&quot;证据不足&quot;；不补全、不猜测、不用常识替代。</li><li><strong>待用户确认的占位</strong>：任何数字、频率、比例、阈值、工期若因行文必须出现，须同时标明是待用户确认的占位，而非来源结论。</li><li><strong>混合句拆分</strong>：一句话若既含直接内容又含推论，应拆成两句分别标注；无法拆分时降为综合推导，并提示&quot;仅属综合推论&quot;。</li></ul>
+<h3>4.2 直接归因的可用边界</h3>
+<p>直接归因只能落在各固定ID的转述边界内，规则如下：</p>
+<ul><li>涉及记录应包含的内容、目录建立后的维护环节、个人用途可精简、建议性程序性质等判断，只能归 S01，且不得扩展到具体字段字典、分类树、编号格式、载体软件、更新频率、备份参数或验收阈值。</li><li>涉及编号连接对象与文档、分配稳定唯一编号、准确记录细节与状态和位置并持续更新、图片只帮助本人辨识、容器或卡片编号且不在原物上涂写粘贴、不鉴价、不使用专业系统、不涉及危险物等判断，只能归 S02；不得由此推出具体编号格式、标签材质、补号规则、分组标准或共同维护环节。</li><li>两处都涉及的只是&quot;编号、记录、位置、更新&quot;的交集；交集之外不得顺手合并。</li><li>单处独有内容不得升级为共同结论：S01 独有的名称、数量、描述、出处或依据、未知标记、分类、搜索、交叉引用、备份、抽查更新，不能写成两处共同要求；S02 独有的容器或卡片编号、不在原物上涂写粘贴、图片只助本人辨识、不鉴价、不使用专业系统、不涉及危险物，同样不能写成两处共同要求【综合推导｜S01】【综合推导｜S02】。</li><li>否定性范围陈述只能作范围说明：说某来源未涉及某事项，不等于该事项不重要，也不等于个人收藏可以省略。</li></ul>
+<h3>4.3 综合推导的可用边界</h3>
+<ul><li>只能组合两处相容要素，不能制造&quot;统一流程&quot;&quot;行业标准&quot;&quot;最佳实践&quot;。</li><li>推论必须随附适用限制：对象边界限于普通、非贵重、低风险且可不损伤原物的个人收藏；性质边界为建议性程序与个人精简，不宣称馆藏标准；物理标记边界为外部标记、不涂写原物；分组边界为不自行定义&quot;合理一组&quot;；参数与工具边界为不推出软件、字段清单、分类树、编号格式、更新频率、备份周期、抽查比例或验收阈值【综合推导｜S01】【综合推导｜S02】。</li><li>两处存在表面张力时并列呈现，不评分、不加权、不擅自消解。</li><li>综合推论不能反过来当作直接归因使用；不能给推论挂上【直接归因】。</li></ul>
+<h3>4.4 未核实与状态处理</h3>
+<ul><li>本步不判断、不宣告任何固定ID的核实状态；管理方状态、真实链接与状态块由程序按可信记录统一追加。</li><li>若某来源在管理方记录中被标为&quot;未获取原页正文／未复核&quot;，06 正文必须原样保留这一限制：只能作为未核实线索提及，不得标直接归因，不得据此形成结论，不得表示获取或阅读过该页，也不得改写成已具备充分依据。</li><li>正文不声明任何获取、核实或验证状态，不回填任何访问状态、响应状态码或访问日期，不写个人取证或联网自述，不复述禁用示例词句，也不复写程序的状态块。</li><li>未核实来源不得通过&quot;综合推导&quot;标签迂回升级为确定结论。</li></ul>
+<h3>4.5 引用技术细则</h3>
+<ul><li>固定写法只有四种：【直接归因｜S01】【直接归因｜S02】【综合推导｜S01】【综合推导｜S02】；涉及两处时并排标注。</li><li>只可引用 S01、S02；不得重编号、新增、删除或借号。</li><li>引用标记应紧跟在被支持的判断之后，不堆在段尾，不挂在没有判断的句子上，也不替代论证本身。</li><li>不在文末、脚注、尾注或表格中另设&quot;来源&quot;列或&quot;资料来源&quot;区，避免变相形成来源清单、来源表或伪表。</li><li>普通业务表格可以正常使用，但不得承载来源登记功能。</li></ul>
+<h2>五、逐条写作约束</h2>
+<p><strong>格式与引用</strong></p>
+<ol><li>06 只输出一篇业务正文，不附写作说明、过程记录、自检表或&quot;本文件&quot;之类元话语；正文不出现&quot;05／06／上游／映射／本步&quot;等过程词。</li><li>需要出处时只写固定ID，写法限于【直接归因｜S01】【直接归因｜S02】【综合推导｜S01】【综合推导｜S02】；不得重编号、新增、删除或借号。</li><li>正文禁止任何 URL、裸链接、Markdown 链接、图片、HTML 链接或自动链接，也不放二维码、网盘地址等变相链接。</li><li>不得自建来源表、来源清单、参考文献表或伪表，包括改换表头、只列固定ID与状态或链接的表格；固定ID只在句中作标注，不在文末汇总成表。</li><li>管理方状态、真实链接、访问状态、访问日期与状态块由程序确定性追加；正文不声明、不复写、不回填任何核实状态、访问状态或访问日期，不写个人取证或联网自述，也不复述禁用示例词句。</li><li>若管理方记录将某来源标为未获取原页正文或未复核，正文必须保留该限制，不得标直接归因，不得据此形成结论，也不得改写成已复核或已具备充分依据。</li><li>不使用脚注、尾注、文末&quot;资料来源&quot;等方式变相建立来源区；必要标注一律随句出现。</li><li>普通 Markdown 表格（如候选要素、待决问题、假设清单）可以使用，但表格不得承载来源登记功能。</li></ol>
+<p><strong>证据与归因</strong></p>
+<ol><li>直接归因只用于来源明确支持的判断，且不得超出其转述边界；涉及记录内容、维护环节、个人用途精简的判断只归 S01；涉及编号连接、细节与状态和位置更新、容器或卡片标记、图片用途、不鉴价、不使用专业系统、不涉及危险物的判断只归 S02。</li><li>两处要素组合而成的判断——包括&quot;对象或组—编号—记录&quot;对应关系、以编号为入口的候选核心信息、最小维护范围、低干预与个人精简并行——必须标综合推导并同时标注所用ID，不得写成任一来源的直接规定【综合推导｜S01】【综合推导｜S02】。</li><li>单处独有内容不得升级为共同结论：名称、数量、描述、出处或依据、未知标记、分类、搜索、交叉引用、备份、抽查更新不得写成 S02 也要求；容器或卡片编号、不在原物上涂写粘贴、图片只助本人辨识、不鉴价、不使用专业系统、不涉及危险物不得写成 S01 也要求【综合推导｜S01】【综合推导｜S02】。</li><li>两处都涉及的只是&quot;编号、记录、位置、更新&quot;的交集；交集之外不得合并，也不得把&quot;没有相反规定&quot;写成&quot;互相支持&quot;。</li><li>综合推论不得称为馆藏标准、行业规范或必须达到的要求；S01 是建议性程序而非强制性标准，S02 处于馆藏语境，两者都不支持把馆藏程序整体照搬到个人收藏【直接归因｜S01】【综合推导｜S02】。</li><li>资料未给出的内容一律标&quot;现有资料未给出&quot;或&quot;证据不足&quot;，不补全、不猜测；不编造更新频率、备份份数、抽查比例、验收阈值、录入批次或工期。</li><li>若因行文需要给出示例参数，必须同时标明是待用户确认的占位，而非来源结论；能不给就不给。</li><li>否定性范围陈述不得写成价值判断或反向许可：说某来源未涉及某事项，不等于该事项不重要，也不等于个人收藏可以直接省略。</li><li>不写无法由固定来源映射支撑的权威化措辞，例如&quot;研究显示&quot;&quot;专家普遍认为&quot;&quot;行业通行做法&quot;。S02 的&quot;不使用专业系统&quot;只在其自身适用边界内引用，不能外推为对所有个人收藏的工具禁令或工具推荐。</li></ol>
+<p><strong>内容边界</strong></p>
+<ol><li>不推荐具体工具、软件、服务、品牌或数据库；选型只作为待决问题出现，涉及访问场景、技术条件、预算、隐私与是否共享，不排名、不打分。</li><li>不替用户拍板 Q1–Q12；未确认约束必须以显式假设出现，并说明假设内容与影响。</li><li>估值、保险、法律、税务、专业鉴定、危险物管理、实物保管与修复、交易定价、团队权限等只作边界声明，不展开做法，也不暗示来源支持。</li><li>不把&quot;个人用途可精简&quot;写成&quot;可以取消编号与记录的对应&quot;；不把&quot;容器或卡片编号&quot;外推为&quot;可在原物上涂写粘贴&quot;；不把&quot;图片助本人辨识&quot;外推为&quot;可用于鉴定、展示或共享&quot;。</li><li>&quot;每件或每组&quot;&quot;合理一组&quot;只作来源表述，不解释为按抽屉、购买批次或主题合并；分组口径明确列为待用户确认。</li><li>涉及照片、证书、票据、价格、借出、数字藏品、成套计数、多人共享、云端权限时，只写&quot;现有资料未规定&quot;或&quot;待确认&quot;，不补出结论。</li><li>不写&quot;有了编号就一定能检索到&quot;&quot;照此做就达到馆藏标准&quot;&quot;按某频率更新即可&quot;等超出证据的承诺。</li></ol>
+<p><strong>表达与结构</strong></p>
+<ol><li>按本提纲的章节顺序展开；每章先给能确定的内容，再给边界与缺口，最后可用一句话收束；不跳章，不把关键缺口藏到文末才说。</li><li>术语按第 2.4 节工作定义统一使用；关键术语首次出现时可简要释义，并说明是任务工作约定而非外部标准。</li><li>语言平实、短句为主；避免营销词、口号与绝对化词；来源说&quot;可以&quot;或&quot;应&quot;时，不改写成&quot;必须&quot;。</li><li>每个关键判断就近标注引用；不要一段末尾堆一串ID，直接归因与综合推导不得混标。</li><li>开头摘要须同时包含&quot;方向&quot;与&quot;边界&quot;；结尾须回到&quot;哪些已能确定、哪些待你拍板&quot;，不做工具导购或方案排名。</li><li>正文只写业务内容，不出现对写作过程的说明，也不出现&quot;本步不做什么&quot;之类的元叙述。</li></ol>
+<h2>六、06 交付前自检清单</h2>
+<ul><li>[ ] 开头已声明 A1–A12 假设，并说明假设被推翻时的影响范围。</li><li>[ ] 原问六成分、五种候选解读、覆盖与不覆盖、灰色地带均已界定。</li><li>[ ] 核心方向以双ID综合推导呈现，未写成任一来源的直接规定。</li><li>[ ] 直接归因未超出各自转述边界；单处独有内容未升格为共同结论。</li><li>[ ] 所有缺口均标&quot;现有资料未给出&quot;或&quot;证据不足&quot;；未编造频率、份数、比例、阈值或工期。</li><li>[ ] 未推荐具体工具、软件或服务，未做评分排名。</li><li>[ ] 未出现任何 URL、裸链接、Markdown 链接或图片、HTML 链接或自动链接。</li><li>[ ] 未自建来源表、来源清单、参考文献表或伪表。</li><li>[ ] 未声明、复写或回填任何核实状态、访问状态、响应状态码或访问日期；未写个人取证或联网自述。</li><li>[ ] 如适用，未核实来源的&quot;未获取原页正文／未复核&quot;限制已保留，且未标直接归因。</li><li>[ ] 未把综合推论称为馆藏标准、行业规范或必须达到的要求。</li><li>[ ] 未把&quot;个人用途精简&quot;写成取消编号对应，未把外部标记外推为原物标记，未把图片外推为鉴定、展示或共享依据。</li><li>[ ] 未替用户拍板 Q1–Q12；未越过估值、保险、法律、税务、专业鉴定、危险物、交易定价、团队权限等边界。</li><li>[ ] 结构与术语遵循提纲；正文不含过程性用语与元叙述。</li></ul>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

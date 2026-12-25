@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>怎么在站会上做一分钟进展同步？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="../../index.html">← 返回全部题目</a></p>
+<header class="page-head">
+  <p class="eyebrow">成稿指南 · AI 辅助整理</p>
+  <div class="page-title-row"><h1>怎么在站会上做一分钟进展同步？</h1><span class="tag tag-done">成稿</span></div>
+  <p class="lead-note">用结论先行结构讲清完成、计划与阻塞</p>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link is-active" href="#step-06" aria-current="page"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown guide-body" id="step-06">
+<h1>站会上做“一分钟进展同步”：可执行指南</h1>
+<p>&gt; <strong>默认口径</strong>：本文把“一分钟”理解为<strong>每人约 60 秒的发言目标</strong>，整场仍在 <strong>15 分钟外层时间盒</strong>内结束。默认面向 7–8 人团队，同步“朝向当前迭代目标（Sprint Goal）的进展”；不使用 Scrum 的团队，可以把它换成“本迭代或本周最高优先级目标”。7–8 人是本文的默认规模假设，不是研究发现的最佳人数。
+&gt;
+&gt; <strong>标记</strong>：<code>[S01]</code> 等为来源编号，后附“未核实”表示本步未能打开该页、仅转引已有来源记录；<code>〔综合〕</code> 表示本文为便于执行所做的合成设计，不是来源原文，也不含效果承诺。</p>
+<h2>先定口径：你说的是哪一种“一分钟”</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">口径</th><th scope="col" class="align-left">含义</th><th scope="col" class="align-left">本文处理</th></tr></thead><tbody><tr><td class="align-left"><strong>A. 每人约一分钟</strong></td><td class="align-left">每人发言目标约 60 秒，整场仍在 15 分钟内</td><td class="align-left"><strong>默认采用</strong>，下文按此展开</td></tr><tr><td class="align-left"><strong>B. 整场 1 分钟</strong></td><td class="align-left">全队站会总时长只有 1 分钟</td><td class="align-left">本组来源中没有任何来源这样主张，<strong>证据不足，本文不展开具体做法</strong></td></tr><tr><td class="align-left"><strong>C. 整场约 5 分钟</strong></td><td class="align-left">全队压缩到 5 分钟</td><td class="align-left">有来源讨论，但存在直接矛盾；只能作为有条件才考虑的选项，见第 6 节</td></tr></tbody></table></div>
+<p>先纠正一个常见误解：<strong>“每人一分钟”不是 Scrum 规范，也不是行业共识。</strong>《2020 Scrum Guide》的可见片段只记录“The Daily Scrum is a 15-minute event for the Developers.”以及开发者可自选结构和技巧；没有规定每人一分钟（[S08]，未核实；已有来源记录仅保留截断片段）。各来源的时长主张也不同：Diana Larsen 说每人 30–60 秒（[S01]，未核实），James Shore 说每人 30 秒通常足够（[S03]，未核实），Joe Little 要求每人至少 1 分钟、最多 2 分钟（[S04]，未核实），Mike Cohn 则批评一分钟计时器“常常迫使团队结束得太快”（[S05]，未核实）。</p>
+<p>本文选 60 秒，是因为它落在 30–60 秒与 1–2 分钟两个区间的交界处，便于作为默认起点；这不是在宣称它已被证实最优。</p>
+<p><strong>默认做法一句话</strong>：会前每人写三行；会中逐人讲 60 秒，主持人把细节放进“停车场”，15 分钟到点结束；会后由具体负责人跟进停车场。</p>
+<h2>1. 先算时间账：60 秒和 15 分钟如何共存</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">情景</th><th scope="col" class="align-left">算术</th><th scope="col" class="align-left">说明</th></tr></thead><tbody><tr><td class="align-left">8 人 × 每人 1 分钟</td><td class="align-left"><strong>8 分钟</strong></td><td class="align-left">原始发言时间。“每人一分钟”不是整场一分钟</td></tr><tr><td class="align-left">8 人 × 每人 30–60 秒</td><td class="align-left"><strong>4–8 分钟</strong></td><td class="align-left">只是原始发言区间</td></tr><tr><td class="align-left">8 人挤进 5 分钟</td><td class="align-left"><strong>37.5 秒/人</strong></td><td class="align-left">落在 S01 的 30–60 秒内，但低于 S04 的“至少 1 分钟”，且没有任何缓冲</td></tr><tr><td class="align-left">7 人 × 每人 1–2 分钟</td><td class="align-left"><strong>7–14 分钟</strong></td><td class="align-left">在 15 分钟内只剩约 1 分钟处理开场、转场和澄清</td></tr><tr><td class="align-left">10 人 × 每人 30 秒</td><td class="align-left"><strong>5 分钟</strong></td><td class="align-left">与 S03 的“10 人多数日子约 5 分钟”算术一致，无缓冲</td></tr><tr><td class="align-left">10 人 × 每人 1 分钟</td><td class="align-left"><strong>10 分钟</strong></td><td class="align-left">已到 S03 所说“超过 10 分钟就太久”的边界</td></tr><tr><td class="align-left">8 人 × 每人 2 分钟</td><td class="align-left"><strong>16 分钟</strong></td><td class="align-left">超过 15 分钟上限；S04 没有处理这个规模冲突</td></tr></tbody></table></div>
+<p>以上均<strong>不含</strong>主持人开场、转场、澄清问答、计时操作和个别人延长；实际总时长会更高。这只是算术，不是实测结果。</p>
+<p><strong>结论</strong>：8 人每人 1 分钟，原始发言 8 分钟，15 分钟里最多剩 7 分钟用于所有缓冲和例外；这说明默认方案在算术上放得下，不说明它一定能让会议更高效。</p>
+<h2>2. 会前：每人三行，主持人三件事</h2>
+<p>以下操作除注明来源外，均为〔综合〕设计。</p>
+<p><strong>每人约 3–5 分钟准备</strong></p>
+<ol><li><strong>打开看板，只筛两样</strong>：“我的工作项”和“最近更新”。Atlassian 的实践文章提到 Jira 中的 <code>only my issues</code>、<code>recently updated</code> 筛选器（[S07]，未核实）；其他看板工具建立等价视图即可〔综合〕。</li><li><strong>在索引卡或手机备忘录上写三行</strong>：<ul><li>自上次站会后，我推进了哪个工作项，对目标有什么影响；</li><li>今天推进哪个工作项，做到什么状态或什么时间；</li><li>我卡在哪里，需要谁做什么决定；没有就写“无”。</li></ul></li></ol>
+<p>Diana Larsen 建议会前把答案写在索引卡上，并注明学自 James Shore（[S01]，未核实）；James Shore 也推荐提前写索引卡（[S03]，未核实）。两处同源，只能算一条实践主张，不能当两条独立证据。</p>
+<ol><li><strong>把工作项编号、看板列和历史状态准备好</strong>。不要到会上才回忆“昨天干了啥”。</li></ol>
+<p><strong>主持人约 2 分钟准备</strong></p>
+<ul><li>把当前迭代目标或本周最高优先级目标放在看板顶部或共享屏幕最上方。</li><li>决定今天用“逐人轮流”还是“沿看板走”，二选一，不混用。</li><li>准备“停车场”：纸、白板、文档均可，只留三列：<strong>事项、负责人、会后何时谈</strong>。</li><li>设好 15 分钟外层计时器；确认发言人名单。</li></ul>
+<h2>3. 会中：15 分钟怎么运行</h2>
+<h3>0:00–0:30 主持人开场</h3>
+<p>可直接照读〔综合〕：</p>
+<p>&gt; “今天的目标是【迭代目标/最高优先级】。每人只说三件事：自上次站会后向目标推进了什么、今天推进哪一项、哪里需要帮助。目标 60 秒，15 分钟到点结束；需要展开的进停车场。”</p>
+<h3>每人 60 秒的发言模板</h3>
+<p>可直接照填〔综合〕：</p>
+<ol><li><strong>进展</strong>：我把【工作项】从【原状态】推进到【现状态】，对目标的贡献是【一句话】。</li><li><strong>今日</strong>：今天我做【工作项】，目标是【到哪一列或什么时间】。</li><li><strong>阻塞</strong>：我卡在【具体障碍】，需要【谁或什么决定】；没有就说“无”。</li></ol>
+<p>示例（〔综合〕，非来源原话）：</p>
+<p>&gt; “支付页改版从‘进行中’推进到‘待验证’，退款用例还没过。今天补退款用例，下午 3 点前交测试。阻塞：测试账号没有退款权限，需要运维小李中午前开通。”</p>
+<p>“没什么新进展”也要按三行说：</p>
+<p>&gt; “【工作项】昨天没有新进展，原因是【原因】；今天做【具体动作】；需要【谁或什么帮助】。”</p>
+<p><strong>说清楚比说满重要</strong>：30 秒能讲明白，就不拖到 60 秒。James Shore 说每人 30 秒通常足够（[S03]，未核实）。</p>
+<h3>主持人的计时和打断规则</h3>
+<ul><li><strong>15 分钟到点后直接结束</strong>：到点即结束的做法见 James Shore（[S03]，未核实）；15 分钟外层上限在五个来源中一致（[S03]、[S04]、[S06]、[S07]、[S08]，均未核实）。</li><li><strong>个人 60 秒只提醒，不自动打断</strong>：计时员在 60 秒时给提示即可，不要在第 60 秒切断正在讲的实质内容。</li><li><strong>实质内容最多延长到 2 分钟</strong>：若仍在讲进展或阻塞，可从 7 分钟总余量里扣，但每人总计不超过 2 分钟。2 分钟上限参照 Joe Little（[S04]，未核实）。Mike Cohn 认为有些更新值得 2–3 分钟（[S05]，未核实）；本文取 2 分钟，是为 8 人、15 分钟留出空间的综合选择，不是两者共识。</li><li><strong>一旦进入背景、方案细节或重复看板内容，不必等到 60 秒，立即打断并移入停车场</strong>。</li><li><strong>如果延长的人多、余量用完，仍按 15 分钟结束，未完事项全部进停车场</strong>。</li></ul>
+<p><strong>主持人打断用语表</strong>〔综合，做法依据见表后〕</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">现场情况</th><th scope="col" class="align-left">主持人动作</th><th scope="col" class="align-left">可直接说</th></tr></thead><tbody><tr><td class="align-left">开始讲背景、方案细节</td><td class="align-left">打断，放入停车场</td><td class="align-left">“这个值得展开，先放入停车场。现在只说结论：需要谁做什么？”</td></tr><tr><td class="align-left">“和昨天一样”“没什么新进展”</td><td class="align-left">追问具体工作项</td><td class="align-left">“具体是哪张卡？今天推进到哪一步？”</td></tr><tr><td class="align-left">提出阻塞</td><td class="align-left">只记录“阻塞 + 需要谁做什么”，不在会上解决</td><td class="align-left">“谁和谁会后谈？需要他做什么决定？”</td></tr><tr><td class="align-left">60 秒后仍在讲实质内容</td><td class="align-left">最多延长到 2 分钟</td><td class="align-left">“请用一句话收结论，其余放入停车场。”</td></tr><tr><td class="align-left">两个人开始争论</td><td class="align-left">立即移到会后</td><td class="align-left">“这个不在这里解决，记入停车场，X 和 Y 会后定。”</td></tr><tr><td class="align-left">15 分钟到</td><td class="align-left">结束</td><td class="align-left">“时间到，剩下事项进停车场，现在确认负责人和时间。”</td></tr></tbody></table></div>
+<p>这些动作的依据是：把障碍和细节移到会后，是多个来源中最一致的实践主张（[S01]、[S03]、[S04]、[S05]、[S06]，均未核实）；追问具体任务见 Mike Cohn（[S05]，未核实）；但“提前准备必然缩短会议”没有证据，本文不作此承诺。</p>
+<h3>另一种现场方式：沿看板走</h3>
+<p>如果看板对所有人可见而且更新及时，可以改用 Jason Yip 总结的“工作项出席（Work Items Attend）”和“沿看板走（Walk the Board）”：按优先级从流程末端向起点逐项过，由熟悉该项的人发言，不要求每人必讲；跑题用“Take It Offline”移出（[S06]，未核实）。</p>
+<p>注意两点：</p>
+<ul><li>S06 没有规定“每项一分钟”；若仍给每项约 60 秒，那是本文的〔综合〕，不是 S06 原文。</li><li>没有看板，或看板没人更新时，回到逐人结构；S06 指出这种条件下逐人结构可能更合适（未核实）。</li></ul>
+<h2>4. 会后：让停车场闭环</h2>
+<ul><li>站会内只做三件事：<strong>记录、指定负责人、约定时间</strong>；不在站会内解决。把障碍和细节移到会后，在 [S01]、[S03]、[S04]、[S05]、[S06] 中都有相近主张（均未核实）。</li><li>主持人逐个确认：“谁跟进？”“找谁？”“什么时候之前有结论？”只能有一个负责人；答不上来就标“待定”，会后由主持人补。</li><li>需要多人讨论的，站会后立即开短会。Mike Cohn 提到的“Sixteenth Minute”等替代做法，本步未核实具体规则，本文不展开。</li><li>把会后决定写回看板：改状态、加阻塞标记、开新工作项〔综合〕。</li><li>主持人和计时员轮换。S07 提到轮换计时员（未核实）；S06 提醒，缺少轮换主持容易退化为向领导汇报（未核实）。</li><li>若团队有 Scrum Master 或会议协调者，可把上述规则写进团队共同约定；Joe Little 主张由 Scrum Master 负责保持简短，并把规则写入共同约定（[S04]，未核实）。</li></ul>
+<h2>5. 看板或任务板：放什么、何时更新</h2>
+<p>看板至少承载四样东西〔综合〕：当前目标；工作项；负责人和状态列；阻塞标记。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">时点</th><th scope="col" class="align-left">看板动作</th><th scope="col" class="align-left">目的</th></tr></thead><tbody><tr><td class="align-left"><strong>会前</strong></td><td class="align-left">每人更新自己的工作项状态；用“我的工作项”“最近更新”筛选（[S07]，未核实）</td><td class="align-left">开会时不靠回忆，不读过期信息</td></tr><tr><td class="align-left"><strong>会中</strong></td><td class="align-left">看板保持可见；发言先报工作项和状态列，不在会上编辑大段内容</td><td class="align-left">让发言有共同参照</td></tr><tr><td class="align-left"><strong>会后</strong></td><td class="align-left">把停车场的决定回写：改状态、加阻塞、建新卡</td><td class="align-left">下一次站会看到的是更新后的状态</td></tr></tbody></table></div>
+<p>如果看板不可见或长期不更新，“沿看板走”会变成逐项读旧状态；这时逐人结构更现实（S06，未核实）。</p>
+<h2>6. 什么时候不要照搬</h2>
+<h3>6.1 整场 1 分钟：证据不足，本文不展开</h3>
+<p>可见来源中出现“一分钟”的地方，指的都是个人发言时长或个人计时器，没有一条主张“整场站会只开一分钟”。也没有任何实测数据。<strong>证据不足，本文不展开具体做法。</strong></p>
+<h3>6.2 整场 5 分钟：可试验，不能当默认</h3>
+<p>8 人压进 5 分钟，是每人 37.5 秒，不含任何串场时间；这落在 S01 的 30–60 秒内，却低于 S04 的“每人至少 1 分钟”。S01 还记录了一个 8 人团队一天两次、每次不超过 5 分钟、进度慢时增至三次仍少于 5 分钟（未核实）；但同一来源的“8 人 × 30–60 秒 = 4–8 分钟”与该案例存在矛盾，不能据此写成“8 人每人 60 秒还能在 5 分钟内结束”的已验证实例。Mike Cohn 更说典型团队 5 分钟结束“几乎肯定太短”（[S05]，未核实）。</p>
+<p>所以，5 分钟只能是团队自行选择的压缩目标，不能包装成普遍适用方法。</p>
+<h3>6.3 8 人每人 2 分钟：直接冲突</h3>
+<p>8 × 2 = 16 分钟，超过 15 分钟上限；Joe Little 的规则没有处理这个规模下的冲突（[S04]，未核实）。不要把“每人 2 分钟”设成 8 人团队的默认值。</p>
+<h3>6.4 规模变大：自己算账，具体阈值证据不足</h3>
+<p>10 人每人 1 分钟就是 10 分钟，15 分钟里最多剩 5 分钟处理开场、转场和澄清；人越多，余量越紧。具体超过多少人应换方法，<strong>证据不足，本文不设硬性人数上限</strong>。</p>
+<h3>6.5 远程、混合与异步：证据不足，本文不展开</h3>
+<ul><li>同步远程或混合会议：把看板和计时器共享出来，沿用逐人 60 秒加停车场，是本文的〔综合〕建议，不是已验证的远程方法。</li><li>异步上报：只有 S07 单一来源提到分布式团队用聊天机器人收集报告、跨时区选择所有人都能参加的时间（[S07]，未核实）；该文是厂商博客，工具语境较旧，没有效果数据。它只能列为“待验证选项”，不能当远程常规方案。远程工具配置、参与度和适用条件，<strong>证据不足，本文不展开</strong>。</li></ul>
+<h3>6.6 不要承诺效果</h3>
+<p>所有来源都是规范、经验文章、书摘、厂商博客或模式文章；没有独立样本、对照、出勤记录、实际发言时长分布或效果数据。本文不承诺会议必然缩短、参与度提高或团队效率提升。</p>
+<h2>7. 一页执行清单</h2>
+<p><strong>会前</strong></p>
+<ul><li>[ ] 写下今天的迭代目标或最高优先级目标，并让所有人看得见。</li><li>[ ] 每人用“我的工作项”“最近更新”检查看板。</li><li>[ ] 每人在卡或备忘录上写好三行：进展、今日、阻塞。</li><li>[ ] 主持人选定“逐人”或“沿看板走”其中一种方式。</li><li>[ ] 准备好停车场（事项、负责人、会后何时谈），并设定 15 分钟计时器。</li></ul>
+<p><strong>会中</strong></p>
+<ul><li>[ ] 主持人用 30 秒说明目标、三行模板、60 秒目标和“15 分钟到点结束”。</li><li>[ ] 每人先用一句话说明自己讲哪个工作项，再按三行模板说。</li><li>[ ] 60 秒只提醒，不自动打断；仍在讲实质内容时最多到 2 分钟。</li><li>[ ] 细节、方案、争论立即进入停车场；不在会上解决障碍。</li><li>[ ] “和昨天一样”时，追问“具体是哪张卡、今天到哪一步”。</li><li>[ ] 15 分钟到点结束，确认停车场事项的负责人和时间。</li></ul>
+<p><strong>会后</strong></p>
+<ul><li>[ ] 停车场每项都有且只有一位负责人、一个时间点。</li><li>[ ] 需要讨论的站会后立即开短会。</li><li>[ ] 会后决定回写看板。</li><li>[ ] 下一个主持人或计时员已经确定。</li></ul>
+<h2>8. 来源与核验状态</h2>
+<p>&gt; 本步在只读打开公开网页时被运行环境拒绝，因此<strong>没有一条来源在本步被独立核实</strong>；以下链接均转引已有来源记录，引用任何人名或主张处均已标“未核实”。这些来源只证明“有人这样主张”，不证明“做法有效”。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">来源与链接</th><th scope="col" class="align-left">类型与边界</th><th scope="col" class="align-left">本步状态</th></tr></thead><tbody><tr><td class="align-left"><strong>S01</strong></td><td class="align-left"><a href="https://dianalarsen.com/blog/2018/08/17/keeping-the-up-in-daily-standups/" rel="noopener noreferrer">Diana Larsen, Keeping the “Up” in Daily StandUps</a></td><td class="align-left">教练实践文章，页面日期 2018-08-17；主张每人 30–60 秒、索引卡、障碍会后谈；8 人团队“每次不超过 5 分钟”案例与时长主张存在矛盾，无效果数据</td><td class="align-left">未核实（本步）</td></tr><tr><td class="align-left"><strong>S02</strong></td><td class="align-left"><a href="https://dianalarsen.com/about" rel="noopener noreferrer">Diana Larsen, About</a></td><td class="align-left">作者身份页；仅用于核对背景，不作做法证据</td><td class="align-left">未核实（本步）</td></tr><tr><td class="align-left"><strong>S03</strong></td><td class="align-left"><a href="https://www.jamesshore.com/v2/books/aoad1/stand_up_meetings" rel="noopener noreferrer">James Shore, Stand-Up Meetings</a></td><td class="align-left">书摘式规范建议，页面日期 2010-10-14；主张每人 30 秒通常足够、10 人多数日子 5 分钟内、用 5 或 10 分钟计时器到点结束；经验判断，无样本，电话会议语境较旧</td><td class="align-left">未核实（本步）</td></tr><tr><td class="align-left"><strong>S04</strong></td><td class="align-left"><a href="https://leanagiletraining.com/better-agile/the-daily-scrum/" rel="noopener noreferrer">Joe Little, The Daily Scrum</a></td><td class="align-left">顾问规则，发布 2017-11-22、修改 2018-09-04；每人 1–2 分钟、7 人 7–15 分钟；无研究或样本；8 人每人 2 分钟与 15 分钟上限的冲突原文未处理</td><td class="align-left">未核实（本步）</td></tr><tr><td class="align-left"><strong>S05</strong></td><td class="align-left"><a href="https://www.mountaingoatsoftware.com/agile/troubleshooting-daily-scrums" rel="noopener noreferrer">Mike Cohn, Troubleshooting Nightmarish Daily Scrums</a></td><td class="align-left">顾问经验，页面标最后更新 2025-11-05；批评一分钟计时器、称典型团队 5 分钟“几乎肯定太短”；无样本，“common”不能当流行率；已有来源记录仅读文字稿，未观看嵌入视频</td><td class="align-left">未核实（本步）</td></tr><tr><td class="align-left"><strong>S06</strong></td><td class="align-left"><a href="https://martinfowler.com/articles/itsNotJustStandingUp.html" rel="noopener noreferrer">Jason Yip, It’s Not Just Standing Up</a></td><td class="align-left">模式文章，页面日期 2016-02-21；工作项出席、走看板、Take It Offline、15 分钟或更短；非实测，全文没有“每人一分钟”规则；远程适用性未核实</td><td class="align-left">未核实（本步）</td></tr><tr><td class="align-left"><strong>S07</strong></td><td class="align-left"><a href="https://www.atlassian.com/blog/developers/standup-atlassian" rel="noopener noreferrer">Atlassian, Stand-ups for distributed and co-located teams</a></td><td class="align-left">厂商博客，发布 2015-03-04、修改 2019-05-08；Jira 筛选器、非正式计时、轮换计时员、异步机器人；有商业利益，无效果数据，工具语境较旧</td><td class="align-left">未核实（本步）</td></tr><tr><td class="align-left"><strong>S08</strong></td><td class="align-left"><a href="https://scrumguides.org/scrum-guide.html" rel="noopener noreferrer">The 2020 Scrum Guide</a></td><td class="align-left">规范原文，2020 年 11 月版；已有来源记录仅保留“Daily Scrum 是开发者的 15 分钟事件”及开发者可自选结构的片段；截断部分证据不足，本文不补写</td><td class="align-left">未核实（本步，仅有片段）</td></tr><tr><td class="align-left"><strong>S09</strong></td><td class="align-left"><a href="https://www.atlassian.com/agile/scrum/standups" rel="noopener noreferrer">Atlassian, What is a daily standup?</a></td><td class="align-left">已有来源记录未保留发布日期与正文；证据不足，本文不引用其具体主张</td><td class="align-left">证据不足</td></tr></tbody></table></div>
+<p>[S01]: <a href="https://dianalarsen.com/blog/2018/08/17/keeping-the-up-in-daily-standups/" rel="noopener noreferrer">https://dianalarsen.com/blog/2018/08/17/keeping-the-up-in-daily-standups/</a>
+[S03]: <a href="https://www.jamesshore.com/v2/books/aoad1/stand_up_meetings" rel="noopener noreferrer">https://www.jamesshore.com/v2/books/aoad1/stand_up_meetings</a>
+[S04]: <a href="https://leanagiletraining.com/better-agile/the-daily-scrum/" rel="noopener noreferrer">https://leanagiletraining.com/better-agile/the-daily-scrum/</a>
+[S05]: <a href="https://www.mountaingoatsoftware.com/agile/troubleshooting-daily-scrums" rel="noopener noreferrer">https://www.mountaingoatsoftware.com/agile/troubleshooting-daily-scrums</a>
+[S06]: <a href="https://martinfowler.com/articles/itsNotJustStandingUp.html" rel="noopener noreferrer">https://martinfowler.com/articles/itsNotJustStandingUp.html</a>
+[S07]: <a href="https://www.atlassian.com/blog/developers/standup-atlassian" rel="noopener noreferrer">https://www.atlassian.com/blog/developers/standup-atlassian</a>
+[S08]: <a href="https://scrumguides.org/scrum-guide.html" rel="noopener noreferrer">https://scrumguides.org/scrum-guide.html</a></p>
+</article>
+<section class="sources" aria-labelledby="sources-title">
+<h2 id="sources-title">公开来源</h2>
+<p class="notice warn">来源材料不完整：仅有 URL 列表，缺少明确来源 ID，未建立 ID 映射；以下仅按原样列出 URL，未作独立核实。</p>
+<ul class="source-urls">
+<li><a href="https://dianalarsen.com/blog/2018/08/17/keeping-the-up-in-daily-standups/" rel="noopener noreferrer">https://dianalarsen.com/blog/2018/08/17/keeping-the-up-in-daily-standups/</a></li>
+<li><a href="https://dianalarsen.com/about" rel="noopener noreferrer">https://dianalarsen.com/about</a></li>
+<li><a href="https://www.jamesshore.com/v2/books/aoad1/stand_up_meetings" rel="noopener noreferrer">https://www.jamesshore.com/v2/books/aoad1/stand_up_meetings</a></li>
+<li><a href="https://leanagiletraining.com/better-agile/the-daily-scrum/" rel="noopener noreferrer">https://leanagiletraining.com/better-agile/the-daily-scrum/</a></li>
+<li><a href="https://www.mountaingoatsoftware.com/agile/troubleshooting-daily-scrums" rel="noopener noreferrer">https://www.mountaingoatsoftware.com/agile/troubleshooting-daily-scrums</a></li>
+<li><a href="https://martinfowler.com/articles/itsNotJustStandingUp.html" rel="noopener noreferrer">https://martinfowler.com/articles/itsNotJustStandingUp.html</a></li>
+<li><a href="https://www.atlassian.com/blog/developers/standup-atlassian" rel="noopener noreferrer">https://www.atlassian.com/blog/developers/standup-atlassian</a></li>
+<li><a href="https://scrumguides.org/scrum-guide.html" rel="noopener noreferrer">https://scrumguides.org/scrum-guide.html</a></li>
+<li><a href="https://www.atlassian.com/agile/scrum/standups" rel="noopener noreferrer">https://www.atlassian.com/agile/scrum/standups</a></li>
+<li><a href="https://dianalarsen.com/blog/2018/08/17/keeping-the-up-in-daily-standups/](https://dianalarsen.com/blog/2018/08/17/keeping-the-up-in-daily-standups/" rel="noopener noreferrer">https://dianalarsen.com/blog/2018/08/17/keeping-the-up-in-daily-standups/](https://dianalarsen.com/blog/2018/08/17/keeping-the-up-in-daily-standups/</a></li>
+<li><a href="https://dianalarsen.com/about](https://dianalarsen.com/about" rel="noopener noreferrer">https://dianalarsen.com/about](https://dianalarsen.com/about</a></li>
+<li><a href="https://www.jamesshore.com/v2/books/aoad1/stand_up_meetings](https://www.jamesshore.com/v2/books/aoad1/stand_up_meetings" rel="noopener noreferrer">https://www.jamesshore.com/v2/books/aoad1/stand_up_meetings](https://www.jamesshore.com/v2/books/aoad1/stand_up_meetings</a></li>
+<li><a href="https://leanagiletraining.com/better-agile/the-daily-scrum/](https://leanagiletraining.com/better-agile/the-daily-scrum/" rel="noopener noreferrer">https://leanagiletraining.com/better-agile/the-daily-scrum/](https://leanagiletraining.com/better-agile/the-daily-scrum/</a></li>
+<li><a href="https://www.mountaingoatsoftware.com/agile/troubleshooting-daily-scrums](https://www.mountaingoatsoftware.com/agile/troubleshooting-daily-scrums" rel="noopener noreferrer">https://www.mountaingoatsoftware.com/agile/troubleshooting-daily-scrums](https://www.mountaingoatsoftware.com/agile/troubleshooting-daily-scrums</a></li>
+<li><a href="https://martinfowler.com/articles/itsNotJustStandingUp.html](https://martinfowler.com/articles/itsNotJustStandingUp.html" rel="noopener noreferrer">https://martinfowler.com/articles/itsNotJustStandingUp.html](https://martinfowler.com/articles/itsNotJustStandingUp.html</a></li>
+<li><a href="https://www.atlassian.com/blog/developers/standup-atlassian](https://www.atlassian.com/blog/developers/standup-atlassian" rel="noopener noreferrer">https://www.atlassian.com/blog/developers/standup-atlassian](https://www.atlassian.com/blog/developers/standup-atlassian</a></li>
+<li><a href="https://scrumguides.org/scrum-guide.html](https://scrumguides.org/scrum-guide.html" rel="noopener noreferrer">https://scrumguides.org/scrum-guide.html](https://scrumguides.org/scrum-guide.html</a></li>
+<li><a href="https://www.atlassian.com/agile/scrum/standups](https://www.atlassian.com/agile/scrum/standups" rel="noopener noreferrer">https://www.atlassian.com/agile/scrum/standups](https://www.atlassian.com/agile/scrum/standups</a></li>
+</ul>
+</section>
+<p class="back-link bottom"><a href="../../index.html">← 返回全部题目</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

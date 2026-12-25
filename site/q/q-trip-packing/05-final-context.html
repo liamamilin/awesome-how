@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么用清单法完成一次轻量旅行打包？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么用清单法完成一次轻量旅行打包？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：交给成稿步骤的写作底稿</h1>
+<p><strong>题目：</strong> 怎么用清单法完成一次轻量旅行打包？
+<strong>用途：</strong> 只供成稿步骤使用；本文件不是面向读者的成稿。
+<strong>上游：</strong> <code>01-clarify.md</code>、<code>03-research.md</code>、<code>04-synthesis.md</code> 的可见部分；<code>02-practitioners.md</code> 仅通过 03/04 间接可见，且在可见第 8 条处截断。
+<strong>核对日期：</strong> 2026-12-21。</p>
+<p><strong>本步网页访问状态（重要，全篇引用受此约束）：</strong> 本步尝试以只读方式打开 OneBag、Her Packing List、Rick Steves 和少数派的 4 个核心页面，均被运行环境拒绝，未取得任何新网页内容。因此：</p>
+<ul><li><strong>严格按“本次实际打开核对”的标准：本步没有任何亲自核对过的链接。</strong></li><li>下文的公开原文内容与链接，均转引 <code>03-research.md</code> 于 2026-12-21 的只读打开记录；<code>04</code> 亦记录其未能打开网页、未二次核对。</li><li><code>03</code> 记录 22 条链接曾于 2026-12-21 打开且 HTTP 200；但“200 / 正文已读”不等于内容被独立验证，也不等于本步复核过。“200”也不等于正文可用。</li><li><code>02</code>、<code>03</code>、<code>04</code> 的可见内容均有截断（位置见 3.1）；截断缺失部分一律“证据不足”，不得补全或推测。</li></ul>
+<p><strong>证据标记约定：</strong></p>
+<ul><li><code>[E-转引]</code>：<code>03</code> 明确记录“正文已读”的来源内容，链接沿用 <code>03</code>；只证明“该来源这样主张或记录”，不等于主张为真，也不等于本步打开过。在“本步独立核实”意义上仍属<strong>未由本步重开核对</strong>。</li><li><code>[I]</code>：综合推论或本文操作性设计（来自 ≥2 条 <code>[E-转引]</code>、或来自 <code>01</code> 的范围/推理）；不是任一来源原话。</li><li><code>[U]</code>：未核实 / 证据不足（只有链接与抓取状态、正文截断、PDF/图片未解析等）。</li></ul>
+<hr>
+<h2>一、读者画像（写作假设，不是调研结论）</h2>
+<p>以下画像是为成稿取舍而建立的目标读者设定，不是问卷、访谈或统计结果。成稿不得写成“大多数旅行者都……”“调研显示读者……”之类的调研结论。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">维度</th><th scope="col" class="align-left">设定</th><th scope="col" class="align-left">对成稿的要求</th></tr></thead><tbody><tr><td class="align-left">主要读者</td><td class="align-left">中文、非专业的普通旅行者；正准备一次常规旅行（休闲或商务），想用清单把打包变轻、变稳、可复用；可能偶尔出差或每年旅行数次。</td><td class="align-left">用日常语言；先给可执行步骤，再给模板与例子；不假设读者懂航空规则、升/磅/英寸换算或极简打包术语。</td></tr><tr><td class="align-left">次要读者</td><td class="align-left">经常出差、想建立长期清单的人；需要核对来源与适用边界的审稿者。</td><td class="align-left">模板可长期维护；证据与边界单独成节，不混入操作步骤。</td></tr><tr><td class="align-left">典型使用时机</td><td class="align-left">出发前约 1 周列清单；出发前 1 天或当天装包并核对；返程后约 10 分钟复盘；希望手机可读、可打印成一页。</td><td class="align-left">模板字段少而清楚；核对点可勾选；示例可照着改；不依赖复杂工具。</td></tr><tr><td class="align-left">已有认知与可能误解</td><td class="align-left">可能把“清单法”等同于一张物品清单加打勾；把“轻量”等同于“只带登机箱 / 越少越好”；期待一张通用清单；把来源经验当规则。</td><td class="align-left">开篇先区分物品清单、流程核对与删减决策；明确“轻量”无统一阈值；反复用“取决于行程与行李约束”校正。</td></tr><tr><td class="align-left">核心诉求</td><td class="align-left">少漏关键物品；控制件数 / 重量 / 体积；减少临时加带和出发前焦虑；知道何时算装完；下次不用从零开始。</td><td class="align-left">每条建议落到“怎么做 / 怎么核对 / 怎么更新”；给判断标准，不只给原则。</td></tr><tr><td class="align-left">不可预设的差异</td><td class="align-left">不一定只带随身行李；可能托运或带两件；可能短途或长途；可能不能洗衣；可能冬季或夏季；可能携带婴幼儿、药品、器械等例外物品；所在国家 / 航司规则不同。</td><td class="align-left">用条件分支而非单一答案；示例先声明所选口径；特殊场景只提示例外，不给通用结论。</td></tr><tr><td class="align-left">读完应能做到</td><td class="align-left">说清自己的“轻量”口径；做出一页自己的清单；按流程装包、做测试、完成出发前核对；知道返程后改什么；知道规则要查官方。</td><td class="align-left">文末验收与模板按这五件事设计。</td></tr><tr><td class="align-left">语气</td><td class="align-left">平实、具体、有同理心；不训人、不做极简道德评判、不制造“不带就亏”的焦虑。</td><td class="align-left">不写“真正的旅行者都只带随身”；承认舒适、健康、安全等个人必要项可以成为不删的理由。</td></tr></tbody></table></div>
+<hr>
+<h2>二、问题界定与成稿口径</h2>
+<h3>2.1 核心问题</h3>
+<p>上游 <code>01</code> 把问题界定为：</p>
+<p>&gt; 在行李数量、重量或体积受限的情况下，如何把“旅行打包”变成一个由清单驱动、可执行、可核对，并且能在下一次旅行中复用的过程？</p>
+<p>它至少包含三层，成稿应明确区分：</p>
+<ol><li><strong>方法层</strong>：“清单法”是物品清单、核对清单、流程清单还是删减决策？覆盖“编制—使用—维护”的完整周期，还是只指出发前打勾？</li><li><strong>对象层</strong>：“一次打包”从哪里开始、到哪里结束？只指装包，还是包含需求梳理、装包、出发前核对和返程后的清单更新？</li><li><strong>结果层</strong>：“完成”和“轻量”按什么标准判断？是不漏关键物品、符合行李限制，还是总件数 / 总重量 / 装包时间可控？这些标准并不相同。</li></ol>
+<p><strong>成稿的核心判断（可作导语或中心句，[I]）：</strong> 清单法不是提供一张永远正确的万能物品表，而是把打包变成“外化候选—按目标删减—装包与测试—出发前核对—返程更新”的可复用流程；“轻量”必须相对于具体行程与行李约束来定义，“完成”必须用可观察条件验收。</p>
+<h3>2.2 成稿采用的四个工作口径</h3>
+<p>以下是为成稿选定的操作性口径（[I]，编辑决定），用于统一全篇；它们不是 <code>01</code> 预先裁定的唯一答案，也不是来源共识。成稿可以改措辞，但不能在同一篇里混用不同口径而不说明。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">术语</th><th scope="col" class="align-left">成稿口径</th><th scope="col" class="align-left">必须避免的混用</th></tr></thead><tbody><tr><td class="align-left">清单法</td><td class="align-left">一套围绕个人物品清单展开、包含“编制 / 列候选—取舍删减—装包—出发前核对—返程复盘更新”的方法；物品清单是核心载体，流程与核对点是其可执行部分。可在文中区分：物品清单（带什么）、核对清单（出发前 / 途中查什么）、流程清单（按什么顺序做）、决策规则（如何删减）。</td><td class="align-left">不能只说“列一张物品表”或“出发前打勾”；也不能把四种清单混为一谈。</td></tr><tr><td class="align-left">一次打包</td><td class="align-left">从确认本次行程约束开始，到完成装包并通过“出发前核对”为止；返程后的复盘更新是下一次打包的输入，不纳入“完成”的终点。在途重装可作为可选延伸，不是必经步骤。</td><td class="align-left">不能把旅行规划、预订、目的地选择算进来；也不能只把“把东西塞进包”当全部。</td></tr><tr><td class="align-left">轻量</td><td class="align-left">在满足行程活动所需及关键物品（证件、健康、安全等由读者自行列明）的前提下，使行李的件数、重量和 / 或体积符合两件事：①承运方等现行硬性限制（须由读者查官方核实）；②读者自己可稳定搬运、可接受的目标。它是相对于约束与目的的定义，不是固定数字。</td><td class="align-left">不能把“轻量”直接等同于“只带登机箱”“只带一件包”“件数最少”“12L / 40L”或任何单一数字。</td></tr><tr><td class="align-left">完成</td><td class="align-left">可观察的验收状态：清单每项有去向（装包 / 随身 / 不带且注明理由）；关键物品随身；装包结果符合本次设定的件数 / 重量 / 容量目标；出发前核对逐项通过且无未决项；如做了负重或模拟重装测试，测试通过。</td><td class="align-left">不能用“整理好了”“差不多了”“感觉轻”作为完成标准。</td></tr></tbody></table></div>
+<h3>2.3 范围边界</h3>
+<p><strong>纳入：</strong> 方法说明、六步流程、一页模板、条件分支、带假设的完整示例、完成判据、失效提醒、来源与边界。</p>
+<p><strong>不纳入（沿用 <code>01</code> 的排除项）：</strong></p>
+<ul><li>不提供针对某个目的地、季节、航司或行程天数的唯一个性化清单；缺少输入时，只给带条件的方法或示例。</li><li>不替代官方规则：行李额度、尺寸与重量限制、安检禁限带、海关与入境要求，应以承运方或主管部门的现行官方信息为准。</li><li>不做旅行规划：目的地选择、预订、预算、住宿、交通、保险、签证等均不在范围内。</li><li>不推荐具体品牌或产品，不比较行李箱、分装袋、衣物或电子设备，不做装备测评。</li><li>不展开特殊场景：婴幼儿、宠物、处方药、医疗器械、摄影器材、运动或户外专业装备等需要额外约束，最多提示其为例外条件，不能靠通用轻量清单覆盖。</li><li>不保证效果：不声称清单法“绝不漏带”“绝对轻量”，也不声称其在旅行打包上的效果已被实验证实。</li><li>不写返程收纳技巧：返程仅在“复盘并更新清单”的意义上出现。</li><li>不做实测或量化实验：没有实际称重、装包测试或用户试验时，不把示例数字包装成实测结论。</li></ul>
+<h3>2.4 必须并列呈现的差异（不能合并成“标准答案”）</h3>
+<ol><li><strong>编制起点不同：</strong> 长期固定清单（OneBag、少数派 all）／每趟重写“什么都能带”的完整清单（HPL Day 5）／把所有候选物摊开逐件问（Rick Steves）。</li><li><strong>核对方式不同：</strong> 带清单逐项读或打勾（OneBag、HPL Day 28）／装包后的负重行走、“游客”测试（Rick Steves）；少数派 all 用固定位置和“物有所归”帮助“一件不落地”，但不是逐项打勾记录。</li><li><strong>行李形态不同：</strong> 单只随身尺寸包（OneBag 口径）／一件随身包加一只小日用包（Rick 的公司规则及其个人偏好）／只带随身（HPL Caroline、Brooke 自述）／26L 背包加 20 寸托运箱（少数派 all）；轻量不等于单包，也不等于托运就不轻。</li><li><strong>数值口径不同：</strong> 20 磅、9×21×14 英寸（Rick 自设）／40L“多数行程的建议上限”（HPL 文章说法）／12L 手提包三周（Brooke 简介自述）／26L 背包加 51L 箱、45–55 件（少数派 all 自述）；单位、对象、性质不同，不能排序或合成统一标准。</li><li><strong>清单维护不同：</strong> OneBag、HPL 明确修订清单本身；少数派 all 只记录到具体物品类别的迭代（洗漱用品、电子产品）；不能据此说“所有来源都做清单复盘”。</li></ol>
+<h3>2.5 建议的解答骨架：六步流程（[I] 编辑综合，不是任一来源原话）</h3>
+<p>建议成稿用以下六步组织操作部分；这是据多家做法的综合，不是某来源原话，也不宣称是经实验验证的最优步骤。每一步的“对应来源”仅表示有对应做法记录，不表示该步效果已被证实。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">步骤</th><th scope="col" class="align-left">输入</th><th scope="col" class="align-left">动作</th><th scope="col" class="align-left">输出 / 核对点</th><th scope="col" class="align-left">对应来源记录与边界</th></tr></thead><tbody><tr><td class="align-left">1 定约束</td><td class="align-left">行程天数、交通与承运方、气候、住宿洗衣条件、特殊物品、个人搬运能力与偏好</td><td class="align-left">查官方现行行李和安检规则（成稿只提示核实，不写具体规则）；填写“行程参数卡”；标明已知 / 假设 / 待确认；选定轻量口径（件数 / 重量 / 容量 / 包数 / 时间）</td><td class="align-left">一页参数卡；有明确待确认项</td><td class="align-left">HPL Day 5 对照打包目标；Rick 按最严格政策、自设上限；<code>01</code> 的 S1/S5。官方规则本稿未核实。</td></tr><tr><td class="align-left">2 列候选</td><td class="align-left">参数卡；个人长期清单或本次“什么都能带”的想法</td><td class="align-left">按活动 / 场景 / 类别列候选；可先把实物摊开；先不删</td><td class="align-left">候选长清单（可按活动分区）</td><td class="align-left">HPL Day 5 完整清单；Rick 摊开候选；OneBag 长期清单；少数派 all 固定清单。四种起点并存，不能只讲一种为唯一正确。</td></tr><tr><td class="align-left">3 删减</td><td class="align-left">候选清单；本次行李目标</td><td class="align-left">划掉用途重叠、明显过量、使用频率低或“不值得一路背”的项；对照行李目标继续删；可考虑合并、小样化、替换、一物多用；记录删减理由</td><td class="align-left">本趟清单（待装）；删减记录</td><td class="align-left">Rick 逐件问“会不会用到它，多到值得一路背着它”；HPL Day 5 划重叠 / 过量 / 对照目标；OneBag 各趟删不必要项；少数派 all 舒适前提下精简与物品迭代。效果（更轻 / 更少遗漏）未经实验验证。</td></tr><tr><td class="align-left">4 装包与测试</td><td class="align-left">本趟清单；包 / 箱</td><td class="align-left">分区收纳、固定位置（物有所归）；装完后做负重行走或在家模拟重装；检查是否超目标、是否好拿</td><td class="align-left">装好的包；测试结果；调整项</td><td class="align-left">HPL Day 23/28、少数派 all“物有所归”；Rick 绕房 / 街区走或半天“游客”测试。负重测试在可见 03 详细笔记中仅见 Rick 记录；其他来源未记载。</td></tr><tr><td class="align-left">5 出发前核对</td><td class="align-left">本趟清单；装好的包</td><td class="align-left">持清单通读或逐项勾选每件放入收纳袋 / 包的物品；关键物品随身；未决项清零</td><td class="align-left">已核对清单；无未决项；达到“完成”验收</td><td class="align-left">OneBag（出发前与途中重装核对）；HPL Day 28（带清单、逐项勾选）。Rick 记录中无“带清单打勾”；勿混写。</td></tr><tr><td class="align-left">6 返程复盘更新</td><td class="align-left">本趟清单；实际使用情况（哪些有用 / 没用 / 漏带 / 多带）</td><td class="align-left">记录并标注原因；决定增 / 删 / 替换；更新清单版本；下次直接用</td><td class="align-left">更新后的个人清单（版本 / 日期）</td><td class="align-left">OneBag 长期修订、不频繁更换；HPL Day 5 返程后修订；少数派 all 物品级迭代（未写清单级复盘流程）。只限“复盘更新”，不写返程收纳技巧。</td></tr></tbody></table></div>
+<p><strong>可选延伸——在途重装核对：</strong> HPL Day 28 建议带清单、记住布局（读者建议拍照）、前一晚尽量预装、形成固定系统；OneBag 建议带清单同行并留联系方式。这可作为经常移动者的进阶做法，不作为“完成一次打包”的必要条件。</p>
+<hr>
+<h2>三、可用证据清单（带链接）</h2>
+<h3>3.1 证据状态与截断说明</h3>
+<ul><li><strong>本步：</strong> 4 个核心页面的只读打开请求被运行环境拒绝；没有取得新内容，也没有已经亲自核对的链接。</li><li><strong><code>03</code> 的记录：</strong> 2026-12-21 以只读方式打开 22 条链接，HTTP 200；详细逐源笔记只覆盖 OneBag、Rick Steves、HPL、少数派 all，并在“### 5. Alex — Travel Fas…”处截断。下表 E1–E15、U1–U7 沿用 <code>04</code> 的代号。</li><li><strong>截断位置：</strong> <code>02-practitioners.md</code> 可见第 8 条处截断；<code>03-research.md</code> 第 5 节开头截断；<code>04-synthesis.md</code> 第三节中段截断。截断之后是否有更多来源、做法、风险或数字，均属<strong>证据不足</strong>；不得推测，成稿不得声称“覆盖全部来源 / 全部实践者”。</li><li><strong>严格按本步标准：</strong> 下列 E 类在“本步独立核实”意义上仍是<strong>未由本步重开核对</strong>；U 类连正文记录都没有，属于<strong>证据不足 / 未核实</strong>。成稿引用 E 类时必须保留“转引 03 于 2026-12-21 的记录，本步未重新打开”的限定；U 类不得作为依据。</li><li><strong>官方来源缺口：</strong> 本步以及 <code>01</code>、<code>03</code>、<code>04</code> 的可见记录中均没有打开任何航司、民航、安检、海关等官方页面；所有官方规则均未核实。</li></ul>
+<h3>3.2 有 <code>03</code> 逐源正文笔记的来源（可作 <code>[E-转引]</code>）</h3>
+<h4>OneBag.com（Doug Dyment）</h4>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">代号</th><th scope="col" class="align-left">页面与链接</th><th scope="col" class="align-left">03 记录</th><th scope="col" class="align-left">可转引内容</th><th scope="col" class="align-left">边界 / 不可越界</th></tr></thead><tbody><tr><td class="align-left">E1</td><td class="align-left"><a href="https://www.onebag.com/list.html" rel="noopener noreferrer">Using A Packing List</a></td><td class="align-left">200 · HTML · 正文已读</td><td class="align-left">清单是单一、长期使用的个人清单与自我约束；核心规则“不在清单上的，不放进包”；清单是“最坏情况”上限，具体行程应删去不必要项；三用途：约束临时多带、作为旅行记录长期改进、出发前 / 途中重装时核对防漏；建议带清单同行并留联系方式；长期修订但不频繁更换。</td><td class="align-left">个人实践 / 观点；无总重量目标，只提“一只随身尺寸包”；不得写成普适规则；“50 余年 / 每次约 1 分钟”等是本人自述（见 E3）。</td></tr><tr><td class="align-left">E2</td><td class="align-left"><a href="https://www.onebag.com/checklist.html" rel="noopener noreferrer">One-Page Checklist</a></td><td class="align-left">200 · HTML · 正文已读</td><td class="align-left">单页清单可打印、裁成两份；页面写明 2015-05-27 之后下载的为当前版本。</td><td class="align-left">具体清单条目与 PDF 正文未解析（见 E4）；只能转引上述元信息。</td></tr><tr><td class="align-left">E3</td><td class="align-left"><a href="https://www.onebag.com/about.html" rel="noopener noreferrer">About OneBag.com</a></td><td class="align-left">200 · HTML · 正文已读</td><td class="align-left">站点自 1996 年运行；作者自述长期商务 / 休闲旅行并实践文中方法；除引用外文章为本人所写，不发表客稿，观点未受外部赞助 / 编辑 / 审批；无赞助、广告、付费内容或旅游行业关系，但部分链接为亚马逊联盟链接。作者自述使用个人清单超过五十年、每次旅行花约一分钟核对、曾靠清单想起忘带的皮带。</td><td class="align-left">自述非第三方审计；“无赞助 / 无广告”不等于无商业关联（有亚马逊联盟佣金），不得写“完全无商业利益”。</td></tr><tr><td class="align-left">E4</td><td class="align-left"><a href="https://www.onebag.com/popups/what2pack.pdf" rel="noopener noreferrer">单页清单 PDF</a></td><td class="align-left">200 · application/pdf · 仅确认文件头与单页标记</td><td class="align-left">只能说明存在可下载的单页 PDF。</td><td class="align-left">正文未解析；不得引用其中条目、版次或数字。</td></tr></tbody></table></div>
+<h4>Rick Steves&#x27; Europe</h4>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">代号</th><th scope="col" class="align-left">页面与链接</th><th scope="col" class="align-left">03 记录</th><th scope="col" class="align-left">可转引内容</th><th scope="col" class="align-left">边界 / 不可越界</th></tr></thead><tbody><tr><td class="align-left">E5</td><td class="align-left"><a href="https://www.ricksteves.com/travel-tips/packing-light/packing-smart" rel="noopener noreferrer">Packing Smart and Traveling Light</a></td><td class="align-left">200 · HTML · 正文已读</td><td class="align-left">轻量打包的价值是机动性、控制感和少托运风险；主张按最严格行李政策打包，不为最坏情况把一切都带上，缺少的东西尽量在当地购买；自设“20 磅、9×21×14 英寸随身包”上限；其公司允许一件随身包加一只小日用包；出发前把所有“可能带”的东西摊在地板上，逐件问“我会不会用到它，多到值得一路背着它？”；完全装包后绕房子 / 街区走一圈，或在家乡做半天“游客”测试，走不动就继续减；三周或三个月都按同样方式；冬季穿最重、最占地方的鞋上飞机；机场要用的东西放身上或随身包；自称“绝不托运”；公司带数万名各年龄、各旅行风格的游客游欧洲，仍只允许一件随身包加小日用包；例子包括因不托运而改搭哥本哈根到卑尔根的早班机。</td><td class="align-left">“20 磅、9×21×14 英寸”是作者<strong>自设目标</strong>，不是任何航司现行统一规则；“绝不托运”是其个人偏好及公司规则，不是普适结论；负重测试与“游客”测试在可见 03 笔记中为单源；网站与旅游公司存在商业关联；两页正文无单独发布日期，页脚为 ©2026；PDF 未核对版次或逐项内容。</td></tr><tr><td class="align-left">E6</td><td class="align-left"><a href="https://www.ricksteves.com/travel-tips/packing-light/ricks-packing-list" rel="noopener noreferrer">Rick&#x27;s Packing List</a></td><td class="align-left">200 · HTML · 正文已读</td><td class="align-left">清单页面按衣物、文件钱财、电子设备、洗漱用品、杂项、可选携带物分类。</td><td class="align-left">分类是作者站点的组织方式，不是唯一标准；未逐项核对清单内容；PDF 未解析。</td></tr><tr><td class="align-left">E7</td><td class="align-left"><a href="https://www.ricksteves.com/travel-tips/packing-light/RickStevesPackingList.pdf" rel="noopener noreferrer">清单 PDF</a></td><td class="align-left">200 · application/pdf · 重定向至 CloudFront；仅确认文件头与单页标记</td><td class="align-left">只能说明存在可下载的 PDF。</td><td class="align-left">正文未解析；不得引用具体条目或版次。重定向终址见 03 记录：<code>https://d3dqioy2sca31t.cloudfront.net/Projects/cms/production/000/036/630/original/667ecb0d7cf3b8a56f1ae0a644694087/RickStevesPackingList.pdf</code>。</td></tr></tbody></table></div>
+<h4>Her Packing List</h4>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">代号</th><th scope="col" class="align-left">页面与链接</th><th scope="col" class="align-left">03 记录</th><th scope="col" class="align-left">可转引内容</th><th scope="col" class="align-left">边界 / 不可越界</th></tr></thead><tbody><tr><td class="align-left">E8</td><td class="align-left"><a href="https://herpackinglist.com/about/" rel="noopener noreferrer">About Her Packing List</a></td><td class="align-left">200 · HTML · 正文已读</td><td class="align-left">由 Brooke 于 2010 年创办；内容由世界各地女性旅行者供稿。</td><td class="align-left">多作者站点；文章未逐条说明哪些步骤由 Brooke 本人每次照做。</td></tr><tr><td class="align-left">E9</td><td class="align-left"><a href="https://herpackinglist.com/author/brooke/" rel="noopener noreferrer">Brooke 作者页</a></td><td class="align-left">200 · HTML · 正文已读</td><td class="align-left">Brooke 自述热爱超轻打包，曾用一只 12L 手提包旅行三周。</td><td class="align-left">作者简介自述；缺目的地、季节、洗衣条件和重量；不是“三周只需 12L”的普遍标准。</td></tr><tr><td class="align-left">E10</td><td class="align-left"><a href="https://herpackinglist.com/prepare-your-packing-list/" rel="noopener noreferrer">Day 5：准备打包清单</a></td><td class="align-left">200 · HTML · 正文已读；付费工作簿价格未核实</td><td class="align-left">先写一份“如果什么都能带”的完整清单，按主要活动分区列出所有衣物与配件；划掉用途重叠的项、划掉明显过量的项；对照打包目标（只带个人物品 / 只带随身行李 / 允许一件托运行李）继续删减；保留清单供以后使用；返程后根据哪些真正有用、哪些没用继续修订清单。</td><td class="align-left">多作者站点；页面显示 Brooke / Caroline 署名、2024 年发布、元数据标注 2025-01-06 更新，历史版本差异未核对；原文有付费工作簿和 masterclass 链接，正文未显示价格，<code>02</code> 所记“US$7”未打开结账页，标为未核实；免费的是博客正文。</td></tr><tr><td class="align-left">E11</td><td class="align-left"><a href="https://herpackinglist.com/art-of-repacking-on-the-road/" rel="noopener noreferrer">Day 28：在途重装</a></td><td class="align-left">200 · HTML · 正文已读</td><td class="align-left">六条：少带；分区收纳；随身带一份清单，出发前通读，或逐项勾选放进收纳袋和包里的每件物品；记住装包布局（读者建议拍照）；前一晚尽量预装；形成固定系统；还可在家做“模拟重装”练习。</td><td class="align-left">博客经验建议，没有效果数据；“拍照”是读者建议；与 OneBag / 少数派 all 的固定位置、分区只是弱互证，不能夸大。</td></tr><tr><td class="align-left">E12</td><td class="align-left"><a href="https://herpackinglist.com/how-to-pack-a-suitcase/" rel="noopener noreferrer">Day 23：装箱</a></td><td class="align-left">200 · HTML · 正文已读</td><td class="align-left">分舱、重物居中、利用鞋内空隙、盖住鞋底、不超填、留纪念品空间、贵重易碎品不托运等步骤；并以一只 25L Antler 行李箱为例列出一周多场景衣物。</td><td class="align-left">单源装箱技巧；品牌为来源示例，非本文推荐；未提供实测；装箱细节不是本文核心，可作可选步骤。</td></tr><tr><td class="align-left">E13</td><td class="align-left"><a href="https://herpackinglist.com/traveling-with-only-a-carry-on/" rel="noopener noreferrer">首次随身行李指南</a></td><td class="align-left">200 · HTML · 正文已读</td><td class="align-left">作者 Caroline 自述曾只带随身行李去夏威夷、波多黎各和伦敦一周；文中称 40L 背包是“多数行程的建议上限”。</td><td class="align-left">个人自述；“40L”是博客文章说法，不是航司或行业官方统一标准；文中 3-1-1 液体规则和部分机场安检说法具有时效性，不得当作现行官方规则引用；Caroline 与 Brooke 是不同作者。</td></tr></tbody></table></div>
+<h4>少数派作者 all</h4>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">代号</th><th scope="col" class="align-left">页面与链接</th><th scope="col" class="align-left">03 记录</th><th scope="col" class="align-left">可转引内容</th><th scope="col" class="align-left">边界 / 不可越界</th></tr></thead><tbody><tr><td class="align-left">E14</td><td class="align-left"><a href="https://sspai.com/post/66853" rel="noopener noreferrer">《东西我都装好了》</a></td><td class="align-left">200 · HTML · 正文已读；物品清单图片未逐项转录</td><td class="align-left">先制作较固定的出差物品清单，再按“物有所归”给每类物品固定位置；目的在于出发前“一件不落地打包”、减少每次从零思考；总原则“在保证舒适的前提下，精简物品”；背包放途中常用或可能用到的物品，行李箱放换洗衣物、资料、洗漱包等；小物件分袋、分格固定位置；洗漱包单品经过四年出差“不断迭代”，基本实现小样化；电子产品做过替换和精简，如用 AirPods Pro 替换 Bose QC35。作者自述为某建筑公司法务、工作第四年，平均每年出差 250 多天，最长一年 300 多天；大件小件合计约 45–55 件；使用 26L tomtoc 双肩包和网易严选 20 寸“小胖墩”行李箱，文中称箱容量 51L，并称每次装箱后还能空出约四分之一空间；箱子“每次飞机都是托运”。</td><td class="align-left">2021-05-27 正式发表，产品与规则信息可能已过时；文章是少数派 × tomtoc 征文入围稿，含特定品牌产品，经验与品牌推广需分开；身份、出差天数、件数、空间均作者自述，未独立测量；物品清单主体为文中图片，本次未 OCR 或逐项转录，只能核对图注和正文提到的范围、件数；正文“四分之一”与另一处图注“右边还剩余一半多”不一致；26L 背包加 20 寸箱是两件行李且箱子托运，不等同“单包极简”；原文并非完全没有迭代，但只有具体物品类别迭代，未写清单定期复盘、增删或逐项打勾的流程（修正 <code>02</code> 的旧概括）。</td></tr><tr><td class="align-left">E15</td><td class="align-left"><a href="https://sspai.com/u/8p80x76b" rel="noopener noreferrer">少数派作者页</a></td><td class="align-left">200 · 仅返回 JavaScript 壳，未渲染作者资料正文</td><td class="align-left">不能用于人物身份或背景断言；文章页本身确认作者显示名为“all”。</td><td class="align-left">作者资料未核实；不得引用其未见内容。</td></tr></tbody></table></div>
+<h3>3.3 只有链接与抓取状态、没有逐源正文笔记的来源（<code>[U]</code>）</h3>
+<p>以下来源在 <code>03</code> 表格中记录为 HTTP 200，但因 <code>03</code> 逐源笔记在“### 5. Alex — Travel Fas…”处截断，<code>03</code> 可见内容与 <code>04</code> 均无正文笔记。<strong>一律未核实，不得作为“某人说 / 某站建议”的依据，不得进入结论或建议；默认不写。</strong></p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">代号</th><th scope="col" class="align-left">来源与页面</th><th scope="col" class="align-left">03 记录</th><th scope="col" class="align-left">本步裁定</th></tr></thead><tbody><tr><td class="align-left">U1</td><td class="align-left"><a href="https://www.travelfashiongirl.com/one-bag-travel/" rel="noopener noreferrer">Travel Fashion Girl · 单包案例</a></td><td class="align-left">03 记 200；逐源笔记被截断，正文未记录</td><td class="align-left">未核实，不作观点 / 做法依据</td></tr><tr><td class="align-left">U2</td><td class="align-left"><a href="https://www.travelfashiongirl.com/about/" rel="noopener noreferrer">Travel Fashion Girl · About</a></td><td class="align-left">03 记 200；正文未核实</td><td class="align-left">未核实，不作观点 / 做法依据</td></tr><tr><td class="align-left">U3</td><td class="align-left"><a href="https://www.nomadicmatt.com/travel-blogs/packing/" rel="noopener noreferrer">Nomadic Matt · 打包清单</a></td><td class="align-left">03 记 200；正文未核实</td><td class="align-left">未核实，不作观点 / 做法依据</td></tr><tr><td class="align-left">U4</td><td class="align-left"><a href="https://sspai.com/post/83351" rel="noopener noreferrer">少数派 · 煎饼饼出行分享</a></td><td class="align-left">03 记 200、含营销与推广声明；正文内容未记录</td><td class="align-left">未核实，不作观点 / 做法依据</td></tr><tr><td class="align-left">U5</td><td class="align-left"><a href="https://www.travelindependent.info/faq.htm" rel="noopener noreferrer">Travel Independent · FAQ</a></td><td class="align-left">03 记 200；正文未核实</td><td class="align-left">未核实，不作观点 / 做法依据</td></tr><tr><td class="align-left">U6</td><td class="align-left"><a href="https://www.travelindependent.info/whattopack-backpacking-checklist.htm" rel="noopener noreferrer">Travel Independent · 可打印最小清单</a></td><td class="align-left">03 记 200；正文未核实</td><td class="align-left">未核实，不作观点 / 做法依据</td></tr><tr><td class="align-left">U7</td><td class="align-left"><a href="https://www.travelindependent.info/what-to-pack-travel.htm" rel="noopener noreferrer">Travel Independent · What to Pack 主页面</a></td><td class="align-left">03 记 200、仅读引言与打包原则段，未逐节读完约 10 万字符全文；逐源笔记被截断，正文内容未核实</td><td class="align-left">未核实，不作观点 / 做法依据；仅能证明链接存在及 03 曾读部分</td></tr></tbody></table></div>
+<p>&gt; 说明：<code>03</code> 第 5 节标题显示为“Alex — Travel Fas…”。因截断，本表不据此把 U1–U7 中的任何页面归属给某位作者，也不推断其正文内容。</p>
+<h3>3.4 数字、日期与自述台账</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">数值 / 说法</th><th scope="col" class="align-left">出处</th><th scope="col" class="align-left">性质</th><th scope="col" class="align-left">成稿用法</th></tr></thead><tbody><tr><td class="align-left">20 磅；9×21×14 英寸；一件随身包加一只小日用包</td><td class="align-left">Rick Steves《Packing Smart》</td><td class="align-left">作者自设目标；公司规则 / 自述</td><td class="align-left">只能归因作“Rick 的自设上限 / 其公司规则”；不得写成航司或行业统一标准</td></tr><tr><td class="align-left">40L 背包是“多数行程的建议上限”</td><td class="align-left">HPL《首次随身行李指南》（Caroline）</td><td class="align-left">博客文章说法，未给系统证据</td><td class="align-left">只能归因；不得写成“行业公认”；不能与 12L 三周并成同一口径</td></tr><tr><td class="align-left">12L 手提包旅行三周</td><td class="align-left">HPL Brooke 作者页</td><td class="align-left">作者简介自述；条件不全</td><td class="align-left">只能作个人自述例子；不得说“三周只需 12L”</td></tr><tr><td class="align-left">25L Antler 箱一周多场景示例</td><td class="align-left">HPL Day 23</td><td class="align-left">单源装箱示例，含品牌</td><td class="align-left">可作例子，须标“来源示例，非本文推荐、非实测”</td></tr><tr><td class="align-left">清单使用超过五十年；每次约一分钟核对；靠清单想起皮带</td><td class="align-left">OneBag About / Using A Packing List</td><td class="align-left">本人自述</td><td class="align-left">归因；不得写成效果研究或“人人都能一分钟”</td></tr><tr><td class="align-left">年均出差 250 多天；最长一年 300 多天；大件小件约 45–55 件；26L 背包加 20 寸箱（文中称 51L）；装箱后空约 1/4（图注另称“一半多”）；每次飞机托运</td><td class="align-left">少数派 all</td><td class="align-left">作者自述；未独立测量；空间自述前后不一致；2021 年文章、含品牌征文背景</td><td class="align-left">仅作经验背景；不把数字当实测或普适值；不写“单包极简”；若用空间数字必须注明矛盾，或干脆不用</td></tr><tr><td class="align-left">3-1-1 液体规则、部分机场安检说法</td><td class="align-left">HPL《首次随身行李指南》</td><td class="align-left">来源提及；时效敏感；未核实</td><td class="align-left">不得当作现行官方规则；如提示，仅说以官方为准，不列具体规定</td></tr><tr><td class="align-left">2015-05-27（OneBag 清单当前版本）；2021-05-27（少数派 all 发表）；2024 发布 / 2025-01-06 元数据更新（HPL Day 5/28）；页脚 ©2026（Rick）；2026-12-21（03 核对日期）</td><td class="align-left">03 记录</td><td class="align-left">版本 / 时间信息，不是内容正确性的证明</td><td class="align-left">用于时效提示；成稿须注明来源核对日期与已知发表 / 更新日期</td></tr></tbody></table></div>
+<h3>3.5 官方规则与外部硬约束缺口</h3>
+<ul><li>可见证据中的 22 条链接均为实践者个人站点、博客或专栏文章，<strong>没有航司、民航、安检、海关等官方页面</strong>。</li><li>因此，以下内容在本文件中均<strong>未核实</strong>：航司行李额度、件数、尺寸与重量限制；随身 / 托运限制；安检禁限带与液体规定；海关与入境要求；目的地法规。</li><li>成稿不得给出具体的现行规则数值或编造官方链接；只能提示：“出发前以承运方或主管部门的最新官方页面为准”。</li><li>如果成稿需要具体官方规则，属于本文件之外的新核实任务；应标“待核实”，不得写成已核实结论。</li><li>HPL 文中提到的 3-1-1 和机场安检说法不能当作现行官方规则；证据中出现的“上限”只有三类：作者自设目标（Rick 的 20 磅 / 尺寸）、博客建议（HPL 的 40L）、个人实践或自述（OneBag 的随身尺寸、Brooke 的 12L、少数派 all 的 26L 加 20 寸箱），都不是外部硬约束。</li></ul>
+<hr>
+<h2>四、可引用的推论及其边界</h2>
+<h3>4.1 可以写成“综合上述来源的做法”的推论（[I]）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">可引用推论</th><th scope="col" class="align-left">依据（转引）</th><th scope="col" class="align-left">成稿可以这样写</th><th scope="col" class="align-left">不能这样写 / 边界</th></tr></thead><tbody><tr><td class="align-left">I1</td><td class="align-left">先外化候选，再按用途、负担和行李目标做减法，是四家都有的共同顺序。</td><td class="align-left">E1、E5、E10、E14</td><td class="align-left">“这几家来源的做法记录有一个共同点：先列全或摊开候选，再删；但起点不同——有的从长期清单出发，有的每趟重写，有的从实物摊开开始。”</td><td class="align-left">不能写“研究证明这样更轻 / 更少遗漏”；不能把“长期清单”说成唯一正确；四家都是个人或博客经验，不是样本调查。</td></tr><tr><td class="align-left">I2</td><td class="align-left">清单被用来做出发前 / 途中核对，在 OneBag、HPL、少数派 all 有直接记载；分区 / 固定位置在 HPL 与少数派 all 之间有弱互证。</td><td class="align-left">E1、E11、E12、E14</td><td class="align-left">“至少三家把清单或固定位置作为防漏的核对手段；Rick 的核对是负重测试，不是打勾。”</td><td class="align-left">没有漏带率数据；“固定位置”互证弱；不能写“所有来源都靠打勾”；不能写“清单能保证不漏”。</td></tr><tr><td class="align-left">I3</td><td class="align-left">先有行李目标或上限，再据此删减，四家都有对应记录。</td><td class="align-left">E5、E10、E13、E1、E14</td><td class="align-left">“四家都先有某种目标（自设重量尺寸 / 打包目标 / 随身容量 / 两件含托运），但目标值与性质不同，不能合并成一张标准表。”</td><td class="align-left">20 磅是 Rick 自设；40L 是 HPL 文章说法；OneBag 只有随身尺寸、无重量；all 是自述两件含托运；不能写成统一标准或官方规则；不能宣称“先定目标一定更轻”。</td></tr><tr><td class="align-left">I4</td><td class="align-left">返程后按实际使用迭代，在 OneBag、HPL、少数派 all 都有记录；但只有前两家明确修订“清单本身”，all 是具体物品类别的迭代。</td><td class="align-left">E1、E10、E14</td><td class="align-left">“可根据哪些真正有用 / 没用修改清单；all 的洗漱包、电子产品有迭代，但未写定期清单复盘或打勾流程。”</td><td class="align-left">不能写“所有来源都有清单级复盘”；不能说 all“完全没有迭代”（修正 02）；迭代效果未测量。</td></tr><tr><td class="align-left">I5</td><td class="align-left">四家都把“轻量”绑定到某个目的（机动性、控制感、少托运、防漏、舒适），没有跨来源一致的数值定义。</td><td class="align-left">E5、E1、E13、E10、E14</td><td class="align-left">“‘轻量’是相对目的与约束的；先选口径，再谈减到多少。”</td><td class="align-left">不能给普适阈值；不能写“越少越好”；不能把某作者的目的（如绝不托运）当成所有人的目的。</td></tr><tr><td class="align-left">I6</td><td class="align-left">可把流程整合为“定约束 → 列候选 → 删减 → 装包与测试 → 出发前核对 → 返程复盘更新”六步。</td><td class="align-left">I1–I5 与 <code>01</code> S4</td><td class="align-left">“综合这些做法，可整理为以下六步；这是本文综合，不是任一来源原话。”</td><td class="align-left">不是“六步法已被研究证明”；顺序可按读者情况调整（长期清单者可从长期清单开始）；不把可选的在途重装当成必需。</td></tr><tr><td class="align-left">I7</td><td class="align-left">“完成”可定义为可观察验收：去向明确、关键物品随身、符合目标、核对通过、无未决项、测试通过。</td><td class="align-left"><code>01</code> S4；E1、E11 的核对；E5 的测试；E14 的固定位置</td><td class="align-left">“本文把‘完成’定义为以下可检查条件……”</td><td class="align-left">不是来源统一标准；“关键物品”由读者按自身情况列明；不能替代官方规则。</td></tr><tr><td class="align-left">I8</td><td class="align-left">清单法有失效风险：过长、过期、分类不合理、打勾代替检查、遗漏例外、虚假安全感。</td><td class="align-left"><code>01</code> S6；本步未发现 <code>03</code>/<code>04</code> 可见内容中有针对这些风险的外部研究或数据</td><td class="align-left">“以下是方法提醒 / 可能的风险信号，每条配可观察信号和应对。”</td><td class="align-left">不得写成“研究发现 / 调查显示”；只能作自查提醒；不得声称已核实发生频率或因果。</td></tr></tbody></table></div>
+<h3>4.2 不可引用或不可推出的内容</h3>
+<ul><li><strong>不推出效果保证：</strong> 不漏带、更轻、更省时、更少行李费——可见证据中没有实验、对照或统计数据。</li><li><strong>不推出统一阈值：</strong> 20 磅、9×21×14 英寸、40L、12L、25L、26L 加 51L、45–55 件等，均不能写成适用于读者或所有人的标准。</li><li><strong>不推出官方规则：</strong> 没有官方来源；不得把 3-1-1、航司额度、安检要求写成现行规定。</li><li><strong>不推出代表性：</strong> 来源是个人博客、多作者站点或品牌征文，不是抽样调查；不能代表“大多数旅行者”或中国读者。</li><li><strong>不推出“清单越长越安全”或“必须极简 / 只带随身”：</strong> 可见证据没有支持这类规范性结论。</li><li><strong>不补全截断：</strong> <code>02</code>、<code>03</code>、<code>04</code> 的截断部分以及 U1–U7 的正文内容均不得推测或补写。</li><li><strong>不把 <code>[E-转引]</code> 当独立验证：</strong> 它只证明“来源这样主张或记录”，不证明主张为真。</li><li><strong>不把单源写成多源：</strong> Rick 的负重测试、OneBag 的留联系方式 / 裁两份、HPL 的拍照记住布局等，在可见 03 笔记中为单源。</li><li><strong>不把 <code>[I]</code> 当来源原话：</strong> 六步流程、完成标准、失效模式清单是综合或设计，不是任一所引来源的原话。</li><li><strong>不把个人自述当实测：</strong> 所有个人天数、件数、容量、空间描述均未经本稿独立测量。</li></ul>
+<h3>4.3 归因句式：可用与禁用对照</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">场景</th><th scope="col" class="align-left">可用写法（示例）</th><th scope="col" class="align-left">禁止写法</th></tr></thead><tbody><tr><td class="align-left">引用 OneBag</td><td class="align-left">“OneBag 的作者把个人清单当作自我约束，主张用‘不在清单上的，不放进包’来限制临时加带（链接见文末；据 2026-12-21 调研记录转引，本稿未重新打开）。”</td><td class="align-left">“所有旅行者都不该带清单以外的物品。”</td></tr><tr><td class="align-left">引用 Rick Steves</td><td class="align-left">“Rick Steves 给自己设了 20 磅、9×21×14 英寸的随身包目标；这是他的自设目标，不是航司统一规定（链接）。”</td><td class="align-left">“随身行李标准是 20 磅。”</td></tr><tr><td class="align-left">引用 HPL Brooke</td><td class="align-left">“Her Packing List 的作者简介自述，Brooke 曾用 12 升手提包旅行三周；简介未交代目的地、季节、洗衣条件或重量（链接）。”</td><td class="align-left">“三周旅行只需 12 升。”</td></tr><tr><td class="align-left">引用少数派 all</td><td class="align-left">“一位高频出差者自述使用 26L 背包加 20 寸托运箱、约 45–55 件物品；该文是 2021 年品牌征文入围稿，数字为自述，且空间描述前后不一致（链接）。”</td><td class="align-left">“实测 45–55 件只占四分之三空间，是轻量标准。”</td></tr><tr><td class="align-left">写综合推论</td><td class="align-left">“综合上述来源的做法记录，可以整理出‘先列候选、再按目标删减’的顺序；这是本文的综合，不是任一来源原话，也不代表效果已被证实。”</td><td class="align-left">“研究表明，清单法能减少遗漏、让行李更轻。”</td></tr><tr><td class="align-left">写未核实内容</td><td class="align-left">“本稿未核实各航司现行行李额度与安检规则；出发前请查承运方或主管部门的现行官方页面。”</td><td class="align-left">“根据官方规定，随身行李不能超过 X 公斤。”</td></tr><tr><td class="align-left">说明本步证据状态</td><td class="align-left">“本文来源内容转引自 2026-12-21 的调研记录，本步未能重新打开网页逐一复核；各来源链接见文末。”</td><td class="align-left">“本文已逐一打开并核实全部 22 条来源。”</td></tr></tbody></table></div>
+<hr>
+<h2>五、逐条写作约束</h2>
+<h3>5.1 口径与结构</h3>
+<ol><li><strong>先界定，后给清单。</strong> 开头必须点明问题不是“求一份万能物品清单”，并交代“轻量”相对于行程与行李约束；不得用一张通用物品表直接开篇。</li><li><strong>统一工作口径。</strong> 必须给出“清单法 / 一次打包 / 轻量 / 完成”四个口径（可改措辞，但不得自相矛盾）；明确它们是本文操作性定义，不是唯一答案。</li><li><strong>六步流程必须完整。</strong> 操作主体按“定约束 → 列候选 → 删减 → 装包与测试 → 出发前核对 → 返程复盘更新”组织（可合并措辞，但六项功能都须出现）；每步写清输入、动作、输出 / 核对点。</li><li><strong>必须给一页模板。</strong> 模板至少含“行程参数与假设（已知 / 假设 / 待确认）—候选清单—删减理由—装包位置—出发前核对—返程复盘 / 版本”；不能只有物品名，也不能只是流程口号。</li><li><strong>必须给带假设的完整示例。</strong> 示例开头列“已知 / 假设 / 待确认”表，明确目的地类型、天数、气候、洗衣、行李形态、额度、特殊物品；示例中的数字不是官方规则、不是实测，除非确有实测记录（本稿没有）。</li><li><strong>必须给条件分支。</strong> 至少覆盖“只带随身 / 带托运 / 两包”“能洗衣 / 不能洗衣”“短途 / 长途”“夏季 / 冬季”，并提示特殊物品为例外；不同分支不能共用一张“万能清单”。</li><li><strong>必须定义“完成”。</strong> 写出可观察、可勾选的验收条件；不得用“整理好 / 差不多 / 感觉轻”等模糊词代替。</li><li><strong>轻量必须可计量或明示假设。</strong> 说明采用哪些指标（件数 / 重量 / 容量 / 包数 / 装包时间等）、单位、测量方式、基准；没有测量就写“示例假设 / 自述 / 待确认”，不得冒充实测或标准。</li><li><strong>范围守住。</strong> 返程只写“复盘更新清单”，不写返程收纳技巧；不写目的地选择、预订、预算、住宿、交通、保险、签证；不写品牌推荐或装备测评；特殊场景只提示例外。</li><li><strong>示例不能变成唯一答案。</strong> 示例后加一句“你的清单应替换为自己的行程参数；若条件不同，结果会不同”，避免读者照抄。</li></ol>
+<h3>5.2 读者与表达</h3>
+<ol><li><strong>面向非专业读者。</strong> 先操作后解释；首次出现“升 / 磅 / 英寸 / 清单法口径”等给中文说明；不堆 <code>E1</code>、<code>[I]</code> 等内部代号（如使用证据层级，用读者能懂的话说明）。</li><li><strong>语气平实、不训人。</strong> 不搞极简道德评判，不写“真正的旅行者都只带随身”“带多就是不会打包”；承认舒适、健康、安全等个人必要项可以成为“不删”的理由。</li><li><strong>不制造虚假精确。</strong> 不写“30 秒搞定”“保证不超重”“100% 不漏”；效果描述用“有助于 / 可预期 / 可减少临时决策”等，并说明未验证。</li><li><strong>术语和分类统一。</strong> 全文对“物品清单”“核对清单”“流程 / 决策规则”的使用保持一致；模板字段与正文叫法一致。</li></ol>
+<h3>5.3 证据与归因</h3>
+<ol><li><strong>只用本文件列出的链接。</strong> 所有“某人说 / 某站建议 / 某作者自述”必须附上本文件表中的确切链接、来源名和核对日期（2026-12-21，并注明“转引 03 调研记录，本步未重新打开”）；不得用无链接的泛称。</li><li><strong>不得声称本步或本文独立核实。</strong> 本步未能打开任何网页；成稿若未自行核对，不得写“本文已逐一打开验证 / 已核实”。如成稿步骤自行只读打开并核对了某页，可只对该页更新为“已核对”，并保留其余页面的“转引”说明；不得把未打开写成已打开。</li><li><strong>U 类默认不用。</strong> U1–U7 一律不得作为观点、做法或案例依据；若必须提及只能标“未核实 / 证据不足”，且不得进入结论或建议；最好完全不写。</li><li><strong>未解析内容不得补写。</strong> OneBag 与 Rick Steves 的 PDF 正文未解析，少数派 all 的物品清单图片未转录，少数派作者页只有 JS 壳；不得引用其中未见的条目、版次、价格或身份信息。</li><li><strong>自述、自设、示例必须归因。</strong> 20 磅与尺寸、50 余年、1 分钟、12L 三周、40L“建议上限”、25L 示例、250–300 天、45–55 件、26L 加 51L、空 1/4 等，只能写成作者自述、自设目标或来源示例；不得写成实测、统计、行业标准或官方规则。</li><li><strong>官方规则留白。</strong> 成稿不得给出具体的现行行李额度、尺寸重量限制、安检禁限带或 3-1-1 规定；只能写“以承运方 / 主管部门出发前最新官方页面为准”，并把这些列为“未核实 / 需读者自行确认”；不得编造官方链接。</li><li><strong>冲突并列、不选边。</strong> 固定长期清单、每次完整清单、实物摊开；逐项打勾、负重测试；单包、两包或托运；20 磅、40L、12L、26L 加 20 寸箱——必须并列说明口径，不得把其中一个写成“正确标准”。</li><li><strong>商业关联透明。</strong> 引用 OneBag、Rick Steves、HPL、少数派 all 时，按需披露：亚马逊联盟链接；与旅游公司关联；付费工作簿或 masterclass（价格未核实）；品牌征文入围稿；不得称这些来源“完全中立”或“无商业动机”。</li><li><strong>保留对 02 的收窄。</strong> 不得写少数派 all“没有复盘 / 迭代”；必须写成“有具体物品类别迭代（洗漱包、电子产品），但没写清单定期复盘、增删或逐项打勾的流程”。</li><li><strong>不把单源写成多源。</strong> Rick 的负重“游客”测试、OneBag 的“清单上留联系方式 / 裁两份”、HPL 的“拍照记住布局”等，在可见 03 笔记中为单源；不要用“多家都建议”这类表述。</li><li><strong>不把任何一家当唯一标准。</strong> OneBag 的“不在清单上就不放进包”是作者自我约束，不是普适规则；HPL 的 40L 是文章说法，不是统一上限；Rick 的“绝不托运”是其个人偏好与公司规则；少数派 all 的 26L 加 20 寸箱是含托运的两件行李。</li></ol>
+<h3>5.4 效果、边界与交付</h3>
+<ol><li><strong>禁止伪研究与效果保证。</strong> 不得写“研究证明 / 实验证明 / 数据表明 / 保证不漏带 / 绝对轻量 / 最科学 / 一定能登机 / 永不超重”。如要写作用，只能写成方法建议或经验上的可预期作用，并明示“本稿未验证效果”。</li><li><strong>失效模式标为推理。</strong> 清单过长、过期、分类不合理、打勾代替检查、遗漏例外、虚假安全感等，只能作“方法提醒 / 可能的风险信号”，不能写成外部研究发现；每条最好配“可观察信号”和“应对”。</li><li><strong>不编造任何新证据。</strong> 不补造链接、引文、页码、统计、用户案例、亲测记录；不补全 <code>02</code> / <code>03</code> / <code>04</code> 的截断处；不把 U 类或未解析内容写成事实。需要新增外部事实时，标“待核实”，不进入结论。</li><li><strong>文末四件套必须有。</strong> ①可引用来源清单（链接、来源名、核对日期、证据级别或转引说明）；②未核实 / 证据不足项（含 U 类、PDF、图片、作者页、官方规则）；③时效提示（规则以出发前官方为准；来源发表、更新、核对日期）；④“完成打包”验收清单。</li><li><strong>交付前自查。</strong> 按下一节验收清单逐项核对；任何一项“口径、假设、链接、归因、未核实标注、不保证效果”不满足，先改后交。</li></ol>
+<hr>
+<h2>六、成稿交付前验收清单</h2>
+<ul><li>[ ] 开头点明问题不只是“万能清单”，并说明“轻量”的约束相对性。</li><li>[ ] 四个口径（清单法、一次打包、轻量、完成）齐全且全篇一致。</li><li>[ ] 六步流程齐全，每步有输入、动作、输出或核对点。</li><li>[ ] 一页模板可复制，含参数 / 假设、候选、删减理由、装包位置、出发前核对、返程复盘 / 版本。</li><li>[ ] 完整示例有“已知、假设、待确认”表；所有示例数字都标注假设或示例，不冒充实测或官方。</li><li>[ ] 条件分支覆盖随身、托运、两包；可洗衣、不可洗衣；短途、长途；夏季、冬季，并提示特殊场景例外。</li><li>[ ] “完成”是可观察验收，不是“整理好”等模糊词。</li><li>[ ] 所有他人做法或说法有确切链接、来源名、2026-12-21 核对日期和转引说明；没有 U 类被当论据。</li><li>[ ] PDF、清单图片、JS 壳作者页没有补写内容；<code>02</code>、<code>03</code>、<code>04</code> 截断处没有推测。</li><li>[ ] 所有数字都能归到“自设目标、作者自述、来源示例、假设”，无官方规则伪装。</li><li>[ ] 冲突并列呈现（清单起点、核对方式、行李形态、数值口径），没有单选成标准答案。</li><li>[ ] 商业关联与对 <code>02</code> 的收窄已体现；单源没有被写成多源。</li><li>[ ] 没有“研究证明、保证不漏、绝对轻量、最科学”等效果表述；没有品牌推荐、旅行规划、返程收纳或特殊场景通用建议。</li><li>[ ] 文末四件套齐全：来源清单、未核实 / 证据不足项、时效提示、验收清单。</li><li>[ ] 如果成稿步骤自行打开并核对了新页面，已在相应处更新核对状态；没有把本步未打开写成“已亲自核实”。</li></ul>
+<hr>
+<p>（本文件到此。成稿步骤据此撰写面向读者的文章；不要把本文件直接作为成稿发布。）</p>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

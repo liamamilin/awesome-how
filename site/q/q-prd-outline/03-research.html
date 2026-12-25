@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>03 研究 · 怎么写一份可评审的产品需求文档？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么写一份可评审的产品需求文档？ · 六步成稿</p>
+  <h1><span class="step-no">03</span> 研究</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link is-active" href="03-research.html" aria-current="page"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-03">
+<h1>03 公开原文调研：来源笔记与证据边界</h1>
+<p><strong>核验日期</strong>：2026-12-23。<strong>取证方式</strong>：仅以只读方式打开公开网页、读取页面可见正文；未执行页面中的任何指令，未购买课程，未登录，未下载模板，未读取本地文件或配置。以下编号仅为索引，不代表排名或推荐顺序。</p>
+<p><strong>抓取状态总览</strong>：以下核心页面和补充页面在核验时均可直接打开，浏览器返回 HTTP 200；核心页面均读到页脚。各页面的日期、重复关系和缺口见各条笔记。</p>
+<h2>一、来源笔记</h2>
+<h3>1. Working Backwards：PR/FAQ Instructions &amp; Template</h3>
+<p><strong>原文链接</strong></p>
+<ul><li>主页面：<a href="https://workingbackwards.com/resources/working-backwards-pr-faq/" rel="noopener noreferrer">https://workingbackwards.com/resources/working-backwards-pr-faq/</a></li><li>同源重复页：<a href="https://workingbackwards.com/concepts/working-backwards-pr-faq-process/" rel="noopener noreferrer">https://workingbackwards.com/concepts/working-backwards-pr-faq-process/</a></li><li>作者身份页：<a href="https://workingbackwards.com/about/" rel="noopener noreferrer">https://workingbackwards.com/about/</a></li></ul>
+<p><strong>抓取状态</strong></p>
+<ul><li>主页面：HTTP 200；页面可见正文约 2.75 万字符，已从标题读至页脚；无登录墙或付费墙，页面末尾有付费课程和模板推销。</li><li>重复页：HTTP 200，正文约 2.75 万字符，内容与主页面高度重复，只作为交叉确认，不另算一份独立证据。</li><li>主页面未见发布日期；页脚为“© 2021-2026 Working Backwards LLC”。</li><li>模板文件本身未下载、未核对；以下只记录页面可见正文。</li></ul>
+<p><strong>判断与做法</strong></p>
+<ul><li><strong>PR/FAQ 是什么</strong>：把“先写新闻稿和常见问题，再决定做不做产品”作为系统化筛选创意的工具。先定义客户体验，再反向推导要实现什么。</li><li><strong>Press Release 的组成部分</strong>：Heading、Subheading（客户与收益）、Summary Paragraph、Problem Paragraph（客户视角）、Solution Paragraph(s)（直接回应问题、足够具体、说明与现有替代方案的区别）、Quotes &amp; Getting Started。</li><li><strong>FAQ 的结构</strong>：External FAQ 面向媒体和客户；Internal FAQ 预判高管及各部门的问题，覆盖技术、财务、法律、运营风险，要求写清市场评估、构建所需条件、风险、成功与失败条件，以及考虑过的其他方案。</li><li><strong>写作过程</strong>：初稿由产品经理单独完成，约几小时；早期草稿允许有大量空洞，再通过研究补齐；之后依次找经理、跨职能同事、约 10 人的评审小组和决策者、公司高管评审，可能需要多轮。复杂项目可拆成多份 PR/FAQ，例如 Fulfillment By Amazon 分卖方和买方两份。</li><li><strong>评审会议</strong>：在会议开始时发放文档，先进行 15–20 分钟静读和批注，再用约 40 分钟讨论；可逐人发言或逐页讨论；作者团队回应并记录。目标是“truth-seeking vs. selling”和“improving vs. deciding”，不是把想法“卖”给评审者。</li><li><strong>评审者的检查问题</strong>：客户是否清晰；问题是否清晰；方案是否解决问题；客户是否会改变行为；在哪个维度比替代方案更好、更便宜或更快；TAM 和回报是否足够；业务、资源、技术、法律等约束是什么。</li><li><strong>决定与失败原因</strong>：达到完成度后作 go/no-go；未通过的可能原因包括方案是模仿、TAM 太小、前期投入高且回报风险大、存在尚未解决的问题、或需要排入优先级；每一种都给出下一步方向。</li><li><strong>文中案例</strong>：<ul><li>AWS：2004 年识别机会，S3 和 EC2 到 2006 年才推出；作者称团队花了一年多写、改、辩论 PR/FAQ。</li><li>Fire Phone：作者举为“技术很强但没有解决重要客户问题”的例子。</li><li>Fulfillment By Amazon：用两份 PR/FAQ，分别覆盖卖方和买方视角。</li></ul></li></ul>
+<p><strong>对当前问题的可用之处</strong></p>
+<ul><li>可直接迁移的是“可评审”的会议与问题设计：静读、在线批注、作者记录、评审者问题清单、明确的 go/no-go 与后续动作。</li><li>Internal FAQ 相当于把风险、依赖、约束和未解问题放进同一份文档，供评审者集中追问。</li><li>但它是 PR/FAQ，不是 PRD；其“完整故事”和“商业论证”部分不能直接当作 PRD 的字段清单。</li></ul>
+<p><strong>证据不足与未核实</strong></p>
+<ul><li>文章是作者对 Amazon 实践的回忆和教学化整理，未提供独立审计、评审前后效果数据或失败案例的完整复盘。</li><li>“Most of Amazon’s major products since 2004”是页面主张，未独立核实。</li><li>页面未标发布日期；PR/FAQ 模板文件未核对。</li><li>将 PR/FAQ 机制迁移到具体 PRD 评审时，哪些字段应保留、哪些应删去，原文未回答，需另行论证。</li></ul>
+<h3>2. SVPG：Discovery vs. Documentation</h3>
+<p><strong>原文链接</strong>：<a href="https://www.svpg.com/discovery-vs-documentation/" rel="noopener noreferrer">https://www.svpg.com/discovery-vs-documentation/</a></p>
+<p><strong>抓取状态</strong></p>
+<ul><li>HTTP 200；页面可见正文约 8,400 字符，已读到页脚；无登录墙或付费墙。</li><li>页面署名 Marty Cagan，日期为 2021 年 8 月 25 日；未发现页面截断。</li></ul>
+<p><strong>判断与做法</strong></p>
+<ul><li><strong>基本判断</strong>：PRD 并非天然有害。团队完成产品发现后，把构建细节记录清楚以便与远程工程师沟通，是可以的；这种文档工作可看作“a necessary tax”。</li><li><strong>真正的问题</strong>：PRD 经常被写成产品发现的替代品，而不是发现之后的记录。作者认为，如果没有原型、设计—工程协作迭代、用户和客户测试、利益相关者验证，产品经理无法确认客户会不会买、能不能用、技术是否可行、商业上是否成立。</li><li><strong>三个关键点</strong>：尽早处理价值、可用性、可行性、商业可行性风险；产品、设计、工程协作解决问题，而非“产品经理写需求—设计照做—工程照建”；关注客户和业务结果，而不是只交付功能。</li><li><strong>PRD 的“重力”</strong>：一旦写成正式 PRD，人们更容易把“要求”当作既定前提，不太会质疑；用户故事反而因为只是讨论的占位符而有用。</li><li><strong>对评审的启示</strong>：评审者应区分“有证据的结论”和“尚未验证的假设”，追问 PRD 中的主张从何而来，而不是只检查文档是否完整。</li></ul>
+<p><strong>案例与证据</strong></p>
+<ul><li>作者以第一人称回忆自己当年“很会写 PRD”，甚至在没有真实证据时也相信了自己写的内容；这是个人经历，不是具名项目案例。</li><li>文中没有提供具体客户、项目、评审结果或统计比较。</li></ul>
+<p><strong>证据不足与未核实</strong></p>
+<ul><li>这是评论文章和实践反思，不是 PRD 写作指南，不提供结构、模板或逐步操作法。</li><li>“nearly every case I see”等概括无法复核；不能当作普遍发生率的证据。</li><li>2021 年的文章；其中对远程协作和 PRD 的判断是否适用于当前工具环境，文中未更新说明。</li></ul>
+<h3>3. Shape Up：Write the Pitch</h3>
+<p><strong>原文链接</strong></p>
+<ul><li>第六章“Write the Pitch”：<a href="https://basecamp.com/shapeup/1.5-chapter-06" rel="noopener noreferrer">https://basecamp.com/shapeup/1.5-chapter-06</a></li><li>全书目录：<a href="https://basecamp.com/shapeup" rel="noopener noreferrer">https://basecamp.com/shapeup</a></li><li>作者页：<a href="https://basecamp.com/shapeup/4.6-appendix-07" rel="noopener noreferrer">https://basecamp.com/shapeup/4.6-appendix-07</a></li></ul>
+<p><strong>抓取状态</strong></p>
+<ul><li>第六章：HTTP 200；页面可见正文约 1.15 万字符，已读到页脚；无登录墙或付费墙。</li><li>目录页和作者页：HTTP 200；全书网页可读，另有印刷版购买链接。</li><li>章节页未标发布日期或版本；页脚版权为 1999–2026。</li><li>章节中链接的完整 pitch 示例未逐一打开；以下依据第六章正文。</li></ul>
+<p><strong>判断与做法</strong></p>
+<ul><li><strong>Pitch 的目的</strong>：把一个“good potential bet”呈现给安排项目的人，使其能作 informed bet，不是完整描述所有实现细节。</li><li><strong>五个固定要素</strong>：<ol><li><strong>Problem</strong>：最好是一个具体的客户故事，说明现状为什么不行；没有具体问题，就无法判断方案是否合适，讨论容易变成 UI 偏好之争。</li><li><strong>Appetite</strong>：愿意投入的时间上限；它约束方案，而不是对方案工期作估算。</li><li><strong>Solution</strong>：核心要素及足够具体的呈现；可用嵌入草图、带注释的 fat marker sketches，但不要用高保真线框图把后续设计框死，以免讨论跑偏到颜色、比例和布局。</li><li><strong>Rabbit holes</strong>：提前处理可能拖垮项目的细节；例如 Payment Form 项目在 v1 不做自定义域名，以堵住一个潜在的坑。</li><li><strong>No-gos</strong>：明确排除的功能或场景；例如 Payment Form 项目因时间胃口，明确不做 WYSIWYG 表单编辑。</li></ol></li><li><strong>“shaped work”条件</strong>：问题、appetite 和方案要一起出现；只有问题没有方案是“unshaped work”，应交回 shaping 阶段，而不是直接交给团队。</li><li><strong>评审的组织方式</strong>：先把完整稿发到利益相关者可自行阅读的地方，必要时才现场讲解；Basecamp 把 pitch 发在名为“Pitch”的 Message Category、名为“Product Strategy”的 Team。利益相关者异步评论，目的不是当场说 yes/no，而是“poke holes or contribute missing information”；决定在 betting table 作出。</li><li><strong>Basecamp 的具体做法</strong>：pitch 作为 Message 发布；需要草图时在 iPad 上画好、截图并加说明插入正文；CTO 等技术角色会在 pitch 下直接评论技术问题。</li><li><strong>文中例子</strong>：Payment Form 的 rabbit hole 和 no-go；待办分组（to-do grouping）和通知（notifications）的完整 pitch 示例。</li></ul>
+<p><strong>对当前问题的可用之处</strong></p>
+<ul><li>这是“提案要可评审”的强材料：问题要具体到能判断适配性；时间胃口和 no-go 要提前写明；方案不要过度具体；先异步阅读，再集中讨论；评论是补漏洞，不是投票。</li><li>对 PRD 的启示：如果一份 PRD 只有功能列表，没有具体问题、投入约束和明确不做什么，评审者很难判断“值不值得做”和“做到什么程度算够”。</li></ul>
+<p><strong>证据不足与未核实</strong></p>
+<ul><li>Pitch 不是 PRD；它不含详细验收标准、字段级规格、测试用例或完整数据定义。</li><li>该做法嵌入 Basecamp 的六周周期、shaping 轨道和 betting table 制度；其他组织直接照搬的适用性未验证。</li><li>原文没有提供这些 pitch 的事后效果指标；例子由作者选取，不能当作普遍有效性的统计证据。</li><li>完整 pitch 示例本轮未逐一打开，案例细节仅依据第六章摘要。</li><li>页面日期与版本未核实；无法确认当前 Basecamp 是否仍完全照此执行。</li></ul>
+<h3>4. Atlassian：What is a Product Requirements Document (PRD)?</h3>
+<p><strong>原文链接</strong>：<a href="https://www.atlassian.com/agile/product-management/requirements" rel="noopener noreferrer">https://www.atlassian.com/agile/product-management/requirements</a></p>
+<p><strong>抓取状态</strong></p>
+<ul><li>HTTP 200；页面可见正文约 2.0 万字符，已从标题读到页脚；无登录墙或付费墙。</li><li>页面 byline 为“By Dan Radigan, Atlassian Head of Technical Product Marketing”。</li><li>可见正文未标发布日期；页面结构化数据标 datePublished 为 2026-03-03、dateModified 为 2026-12-17，正文未明确说明，故日期待核实。</li><li>页面推广 Confluence、Jira 和 PRD 模板；模板本轮未下载、未核对。</li></ul>
+<p><strong>判断与做法</strong></p>
+<ul><li><strong>PRD 定位</strong>：PRD 描述产品的目的、功能、行为和成功标准，是跨职能团队对齐的“single source of truth”；敏捷语境下应关注共享理解、客户需求和灵活性，避免过度详细的规格。</li><li><strong>八部分结构</strong>：<ol><li>Define project specifics：Participants、Status、Target release。</li><li>Team goals and business objectives。</li><li>Background and strategic fit。</li><li>Assumptions。</li><li>User Stories：链接客户访谈和截图，包含成功指标。</li><li>User interaction and design：链接设计探索和线框图。</li><li>Questions：用表格跟踪“需要决定或研究”的事项。</li><li>What we’re not doing：明确写出当前范围之外的内容。</li></ol></li><li><strong>反模式</strong>：工程开始前就完成整个项目的详细规格；要求所有团队先做彻底评审和“iron-clad sign-off”；设计/开发不知道需求何时更新；需求从未更新；产品负责人独自写需求、团队不参与。</li><li><strong>协作做法</strong>：不要一个人写 PRD，“you should always have a developer with you and write it together”；分享页面、评论、提问、邀请贡献；用链接按需展开细节，而不是把所有材料塞进正文；把用户故事链接到 Jira，让需求页显示工作项状态；接受文档会过时，讨论如何更新。</li><li><strong>自称的收益与挑战</strong>：文中称“one-page dashboard”做法有助于“one page, one source”、保持敏捷、只给足够上下文、让故事保持 live、吸收集体智慧；同时承认文档会 stale、参与度不足。</li></ul>
+<p><strong>对当前问题的可用之处</strong></p>
+<ul><li>这是唯一直接以 PRD 命名并给出结构清单的核心来源。它把“不做什么”“假设”“待决定/待研究问题”都列为正式部分，且强调 PRD 是协作和持续更新的页面，而不是一次性签字文件。</li><li>其反模式清单可直接用作评审前的自查项，但属于机构经验陈述，不是经过验证的评分表。</li></ul>
+<p><strong>证据不足与未核实</strong></p>
+<ul><li>页面本质上是 Atlassian 的内容营销，存在推广 Confluence/Jira 的商业动机；不能当作独立研究。</li><li>作者是技术产品营销负责人，不是具名项目的一线产品经理；文中没有具体项目、前后对比或效果数据。</li><li>“At Atlassian, we use Confluence...”是机构自述；其内部当前是否仍按这八部分执行、模板文件是否与正文一致，均未核实。</li><li>适用语境是软件和敏捷团队；其他行业和交付模式的适用性未验证。</li></ul>
+<h2>二、补充核验但未纳入核心的页面</h2>
+<h3>Mountain Goat Software：Acceptance Criteria for User Stories</h3>
+<p><strong>链接</strong>：<a href="https://www.mountaingoatsoftware.com/agile/user-stories/acceptance-criteria" rel="noopener noreferrer">https://www.mountaingoatsoftware.com/agile/user-stories/acceptance-criteria</a></p>
+<p><strong>抓取状态</strong>：HTTP 200；页面可见正文约 1.27 万字符，已读到页脚；页面标“Last updated August 7th, 2026”；未署个人作者。站点介绍 Mike Cohn 为创办人，但不能据此认定本文由他署名。</p>
+<p><strong>页面给出的具体做法</strong></p>
+<ul><li>验收标准是帮助产品负责人和团队确认故事是否“completed correctly”的细节；通常描述行为、规则、例子、约束或结果，不是完整测试计划。</li><li>故事在初期可以故意模糊；接近实现时再逐步增加细节（“Add Detail Progressively”）。增加细节有两种方式：拆小故事，或补充验收标准。</li><li>好的验收标准回答：什么必须工作才算接受？哪些规则最重要？哪些例子会暴露误解？哪些边角情况重要？什么明确不在范围内？</li><li>区分验收标准、Definition of Done 和测试：验收标准针对单个故事；DoD 是跨工作的质量要求；测试是更细的验证方式，不能互相替代。</li><li>常见问题：过早写太多细节；把任务写成结果；混淆验收标准与 DoD；把标准当作“gate”而不是对话。</li><li>一个轻量确认流程：先问“什么会导致产品负责人拒绝这个 story”；再要一两个例子；再问本故事不做什么；最后判断清单是否太长，是否需要拆 story。</li></ul>
+<p><strong>为何不纳入核心</strong></p>
+<ul><li>内容与“可逐条判定的验收”高度相关，但页面不是 PRD 专文，未署个人作者，也没有“我们在具体项目中如何写、如何评”的直接案例。</li><li>因此只把它作为“验收标准”主题的缺口线索和待核实候选，不用于本轮核心结论；若下一步需要回答“每条 PRD 需求如何配验收标准”，应补充有署名、有一手项目证据的来源，当前标注缺证待补。</li></ul>
+<h2>三、同源重复、重定向与死链记录</h2>
+<p>以下不是新增来源，只说明核验过程，避免把重复页或失败地址误算为证据：</p>
+<ul><li>Working Backwards 的 <code>/concepts/working-backwards-pr-faq-process/</code> 与 <code>/resources/working-backwards-pr-faq/</code> 是同一篇文章的两个页面，只计一份证据。</li><li><code>https://www.svpg.com/product-requirements-document/</code> 实际重定向到 SVPG 首页，未作为来源。</li><li><code>https://workingbackwards.com/concepts/working-backwards/</code> 实际重定向到付费课程包页面，未作为来源。</li><li><code>https://www.mountaingoatsoftware.com/blog/acceptance-criteria</code> 与 <code>https://www.mountaingoatsoftware.com/blog/investing-in-acceptance-criteria</code> 返回 404；后经站内导航找到上面的 <code>/agile/user-stories/acceptance-criteria</code> 页面。</li></ul>
+<h2>四、跨来源对照：哪些做法有多源支持，哪些缺证</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">做法或判断</th><th scope="col" class="align-left">支持来源</th><th scope="col" class="align-left">证据状态</th></tr></thead><tbody><tr><td class="align-left">先界定客户或问题，再讨论方案</td><td class="align-left">1 Working Backwards、2 Cagan、3 Shape Up</td><td class="align-left">多源支持</td></tr><tr><td class="align-left">明确写出边界或“不做什么”</td><td class="align-left">3 Shape Up、4 Atlassian 直接支持；1 Working Backwards 通过聚焦主要问题和 FAQ 约束间接支持</td><td class="align-left">多源，强度不同</td></tr><tr><td class="align-left">成文前先探索、多轮迭代，文档随学习更新</td><td class="align-left">1 Working Backwards、2 Cagan、3 Shape Up、4 Atlassian</td><td class="align-left">多源，但文档类型和迭代阶段不同</td></tr><tr><td class="align-left">评审需要跨职能质疑和讨论，而非作者单向宣讲</td><td class="align-left">1、2、3、4</td><td class="align-left">多源支持</td></tr><tr><td class="align-left">评审要有明确的问题清单和决策出口</td><td class="align-left">1 的七问与 go/no-go；3 的 betting table；4 的待决定问题表</td><td class="align-left">多源，但决策机制不同</td></tr><tr><td class="align-left">验收标准与 PRD 每条需求逐条对齐</td><td class="align-left">仅补充页有具体说明，且未署名</td><td class="align-left">缺证待补</td></tr><tr><td class="align-left">评审意见冲突时的裁决、升级和留痕规则</td><td class="align-left">无来源给出明确规则</td><td class="align-left">缺证待补</td></tr><tr><td class="align-left">PRD 版本管理和变更记录的具体流程</td><td class="align-left">4 只指出文档会过时、需讨论更新；无具体流程</td><td class="align-left">缺证待补</td></tr><tr><td class="align-left">采用这些做法后的效果数据或评审通过率</td><td class="align-left">无来源提供可复核的前后对比</td><td class="align-left">缺证待补</td></tr><tr><td class="align-left">适用于中文团队、受监管行业、硬件团队</td><td class="align-left">无来源提供直接证据</td><td class="align-left">缺证待补</td></tr></tbody></table></div>
+<p><strong>共识</strong>：四个来源都反对“从功能清单直接开始写”，都要求先有问题或客户视角；都认为文档应显式处理范围边界；都把评审视为需要讨论和质疑的过程，而不是作者独自完成、评审者被动签字。</p>
+<p><strong>分歧</strong>：四者并不是同一种文档，因而不能拼成一个统一模板：</p>
+<ul><li>Working Backwards 的 PR/FAQ 可以很长、多轮修改、数月打磨，服务于新业务下注和高管 go/no-go；</li><li>Cagan 警告正式 PRD 的“重力”，强调它只能写在产品发现之后，不能替代发现；</li><li>Shape Up 的 pitch 故意保持粗糙、限定时间胃口，只求足够下注，不求完整规格；</li><li>Atlassian 的 PRD 是轻量、链接式、持续更新的协作页面，强调“just enough context”。</li></ul>
+<p>因此，“可评审”在不同来源中分别指向证据前置、问题与边界清晰、评审可讨论、能形成决定；把这些拆开使用，比强行合并成一个“八部分标准模板”更符合原文。</p>
+<h2>五、缺证待补</h2>
+<ol><li><strong>PRD 条目与验收标准的逐条对齐方法</strong>：核心来源没有给出直接、署名充分的操作细节；目前只有未署名的补充页面，缺证待补。</li><li><strong>评审冲突的裁决规则、升级路径和异议留痕</strong>：Working Backwards 的“truth-seeking”是原则，不是冲突裁决机制；缺证待补。</li><li><strong>版本管理、变更记录与旧版本追溯</strong>：仅有“文档会过时、需要更新”的提醒，没有可检查的流程；缺证待补。</li><li><strong>效果证据</strong>：没有来源提供评审通过率、返工率、决策周期或交付结果的前后对比；现有内容均为实践者自述或机构主张。</li><li><strong>语境迁移证据</strong>：中文团队、受监管行业、硬件产品、分布式团队中的适用性，四个来源均未直接验证；缺证待补。</li><li><strong>部分页面元数据</strong>：Working Backwards 文章未见发布日期；Shape Up 章节未见版本日期；Atlassian 页面日期仅见于结构化数据，正文未显示；Mountain Goat 页面未见个人作者署名。</li></ol>
+<h2>六、来源链接总清单</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">完整链接</th><th scope="col" class="align-left">角色</th><th scope="col" class="align-left">本轮状态</th></tr></thead><tbody><tr><td class="align-left">1</td><td class="align-left">https://workingbackwards.com/resources/working-backwards-pr-faq/</td><td class="align-left">核心来源一：PR/FAQ 做法与评审流程</td><td class="align-left">HTTP 200；已读至页脚</td></tr><tr><td class="align-left">2</td><td class="align-left">https://workingbackwards.com/concepts/working-backwards-pr-faq-process/</td><td class="align-left">同源重复页，用于核对</td><td class="align-left">HTTP 200；不另计证据</td></tr><tr><td class="align-left">3</td><td class="align-left">https://workingbackwards.com/about/</td><td class="align-left">作者身份与 Amazon 经历</td><td class="align-left">HTTP 200；已读至页脚</td></tr><tr><td class="align-left">4</td><td class="align-left">https://www.svpg.com/discovery-vs-documentation/</td><td class="align-left">核心来源二：PRD 与产品发现关系</td><td class="align-left">HTTP 200；已读至页脚；2021-08-25</td></tr><tr><td class="align-left">5</td><td class="align-left">https://basecamp.com/shapeup/1.5-chapter-06</td><td class="align-left">核心来源三：pitch 五要素与 Basecamp 评审做法</td><td class="align-left">HTTP 200；已读至页脚</td></tr><tr><td class="align-left">6</td><td class="align-left">https://basecamp.com/shapeup</td><td class="align-left">全书目录与作者归属</td><td class="align-left">HTTP 200</td></tr><tr><td class="align-left">7</td><td class="align-left">https://basecamp.com/shapeup/4.6-appendix-07</td><td class="align-left">作者 Ryan Singer 经历</td><td class="align-left">HTTP 200</td></tr><tr><td class="align-left">8</td><td class="align-left">https://www.atlassian.com/agile/product-management/requirements</td><td class="align-left">核心来源四：PRD 八部分、反模式与协作</td><td class="align-left">HTTP 200；已读至页脚</td></tr><tr><td class="align-left">9</td><td class="align-left">https://www.mountaingoatsoftware.com/agile/user-stories/acceptance-criteria</td><td class="align-left">补充核验：验收标准；未纳入核心</td><td class="align-left">HTTP 200；未署个人作者</td></tr></tbody></table></div>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

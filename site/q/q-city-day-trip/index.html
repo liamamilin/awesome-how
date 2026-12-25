@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>怎么规划一次不赶路的城市一日步行路线？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="../../index.html">← 返回全部题目</a></p>
+<header class="page-head">
+  <p class="eyebrow">成稿指南 · AI 辅助整理</p>
+  <div class="page-title-row"><h1>怎么规划一次不赶路的城市一日步行路线？</h1><span class="tag tag-done">成稿</span></div>
+  <p class="lead-note">主题、动线、停留时间、备选</p>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link is-active" href="#step-06" aria-current="page"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown guide-body" id="step-06">
+<h1>怎么规划一次不赶路的城市一日步行路线？</h1>
+<p><strong>先给结论</strong>：不赶路，要在硬结束时间前，把移动、停留、吃饭和缓冲都排进时间，遇到一次现实延误，仍不必加速、不必砍掉吃饭和休息，也不必牺牲安全。这是本文采用的<strong>操作标准（I，综合推论）</strong>，不是来源原话，也不是经过实证检验的普遍标准。</p>
+<p>没有具体城市、日期、同行者、体力和偏好时，本文不推荐具体路线；只给通用排法、可填写路线卡和判断规则。文中里程、速度、分钟数均为规划估算，不是实测。</p>
+<p>&gt; <strong>证据口径</strong>：外部来源与事实沿用上游 03 调研于 <strong>2026-12-24</strong> 的只读核验记录；本稿未新增独立联网复核。开放时间、票价、排队和路况只代表页面核查时点，不代表出发当天。
+&gt; 标记：<strong>E</strong>＝来源直接陈述或页面元数据可核对；<strong>I</strong>＝把证据组合成的操作规则（推论）；<strong>U</strong>＝未核实或证据不足。来源是规划指南、活动指南、博客路线和产品目录，<strong>不是同行评审研究</strong>。</p>
+<hr>
+<h2>一、先划硬边界：哪些事不能被“优化”掉</h2>
+<p>先写清楚以下输入，再进入选点：</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">输入</th><th scope="col" class="align-left">必须写清</th><th scope="col" class="align-left">处理原则</th></tr></thead><tbody><tr><td class="align-left">硬结束时间</td><td class="align-left">返程车次、天黑前、固定预约、同行者必须回家的时间</td><td class="align-left">先定硬结束时间，再往前排</td></tr><tr><td class="align-left">固定预约</td><td class="align-left">几点、持续多久、最晚入场、能否改期</td><td class="align-left">作为不可挪动的点</td></tr><tr><td class="align-left">起点与终点</td><td class="align-left">具体地址、接驳方式、是否走回头路</td><td class="align-left">先定 A→B 还是环线</td></tr><tr><td class="align-left">同行者</td><td class="align-left">步速、连续步行上限、休息频率、如厕需求、台阶和坡道限制</td><td class="align-left">只作输入字段，不替对方假设</td></tr><tr><td class="align-left">吃饭与休息</td><td class="align-left">午饭时间窗、是否需要坐下、饮水点</td><td class="align-left"><a href="https://www.ramblers.org.uk/go-walking-hub/planning-walking-route" rel="noopener noreferrer">S01</a> 建议把休息和看景排进计划，并提前查餐饮和饮水点开放时间（E）</td></tr><tr><td class="align-left">天气与光线</td><td class="align-left">当天预报、日落时间、避雨需求</td><td class="align-left"><a href="https://www.ramblers.org.uk/go-walking-hub/planning-walking-route" rel="noopener noreferrer">S01</a> 建议当天检查天气并准备额外时间（E）</td></tr></tbody></table></div>
+<p>硬边界没有写清，不进入下一步。否则后面只是在“景点清单”上打转。</p>
+<hr>
+<h2>二、选一条走廊，不是先列景点清单</h2>
+<h3>1. 先画一条连续走廊</h3>
+<p>打开地图，把起点和终点标出来，在两者之间选一条<strong>可以连续步行串联的走廊</strong>。如果是 A→B 线性路线，<a href="https://www.ramblers.org.uk/go-walking-hub/planning-walking-route" rel="noopener noreferrer">S01</a> 提到可用公共交通衔接首尾（E）。</p>
+<p>需要单独检查的障碍包括：跨河、跨山、跨主干道、跨铁路、跨行政区、郊区分界，以及台阶、匝道和地下通道。不能只看地图上“看着近”就认为适合步行串联。</p>
+<h3>2. 再选核心停点</h3>
+<p>Jane’s Walk 领走指南提出 <strong>“depth over breadth”</strong>：深挖故事、细节、模式和节奏，而不是追求覆盖更多点；它把步行与停留视为“walking conversation”，而非讲座（<a href="https://pct-wp.s3.amazonaws.com/wp-content/uploads/2025/01/How-to-lead-a-Janes-Walk-PCT-2025.pdf" rel="noopener noreferrer">S03</a>，E）。</p>
+<p>但有三点限制：</p>
+<ul><li>S03 是<strong>团队领走指南</strong>，不是个人一日游规划方法；用于个人路线属于推论性迁移（I）。</li><li>S03 没有给出“最多几个停留点”或“每点停留多少分钟”。</li><li><code>Plan a route</code> 在文中只有标题，没有具体步骤。因此，不能把它读成“最多三个点”或“照这个模板排”。</li></ul>
+<p><strong>做法（I）</strong>：先沿走廊放少量核心停点，再用下一节的时间账本反推是否成立，不用先定死数量。</p>
+<h3>3. 把路线形态写出来</h3>
+<p>路线必须有明确起终点和节点顺序，并写明是 A→B 线性、环线还是带支线的形态。不能把无序的“景点集合”当作路线。</p>
+<p><a href="https://www.aladyinlondon.com/2017/04/self-guided-walk-notting-hill.html" rel="noopener noreferrer">S06</a> 的 Notting Hill 样例示范了路线卡可以怎么写：从 Notting Hill Gate 北侧出发，走 Pembridge Gardens，穿过街巷和 mews，到 Westbourne Park 站；单列 <code>Time: 1.5 hours</code>；提示沿途咖啡馆、酒吧、餐厅可休息；并配有两段地图短链（<a href="https://goo.gl/maps/7Pedg24iEFw" rel="noopener noreferrer">S07</a>、<a href="https://goo.gl/maps/oidACnqboKJ2" rel="noopener noreferrer">S08</a>）。</p>
+<p>但该样例<strong>没有总距离</strong>，<code>1.5 hours</code> 未说明是否包含停留、拍照和找路；路线文字源自 2017 年，页面 2025 年修改；S07、S08 当前几何是否仍与正文逐段吻合也未核实。因此，它只能作为“路线卡格式”示例，<strong>不能据此判定该路线不赶路</strong>。</p>
+<hr>
+<h2>三、把路线填进时间账本</h2>
+<h3>1. 公式</h3>
+<p>&gt; <strong>预计结束时间 ＝ 开始时间 ＋ 纯步行 ＋ 爬升 ＋ 停留 ＋ 吃饭/休息 ＋ 排队/等位 ＋ 找路/过街 ＋ 缓冲 ＋ 接驳/返程</strong></p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">账本项</th><th scope="col" class="align-left">怎么估</th><th scope="col" class="align-left">依据与注意</th></tr></thead><tbody><tr><td class="align-left">纯步行</td><td class="align-left"><code>距离（km）÷ 4.0 × 60</code> 分钟</td><td class="align-left"><a href="https://www.ramblers.org.uk/go-walking-hub/planning-walking-route" rel="noopener noreferrer">S01</a> 给普通步行者约 <strong>2.5 英里/小时（约 4.0 km/h），不含停留</strong>；这是通用估计，不是城市实测（E，单源）</td></tr><tr><td class="align-left">爬升</td><td class="align-left">每爬升 100 米约 10 分钟</td><td class="align-left">同上（E，单源）；是否含台阶、坡道和休息，来源未细分</td></tr><tr><td class="align-left">停留</td><td class="align-left">每个核心停点 × 你想要的停留分钟</td><td class="align-left"><a href="https://freetoursbyfoot.com/self-guided-walking-tours-barcelona/" rel="noopener noreferrer">S12</a> 明确说自导游由步行者决定节奏和每处停留时长（E）；没有通用停留标准（U）</td></tr><tr><td class="align-left">吃饭/休息</td><td class="align-left">单独列时间，不并入步行</td><td class="align-left"><a href="https://www.ramblers.org.uk/go-walking-hub/planning-walking-route" rel="noopener noreferrer">S01</a> 建议把休息排进计划并查餐饮开放（E）；<a href="https://www.aladyinlondon.com/2017/04/self-guided-walk-notting-hill.html" rel="noopener noreferrer">S06</a> 提示沿途咖啡馆、酒吧、餐厅可休息（E）</td></tr><tr><td class="align-left">排队/等位/预约</td><td class="align-left">按目标场馆和时段另加</td><td class="align-left"><a href="https://freetoursbyfoot.com/self-guided-walking-tours-barcelona/" rel="noopener noreferrer">S12</a> 提示部分景点提前订票以避排队（E）；<a href="https://freetoursbyfoot.com/self-guided-tour-barcelona/" rel="noopener noreferrer">S13</a> 写入 Museu Picasso 排队提示（E）</td></tr><tr><td class="align-left">找路/过街/等灯</td><td class="align-left">另加，不要塞进步速</td><td class="align-left">S01 的步速估计<strong>未计</strong>过街、找路、排队、等位（E，限制）；单列是本文推论（I）</td></tr><tr><td class="align-left">缓冲</td><td class="align-left">至少覆盖你列出的“最大一项现实延误”</td><td class="align-left"><a href="https://www.ramblers.org.uk/go-walking-hub/planning-walking-route" rel="noopener noreferrer">S01</a> 建议准备 Plan B 和额外时间（E）；“缓冲留多少”没有来源标准（U），本公式为 I</td></tr><tr><td class="align-left">接驳/返程</td><td class="align-left">首尾或中途交通、等车、步行到站</td><td class="align-left"><a href="https://www.ramblers.org.uk/go-walking-hub/planning-walking-route" rel="noopener noreferrer">S01</a> 支持 A→B 线性路线用公共交通（E）；<a href="https://freetoursbyfoot.com/self-guided-walking-tours-barcelona/" rel="noopener noreferrer">S12</a> 的高迪路线需两次地铁（E）</td></tr></tbody></table></div>
+<h3>2. 一个假设例（不是实测，不对应任何真实城市）</h3>
+<p>假设：8 km 平路为主，累计爬升 60 m，3 个核心停点各 30 分钟，午饭 45 分钟，预计排队 20 分钟，找路/过街 30 分钟，缓冲 30 分钟。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">项目</th><th scope="col" class="align-left">计算</th><th scope="col" class="align-right">分钟</th></tr></thead><tbody><tr><td class="align-left">纯步行</td><td class="align-left">8 ÷ 4.0 × 60</td><td class="align-right">120</td></tr><tr><td class="align-left">爬升</td><td class="align-left">60 ÷ 100 × 10</td><td class="align-right">6</td></tr><tr><td class="align-left">停留</td><td class="align-left">3 × 30</td><td class="align-right">90</td></tr><tr><td class="align-left">午饭</td><td class="align-left">—</td><td class="align-right">45</td></tr><tr><td class="align-left">排队/等位</td><td class="align-left">—</td><td class="align-right">20</td></tr><tr><td class="align-left">找路/过街</td><td class="align-left">—</td><td class="align-right">30</td></tr><tr><td class="align-left">缓冲</td><td class="align-left">—</td><td class="align-right">30</td></tr><tr><td class="align-left"><strong>路线本体合计</strong></td><td class="align-left"></td><td class="align-right"><strong>341（5 小时 41 分）</strong></td></tr><tr><td class="align-left">返程接驳</td><td class="align-left">另加</td><td class="align-right">30</td></tr><tr><td class="align-left"><strong>总计</strong></td><td class="align-left"></td><td class="align-right"><strong>371（6 小时 11 分）</strong></td></tr></tbody></table></div>
+<p>9:30 出发，路线本体 15:11 结束；加返程接驳 15:41 回到终点。若硬结束时间是 17:30，尚有 1 小时 49 分余量，账本成立。若硬结束时间是 15:30，则不成立，应该删点或缩短路线，不能靠“走快点”弥补。</p>
+<p>这个例子的关键在于：<strong>如果漏掉找路、排队、停留和爬升，只按 8 km ÷ 4 km/h 算，会得到 2 小时；加上 60 m 爬升也只有约 2 小时 06 分。</strong> 这正是“看起来轻松、走起来赶场”的常见来源。</p>
+<hr>
+<h2>四、核验动态信息：把“页面说有”变成“当天可执行”</h2>
+<p><a href="https://freetoursbyfoot.com/self-guided-tour-barcelona/" rel="noopener noreferrer">S13</a> 的哥特区路线卡把以下信息直接写进路线：Temple of Augustus 周一关闭、主教座堂免费时段、Museu Picasso 排队提示、Plaça Reial 午饭/小吃与价格差异、La Boqueria 终点休息、Liceu 地铁 3 号线。这说明路线卡应当细到什么程度。</p>
+<p>但要注意：这些是 <strong>2025 年页面所述</strong>，本次未向场馆独立核验；该页也没有总距离、总步行时间和各点建议停留时长。串联节点多，不等于不赶路。</p>
+<p><strong>核验清单（I，执行规则）</strong>：</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">要核什么</th><th scope="col" class="align-left">写进路线卡</th><th scope="col" class="align-left">核验口径</th></tr></thead><tbody><tr><td class="align-left">开放日、开放时间、最晚入场</td><td class="align-left">具体日期是否开放、几点截止</td><td class="align-left">以官方页面或现场为准；单篇博客/导览页不能单独支撑当天事实</td></tr><tr><td class="align-left">预约、票票、免费时段</td><td class="align-left">是否需要预约、是否限时进入</td><td class="align-left"><a href="https://freetoursbyfoot.com/self-guided-walking-tours-barcelona/" rel="noopener noreferrer">S12</a> 提示提前订票避排队（E）；<a href="https://freetoursbyfoot.com/self-guided-tour-barcelona/" rel="noopener noreferrer">S13</a> 写入免费时段（E）</td></tr><tr><td class="align-left">排队/安检/临时关闭</td><td class="align-left">预计等待和备选</td><td class="align-left">页面时点不等于当天；出发前 24 小时和当天早上各核一次</td></tr><tr><td class="align-left">餐饮、饮水、休息点</td><td class="align-left">营业时间、是否坐下、是否要排队</td><td class="align-left"><a href="https://www.ramblers.org.uk/go-walking-hub/planning-walking-route" rel="noopener noreferrer">S01</a> 建议提前查餐饮和饮水点开放（E）</td></tr><tr><td class="align-left">接驳与末班</td><td class="align-left">地铁/公交线路、出口、末班</td><td class="align-left"><a href="https://freetoursbyfoot.com/self-guided-tour-barcelona/" rel="noopener noreferrer">S13</a> 写到 Liceu 地铁 3 号线（E）；<a href="https://freetoursbyfoot.com/self-guided-walking-tours-barcelona/" rel="noopener noreferrer">S12</a> 写到两次地铁（E）</td></tr><tr><td class="align-left">天气与光线</td><td class="align-left">当天预报、日落、避雨点</td><td class="align-left"><a href="https://www.ramblers.org.uk/go-walking-hub/planning-walking-route" rel="noopener noreferrer">S01</a> 建议当天检查天气（E）</td></tr></tbody></table></div>
+<p>核验规则是本文的推论（I）：<strong>开放、票务、临时关闭以官方页面或现场为准；单篇游记、导览页或商业榜单不能单独支撑当天事实。</strong> 出发前 24 小时和当天早上至少各核一次；未核的项目要在路线卡上标“未核”，不要默认成立。</p>
+<hr>
+<h2>五、可达性、休息与退出点</h2>
+<p>Jane’s Walk 领走指南把 <strong>“depth over breadth”</strong> 作为理念，并列出需要提前考虑的可达性因素：<strong>地形、路缘、楼梯、门、照明、地下通道、气味、噪音、交通、人流</strong>；它还提醒接受 <strong>“Expect things to go a little sideways”</strong>，结束后可到本地咖啡馆或酒吧交流（<a href="https://pct-wp.s3.amazonaws.com/wp-content/uploads/2025/01/How-to-lead-a-Janes-Walk-PCT-2025.pdf" rel="noopener noreferrer">S03</a>，E）。</p>
+<p>再次提醒：S03 是团队领走指南，不是个人一日游方法；用于个人路线属于推论性迁移（I）。它能支撑的是“把这些因素列入检查”，不能支撑“某人走某条城市一日路线一定轻松”。</p>
+<p><strong>出发前检查（I）</strong>：</p>
+<ul><li>地形、路缘、楼梯、门、照明、地下通道；</li><li>噪音、气味、交通、人流高峰；</li><li>长椅、厕所、饮水、避雨/遮阴：这些是必要核验项，但<strong>现有来源未提供具体数据（U）</strong>，需要向官方、地图或现场核实；专业无障碍评估不在本文范围；</li><li>每个核心停点是否有<strong>退出点</strong>：能提前结束、能接驳、能改变顺序；</li><li>如果同行者需要更慢的步速或更多休息，路线要按最慢者重算，而不是按平均步速。</li></ul>
+<p>“走慢一点”不能替代这些检查。</p>
+<hr>
+<h2>六、压力测试与删点顺序</h2>
+<p>Plan B 不能只停在随机应变。<a href="https://www.ramblers.org.uk/go-walking-hub/planning-walking-route" rel="noopener noreferrer">S01</a> 明确建议准备 Plan B、额外时间和当天天气检查（E）；<a href="https://pct-wp.s3.amazonaws.com/wp-content/uploads/2025/01/How-to-lead-a-Janes-Walk-PCT-2025.pdf" rel="noopener noreferrer">S03</a> 提醒接受事情会稍微跑偏（E）。以下是把它们落成可执行规则（I）：</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">触发条件</th><th scope="col" class="align-left">先做什么</th><th scope="col" class="align-left">不要做什么</th></tr></thead><tbody><tr><td class="align-left">排队/入场比预估多，超出缓冲</td><td class="align-left">启用 Plan B，删掉下一个加分点；必要时缩短停留</td><td class="align-left">不要靠加速走路、取消午饭或休息来追时间</td></tr><tr><td class="align-left">核心停点临时关闭</td><td class="align-left">切换备选点或直接跳过该段；必要时提前结束</td><td class="align-left">不要临时跨区追点，把整条路线拉长</td></tr><tr><td class="align-left">同行者步速慢于计划或体力下降</td><td class="align-left">按最慢者重算；缩短走廊；用接驳替代一部分步行</td><td class="align-left">不要催促或拖着对方走</td></tr><tr><td class="align-left">天气、光线或人流明显不利</td><td class="align-left">按当天情况缩短路线，提前返程</td><td class="align-left">不要把“来都来了”当作继续的理由</td></tr></tbody></table></div>
+<p><strong>删点顺序（出发前就写在路线卡上；I）</strong>：</p>
+<ol><li>先删“可去可不去”的加分点；</li><li>再把核心停点的停留时间缩短到你能接受的最低值；</li><li>再截短走廊，改成更短的 A→B，或提前结束；</li><li>最后才考虑用接驳替代一部分步行。</li></ol>
+<p><strong>吃饭、休息、如厕、缓冲和返程时间不进入删点顺序。</strong> 如果删完这些仍然赶不上硬结束时间，这条路线就是不成立，应换路线或改日期。</p>
+<hr>
+<h2>七、当天：只做核验，不做重新规划</h2>
+<ul><li><strong>出发前 24 小时</strong>：核开放、预约、门票、天气、接驳；</li><li><strong>当天早上</strong>：再核一次；把关闭或限流点从路线卡上划掉；</li><li><strong>到起点</strong>：看实际体感、人流、光线和同行者状态；</li><li><strong>每到一个核心点</strong>：确认下一段仍然成立；若延误超过缓冲，按预设删点顺序处理；</li><li><strong>出现重大变化</strong>（临时关闭、恶劣天气、身体不适）：启用 Plan B 或提前结束，不要硬走。</li></ul>
+<p>本文不覆盖实时导航、实时客流、临时封路和突发活动的即时改线；这些只能当天处理。</p>
+<hr>
+<h2>八、路线卡模板与现成路线快速判断</h2>
+<h3>1. 可填写路线卡</h3>
+<pre><code class="language-text">日期：
+城市/区域：
+同行者与步速假设：
+硬结束时间：
+起点 → 终点（形态：A→B / 环线 / 其他）：
+核心停点（按顺序）：
+  1. 名称：____  开放/最晚入场：____  预约：____
+     建议停留：____  退出点：____
+  2. 名称：____  开放/最晚入场：____  预约：____
+     建议停留：____  退出点：____
+  3. 名称：____  开放/最晚入场：____  预约：____
+     建议停留：____  退出点：____
+纯步行距离/时间：
+爬升/台阶/路况：
+吃饭/休息/厕所/饮水：
+接驳/返程：
+排队/找路预估：
+缓冲：
+Plan B（触发条件 → 行动）：
+删点顺序：
+当天再核结果：</code></pre>
+<h3>2. 拿到现成路线，先查这五项</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">检查项</th><th scope="col" class="align-left">合格标准</th><th scope="col" class="align-left">来源样例的情况</th></tr></thead><tbody><tr><td class="align-left">起终点与形态</td><td class="align-left">写得清楚，不是景点集合</td><td class="align-left"><a href="https://www.aladyinlondon.com/2017/04/self-guided-walk-notting-hill.html" rel="noopener noreferrer">S06</a> 起点、逐段转向、终点齐全（E）</td></tr><tr><td class="align-left">总距离与总时间</td><td class="align-left">有距离、有步行时间，且说明是否含停留</td><td class="align-left">S06 <strong>无总距离</strong>，<code>1.5 hours</code> 未说明口径；<a href="https://freetoursbyfoot.com/self-guided-tour-barcelona/" rel="noopener noreferrer">S13</a> <strong>无总距离/总步行时间</strong>（E，缺口）</td></tr><tr><td class="align-left">每点停留</td><td class="align-left">给出建议时长，或明确由步行者自定</td><td class="align-left"><a href="https://freetoursbyfoot.com/self-guided-walking-tours-barcelona/" rel="noopener noreferrer">S12</a> 明确由步行者决定节奏与停留（E）；S13 未给各点时长（E，缺口）</td></tr><tr><td class="align-left">开放、预约、排队</td><td class="align-left">写清日期、最晚入场、预约和排队提示</td><td class="align-left">S13 写入周一关闭、免费时段、排队、餐饮、地铁（E）；但为 2025 年页面所述，未向场馆独立核验</td></tr><tr><td class="align-left">缓冲、退出点、Plan B</td><td class="align-left">有额外时间、可提前结束点、删点顺序</td><td class="align-left"><a href="https://www.ramblers.org.uk/go-walking-hub/planning-walking-route" rel="noopener noreferrer">S01</a> 建议 Plan B 和额外时间（E）；S06、S13 样例均未完整给出</td></tr></tbody></table></div>
+<p><strong>判断规则（I）</strong>：缺总距离、总时间、每点停留、开放/预约、缓冲与删点中的任何一项，就自己补齐；不要因为“看起来轻松”直接照走。</p>
+<p><a href="https://www.aladyinlondon.com/2018/08/london-walking-tours.html" rel="noopener noreferrer">S05</a> 的路线目录和 <a href="https://www.aladyinlondon.com/2022/03/london-walking-map.html" rel="noopener noreferrer">S09</a> 的互动地图只能说明“路线可以用目录或地图索引来组织”（E）；它们不是通用规划方法，各条路线细节和现状未逐一核实。S07、S08 只确认能解析为 Google Maps 步行路线，未核实几何是否与 S06 正文逐段吻合，也未核实当前路况。</p>
+<hr>
+<h2>九、证据边界：哪些能写，哪些不展开</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">内容</th><th scope="col" class="align-left">状态</th><th scope="col" class="align-left">口径</th></tr></thead><tbody><tr><td class="align-left">2.5 英里/小时（不含停留）、每 100 米爬升约 10 分钟、休息和看景排进计划、提前查餐饮和饮水、Plan B、额外时间、当天天气检查、A→B 用公共交通</td><td class="align-left"><strong>E，单源</strong></td><td class="align-left"><a href="https://www.ramblers.org.uk/go-walking-hub/planning-walking-route" rel="noopener noreferrer">S01</a>；普通步行者通用估计，不是城市实测；未计过街、找路、排队、等位；没有缓冲比例或“留多少才够”的标准</td></tr><tr><td class="align-left">“depth over breadth”“walking conversation”、可达性提醒清单、“Expect things to go a little sideways”、结束后到咖啡馆/酒吧</td><td class="align-left"><strong>E，单源</strong></td><td class="align-left"><a href="https://pct-wp.s3.amazonaws.com/wp-content/uploads/2025/01/How-to-lead-a-Janes-Walk-PCT-2025.pdf" rel="noopener noreferrer">S03</a>；团队领走指南，不是个人一日路线方法；发布/归档关系未核实；S03 文内活动日期与 <a href="https://preservationct.org/janes-walk-connecticut" rel="noopener noreferrer">S04</a> 页面的日期、星期记录不一致，本文并列保留、不判定谁对；<a href="https://janeswalk.org/get-involved/" rel="noopener noreferrer">S02</a> 仅作活动背景，不能证明 S03 的发布关系</td></tr><tr><td class="align-left">自导游节奏和停留由步行者决定；高迪路线点分散、需两次地铁；部分景点提前订票避排队</td><td class="align-left"><strong>E，单源</strong></td><td class="align-left"><a href="https://freetoursbyfoot.com/self-guided-walking-tours-barcelona/" rel="noopener noreferrer">S12</a>；运营方自述，不是独立研究；与 S13 同属 Tours by Foot（运营方背景见 <a href="https://freetoursbyfoot.com/about/" rel="noopener noreferrer">S11</a>），不能互证</td></tr><tr><td class="align-left">把关闭日、免费时段、排队、餐饮价格、终点休息和地铁写进路线卡</td><td class="align-left"><strong>E，单源</strong></td><td class="align-left"><a href="https://freetoursbyfoot.com/self-guided-tour-barcelona/" rel="noopener noreferrer">S13</a>；2025 年页面所述，本次未向场馆独立核验；无总距离、总时间、各点停留</td></tr><tr><td class="align-left">Notting Hill 路线卡格式与步行地图短链</td><td class="align-left"><strong>E，单源</strong></td><td class="align-left"><a href="https://www.aladyinlondon.com/2017/04/self-guided-walk-notting-hill.html" rel="noopener noreferrer">S06</a>、<a href="https://goo.gl/maps/7Pedg24iEFw" rel="noopener noreferrer">S07</a>、<a href="https://goo.gl/maps/oidACnqboKJ2" rel="noopener noreferrer">S08</a>；无总距离，<code>1.5 hours</code> 口径不明，当前几何未核实；<a href="https://www.aladyinlondon.com/about" rel="noopener noreferrer">S10</a> 只能说明作者一般背景，不能证明其住过 Notting Hill</td></tr><tr><td class="align-left">“不赶路”操作定义、缓冲规则、删点顺序、路线卡字段、核验时点</td><td class="align-left"><strong>I</strong></td><td class="align-left">本文把来源组合成的规划规则；不是来源原话，也不是实证结论</td></tr><tr><td class="align-left">统一的缓冲百分比、“最多几个停留点”、按公里数判断轻松、某城具体路线</td><td class="align-left"><strong>U</strong></td><td class="align-left">来源没有给出；本文不展开。没有城市、日期、同行者等输入时，不推荐具体路线</td></tr><tr><td class="align-left">实时导航、实时客流、临时封路、天气预警、票务代订、医疗建议、专业无障碍评估、安全救援</td><td class="align-left"><strong>U</strong></td><td class="align-left">不在本文范围，不展开</td></tr><tr><td class="align-left">S14–S17</td><td class="align-left"><strong>U</strong></td><td class="align-left">05 上下文在 S13 后被截断，S14–S17 的具体内容不在可用范围；本稿不使用，也不假设其中有额外结论</td></tr></tbody></table></div>
+<p><strong>最后一句</strong>：一条“不赶路”的路线，标准是账本成立、延误有缓冲、删点有顺序、退出有办法，而不是地图上看着少走几公里。先排硬边界，再选走廊，再把移动、停留、吃饭、缓冲一项项填进账本；做不到，就删点或换一天，不要靠“走快点”解决。</p>
+<hr>
+<h3>本文引用的来源链接</h3>
+<ul><li>[S01] <a href="https://www.ramblers.org.uk/go-walking-hub/planning-walking-route" rel="noopener noreferrer">https://www.ramblers.org.uk/go-walking-hub/planning-walking-route</a></li><li>[S02] <a href="https://janeswalk.org/get-involved/" rel="noopener noreferrer">https://janeswalk.org/get-involved/</a></li><li>[S03] <a href="https://pct-wp.s3.amazonaws.com/wp-content/uploads/2025/01/How-to-lead-a-Janes-Walk-PCT-2025.pdf" rel="noopener noreferrer">https://pct-wp.s3.amazonaws.com/wp-content/uploads/2025/01/How-to-lead-a-Janes-Walk-PCT-2025.pdf</a></li><li>[S04] <a href="https://preservationct.org/janes-walk-connecticut" rel="noopener noreferrer">https://preservationct.org/janes-walk-connecticut</a></li><li>[S05] <a href="https://www.aladyinlondon.com/2018/08/london-walking-tours.html" rel="noopener noreferrer">https://www.aladyinlondon.com/2018/08/london-walking-tours.html</a></li><li>[S06] <a href="https://www.aladyinlondon.com/2017/04/self-guided-walk-notting-hill.html" rel="noopener noreferrer">https://www.aladyinlondon.com/2017/04/self-guided-walk-notting-hill.html</a></li><li>[S07] <a href="https://goo.gl/maps/7Pedg24iEFw" rel="noopener noreferrer">https://goo.gl/maps/7Pedg24iEFw</a></li><li>[S08] <a href="https://goo.gl/maps/oidACnqboKJ2" rel="noopener noreferrer">https://goo.gl/maps/oidACnqboKJ2</a></li><li>[S09] <a href="https://www.aladyinlondon.com/2022/03/london-walking-map.html" rel="noopener noreferrer">https://www.aladyinlondon.com/2022/03/london-walking-map.html</a></li><li>[S10] <a href="https://www.aladyinlondon.com/about" rel="noopener noreferrer">https://www.aladyinlondon.com/about</a></li><li>[S11] <a href="https://freetoursbyfoot.com/about/" rel="noopener noreferrer">https://freetoursbyfoot.com/about/</a></li><li>[S12] <a href="https://freetoursbyfoot.com/self-guided-walking-tours-barcelona/" rel="noopener noreferrer">https://freetoursbyfoot.com/self-guided-walking-tours-barcelona/</a></li><li>[S13] <a href="https://freetoursbyfoot.com/self-guided-tour-barcelona/" rel="noopener noreferrer">https://freetoursbyfoot.com/self-guided-tour-barcelona/</a></li></ul>
+</article>
+<section class="sources" aria-labelledby="sources-title">
+<h2 id="sources-title">公开来源</h2>
+<p class="notice warn">来源材料不完整：仅有 URL 列表，缺少明确来源 ID，未建立 ID 映射；以下仅按原样列出 URL，未作独立核实。</p>
+<ul class="source-urls">
+<li><a href="https://www.ramblers.org.uk/go-walking-hub/planning-walking-route" rel="noopener noreferrer">https://www.ramblers.org.uk/go-walking-hub/planning-walking-route</a></li>
+<li><a href="https://janeswalk.org/get-involved/" rel="noopener noreferrer">https://janeswalk.org/get-involved/</a></li>
+<li><a href="https://pct-wp.s3.amazonaws.com/wp-content/uploads/2025/01/How-to-lead-a-Janes-Walk-PCT-2025.pdf" rel="noopener noreferrer">https://pct-wp.s3.amazonaws.com/wp-content/uploads/2025/01/How-to-lead-a-Janes-Walk-PCT-2025.pdf</a></li>
+<li><a href="https://preservationct.org/janes-walk-connecticut" rel="noopener noreferrer">https://preservationct.org/janes-walk-connecticut</a></li>
+<li><a href="https://www.aladyinlondon.com/2018/08/london-walking-tours.html" rel="noopener noreferrer">https://www.aladyinlondon.com/2018/08/london-walking-tours.html</a></li>
+<li><a href="https://www.aladyinlondon.com/2017/04/self-guided-walk-notting-hill.html" rel="noopener noreferrer">https://www.aladyinlondon.com/2017/04/self-guided-walk-notting-hill.html</a></li>
+<li><a href="https://goo.gl/maps/7Pedg24iEFw" rel="noopener noreferrer">https://goo.gl/maps/7Pedg24iEFw</a></li>
+<li><a href="https://goo.gl/maps/oidACnqboKJ2" rel="noopener noreferrer">https://goo.gl/maps/oidACnqboKJ2</a></li>
+<li><a href="https://www.aladyinlondon.com/2022/03/london-walking-map.html" rel="noopener noreferrer">https://www.aladyinlondon.com/2022/03/london-walking-map.html</a></li>
+<li><a href="https://www.aladyinlondon.com/about" rel="noopener noreferrer">https://www.aladyinlondon.com/about</a></li>
+<li><a href="https://freetoursbyfoot.com/about/" rel="noopener noreferrer">https://freetoursbyfoot.com/about/</a></li>
+<li><a href="https://freetoursbyfoot.com/self-guided-walking-tours-barcelona/" rel="noopener noreferrer">https://freetoursbyfoot.com/self-guided-walking-tours-barcelona/</a></li>
+<li><a href="https://freetoursbyfoot.com/self-guided-tour-barcelona/" rel="noopener noreferrer">https://freetoursbyfoot.com/self-guided-tour-barcelona/</a></li>
+<li><a href="https://www.slowtravelberlin.com/walking-the-city/" rel="noopener noreferrer">https://www.slowtravelberlin.com/walking-the-city/</a></li>
+<li><a href="https://www.slowtravelberlin.com/a-walk-around-weissensee/" rel="noopener noreferrer">https://www.slowtravelberlin.com/a-walk-around-weissensee/</a></li>
+<li><a href="https://www.ricksteves.com/watch-read-listen/audio/audio-tours" rel="noopener noreferrer">https://www.ricksteves.com/watch-read-listen/audio/audio-tours</a></li>
+<li><a href="https://www.ricksteves.com/watch-read-listen/audio/audio-tours/london" rel="noopener noreferrer">https://www.ricksteves.com/watch-read-listen/audio/audio-tours/london</a></li>
+</ul>
+</section>
+<p class="back-link bottom"><a href="../../index.html">← 返回全部题目</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

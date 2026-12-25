@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>04 综合 · 怎么把一期播客从素材剪辑到可发布？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么把一期播客从素材剪辑到可发布？ · 六步成稿</p>
+  <h1><span class="step-no">04</span> 综合</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link is-active" href="04-synthesis.html" aria-current="page"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-04">
+<h1>04 综合：把一期播客从素材剪到可发布——跨来源互证、冲突与缺口</h1>
+<h2>阅读口径</h2>
+<ul><li><strong>证据级</strong>：来源原文直接写出的做法、参数或案例，标注“谁在什么条件下说的”。</li><li><strong>综合推论</strong>：本步把多个来源放在一起后得出的流程或判断，不是任何单一来源的原话。</li><li><strong>证据不足</strong>：上游截断、本次未打开、未实测或来源本身没有覆盖的内容。</li><li>全部来源均为从业者或机构经验，不是平台官方规范。以下不评分、不加权；冲突处并列呈现。</li><li>上游 <code>03-research.md</code> 有 1,590 字符因上下文限制被截断，截断部分不用于本步的具体判断，涉及处标为“证据不足”。</li><li>本次实际重新打开并核对的页面见第一节；上游 S03（2022 版试播文章）与重复链接未在本次重新打开，本文不单独引用。</li></ul>
+<h2>1. 先看来源身份：哪些“多来源”其实不是独立互证</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">来源与作者</th><th scope="col" class="align-left">本次实际打开并核对的链接</th><th scope="col" class="align-left">核对到的内容</th><th scope="col" class="align-left">独立性与偏向提示</th></tr></thead><tbody><tr><td class="align-left">S01</td><td class="align-left">Transom / Jeff Towne，音频基础文章</td><td class="align-left"><a href="https://transom.org/2015/podcasting-basics-part-3-audio-levels-and-processing/" rel="noopener noreferrer">https://transom.org/2015/podcasting-basics-part-3-audio-levels-and-processing/</a></td><td class="align-left">强调录好原始素材、不要指望“在混音中修好”；传统峰值归一化不等于感知响度；称当时播客没有官方标准、有向 -16 LUFS 靠拢的趋势；建议先在 -24 LUFS 混音，导出时再响度归一化到 -16 LUFS</td><td class="align-left">与 S02、S04 同属 Transom 出版方，作者不同；非平台规范</td></tr><tr><td class="align-left">S02</td><td class="align-left">Transom / Rob Byers，响度指南</td><td class="align-left"><a href="https://transom.org/2021/the-audio-producers-guide-to-loudness/" rel="noopener noreferrer">https://transom.org/2021/the-audio-producers-guide-to-loudness/</a></td><td class="align-left">区分“制作响度”约 -24 LUFS 与分发常用 -18/-16 LUFS；若一开始就在 -18/-16 混音，需要压缩器和限制器；区分 LUFS 与 True Peak（dBTP）；单声道在双声道设备上可能有约 3 LU 偏差；动态广告插入需另查</td><td class="align-left">与 S01、S04 同出版方；非平台规范</td></tr><tr><td class="align-left">S04</td><td class="align-left">Transom / Rob Rosenthal，试播案例</td><td class="align-left"><a href="https://transom.org/2023/so-you-still-want-to-start-a-podcast-eh/" rel="noopener noreferrer">https://transom.org/2023/so-you-still-want-to-start-a-podcast-eh/</a></td><td class="align-left">Nina Porzucki 的 Bird Talk：先写脚本、做 show bible、剪预告；听后发现不成立，寻求帮助，转向更多即兴；录 90 分钟、同场录三遍，再剪成连贯节目；第一版试播送同行与制作人评论后重做</td><td class="align-left">虚构喜剧个案，不是常规访谈或通用流程；与 S01、S02 同出版方</td></tr><tr><td class="align-left">S05</td><td class="align-left">Daniel J. Lewis / The Audacity to Podcast，6 P’s 工作流</td><td class="align-left"><a href="https://theaudacitytopodcast.com/6-ps-for-a-proven-podcasting-workflow-tap165/" rel="noopener noreferrer">https://theaudacitytopodcast.com/6-ps-for-a-proven-podcasting-workflow-tap165/</a></td><td class="align-left">Plan–Prepare–Present–Produce–Publish–Promote；录前起草 show notes；Produce 中剪首尾静音、补元素、查音量、去明显噪声、EQ 只微调、定稿 show notes、写 ID3；Publish 后用无痕浏览器查网站、链接、嵌入媒体、缓存、RSS 和订阅 App</td><td class="align-left">与 S06、S07 同一作者；页面含 affiliate 披露；部分导出参数明显陈旧</td></tr><tr><td class="align-left">S06</td><td class="align-left">Daniel J. Lewis / The Audacity to Podcast，2025 工作流更新</td><td class="align-left"><a href="https://theaudacitytopodcast.com/how-i-improved-my-podcasting-workflow-in-2025/" rel="noopener noreferrer">https://theaudacitytopodcast.com/how-i-improved-my-podcasting-workflow-in-2025/</a></td><td class="align-left">作者用 PodChapters（本人产品）从大纲生成章节、转写、ID3；从逐字稿回到大纲，称剪辑点减少；用 AI 把转写稿整理成文章，使用 Magai（付费客户兼 affiliate）</td><td class="align-left">与 S05、S07 同一作者；作者自述，存在产品关联；不涉及全部声音验收</td></tr><tr><td class="align-left">S07</td><td class="align-left">Daniel J. Lewis / The Audacity to Podcast，第 100 期复盘</td><td class="align-left"><a href="https://theaudacitytopodcast.com/tap101-a-behind-the-scenes-look-at-complicated-podcast-episodes/" rel="noopener noreferrer">https://theaudacitytopodcast.com/tap101-a-behind-the-scenes-look-at-complicated-podcast-episodes/</a></td><td class="align-left">大量语音留言用 Audacity Chain 批处理；WordPress 节目说明草稿作为总控文档；文件用“编号 + 人名”命名；为反馈写摘要并核对链接；事后认为应更早整理反馈、应提前彩排</td><td class="align-left">与 S05、S06 同一作者；工具与参数有年代性；复杂拼盘单集个案</td></tr><tr><td class="align-left">S08</td><td class="align-left">Alitu / The Podcast Host，编辑建议文章（第一人称，提取文本未见署名）</td><td class="align-left"><a href="https://alitu.com/creator/podcast-editing-tips/" rel="noopener noreferrer">https://alitu.com/creator/podcast-editing-tips/</a></td><td class="align-left">录制前戴耳机监听、给每人独立麦克风；文本剪辑可做粗糙第一遍但可能切断自然语流；离开屏幕倍速听原始录音并标记；好剪辑应“不可见”；降噪不是必做、环境声可保留；压缩和 EQ 别过量；用模板；补章节；称 Apple 和 Spotify 推荐立体声 -16 LUFS、单声道 -19 LUFS，但未给官方出处</td><td class="align-left">原链接本次仍经 <code>r.jina.ai</code> 只读文本提取访问；多处指向 Alitu 自家工具，产品导向明显</td></tr><tr><td class="align-left">S10</td><td class="align-left">Vrinda Media Lab / Hrishikesh Vasishth，制作团队工作流</td><td class="align-left"><a href="https://vrindamedialab.com/articles/podcast-editing-workflow" rel="noopener noreferrer">https://vrindamedialab.com/articles/podcast-editing-workflow</a></td><td class="align-left">交接时给每位说话人原始分轨、按说话人/机位命名、敏感内容时间码、截止时间与交付物，拍手同步；先听访谈“形状”再清理；保留让嘉宾想出真实回答的停顿；移动段落后检查过渡；视频分支与切片检查；审阅后导出前检查人名、切点、片头/广告/片尾衔接、最终批准人；服务文案称“masters to -16 LUFS”</td><td class="align-left">服务机构内容，同时推广剪辑、视频、切片服务；“10 年”“25,000+ 集”为自述，未独立核验；正文未给硬性导出参数</td></tr></tbody></table></div>
+<p>【综合推论】这 8 个页面可辨识为 4 个来源集群：Transom、Daniel J. Lewis、Alitu、Vrinda Media Lab。S01、S02、S04 虽作者不同，却同属一个出版方；S05、S06、S07 是同一作者；S06、S08、S10 都有产品、服务或 affiliate 关联。因此“多个链接说了同一件事”有时只是同一集群内部一致，不能直接当作独立验证。下面把“原则一致”和“参数一致”分开处理。</p>
+<h2>2. 证据级：跨来源能够互证的部分</h2>
+<h3>2.1 录前与交接决定后期上限</h3>
+<ul><li><strong><a href="https://transom.org/2015/podcasting-basics-part-3-audio-levels-and-processing/" rel="noopener noreferrer">S01</a></strong>：第一条是取得好的原始素材，“不要只假设可以在混音中修好”；背景噪声、喷麦、房间混响应优先在录音环境和麦克风技巧上避免。</li><li><strong><a href="https://alitu.com/creator/podcast-editing-tips/" rel="noopener noreferrer">S08</a></strong>：录制前戴耳机监听；给每位参与者独立麦克风；作者举例早年没监听，录完才发现手机干扰，损失半天和嘉宾时间。</li><li><strong><a href="https://vrindamedialab.com/articles/podcasting-editing-workflow" rel="noopener noreferrer">S10</a></strong>：尽可能给每位说话人单独原始音频、每个机位原始视频；按说话人或机位命名；多机位与录音分开时拍手同步；交接时附品牌资产、敏感内容时间码、截止时间与所需交付物。</li></ul>
+<p>更正链接：<a href="https://vrindamedialab.com/articles/podcast-editing-workflow" rel="noopener noreferrer">https://vrindamedialab.com/articles/podcast-editing-workflow</a></p>
+<ul><li><strong><a href="https://theaudacitytopodcast.com/6-ps-for-a-proven-podcasting-workflow-tap165/" rel="noopener noreferrer">S05</a></strong>：录前先起草节目说明，有助于理清思路、减少录制后的发布时间；大纲有助于表达清楚。</li><li><strong><a href="https://theaudacitytopodcast.com/tap101-a-behind-the-scenes-look-at-complicated-podcast-episodes/" rel="noopener noreferrer">S07</a></strong>：事后认为应更早整理反馈、应提前彩排；反馈应写摘要并核对链接。</li></ul>
+<p>【综合推论】这些来源在不同内容类型下都指向同一方向：录前与交接质量会限制后期能修到什么程度。但它们是不同场景的实践，不是对照实验，不能据此得出“某种设备或流程必然提高成功率”。</p>
+<h3>2.2 先做结构与内容判断，再做细碎清理</h3>
+<ul><li><strong><a href="https://vrindamedialab.com/articles/podcast-editing-workflow" rel="noopener noreferrer">S10</a></strong>：先听访谈的“形状”，剪掉假开头、重复观点和拖慢对话的停顿；但让嘉宾整理思路后才说出的真实回答，其停顿常值得保留。</li><li><strong><a href="https://alitu.com/creator/podcast-editing-tips/" rel="noopener noreferrer">S08</a></strong>：文本剪辑虽然可做粗糙第一遍，但只看文字、不看对话自然流动，可能切得过硬；建议离开屏幕、用倍速听原始录音并做标记；好剪辑应“不可见”，不要强行删掉每个口头禅；可用 20–30 秒冷开场或按听感重排精彩内容。</li><li><strong><a href="https://transom.org/2023/so-you-still-want-to-start-a-podcast-eh/" rel="noopener noreferrer">S04</a></strong>：Bird Talk 第一版预告让作者意识到方案不成立，随后转向更多即兴；收到“不错，但还要改”的反馈后重做节目设定、增加联合主持、重新录制和重剪。</li><li><strong><a href="https://theaudacitytopodcast.com/6-ps-for-a-proven-podcasting-workflow-tap165/" rel="noopener noreferrer">S05</a></strong>：Produce 阶段先剪掉开头和结尾沉默，再补嘉宾音频、品牌包装、音乐、片头片尾等。</li></ul>
+<p>【综合推论】“先判断这集是否成立，再决定细修什么”在制作团队、单人口播、虚构试播三种语境中都有对应。不能直接推出“所有节目都要冷开场”或“都要重录三遍”；S04 是虚构喜剧的试播，S08 是单人编辑建议，S10 以视频播客和客户审片为主。</p>
+<h3>2.3 清理和美化要克制</h3>
+<ul><li><strong><a href="https://transom.org/2015/podcasting-basics-part-3-audio-levels-and-processing/" rel="noopener noreferrer">S01</a></strong>：降噪软件结果“never perfect”，且有产生金属声、水声等伪影的风险，最好在录音时消除噪声；叠加音乐时避免与人声在音色和频段上冲突。</li><li><strong><a href="https://transom.org/2021/the-audio-producers-guide-to-loudness/" rel="noopener noreferrer">S02</a></strong>：在 -24 LUFS 制作响度下混音，有足够动态余量，主要靠音量自动化而不必一开始大量压限；若从 -18/-16 开始，则需要压缩器和限制器管理峰值。</li><li><strong><a href="https://alitu.com/creator/podcast-editing-tips/" rel="noopener noreferrer">S08</a></strong>：压缩和 EQ 是“走钢丝”，过量会让声音发平、发硬或不自然；降噪不是必做，桌游活动中的骰子、笑声和背景兴奋声有时应保留；作者也提醒不要强行删掉每个口头禅。</li><li><strong><a href="https://vrindamedialab.com/articles/podcast-editing-workflow" rel="noopener noreferrer">S10</a></strong>：降噪时注意人声本身是否被改变；移动或删除段落后检查过渡是否自然。</li><li><strong><a href="https://theaudacitytopodcast.com/6-ps-for-a-proven-podcasting-workflow-tap165/" rel="noopener noreferrer">S05</a></strong>：EQ 只做很小调整，能不动就不动；去除明显噪声，而不是把所有声音处理成录音棚。</li></ul>
+<p>【综合推论】跨来源能互证的是“克制”这一原则，而不是具体阈值。S02 给出了 -24 LUFS 的制作目标和压缩器/限制器的条件性说明；其他来源多给方向性建议，未给统一数值。</p>
+<h3>2.4 响度要单独测量，不能只看峰值或波形</h3>
+<ul><li><strong><a href="https://transom.org/2015/podcasting-basics-part-3-audio-levels-and-processing/" rel="noopener noreferrer">S01</a></strong>：传统“归一化”多按峰值工作，但峰值与感知响度并不高度相关；应在总轨上放响度表，边听边调整每条轨道或片段。</li><li><strong><a href="https://transom.org/2021/the-audio-producers-guide-to-loudness/" rel="noopener noreferrer">S02</a></strong>：LUFS 是感知响度单位，dBFS 只是电平测量；True Peak 用 dBTP，和普通峰值表读数可能略有差异；交付标准若写“-24 LUFS 且峰值不高于 -1 dBTP”，必须同时用响度表和 True Peak 表测量。</li><li><strong><a href="https://alitu.com/creator/podcast-editing-tips/" rel="noopener noreferrer">S08</a></strong>：音频响度用 LUFS 测量；并称平台推荐 -16 LUFS（立体声）、-19 LUFS（单声道）——这一参数说法属于冲突区，见 3.1。</li><li><strong><a href="https://vrindamedialab.com/articles/podcast-editing-workflow" rel="noopener noreferrer">S10</a></strong>：正文未给具体 LUFS 操作参数，页面服务文案称其音频剪辑服务“masters to -16 LUFS”。</li></ul>
+<p>【证据级】“不能只看峰值，要看响度/True Peak”在 S01、S02、S08 之间有对应支持；“整集响度一致”也由 S08、S01、S02 分别以不同措辞强调。
+【综合推论】可以把“响度测量”视为发布前独立关卡，但不能把某一家来源的目标值当作所有平台、所有声道形态的统一标准。</p>
+<h3>2.5 发布前要按成品和听众视角检查</h3>
+<ul><li><strong><a href="https://theaudacitytopodcast.com/6-ps-for-a-proven-podcasting-workflow-tap165/" rel="noopener noreferrer">S05</a></strong>：发布或定时发布后，用无痕浏览器检查网站上的链接、嵌入媒体和缓存；核对 RSS；在自己订阅的播客 App 中确认新集出现；发布前定稿 show notes、检查拼写、给关键内容加超链接、写 ID3 标签。</li><li><strong><a href="https://vrindamedialab.com/articles/podcast-editing-workflow" rel="noopener noreferrer">S10</a></strong>：先交基础剪辑供审阅；审阅反馈尽量带时间码；导出前核对字幕/图形里的人名，连续听各剪辑点，检查片头、广告、片尾与访谈的衔接；明确谁做最终批准。</li><li><strong><a href="https://alitu.com/creator/podcast-editing-tips/" rel="noopener noreferrer">S08</a></strong>：补章节标记，方便听众跳转；章节已接近发布环节。</li><li><strong><a href="https://theaudacitytopodcast.com/how-i-improved-my-podcasting-workflow-in-2025/" rel="noopener noreferrer">S06</a></strong>：用 PodChapters 导出章节、转写和 ID3 标签；作者本人产品，属单来源经验。</li><li><strong><a href="https://theaudacitytopodcast.com/tap101-a-behind-the-scenes-look-at-complicated-podcast-episodes/" rel="noopener noreferrer">S07</a></strong>：把 WordPress 节目说明草稿当总控文档，用来同步结构、链接和媒体；为反馈写摘要并核对链接。</li></ul>
+<p>【综合推论】“可发布”不仅是音频文件导出完成，还包括 show notes、链接、RSS、App 呈现、章节、转写、切点和最终批准。这个清单是跨来源拼出的，不是任何单一来源的完整发布规范；具体字段与平台要求仍需官方文档核对。</p>
+<h2>3. 并列呈现：来源冲突与不能强行统一的地方</h2>
+<h3>3.1 响度目标：四组说法并列，不能合成“必须 -16”</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">来源</th><th scope="col" class="align-left">原文说法</th><th scope="col" class="align-left">条件或限制</th></tr></thead><tbody><tr><td class="align-left"><a href="https://transom.org/2015/podcasting-basics-part-3-audio-levels-and-processing/" rel="noopener noreferrer">S01</a></td><td class="align-left">称播客没有官方标准，但有向 -16 LUFS 靠拢的强趋势；建议先在 -24 LUFS 混音，导出时响度归一化到 -16 LUFS</td><td class="align-left">2015 年文章、2020 年修改；没有引当前平台官方文档；也明确说“没有官方标准”</td></tr><tr><td class="align-left"><a href="https://transom.org/2021/the-audio-producers-guide-to-loudness/" rel="noopener noreferrer">S02</a></td><td class="align-left">-24 LUFS 是制作响度；播客分发常用 -18 或 -16 LUFS；若一开始就在 -18/-16 混音，需要压缩器和限制器管理峰值</td><td class="align-left">作者建议，不是平台强制；文中以某交付标准为例说明 -1 dBTP，不等于所有平台统一要求</td></tr><tr><td class="align-left"><a href="https://alitu.com/creator/podcast-editing-tips/" rel="noopener noreferrer">S08</a></td><td class="align-left">称 Apple 和 Spotify 推荐立体声 -16 LUFS、单声道 -19 LUFS</td><td class="align-left">未给官方出处；页面有 Alitu 产品导向；不能代替平台官方文档</td></tr><tr><td class="align-left"><a href="https://vrindamedialab.com/articles/podcast-editing-workflow" rel="noopener noreferrer">S10</a></td><td class="align-left">页面服务文案称其音频剪辑服务“masters to -16 LUFS”；正文没有给响度、码率、格式参数</td><td class="align-left">服务介绍文案，不是平台规范；自述多年、25,000+ 集未独立核验</td></tr></tbody></table></div>
+<p><strong>并列结论：</strong></p>
+<ul><li>这些来源不能合并成“播客成品必须 -16 LUFS”或“单声道必须 -19 LUFS”的硬性规则。</li><li>可以保留下来的共同点是：区分制作阶段与分发阶段；用响度表和 True Peak 表测；检查单声道播放差异；动态广告插入要另查。最后一点由 <a href="https://transom.org/2021/the-audio-producers-guide-to-loudness/" rel="noopener noreferrer">S02</a> 提出，其他来源未回应。</li><li>各平台当前是否强制某值、是否按节目整体做响度归一化，本次未打开官方文档，标为“证据不足”。</li></ul>
+<h3>3.2 逐字稿、大纲与即兴：不是同一题型，不能直接互相否定</h3>
+<ul><li><strong><a href="https://theaudacitytopodcast.com/how-i-improved-my-podcasting-workflow-in-2025/" rel="noopener noreferrer">S06</a></strong>：作者称从逐字稿回到大纲后，表达更自然，剪辑师需要剪的地方更少；但仍使用提词器显示大纲和关键提醒。这是作者自述，且文章同时推广其自有产品 PodChapters，不能当作独立效果验证。</li><li><strong><a href="https://transom.org/2023/so-you-still-want-to-start-a-podcast-eh/" rel="noopener noreferrer">S04</a></strong>：Bird Talk 第一版按脚本做预告后，作者发现需要更多即兴、更少逐字稿；第二版调整节目设定并聘请喜剧制作人，录了 90 分钟、同场三遍，再剪成连贯节目。这是虚构喜剧的试播创作个案，不等于所有播客都不该写稿。</li><li><strong><a href="https://theaudacitytopodcast.com/6-ps-for-a-proven-podcasting-workflow-tap165/" rel="noopener noreferrer">S05</a></strong>：出发点是录前用大纲和 show notes 草稿帮助 presentation，减少发布前工作量；面向单人或小团队的自剪自发布。</li></ul>
+<p>【综合推论】三种说法更像是内容形态与制作阶段的差异，而不是可判定的对错冲突：虚构喜剧需要表演空间，口播节目需要稳定结构，访谈需要保留思考。来源没有在同一节目类型中做对照，无法推出“人人都不该写逐字稿”或“写逐字稿一定更差”。</p>
+<h3>3.3 降噪与环境声：原则相近，边界不同</h3>
+<ul><li><strong><a href="https://transom.org/2015/podcasting-basics-part-3-audio-levels-and-processing/" rel="noopener noreferrer">S01</a></strong>：强调录音时消除噪声，因为降噪软件结果不完美，可能产生伪影；其语气更偏向“先避免”。</li><li><strong><a href="https://alitu.com/creator/podcast-editing-tips/" rel="noopener noreferrer">S08</a></strong>：明确说降噪不是必做，现场环境声有时应该保留，并以桌游活动现场的骰子、笑声为例；其语气更偏向“看内容目的”。</li><li><strong><a href="https://vrindamedialab.com/articles/podcast-editing-workflow" rel="noopener noreferrer">S10</a></strong>：不直接讨论是否保留环境声，但要求降噪时监听人声是否被改变。</li><li><strong><a href="https://theaudacitytopodcast.com/6-ps-for-a-proven-podcasting-workflow-tap165/" rel="noopener noreferrer">S05</a></strong>：Produce 阶段要“去除明显噪声”，同时只对 EQ 做很小调整。</li></ul>
+<p>【综合推论】这些说法没有直接矛盾：都反对“无条件重手处理”。真正的分歧边界是“哪些环境声属于内容、哪些属于干扰”，来源没有给可操作判定标准，标为“证据不足”。</p>
+<h3>3.4 导出规格与平台参数：旧参数不能当现行标准</h3>
+<ul><li><strong><a href="https://theaudacitytopodcast.com/6-ps-for-a-proven-podcasting-workflow-tap165/" rel="noopener noreferrer">S05</a></strong>：写于较早年代，建议 MP3 64 kbps 单声道、视频 640×360，并说明 1080p 用于 YouTube；上游笔记已指出这些具体导出建议明显过时，不能当当前标准。</li><li><strong><a href="https://transom.org/2015/podcasting-basics-part-3-audio-levels-and-processing/" rel="noopener noreferrer">S01</a></strong>：建议原始轨录 WAV，分发用 MP3 或 AAC；提到 16-bit、44.1 kHz 等常用取值，也讨论较低采样率带来的质量影响。它同样是有年代的技术基础文章，不是当前平台交付规范。</li><li><strong><a href="https://alitu.com/creator/podcast-editing-tips/" rel="noopener noreferrer">S08</a></strong> 与 <strong><a href="https://vrindamedialab.com/articles/podcast-editing-workflow" rel="noopener noreferrer">S10</a></strong>：前者未给码率/格式硬指标，后者正文也未给响度、码率、格式或平台命名规则；S10 仅有服务文案的 -16 LUFS。</li></ul>
+<p>【证据不足】当前应使用什么编码、码率、采样率、分辨率、ID3 字段、封面尺寸、RSS 必填项，这些来源不能给出可认证的答案。需要另查各平台当前官方文档。</p>
+<h3>3.5 流程形态：线性的制作管线，还是反复试错？</h3>
+<ul><li><strong><a href="https://theaudacitytopodcast.com/6-ps-for-a-proven-podcasting-workflow-tap165/" rel="noopener noreferrer">S05</a></strong> 给出六阶段：Plan、Prepare、Present、Produce、Publish、Promote，外观接近线性。</li><li><strong><a href="https://transom.org/2023/so-you-still-want-to-start-a-podcast-eh/" rel="noopener noreferrer">S04</a></strong> 把编辑放在“试播—回听—送评—重做”的循环里，不是一次过。</li><li><strong><a href="https://vrindamedialab.com/articles/podcast-editing-workflow" rel="noopener noreferrer">S10</a></strong> 先交基础剪辑供审阅，再修改和导出，也有反馈回路。</li><li><strong><a href="https://alitu.com/creator/podcast-editing-tips/" rel="noopener noreferrer">S08</a></strong> 强调用模板复用固定设置，但编辑判断仍靠耳朵听结构和内容。</li><li><strong><a href="https://theaudacitytopodcast.com/tap101-a-behind-the-scenes-look-at-complicated-podcast-episodes/" rel="noopener noreferrer">S07</a></strong> 的事后复盘也承认应更早整理反馈、提前彩排。</li></ul>
+<p>【综合推论】更稳妥的理解是“两条轨并行”：<strong>制作交付物流</strong>可以按阶段向前推进；<strong>编辑与创作判断</strong>在结构、试听、反馈之间反复回流。六阶段清单适合当交付检查表，不适合当作“每步只做一次”的创作模型。</p>
+<h3>3.6 “多来源一致”不等于独立验证</h3>
+<ul><li>Transom 的 S01、S02、S04 共享出版方；S05、S06、S07 共享作者；S06 有自有产品和 affiliate，S08 有 Alitu 产品导向，S10 是服务机构内容，S05 页面也有 affiliate 披露。</li><li>因此，第二节中“录前重要、先结构后细修、处理克制、响度要测、发布前复核”可以称作<strong>跨集群的实践会合</strong>，但不能称作“多个独立实验验证的结论”，更不能称作“平台官方要求”。</li></ul>
+<h2>4. 缺口清单</h2>
+<ol><li><strong>各平台当前官方规范</strong>：App、Spotify、YouTube 等对响度、True Peak、单声道、响度归一化、码率、格式、ID3、章节、转写、封面、RSS 的要求，本次均未读取官方文档。<code>证据不足</code>。</li><li><strong>实际听感与实测</strong>：未收听任何节目音频、未观看视频、未测试剪辑软件、未上传到平台；不能判断某期具体素材是否可修复，也不能验证降噪、压缩、EQ 的听感阈值。<code>证据不足</code>。</li><li><strong>单一来源覆盖全流程</strong>：没有一篇来源同时覆盖录前、交接、结构、清理、响度、审片、发布包和发布后核对。S01、S02 偏声音；S05 较宽但旧；S06 偏章节、转写和 AI；S08 偏编辑建议和工具；S10 偏服务团队和视频审片。<code>综合推论</code>。</li><li><strong>内容类型覆盖</strong>：来源集中在访谈、单人节目、虚构喜剧和视频播客；对纪录片、新闻、多语言、现场演出、听众来电等类型，证据不足。</li><li><strong>权利、同意与隐私</strong>：S10 提到敏感细节时间码，但所有来源都未系统讨论录音同意、音乐/音效授权、隐私信息、匿名化和删除请求。<code>证据不足</code>。</li><li><strong>可访问性与本地化</strong>：S10 提到视频字幕可读性和图形中人名核对；没有来源给出字幕准确率、听障可访问、翻译或转写校对标准。<code>证据不足</code>。</li><li><strong>广告与商业化</strong>：S02 提醒动态广告插入的响度匹配需向托管商确认或用耳朵评估；S05 提到推广；未覆盖广告插入技术规格、赞助披露、变现与受众转化。<code>证据不足</code>。</li><li><strong>协作、角色与时间成本</strong>：S10 提到交接、审阅和最终批准人；S07 提到彩排和反馈整理；没有来源量化不同规模单集所需工时、角色分工或返工概率。<code>证据不足</code>。</li><li><strong>发布后效果验证</strong>：S05 检查网站、RSS 和 App 是否正常出现；S06 讲文章再利用；S10 讲切片；没有来源提供发布后收听、留存、订阅或商业效果数据。<code>证据不足</code>。</li><li><strong>上游截断内容</strong>：<code>03-research.md</code> 缺失 1,590 字符，未读部分可能包含其他做法或来源细节；本步只依据已提供内容和本次实际打开的页面。<code>证据不足</code>。</li></ol>
+<h2>5. 综合推论：一个可执行的端到端流程（非官方标准）</h2>
+<p>以下是把多来源做法拼成的操作顺序，属于<strong>综合推论</strong>；其中“动作”有来源对应，“放行问题”是为便于执行而提出的检查点，不是来源原话，也不是平台规范。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">阶段</th><th scope="col" class="align-left">动作</th><th scope="col" class="align-left">证据来源</th><th scope="col" class="align-left">放行问题</th></tr></thead><tbody><tr><td class="align-left">0. 定义单集</td><td class="align-left">先写一句“听众要从这集得到什么”；起草 show notes 与大纲；确定交付物、截止时间与敏感内容</td><td class="align-left">S10、S05、S08</td><td class="align-left">能否说清本集目的与取舍标准？</td></tr><tr><td class="align-left">1. 录前与交接</td><td class="align-left">戴耳机监听；尽可能分轨、单独麦；多机位/录音分开时拍手同步；按说话人或机位命名；交接时附品牌资产、敏感时间码、截止时间、交付物</td><td class="align-left">S01、S08、S10、S07</td><td class="align-left">原始素材能否独立调整？交接说明是否齐全？</td></tr><tr><td class="align-left">2. 结构与内容粗剪</td><td class="align-left">先听“形状”；去假开头、重复观点和纯拖慢的停顿；保留让嘉宾想出真实回答的停顿；可试冷开场或重排精彩内容；试播或新形式先送评再重做</td><td class="align-left">S10、S08、S04</td><td class="align-left">这集是否成立？是否值得进入细修？</td></tr><tr><td class="align-left">3. 清理与平衡</td><td class="align-left">分轨清理；平衡说话人音量；移动或删除段落后检查过渡；降噪时监听人声是否被改变；压缩和 EQ 保持克制；环境声按内容目的取舍</td><td class="align-left">S10、S01、S08、S02、S05</td><td class="align-left">剪辑点是否自然？声音是否变薄、发硬或机械？</td></tr><tr><td class="align-left">4. 响度与峰值</td><td class="align-left">制作阶段保留动态余量；成片按分发目标测 LUFS 与 True Peak；单声道、动态广告另查；最终目标查当前平台官方文档</td><td class="align-left">S01、S02、S08、S10</td><td class="align-left">响度与 True Peak 是否都测过？目标依据在哪里？</td></tr><tr><td class="align-left">5. 试听与审阅</td><td class="align-left">整集连续听；反馈尽量带时间码；检查片头、广告、片尾与正片衔接；明确最终批准人</td><td class="align-left">S10、S04、S05</td><td class="align-left">是否有人从听众视角完整验收？修改是否闭环？</td></tr><tr><td class="align-left">6. 发布包</td><td class="align-left">定稿标题与 show notes；查拼写与链接；准备章节、转写、ID3、封面；核对字幕/图形人名；切片要独立可懂并检查竖屏构图与字幕可读性</td><td class="align-left">S05、S06、S08、S10</td><td class="align-left">每个听众入口是否可用？元数据是否完整？</td></tr><tr><td class="align-left">7. 发布与核对</td><td class="align-left">发布或定时发布；用无痕浏览器查网站、嵌入媒体、链接和缓存；核对 RSS；在自己订阅的 App 中确认新集出现；按需做文章或切片再利用</td><td class="align-left">S05、S06、S10</td><td class="align-left">从网站、RSS 和 App 三个入口能否正常找到并播放？</td></tr><tr><td class="align-left">8. 复盘与复用</td><td class="align-left">整理反馈并写摘要；记录本期返工点；把固定设置做成模板；维护品牌资产；准备下一期交接</td><td class="align-left">S07、S04、S10、S08</td><td class="align-left">哪些问题下期应在录前解决？哪些资产可复用？</td></tr></tbody></table></div>
+<p><strong>使用这条流程时必须保留的边界：</strong></p>
+<ul><li>第 4 阶段不能把 S08 的 -16/-19 LUFS 或 S10 服务文案的 -16 LUFS 直接写成“平台强制标准”；这些值只能作为来源说法列出，最终值需查当前官方文档。</li><li>第 6 阶段不能照搬 S05 的 MP3 64 kbps 单声道、视频 640×360 等旧参数。</li><li>第 2、5 阶段的“重做”来自 S04 的虚构喜剧试播和 S10 的客户审片，不等于常规单集一定要多轮重录。</li><li>第 1、6 阶段的分轨、章节、转写和模板建议，分别受到 S10 服务团队、S06 自有产品、S08 Alitu 产品导向的影响，需要结合自己的节目形态取舍。</li></ul>
+<h2>6. 结论</h2>
+<p><strong>证据级能够支持的结论是：</strong> 跨来源反复出现的不是某一套统一参数，而是五个原则：录前和交接为后期减负；先做结构判断再做技术细修；清理和美化保持克制；用响度表和 True Peak 表而不是只看峰值；发布前按网站、RSS、App、元数据和听众视角复核。</p>
+<p><strong>不能直接给出的结论是：</strong> “播客必须 -16 LUFS”“单声道必须 -19 LUFS”“必须用某种码率或格式”“必须写逐字稿”或“必须完全即兴”。这些要么来源冲突，要么仅有单来源自述，要么来自过时页面，要么缺少官方文档和实测。</p>
+<p>因此，对“怎么把一期播客从素材剪辑到可发布”的稳妥回答是第五节的流程与放行问题；但若要把某一期真正判定为“可发布”，仍需补齐第 4 节中的关键缺口，尤其是<strong>当前平台官方规范、实际听感测试、上传验证，以及针对具体节目类型的单集验收</strong>。</p>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

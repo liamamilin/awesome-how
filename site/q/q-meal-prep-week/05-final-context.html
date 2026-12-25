@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么用两小时备好一周的工作日晚餐？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么用两小时备好一周的工作日晚餐？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：交给成稿步骤的写作底稿</h1>
+<p>&gt; <strong>交付对象</strong>：06 成稿步骤。
+&gt; <strong>本步任务</strong>：给成稿提供读者画像、问题界定、带链接的证据清单、可引用推论及其边界、逐条写作约束。
+&gt; <strong>本步不代写最终文章。</strong></p>
+<h2>0. 交付说明与证据状态</h2>
+<ul><li>本步未读取任何本地文件，未写入、修改或删除任何文件，未执行其他工具链操作。</li><li>本步尝试以只读方式打开公开来源，但运行环境拒绝了网页访问，未取得任何页面正文。因此，<strong>本步没有“本次实际打开并核对过”的外部来源</strong>。</li><li>以下外部信息均转引 <code>03-research.md</code> 与 <code>04-synthesis.md</code>。这些链接的可达性、页面标题、发布日期、原文表述和关键数字，本步均未二次核实。</li><li>本步使用的状态标记：<ul><li><strong>已核</strong>：本步实际打开并核对过。本文件为 <strong>0 条</strong>。</li><li><strong>转引</strong>：来自 03／04 的记录，未二次打开。</li><li><strong>推论</strong>：本步综合归纳，不是来源原话。</li><li><strong>未核实</strong>：来源缺失、内容截断、仅有索引，或本步未能访问。</li></ul></li></ul>
+<p><strong>成稿硬规则</strong>：成稿会话若不能补做网页复核，凡涉及具体人名、媒体、机构、精确数字和“某人说／做”的内容，只能按“未核实（转引）”处理，或直接删除；不得改写成确定事实。若成稿会话完成了复核，再按“已核”引用，并补记访问日期与原文定位。</p>
+<hr>
+<h2>1. 读者画像</h2>
+<p>&gt; 上游未提供独立的 02 读者调研；以下是 05 基于问题与证据作出的写作假设，不是调查结论。成稿不得把它写成“读者普遍如何”。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">维度</th><th scope="col" class="align-left">写作画像</th></tr></thead><tbody><tr><td class="align-left">核心读者</td><td class="align-left">工作日需要自己解决晚餐的在职成年人或家庭主要做饭者，年龄大致 22—45 岁，愿意做饭但晚间时间和精力有限。</td></tr><tr><td class="align-left">家庭规模</td><td class="align-left">主画像为 2 人家庭或情侣；兼顾 1 人、3—4 人家庭；4 人以上、多人同住作为压力情景。</td></tr><tr><td class="align-left">厨房条件</td><td class="align-left">普通家庭厨房，有冰箱、灶具、锅具和基础容器，但不假设有烤箱、微波炉、足够冷冻室或大容量冰箱。</td></tr><tr><td class="align-left">烹饪水平</td><td class="align-left">能完成基本家常菜，但不一定是熟练备餐者；知道“剩菜要冷藏”，但未必清楚冷却、冷藏期限、复热温度与冷冻边界。</td></tr><tr><td class="align-left">核心诉求</td><td class="align-left">想用一次集中备餐，换回五个工作日晚上的时间和精力；同时担心“两小时”是标题党、担心不好吃、吃腻、放坏或白忙。</td></tr><tr><td class="align-left">阅读场景</td><td class="align-left">晚上或通勤时用手机阅读，先判断“我能不能照做”，再决定是否看细节；对长篇铺垫和说教耐心低。</td></tr><tr><td class="align-left">主要障碍</td><td class="align-left">时间定义混乱；“备好”标准不清；不知道自己的冰箱、人数、设备是否够用；被“两小时搞定一周”吸引，但不知道代价是什么。</td></tr><tr><td class="align-left">非目标读者</td><td class="align-left">寻求疾病营养治疗、特殊人群膳食、商业厨房／团餐方案、极低预算极限生存方案，或追求餐厅级多样化的读者。</td></tr></tbody></table></div>
+<h3>1.1 读者最常见的五个误解</h3>
+<ol><li>“两小时”等于从买菜、备餐、冷却、分装到洗碗的全部时间。</li><li>“备好五顿”等于五盒完全不重样、打开就能吃的成品。</li><li>只要放进冰箱，放到第五天也没问题。</li><li>4 人份只是 2 人份简单乘二，时间也差不多乘二。</li><li>冷冻过就安全，什么时候吃都行。</li></ol>
+<h3>1.2 读者读完应能做出的判断</h3>
+<ul><li>能复述“墙钟时间、主动操作时间、含采购总投入”的区别。</li><li>能判断自己属于哪类情况：全熟组件可行；只能做部分预制；或需要更长时间／更小范围。</li><li>能说出至少一个硬约束：食品安全优先于省时，五天冷藏不能想当然。</li><li>能接受一个明确结论：<strong>“两小时备好一周”不是普遍承诺，而是有条件的可行性问题。</strong></li></ul>
+<h3>1.3 语气</h3>
+<p>对忙碌者共情，但不哄骗；提供判断工具，不指责“不自律”；先给结论，再给条件和证据；不用“效率焦虑”或“精致生活”口吻。</p>
+<hr>
+<h2>2. 问题界定与主口径</h2>
+<h3>2.1 一句话问题</h3>
+<p>&gt; 在明确人数、饮食限制、厨房设备、储存容量、预算和采购条件，并固定“两小时”和“备好”的计量口径后，是否存在一套安排，使五个工作日晚餐都能在不超过 120 分钟内达到可安全食用、家庭可接受的状态；若存在，它的前提、代价、风险和适用边界是什么？</p>
+<p>这不是在问“有没有一道菜能两小时做五顿”，而是一个<strong>受约束的可行性问题</strong>：先判断在什么条件下可能，再讨论怎么做。</p>
+<h3>2.2 写作主口径</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">要素</th><th scope="col" class="align-left">主口径</th><th scope="col" class="align-left">变体与处理</th></tr></thead><tbody><tr><td class="align-left">一周</td><td class="align-left">五个工作日（周一至周五）的晚餐。</td><td class="align-left">七天、节假日、调休、只做四天，均按实际餐数重算。</td></tr><tr><td class="align-left">人数</td><td class="align-left">主线示例默认 2 名一般成年人；理由是有 S1 的 2 人原型。</td><td class="align-left">1 人、3 人无直接来源，只能作逻辑外推；4 人用 S2 作反例；4 人以上及多人同住作压力情景。人数不能线性缩放。</td></tr><tr><td class="align-left">两小时</td><td class="align-left">食材已到家后，从首次厨房操作开始，到五顿晚餐全部进入安全储存并完成必要清理为止，墙钟时间不超过 120 分钟；冷却、分装、必要清洁都算在内。主动操作时间单独列出。</td><td class="align-left">采购、运输、计划、菜单研究另算“总投入”。若采用“累计主动操作 120 分钟”等口径，必须明确标注为另一口径，不能混用。</td></tr><tr><td class="align-left">备好</td><td class="align-left">五顿晚餐的主食与菜肴已煮熟、按餐分装并处于安全储存状态；工作日晚间只需复热、装盘，或把已熟组件简单组装，不再处理生鲜、不再从头烹饪。</td><td class="align-left">全熟成品分装、全熟组件加当晚上桌组装、部分预制加工作日烹饪、仅采购洗切，是四个不同层级，必须分开。</td></tr><tr><td class="align-left">备餐日</td><td class="align-left">必须写明具体备餐日。</td><td class="align-left">周日备餐时，周五是第 5 天；周一备餐时，周五是第 4 天，已在 3—4 天冷藏上限。不能只写“周末备好”。</td></tr><tr><td class="align-left">安全</td><td class="align-left">适用辖区现行食品安全要求；安全是硬性约束，不是可以交换的优化项。</td><td class="align-left">不拿气味、外观或个人经验替代标准；不提供医疗营养治疗建议。</td></tr><tr><td class="align-left">可接受</td><td class="align-left">由家庭确认口味、口感、饱腹感、重复度、预算和冷冻／复热接受度。</td><td class="align-left">未确认时做多情景分析，不用“大多数人觉得好”代替。</td></tr><tr><td class="align-left">场景限定</td><td class="align-left">普通家庭厨房、一般成年人、食材已到家、无特殊疾病或过敏人群。</td><td class="align-left">过敏、孕期、婴幼儿、老人吞咽障碍、慢病治疗等转介给合格专业人士。</td></tr></tbody></table></div>
+<h3>2.3 “备好”的四个层级</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">层级</th><th scope="col" class="align-left">完成标准</th><th scope="col" class="align-left">与来源的对应</th></tr></thead><tbody><tr><td class="align-left">A. 成品分装</td><td class="align-left">五盒成品已装好，工作日只复热。</td><td class="align-left">S1 接近但不完全是：它是已熟组件加工作日简单组装。</td></tr><tr><td class="align-left">B. 全熟组件</td><td class="align-left">主食、蛋白质、蔬菜或汤已熟，分装冷藏／冷冻；工作日复热、组合、装盘。</td><td class="align-left">S1 是这一层级的原型。</td></tr><tr><td class="align-left">C. 部分预制</td><td class="align-left">切配、煮部分食材、做酱汁，但工作日晚间仍要炒、烤、慢炖或完成汤品。</td><td class="align-left">S2 属于这一层级。</td></tr><tr><td class="align-left">D. 仅采购洗切</td><td class="align-left">只完成买、洗、切或腌制，不构成“备好”。</td><td class="align-left">不计入主口径。</td></tr></tbody></table></div>
+<h3>2.4 必须分开的四个指标</h3>
+<ol><li><strong>五个晚餐场次</strong>：周一至周五各吃一顿。</li><li><strong>五道新菜</strong>：五顿互不重复。</li><li><strong>五盒成品</strong>：每顿单独装好，打开即食。</li><li><strong>五晚不开火</strong>：工作日晚间完全不需要烹饪。</li></ol>
+<p>四者不是同一个产出标准。S1 的周四晚餐是剩余的扁豆汤；S2 有五道不同晚餐，但工作日晚间仍需烹饪。成稿不得用其中一个指标替代另一个。</p>
+<h3>2.5 不覆盖</h3>
+<ul><li>七天三餐、早餐、午餐、周末宴客或便当专门方案。</li><li>餐厅、外卖、中央厨房、商业团餐或预制菜工业供应链。</li><li>医学营养治疗、减重处方、孕期、婴幼儿、老年吞咽障碍等个体化方案。</li><li>特定品牌、厨具、容器或食材的带货推荐。</li><li>对某个博主、机构或个人“两小时做法”的背书或复现。</li></ul>
+<hr>
+<h2>3. 可用证据清单（带链接，均待复核）</h2>
+<p>&gt; 以下均为 <strong>候选证据</strong>，不是本步已核对完成的证据。每条链接均转引 03／04；本步未能打开，统一标注“未核实”。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">来源与链接</th><th scope="col" class="align-left">03／04 记录中的关键内容（转引，未核实）</th><th scope="col" class="align-left">可用于</th><th scope="col" class="align-left">不能用于</th></tr></thead><tbody><tr><td class="align-left">S1</td><td class="align-left">[The Kitchn／Kelli Foster][S1]（页面记录：Updated Nov 3, 2021；编辑实践文章）</td><td class="align-left">2 人；页面写“About 1 hour”；同一批备餐覆盖五天早餐、午餐和晚餐；晚餐为已煮熟组件，工作日复热、简单组装；周四为剩余扁豆汤；鸡肉烤至 165°F；只写“once cooled”后冷藏；未写冷却时长、冷藏天数、备餐日、周五是否冷冻；页面含商品购买链接。</td><td class="align-left">2 人、全熟组件、工作日只复热／简单组装的<strong>原型</strong>；“备好”分层；“五顿不等于五道新菜”。</td><td class="align-left">不能证明 120 分钟墙钟完成；不能外推 4 人；不能证明已满足安全规则；不能证明周日备餐后周五冷藏安全。</td></tr><tr><td class="align-left">S2</td><td class="align-left">[The Kitchn／Patty Catalano][S2]（页面记录：Updated Feb 10, 2023；编辑实践文章）</td><td class="align-left">4 人；约 2 小时；页面称约 70% 晚餐；明确写“Weekday Cooking Required? Yes”；周一生肉从零做，周二早晨启动慢炖锅并煮 6—8 小时，周三烤 30—40 分钟，周四复热并另炒蔬菜，周五继续煮汤并 broil；生鸡腿拌好后冷藏到周二早晨；未写备餐日、冷却时长、熟食冷藏期限。</td><td class="align-left">“4 人、2 小时”仍只是<strong>部分预制</strong>的直接反例；说明工作日晚间可能继续占用烹饪时间。</td><td class="align-left">不能称为“4 人五晚全部备好”；不能判定其实际安全与否；70% 的统计口径未说明。</td></tr><tr><td class="align-left">S3</td><td class="align-left">[Bon Appétit／Carla Lalli Music][S3]（页面记录：March 26, 2020；第一人称专业编辑实践）</td><td class="align-left">标题写“2 Hours of Prep for a Week’s Worth of Meals”；正文写 250°F 蛋白质需 3—3.5 小时；同时有约 2 小时主动多任务操作；产出是蛋白质、扁豆、全谷物、绿叶菜、油醋汁等组件与组合灵感；2020 年 3 月四口之家居家背景；没有五晚分配方案；只写冷却、盖好、冷藏和“for the next few days”。</td><td class="align-left">最清楚地暴露“主动操作时间”与“烤箱／等待时间”的张力；说明产出可以是组件而非固定五餐。</td><td class="align-left">不能证明从开始到冷却分装清洁共 2 小时；不能当作五晚餐单；没有完整安全参数。</td></tr><tr><td class="align-left">S4</td><td class="align-left">[Prepwell／Kevin O’Connell][S4]（页面记录：August 28, 2026；创始人自述，含商业推广）</td><td class="align-left">主张“组件而非成品”；称约两小时“actual kitchen time”；又称首次备餐会超过两小时；Phase 1 计划约 20 分钟；称可组合出五顿不同晚餐；03 在 Phase 1 之后截断，无法核对 90 分钟具体指什么、份量、人数和工作日晚间步骤；页面含应用价格、下载和推广链接。</td><td class="align-left">作为“组件方法”的文本线索；作为“首次备餐可能更久”“计划另占时间”的单一商业来源线索。</td><td class="align-left">不能引用截断后的具体流程；不能当作独立评测；不能证明五顿晚餐；不能把商业内容当权威。</td></tr><tr><td class="align-left">S5</td><td class="align-left">[USDA FSIS：Leftovers and Food Safety][S5]（官方食品安全指南；页面记录：无可见日期）</td><td class="align-left">03 摘要记录三条规则：易腐食物 2 小时内冷藏；熟食冷藏 3—4 天；复热到 165°F。</td><td class="align-left">安全硬约束的候选来源；推导备餐日、冷冻／周中补做的重要依据。</td><td class="align-left">本步未核对原文；属于美国联邦指南，不能自动当成其他辖区规则；03 摘要未含冷冻期限、解冻、生禽冷藏等参数；不是对 S1—S3 菜单的实际检测。</td></tr></tbody></table></div>
+<p><strong>仅索引、不得作为证据使用：</strong></p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">链接</th><th scope="col" class="align-left">状态</th></tr></thead><tbody><tr><td class="align-left">S6</td><td class="align-left">[The Kitchn “Power Hour Meal Prep”合集][S6]</td><td class="align-left">03 只保留索引，未取得正文；未核实，不得用于任何具体主张。</td></tr><tr><td class="align-left">S7</td><td class="align-left">[Made by Mandy 文章][S7]</td><td class="align-left">03 只保留索引，未取得正文；未核实，不得用于任何具体主张。</td></tr></tbody></table></div>
+<h3>3.1 成稿引用前必须完成的复核</h3>
+<ol><li>实际打开 S1—S5，记录最终 URL、页面标题、作者／机构、发布日期或更新日期、访问日期。</li><li>逐条摘录关键原文，尤其是时间、人数、份量、储存与复热条件；不得只凭记忆或本文件转述。</li><li>核清 S1 的“About 1 hour”是否说明包含采购、冷却、分装、清洁；未说明就保持“未说明”。</li><li>核清 S4 的完整正文、Phase 1 之后内容以及“90 分钟”的具体指向；未核清前不得使用。</li><li>核清 S5 的现行页面日期、适用条件、完整建议；若成稿面向中文读者，另查当地现行指南，不得直接拿美国指南当本地规范。</li><li>若 S1—S5 无法复核：保留链接为“资料来源（未核实）”，正文只写“有公开备餐文章这样记录”，不写“经核实”“研究证明”。</li></ol>
+<hr>
+<h2>4. 可引用的推论及其边界</h2>
+<p>&gt; 以下均为综合推论或待复核来源的谨慎表述，不是本步已证实事实。成稿可直接采用“建议写成”的表达；不得越过“边界与禁写”。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">可引用推论（建议写成）</th><th scope="col" class="align-left">依据</th><th scope="col" class="align-left">边界与禁写</th></tr></thead><tbody><tr><td class="align-left">I1</td><td class="align-left">不先定义，“两小时”无法比较：它可能指墙钟时间、主动操作时间，或某个备餐工作时段；烤箱、冷却等等待也可能落在其中或之外。</td><td class="align-left">S1、S3、S4 的时间口径不一致。</td><td class="align-left">这是对来源差异的归纳，不是独立测量；不得说“所有两小时方案都是假的”，也不得取平均值。</td></tr><tr><td class="align-left">I2</td><td class="align-left">这些公开案例反复出现的方法是“先批量做组件，工作日再复热或组合”，而不是五盒完全相同的成品。</td><td class="align-left">S1—S4。</td><td class="align-left">不是独立对照试验；S1、S2 同属 The Kitchn，S3 是媒体编辑实践，S4 是商业内容。不得写“研究证明这是最优方法”。</td></tr><tr><td class="align-left">I3</td><td class="align-left">现有来源中，“4 人、约 2 小时”的案例仍要求工作日晚间烹饪，因此不能支持“4 人两小时五晚全部备好”。</td><td class="align-left">S2。</td><td class="align-left">这是“现有证据不足”，不是“4 人绝对做不到”。设备、帮手、菜单不同仍可能改变结果，但未见实测。</td></tr><tr><td class="align-left">I4</td><td class="align-left">在“2 人、全熟组件、工作日只复热或简单组装”的窄口径下，S1 提供了一个可参考原型；但其“约 1 小时”未说明是否包含冷却、分装和清洁，不能直接当作完整 120 分钟墙钟证明。</td><td class="align-left">S1。</td><td class="align-left">只能称“有条件可行的原型”，不能称“保证两小时完成”；不能外推到所有 2 人厨房。</td></tr><tr><td class="align-left">I5</td><td class="align-left">“五顿”“五道新菜”“五盒成品”“五晚不开火”是四个不同指标，不能混着回答。</td><td class="align-left">S1 含剩余扁豆汤；S2 五道晚餐但需继续烹饪；S4 的“五顿”细节截断。</td><td class="align-left">不得用标题中的“五顿”代替实际完成标准；不得暗示五顿必须不重样。</td></tr><tr><td class="align-left">I6</td><td class="align-left">按 FSIS 的 3—4 天熟食冷藏规则：周日备餐，周五是第 5 天，不能只靠冷藏；周一备餐，周五是第 4 天，已在 3—4 天上限，仍需谨慎处理。</td><td class="align-left">S5 与日历算术。</td><td class="align-left">这是把规范套到备餐日上的推论，不是对 S1、S2 的违规判定；原文未写备餐日，不能指控其违规；具体冷冻期限未核实。I6 必须以 S5 复核为前提。</td></tr><tr><td class="align-left">I7</td><td class="align-left">冷却、分装和必要清洁不能被当作零时间步骤；大批量汤、谷物和肉类的冷却，是时间预算中的真实成本。</td><td class="align-left">S5 的 2 小时冷藏规则；S1—S3 均未给出冷却时长。</td><td class="align-left">没有来源给出冷却分钟数；不得编造“冷却 30 分钟”等具体值，也不得声称任何规模都能自然冷却到位。</td></tr><tr><td class="align-left">I8</td><td class="align-left">第一次做某套备餐，可能比熟悉后更久；计划、采购安排和菜单决定也可能另占时间。</td><td class="align-left">S4 单一商业来源称首次更久、计划约 20 分钟。</td><td class="align-left">只能写“可能”，不能写“一定超过两小时”；不能给出没有来源的倍数或固定缓冲。</td></tr><tr><td class="align-left">I9</td><td class="align-left">人数、设备和冰箱容量变化不是线性缩放：单灶、小冰箱、无冷冻、容器不足、复热设备不足都可能先成为瓶颈。</td><td class="align-left">01 的条件变量设定与容量逻辑。</td><td class="align-left">属于<strong>推论</strong>，不是来源实测；不得写“3 人就是 1.5 小时”“多一个人多 20 分钟”之类公式。</td></tr><tr><td class="align-left">I10</td><td class="align-left">这些来源是媒体编辑实践或商业内容，不是独立计时研究，也不是食品安全检测；它们能说明“有人这样做法”，不能证明“普遍有效且安全”。</td><td class="align-left">03／04 对来源性质的记录。</td><td class="align-left">不得写“研究证明”“专家一致证实”“实测显示”；写“该文章记录／作者主张”最稳。</td></tr><tr><td class="align-left">I11</td><td class="align-left">FSIS 摘要属于美国联邦指南，且本步未见页面日期；不能自动视为其他辖区规则。</td><td class="align-left">S5 的机构属性与 03 记录。</td><td class="align-left">不得把美国规则写成“全球通用”；不得替代读者所在地现行指南；引用前必须核实原文与日期。</td></tr><tr><td class="align-left">I12</td><td class="align-left">现有证据不足以支持“营养均衡”“明显省钱”“零浪费”“全家都爱吃”等结论。</td><td class="align-left">03／04 未提供营养、价格、浪费或家庭接受度数据。</td><td class="align-left">若成稿要谈这些，只能作为一般性目标或明确标注“常识性建议／未核实”，不能写成已证明的好处；不提供医疗营养建议。</td></tr></tbody></table></div>
+<hr>
+<h2>5. 逐条写作约束</h2>
+<h3>5.0 建议结构（非强制）</h3>
+<ol><li>开头给出条件式短答案：什么情况下可参考，什么情况下两小时不够。</li><li>先定义三个词：两小时、备好、五顿。</li><li>对照证据：2 人原型、4 人反例、时间口径冲突、食品安全硬约束。</li><li>给出条件式判断：可行／需放宽标准／不建议一次做五天或需改方案。</li><li>若提供做法：只作为未实测示例，并加压力测试。</li><li>来源与核实状态。</li></ol>
+<h3>5.1 结论与口径</h3>
+<ul><li><strong>C1. 开头必须给条件式答案。</strong> 前 150 字内让读者看到：不是简单“能”或“不能”，而是“在什么人数、什么完成标准、什么储存条件下可能；哪些情况现有证据不足”。不得用“看情况”收尾。</li><li><strong>C2. 首次出现“两小时”必须定义。</strong> 写明起止点、是否含冷却／分装／清洁、采购和计划是否另计，并单独说明主动操作时间。不得让读者自行猜测。</li><li><strong>C3. 首次出现“备好”必须定义层级。</strong> 明确主线是“全熟组件／成品、工作日只复热或简单组装”，不得中途偷换为“只切好”“当晚再炒”却不说明。</li><li><strong>C4. 首次出现“五顿”必须限定为五个工作日晚餐。</strong> 并说明它不等同于五道新菜或五盒成品。</li><li><strong>C5. 全文固定人数主线。</strong> 以 2 人为主线时，1 人、3 人、4 人以上必须明确标为扩展或压力情景；不得一边用 2 人案例，一边下“所有家庭”的结论。</li><li><strong>C6. 必须写明备餐日，或明确说明无法固定备餐日时如何分情景。</strong> 若设周日备餐，必须处理“周五是第 5 天”；若设周一备餐，必须说明“周五是第 4 天，处于上限”。不得笼统说“周末一次备好放五天”。</li><li><strong>C7. 结尾必须给出 if-then 判断。</strong> 例如：满足哪些条件可尝试全熟组件；哪些情况应降为部分预制；哪些情况两小时目标应放弃或改周中补做。</li></ul>
+<h3>5.2 证据与引用</h3>
+<ul><li><strong>C8. 不得把本步未核实的来源写成“本次已核实”。</strong> S1—S5 在本步均为“未核实（转引）”。成稿复核后，才可改为“已核”，并补访问日期与原文定位。</li><li><strong>C9. 所有“某人说／某媒体做／某机构建议”必须有可点击链接和核对状态。</strong> 链接应放在该说法所在段落或紧邻的脚注／来源表中；做不到就标“未核实”，不得用“有博主说”“网上都这么传”代替。</li><li><strong>C10. 严格区分“来源陈述”和“我们的推论”。</strong> 来源陈述用“该文章记录／作者主张”；推论用“据此可以推断／按该规则套用”；未核实内容用“未核实”；不得把推论写成原文事实。</li><li><strong>C11. 不得制造“多项研究一致证明”的印象。</strong> S1、S2 同属 The Kitchn，S3 是媒体编辑实践，S4 是商业内容，四者不是独立对照试验。可写“几篇公开备餐文章都采用”，但必须补一句“它们不是独立实验”。</li><li><strong>C12. S4 只能作线索，不能作细节证据。</strong> 在未取得并核对完整正文前，不得引用其 Phase 1 之后流程、具体份量、工作日晚间步骤或“90 分钟”说法；S6、S7 不得作为证据。</li><li><strong>C13. 不得编造实测、采访、计时、温度记录或读者反馈。</strong> 未做实验就写“本文没有实测”；未采访就不得写“受访者表示”。示例只能标为“基于公开来源重组的条件式示例”。</li><li><strong>C14. 精确数字必须有来源或标“未核实”。</strong> 不得用“约”“左右”把无来源数字伪装成经验值；时间、天数、温度、比例都一样。</li><li><strong>C15. 文末列出“来源与核实状态”。</strong> 每条注明标题、发布者、页面日期（若有）、访问日期（若已访问）及“已核／未核实”；不得只列一串裸链接。</li></ul>
+<h3>5.3 食品安全</h3>
+<ul><li><strong>C16. 安全是硬约束，不是优化项。</strong> 不得写“为了省时间可以把熟食放在室温更久”“闻着没坏就能吃”；也不得把口味、预算或多样性置于安全之上。</li><li><strong>C17. FSIS 三条数字仅在复核原文后作为确定事实使用。</strong> 若成稿未复核 S5，不得把“2 小时、3—4 天、165°F”写成已核实规范；若复核，必须写明机构、适用辖区、页面日期或“无可见日期”，并提示读者查当地现行指南。</li><li><strong>C18. 不得对不同辖区的安全数字取平均或混用。</strong> 美国指南、其他地区指南、不同食物类型、不同温度条件不得拼成一个“通用标准”；冲突时只能并列并说明适用条件。</li><li><strong>C19. 不得判定 S1—S3 的菜单“安全”或“违规”。</strong> 原文缺少冷却时长、备餐日、冷藏温度和保存天数，只能写“原文未给，无法判断”。</li><li><strong>C20. 不得编造冷冻、解冻、冷却或容器参数。</strong> 冷冻能放几天、如何快速冷却、容器多深、如何判断复热均匀，未核实就写“具体参数需查当地现行指南”；不得写“冷冻就永远安全”。</li><li><strong>C21. 任何五天方案必须逐类说明储存安排。</strong> 至少区分“冷藏几天内吃”“需要冷冻”“周中补做”；不得设计“周日做好五份全部冷藏到周五”的方案。未核实冷冻期限时，只讲原则，不给假精确时间表。</li></ul>
+<h3>5.4 方案、示例与边界</h3>
+<ul><li><strong>C22. 若提供具体做法，必须标为“示例／条件式草案，未实测，不是 120 分钟保证”。</strong> 不得写成“照着做一定成功”。</li><li><strong>C23. 不得编造分钟级时间表。</strong> 未核对各步骤耗时、未实测总时长，就不写“第 10 分钟做什么、第 95 分钟完成”；宁愿给顺序原则和瓶颈提醒，也不做假精确甘特图。</li><li><strong>C24. 必须至少包含一个反例或压力测试。</strong> 建议覆盖：4 人、2 小时仍需工作日晚间烹饪；无冷冻或小冰箱；单灶眼；家庭不接受重复或复热口感。每个压力情景都要说明“哪个环节先失败／需要怎样降级”。</li><li><strong>C25. 1 人、3 人、4 人以上不得伪装成有直接来源。</strong> 只能写“按人数与容量逻辑外推，尚需实测”；S1 的 2 人结果不能线性放大，S2 的 4 人结果不能改写成“全熟备好”。</li><li><strong>C26. 不得给医疗营养处方。</strong> 不写疾病、孕期、婴幼儿、严重过敏的个体化方案；遇到这些情况，明确建议咨询医生或注册营养师。</li><li><strong>C27. 不得把营养、省钱、零浪费、全家爱吃写成已被证明的好处。</strong> 没有本地价格、膳食评估、浪费称量或家庭测试，就只能作为一般性提醒，不能作为方案卖点。</li><li><strong>C28. 不得做品牌、厨具或食材带货式推荐。</strong> 提到 S4 时必须披露其商业推广属性；不写“必备神器”“唯一推荐”。</li></ul>
+<h3>5.5 语气与形式</h3>
+<ul><li><strong>C29. 不指责、不制造焦虑。</strong> 禁用“你只是不够自律”“聪明人都这样备餐”之类表达；承认晚上精力有限、厨房条件不同、口味偏好合理。</li><li><strong>C30. 标题与开头不得无条件承诺。</strong> 不使用“两小时搞定一周晚餐”作为无副标题的绝对结论；可用“两小时能备好一周晚餐吗？先看这三个条件”这类条件式表达。</li><li><strong>C31. 先结论、后展开，适合手机阅读。</strong> 关键判断放前面；对比用表格；术语首次出现即解释，如墙钟时间、主动操作时间、全熟组件、部分预制；段落短，避免长篇定义堆叠。</li><li><strong>C32. 不把“方案”和“证明它可行的证据”混在一起。</strong> 方案段落要标注“这是示例”；证据段落只评价来源能支持到什么程度；未实测部分单独列出。</li></ul>
+<hr>
+<h2>6. 成稿前核对表</h2>
+<ul><li>[ ] 开头已给出条件式结论，不是“能／不能／看情况”三选一。</li><li>[ ] “两小时”“备好”“五顿”、人数和备餐日均已明确。</li><li>[ ] 没有把“五顿”偷换成“五道新菜”“五盒成品”或“五晚不开火”。</li><li>[ ] 所有“某人／某媒体／某机构说或做”都有可点击链接及核实状态。</li><li>[ ] 本步未核实的 S1—S5 没有被写成“已核实”。</li><li>[ ] S4 截断部分、S6、S7 没有被当作证据。</li><li>[ ] 若引用 FSIS 数字，已复核原文、注明辖区与日期；否则明确标注未核实。</li><li>[ ] 没有“周日做好五份全部冷藏到周五”的方案。</li><li>[ ] 没有给出编造的分钟表、冷却时长、冷冻天数或实测记录。</li><li>[ ] 4 人案例没有被写成“两小时全部备好”。</li><li>[ ] 至少一个反例或压力情景已包含。</li><li>[ ] 示例已标“未实测”，没有“保证成功”“一定省钱”“营养均衡”“全家都爱”等越界结论。</li><li>[ ] 没有医疗建议、品牌带货或未披露的商业推广。</li><li>[ ] 文末附来源清单与核实状态。</li></ul>
+<p>[S1]: <a href="https://www.thekitchn.com/no-weeknight-cooking-meal-prep-plan-23107674" rel="noopener noreferrer">https://www.thekitchn.com/no-weeknight-cooking-meal-prep-plan-23107674</a>
+[S2]: <a href="https://www.thekitchn.com/meal-prep-cozy-winter-dinners-power-hour-23257008" rel="noopener noreferrer">https://www.thekitchn.com/meal-prep-cozy-winter-dinners-power-hour-23257008</a>
+[S3]: <a href="https://www.bonappetit.com/story/meal-strategy" rel="noopener noreferrer">https://www.bonappetit.com/story/meal-strategy</a>
+[S4]: <a href="https://prepwellnutrition.com/blog/meal-prep-week-guide" rel="noopener noreferrer">https://prepwellnutrition.com/blog/meal-prep-week-guide</a>
+[S5]: <a href="https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety" rel="noopener noreferrer">https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety</a>
+[S6]: <a href="https://www.thekitchn.com/collection/power-hour-meal-prep" rel="noopener noreferrer">https://www.thekitchn.com/collection/power-hour-meal-prep</a>
+[S7]: <a href="https://madebymandy.substack.com/p/dietitian-approved-meal-prep-5-days" rel="noopener noreferrer">https://madebymandy.substack.com/p/dietitian-approved-meal-prep-5-days</a></p>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

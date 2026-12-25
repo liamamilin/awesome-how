@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>04 综合 · 怎么系统修改一篇初稿而不只是改错别字？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么系统修改一篇初稿而不只是改错别字？ · 六步成稿</p>
+  <h1><span class="step-no">04</span> 综合</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link is-active" href="04-synthesis.html" aria-current="page"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-04">
+<h1>04 综合：怎样系统修改初稿，而不只是改错别字</h1>
+<h2>结论</h2>
+<p>系统修改的关键，是先把修改拆成不同轮次，分别处理不同对象，并非更仔细地逐字读一遍：</p>
+<ol><li>先搁置初稿，换成读者视角；</li><li>用“一句话主旨—目的—读者—证据”立起全文标尺；</li><li>用反向提纲逐段检查“这段在说什么、在做什么、是否支撑主旨”；</li><li>把结构问题转成保留、删除、合并、拆分、移动、补充证据或调整主旨等动作；</li><li>结构稳定后，才进入句子润色和校对。</li></ol>
+<p>四份写作中心材料在“整体判断先于字句打磨”“主旨—证据—组织—读者要一起检查”上互相呼应。但四份都是规范建议，不是效果研究；因此，下面既有跨来源文本支撑的做法，也有本步整合出的操作方案，不能当作“已被证明能提高成绩或发表率”的方法。</p>
+<p>&gt; <strong>核对声明</strong>：03 上游记录称四页均于 2026-12-22 以只读方式打开，返回 HTTP 200，正文完整。本步未能重新打开这些页面，因此下文对四页具体内容的转述，链接虽照录，但本步独立核对状态均为<strong>未核实（本步）</strong>，依据仅为 03 的查阅记录。正式引用前，请按链接复核原文。</p>
+<hr>
+<h2>一、先分清四种“证据”</h2>
+<p>本文所说“证据级”，只指<strong>能否回链到来源文本的明确表述</strong>，不指“效果已被实验证明”。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">标签</th><th scope="col" class="align-left">含义</th><th scope="col" class="align-left">在本综合中的例子</th></tr></thead><tbody><tr><td class="align-left"><strong>原文级</strong></td><td class="align-left">03 记录中某页明确写出的主张或做法；只证明“该页这样主张”，不证明做法有效</td><td class="align-left">UNC 把 revision 解释为“see again”；UW 列出反向提纲的四种提取方式</td></tr><tr><td class="align-left"><strong>互证级</strong></td><td class="align-left">两页以上在相近意义上写出同一做法或检查项；仍只是规范文本之间的呼应，不是效果证据</td><td class="align-left">UNC 与 Purdue 都要求先搁置、后回看；Harvard 与 UW 都要求做反向提纲</td></tr><tr><td class="align-left"><strong>综合推论</strong></td><td class="align-left">本步为回答问题而组合、排序或命名的操作建议；没有单一来源直接背书</td><td class="align-left">“论证卡→段落功能表→动作菜单→复检”的流程；定稿停止条件</td></tr><tr><td class="align-left"><strong>缺口</strong></td><td class="align-left">四页没有提供，或本步无法核实</td><td class="align-left">效果数据、修改完成标准、中文非虚构文体适用性、本步独立复核</td></tr></tbody></table></div>
+<hr>
+<h2>二、哪些内容能互证</h2>
+<p>把四页按主题对齐后，主要形成两组重叠：<strong>UNC 与 Purdue</strong> 在完整修改过程上呼应较多；<strong>Harvard 与 UW</strong> 在反向提纲上呼应较多。四组交叉处，是“主旨—证据—组织—读者”这一共同核心。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">主题</th><th scope="col" class="align-left">各来源写到什么</th><th scope="col" class="align-left">互证范围</th></tr></thead><tbody><tr><td class="align-left"><strong>修改不是单纯校对，先处理大问题</strong></td><td class="align-left"><a href="https://writingcenter.unc.edu/tips-and-tools/revising-drafts/" rel="noopener noreferrer">UNC</a> 把 revision 解释为“see again”，区分 proofreading 与 editing，认为表层处理不能代替对想法和组织的修改；<a href="https://owl.purdue.edu/owl/general_writing/the_writing_process/proofreading/steps_for_revising.html" rel="noopener noreferrer">Purdue</a> 把内容重组放在细节润色之前；<a href="https://writingcenter.fas.harvard.edu/tips-organizing-your-essay" rel="noopener noreferrer">Harvard</a> 与 <a href="https://writing.wisc.edu/handbook/processandstructure/reverseoutlines/" rel="noopener noreferrer">UW</a> 只处理论点、证据与组织。</td><td class="align-left">UNC 与 Purdue 直接支撑“修改≠校对、先大后小”。Harvard 与 UW 只覆盖组织层，不能据此说它们对句子层或校对顺序也有同样主张。</td></tr><tr><td class="align-left"><strong>搁置与换视角</strong></td><td class="align-left">UNC 建议初稿完成后等几小时、至少一天再看；Purdue 建议至少两次把稿子放到一边，如可能隔一两天，并要求假装这是别人的论文，从读者角度指出最成功和最不成功的部分；UNC 要求写作目的能向读者交代、语气适合读者；Harvard 关注读者能否看见观点连接；UW 问读者可能在哪里被组织方式绊住。</td><td class="align-left">多源互证“搁置与切换视角”。但“等多久、搁置几次”的具体数值只有 UNC 或 Purdue 单方给出，不能互证。</td></tr><tr><td class="align-left"><strong>主旨、目的、证据对齐</strong></td><td class="align-left">UNC：检查全文焦点、范围、中心论点、写作目的，以及每项主张是否有支持；Purdue：用一句话概括主旨与证据，再确认读者、目的、证据和引用；Harvard：把论点拆成段落任务，为每个分论点列证据、理由和对反方的考虑；UW：问每段是否回扣主旨。</td><td class="align-left">四页共同覆盖“围绕主旨、目的、读者、证据做整体诊断”。</td></tr><tr><td class="align-left"><strong>反向提纲</strong></td><td class="align-left">Harvard 建议初稿后逐段提炼要点，用临时小标题看段落功能，再回答七个组织问题；UW 给出四种提取方式：抄主题句、写一句段意、“主题—功能”两句说明、用完整句写思想单位。</td><td class="align-left">Harvard 与 UW 互证“用反向提纲诊断结构”，并共享部分检查项：顺序、重复、段落超载或需拆分、读者是否跟得上。两者是否同源、是否经过效果检验，未知。</td></tr><tr><td class="align-left"><strong>把诊断变成结构动作，主旨可以调整</strong></td><td class="align-left">UW 明确列出保留、删除、合并、拆分、移动，并可修改主旨以容纳新观点；Purdue 说不合主旨的想法要么改主旨以容纳、要么删去；Harvard 的问题包括后段要点应否提前、是否有漏掉的要点。</td><td class="align-left">多源互证“结构诊断要落到段落动作”，且主旨不是不可动。 Purdue 的动作范围与 UW 的菜单不完全相同，见第四节。</td></tr><tr><td class="align-left"><strong>朗读与语言层修改</strong></td><td class="align-left">UNC 建议大声朗读全文和逐句朗读，删去冗词、空泛表达、离题内容，并按需强化动词、减少重复、减少介词短语、变化句式、精确选词；Purdue 也建议朗读、删除多余词和空泛表达、寻找意义不明的句子，再处理语法和用法错误。</td><td class="align-left">UNC 与 Purdue 互证“朗读是发现语言问题的入口”。Harvard 与 UW 未涉及这一层；效果未核实。</td></tr></tbody></table></div>
+<p>这些互证说明，相关建议在四页中不是孤例；但不说明四页彼此独立，也不说明它们经过实证检验。四页同属大学写作中心，可能共享学科惯例或未注明的来源。</p>
+<hr>
+<h2>三、哪些不能互证</h2>
+<p>单一来源不等于错误，只表示在本材料集内找不到第二处呼应。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">内容</th><th scope="col" class="align-left">出处</th><th scope="col" class="align-left">说明</th></tr></thead><tbody><tr><td class="align-left">每次只处理两三个主要方面；从打印稿入手；逐条自问，包括反方；写作者自述写了六稿；句子层的具体清单</td><td class="align-left"><a href="https://writingcenter.unc.edu/tips-and-tools/revising-drafts/" rel="noopener noreferrer">UNC</a></td><td class="align-left">其余三页未提这些具体处方；“六稿”是自述轶事，不能当效果证据。</td></tr><tr><td class="align-left">至少两次搁置、如可能隔一两天；发现可疑语法先记下、不必当场解决；指出最成功和最不成功的部分</td><td class="align-left"><a href="https://owl.purdue.edu/owl/general_writing/the_writing_process/proofreading/steps_for_revising.html" rel="noopener noreferrer">Purdue</a></td><td class="align-left">其余三页未提这些具体做法。</td></tr><tr><td class="align-left">“先列提纲再写”不一定符合思路形成过程，初稿后的反向提纲往往更有用；临时小标题；七个问题的完整清单；桑德尔论点示例</td><td class="align-left"><a href="https://writingcenter.fas.harvard.edu/tips-organizing-your-essay" rel="noopener noreferrer">Harvard</a></td><td class="align-left">其他三页没有讨论“先列提纲”的利弊；示例是教学示例，不是真实改稿个案。</td></tr><tr><td class="align-left">四种提取方式的完整分类；五个问题的完整清单；保留、删除、合并、拆分、移动的动作清单；苹果电脑广告的假设示例</td><td class="align-left"><a href="https://writing.wisc.edu/handbook/processandstructure/reverseoutlines/" rel="noopener noreferrer">UW</a></td><td class="align-left">其余三页未提供同样的分类；示例是假设性教学示例，不是真实学生稿件记录。</td></tr><tr><td class="align-left">四页共同确认的完整流程</td><td class="align-left">无</td><td class="align-left">没有一页同时覆盖从论点、组织到句子、校对的全部环节；把四页拼起来是综合推论。</td></tr><tr><td class="align-left">做法有效的证据</td><td class="align-left">无</td><td class="align-left">四页均无研究设计、样本、对照或结局指标；没有报告按此修改后读者理解、成绩或发表结果是否改善。</td></tr><tr><td class="align-left">方法选用的依据</td><td class="align-left">无</td><td class="align-left">UW 未说明何时该选哪一种提取方式、由谁判断；Harvard 未说明七个问题的先后关系和适用文体。</td></tr></tbody></table></div>
+<hr>
+<h2>四、差异与处方冲突：并列呈现，不评分、不加权</h2>
+<p>以下有些只是覆盖范围不同，并非直接逻辑矛盾；但也不能强行合并成一条统一规定。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">差异点</th><th scope="col" class="align-left">并列呈现</th><th scope="col" class="align-left">关系说明</th></tr></thead><tbody><tr><td class="align-left"><strong>冷却的长度与次数</strong></td><td class="align-left">UNC：等几小时或至少一天再看。 Purdue：至少两次搁置，一次在重组阶段，一次在润色细节阶段；如可能隔一两天。</td><td class="align-left">不矛盾，处方粗细不同。没有比较证据，不能判定哪种更有效。</td></tr><tr><td class="align-left"><strong>流程分段与覆盖范围</strong></td><td class="align-left">UNC：一个从宏观到中观再到句子的持续“再看”过程，每次集中在两三个主要方面。 Purdue：两次搁置，先内容重组，后润色细节，再收紧语言、处理语法用法。 Harvard：只讲论点展开与篇章组织。 UW：只讲反向提纲及结构动作。</td><td class="align-left">覆盖范围不同，不是互相否定；不能把四页剪成同一套“标准顺序”。</td></tr><tr><td class="align-left"><strong>不合主旨的内容怎么办</strong></td><td class="align-left">Purdue：每个想法都要回扣中心论点；不合的，要么修改论点以容纳，要么删去。 UW：动作包括保留、删除、合并、拆分、移动，也可修改主旨以容纳新观点，并指出反向提纲可显示哪里需要扩展证据或分析。 Harvard：后段才出现的要点可以提前，初稿漏掉的要点可以补。</td><td class="align-left">Purdue 字面上给出较窄的二选一，UW 的动作菜单更宽，Harvard 又提示移动与补充。并列保留，不加权；若整合使用，必须标明是综合推论。</td></tr><tr><td class="align-left"><strong>是否先列提纲</strong></td><td class="align-left">Harvard：先列提纲再写不一定符合思路在写作中逐渐成形的实际，初稿后做反向提纲往往更有用。 UNC、Purdue、UW：未讨论“先列提纲”。</td><td class="align-left">其他三页的沉默既不支持也不反对 Harvard；不能写成“四页一致反对先列提纲”。</td></tr><tr><td class="align-left"><strong>结构自检问题</strong></td><td class="align-left">Harvard 七问：顺序是否合理；论证是否有缺口；主题句是否清楚；重复段落是否都需要；是否有一段装太多要点需拆分；后段要点是否应提前；是否漏掉要点。 UW 五问：每段是否回扣主旨；读者是否难以跟随顺序；是否重复可合并；是否一段多主题需拆分；段落是否过长或过短需调整。</td><td class="align-left">重叠在顺序与读者跟随、重复、拆分；Harvard 多出缺口、主题句、提前、漏点，UW 多出段落长短。不是冲突，是清单不重合。</td></tr><tr><td class="align-left"><strong>校对在流程中的位置</strong></td><td class="align-left">UNC：明确区分 proofreading 与 revision，主张通读全文后再校对。 Purdue：页面放在 Proofreading 栏目下，但步骤把语法、用法放在“收紧语言”之后，且未使用“高层次关注/低层次关注”的区分。</td><td class="align-left">顺序相近，概念边界说明不同；不构成直接矛盾，但不能把 Purdue 的栏目名当作它主张“修改就是校对”。</td></tr></tbody></table></div>
+<hr>
+<h2>五、综合推论：一套可执行的系统修改流程</h2>
+<p>以下流程是本步把互证部分组合起来的操作方案；引用来源处属于原文记载或跨来源互证，未标出处处属于综合推论。它按“问题类型”编排，不表示给四份来源加权。</p>
+<h3>1. 冷却与立标尺</h3>
+<p><strong>输出：一张“论证卡”。</strong></p>
+<ul><li>初稿写完后先停放；按 UNC 等几小时到一天，或按 Purdue 安排两次离开再看。</li><li>用一页纸写清：<ul><li>这篇文章要回答的问题或目的；</li><li>写给谁看；</li><li>如果读者只能记住一句话，那句话是什么；</li><li>主要分论点有哪些，各自靠什么证据、理由支撑，考虑到哪些反方；</li><li>我向读者承诺了什么，结尾是否兑现。</li></ul></li><li>Purdue 的“一句话概括主旨”、Harvard 的“论点拆成分论点”、UNC 的“目的—读者—证据”在这里合成一张卡。</li></ul>
+<p><strong>不要在这一步开始逐字改句子。</strong> UNC 明确指出，边写边改容易看不到全文，还可能把最终会删掉的句子改得很精细。</p>
+<h3>2. 做反向提纲</h3>
+<p><strong>输出：编号的“段落功能表”。</strong></p>
+<ul><li>按 Harvard 的做法，可以先给各部分加临时小标题，看它在论证中起什么作用；按 UW 的做法，选一种提取方式：<ul><li>抄每段主题句；</li><li>首句不是概括句时，为每段写一句摘要；</li><li>写“这段谈什么—这段做什么（比较、提议、描述、设定因果等）”两句；</li><li>较难的稿子，逐段用完整句写段内思想单位。</li></ul></li><li><strong>可选建议（推论）</strong>：初次诊断可先用“抄主题句”或“一句段意”；结构难辨时再用“主题—功能”或完整句思想单位。UW 本身没有说明如何选法。</li><li>给段落编号，填表：</li></ul>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">段号</th><th scope="col" class="align-left">这段说什么（一句话）</th><th scope="col" class="align-left">它做什么（功能）</th><th scope="col" class="align-left">支撑哪条分论点</th><th scope="col" class="align-left">证据是否足够</th><th scope="col" class="align-left">读者可能在哪卡住</th></tr></thead><tbody><tr><td class="align-left"></td><td class="align-left"></td><td class="align-left"></td><td class="align-left"></td><td class="align-left"></td><td class="align-left"></td></tr></tbody></table></div>
+<p>这张表是 Harvard 的问题意识与 UW 的提取方法合在一起的综合工具。</p>
+<h3>3. 用合并的问题库诊断</h3>
+<p><strong>输出：两三个主要结构问题，而非一长串字句小错。</strong></p>
+<p>先看全文，依据 UNC、Purdue、Harvard、UW：</p>
+<ul><li>范围是否过大或过小，焦点是否合适；</li><li>中心论点是否仍成立，是否需要调整；</li><li>写作目的能否向读者交代清楚；</li><li>每项主张是否有足够证据，引用是否得当；</li><li>各部分比例是否失衡，是否兑现了对读者的承诺。</li></ul>
+<p>再看段落，依据 Harvard、UW、UNC、Purdue：</p>
+<ul><li>每段是否回扣主旨；</li><li>顺序是否合理，读者会在哪里跟丢；</li><li>是否有几段重复同一观点，可以合并；</li><li>是否有段落装了几个主题，需要拆分；</li><li>段落是否过长或过短；</li><li>主题句是否清楚说出要点；</li><li>论证是否有缺口，初稿是否漏掉要点；</li><li>是否漏掉重要的反方观点；</li><li>哪些地方需要补充证据或分析。</li></ul>
+<p><strong>每次只抓两三个最影响论证的结构问题</strong>（UNC 的具体处方，仅一源；本步把它列为可选约束，不是四源共识）。逐句校对暂时不做。</p>
+<h3>4. 把问题改成段落动作</h3>
+<p><strong>输出：改后的稿，以及第二版反向提纲。</strong></p>
+<p>对诊断出的问题，使用 UW、Purdue、Harvard 合起来的动作菜单：</p>
+<ul><li><strong>保留</strong>：这一段有清楚功能，且回扣主旨；</li><li><strong>删除</strong>：与主旨无关，或删后论证更清楚；</li><li><strong>合并</strong>：几段重复同一观点；</li><li><strong>拆分</strong>：一段承担多个主题；</li><li><strong>移动</strong>：观点有价值但位置不对，或后段要点应提前；</li><li><strong>补充</strong>：证据或分析不足，需要加材料、解释或反方回应；</li><li><strong>重写主题句</strong>：段意正确，但主题句没有说出要点；</li><li><strong>调整主旨</strong>：新出现的观点有价值，原主旨需要扩大或改写以容纳它。</li></ul>
+<p><strong>综合推论的判断规则</strong>：先分清问题是“主旨需要更新”“位置或分量不对”还是“真的无关”。需要更新的，修改主旨容纳；位置不对的，移动、拆分或合并；证据不足的，补充；确实游离的，再删。不要因为一段暂时放不进旧提纲，就立刻删掉可能有价值的新观点。Purdue 与 UW 都允许修改主旨以容纳新点，但“先判断再删”的具体顺序是本步推论。</p>
+<p>改完后重新做一次反向提纲。<strong>本步提出的阶段过关标准（推论）</strong>：每段都有可说明的功能，回扣主旨，顺序能向读者交代，没有重复、超载或明显漏点。未过关就继续改结构，不进入逐字润色。</p>
+<h3>5. 中观连贯与句子修改</h3>
+<p><strong>输出：一篇结构和语言都站得住的通读稿。</strong></p>
+<ul><li>先处理中观层：重写主题句和过渡，调整各部分比例，确认结论收束、承诺兑现（UNC、Harvard）。</li><li>再进入语言层：<ul><li>大声朗读全文，再逐句朗读，标记读起来磕绊、分心、失去重点或意义不明的地方（UNC、Purdue）；</li><li>删去多余词、空泛表达、离题内容和误用词（UNC、Purdue）；</li><li>按需要强化动词、减少重复、减少介词短语、变化句式、精确选词（UNC）；</li><li>检查语气和正式程度是否适合读者（UNC）。</li></ul></li></ul>
+<h3>6. 校对与读者终检</h3>
+<p><strong>输出：定稿，或退回第 2 轮。</strong></p>
+<ul><li>最后处理语法、标点、拼写和用法错误；可疑处先标记，再统一查（Purdue、UNC）。</li><li>假装这是别人写的稿子，指出最成功和最不成功的部分，并说明如何改（Purdue）。</li><li>按读者视角走一遍：哪一段会让人跟丢，哪里需要更多解释（Harvard、UW）。</li><li>如果终检发现主旨或结构有硬伤，退回第 2 至第 4 轮，而不是在句子层勉强修补（推论）。</li></ul>
+<h3>本步提出的定稿检查（不是来源标准）</h3>
+<ul><li>能用一句话说清主旨，且全文确实围绕它展开；</li><li>每段有清楚功能，顺序能向读者交代，无已知的重复、超载或关键缺口；</li><li>对读者的承诺已兑现，主要证据和反方已处理或至少已说明；</li><li>目的、语气、正式程度适合目标读者；</li><li>剩余问题只是局部字句问题，不需要再重组；</li><li>已完成最后一轮校对。</li></ul>
+<p>四页均未提供“何时算修改完成”的可操作标准；以上六条是本步的综合提案，效果未核实。</p>
+<hr>
+<h2>六、缺口与未核实项</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">缺口</th><th scope="col" class="align-left">具体表现</th><th scope="col" class="align-left">状态</th></tr></thead><tbody><tr><td class="align-left"><strong>效果证据</strong></td><td class="align-left">四页都是写作中心教学指南，没有研究设计、样本、对照或结局指标；无法判断按这些做法修改后，读者理解、写作质量、成绩或发表率是否提高。</td><td class="align-left">证据不足</td></tr><tr><td class="align-left"><strong>完成标准</strong></td><td class="align-left">UNC 指出页面建议最终校对，但没有给出“何时算修改完成”的可操作标准；其他三页也未提供。</td><td class="align-left">证据不足；本文检查表为推论</td></tr><tr><td class="align-left"><strong>方法选择</strong></td><td class="align-left">UW 未说明四种提取方式如何选、由谁判断；Harvard 七问的先后关系和适用文体未说明。</td><td class="align-left">未核实</td></tr><tr><td class="align-left"><strong>文体与语言迁移</strong></td><td class="align-left">四页都是英文大学写作语境，示例集中在议论文或课程论文；对中文说明、报告、评论等非虚构文体是否适用，四页均未验证。</td><td class="align-left">未核实</td></tr><tr><td class="align-left"><strong>作者与时效</strong></td><td class="align-left">Purdue、Harvard、UW 页面未显示作者和日期；UNC 页面元数据标注修改时间 2026-03-04，但正文未署个人作者。</td><td class="align-left">无法据此判断权威性或时效</td></tr><tr><td class="align-left"><strong>引用链</strong></td><td class="align-left">UNC 页面引用了几本写作手册和 Peter Elbow 的《Writing with Power》，但 03 未逐一打开这些文献；只能确认“该页引用了它们”。</td><td class="align-left">未核实</td></tr><tr><td class="align-left"><strong>本步独立复核</strong></td><td class="align-left">03 记录四页为 HTTP 200、全文可读、无截断；本步未能重新打开四页，因此本步对页面原文的直接核对状态为未核实。</td><td class="align-left">未核实（本步）</td></tr><tr><td class="align-left"><strong>同源性与独立性</strong></td><td class="align-left">四页同属大学写作中心，可能共享学科惯例或未注明的来源；无法确认 Harvard 与 UW 的反向提纲建议是否独立形成。</td><td class="align-left">未核实</td></tr></tbody></table></div>
+<hr>
+<h2>来源清单与本步核对状态</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">简称</th><th scope="col" class="align-left">页面</th><th scope="col" class="align-left">03 记录状态</th><th scope="col" class="align-left">本步独立核对</th></tr></thead><tbody><tr><td class="align-left">UNC</td><td class="align-left">The Writing Center, University of North Carolina at Chapel Hill. *Revising Drafts*. <a href="https://writingcenter.unc.edu/tips-and-tools/revising-drafts/" rel="noopener noreferrer">https://writingcenter.unc.edu/tips-and-tools/revising-drafts/</a></td><td class="align-left">2026-12-22 打开，HTTP 200，正文完整</td><td class="align-left">未核实（本步未重开）</td></tr><tr><td class="align-left">Purdue</td><td class="align-left">Purdue OWL. *Steps for Revising Your Paper*. <a href="https://owl.purdue.edu/owl/general_writing/the_writing_process/proofreading/steps_for_revising.html" rel="noopener noreferrer">https://owl.purdue.edu/owl/general_writing/the_writing_process/proofreading/steps_for_revising.html</a></td><td class="align-left">2026-12-22 打开，HTTP 200，正文完整</td><td class="align-left">未核实（本步未重开）</td></tr><tr><td class="align-left">Harvard</td><td class="align-left">Harvard College Writing Center. *Tips for Organizing Your Essay*. <a href="https://writingcenter.fas.harvard.edu/tips-organizing-your-essay" rel="noopener noreferrer">https://writingcenter.fas.harvard.edu/tips-organizing-your-essay</a></td><td class="align-left">2026-12-22 打开，HTTP 200，正文完整</td><td class="align-left">未核实（本步未重开）</td></tr><tr><td class="align-left">UW</td><td class="align-left">The Writing Center, University of Wisconsin–Madison. *Creating a Reverse Outline*. <a href="https://writing.wisc.edu/handbook/processandstructure/reverseoutlines/" rel="noopener noreferrer">https://writing.wisc.edu/handbook/processandstructure/reverseoutlines/</a></td><td class="align-left">2026-12-22 打开，HTTP 200，正文完整</td><td class="align-left">未核实（本步未重开）</td></tr></tbody></table></div>
+<p><strong>最小行动版</strong>：先搁置初稿→写清“主旨—读者—目的—证据”论证卡→做反向提纲并填段落功能表→只抓两三个结构问题→执行保留、删除、合并、拆分、移动、补充或调整主旨→结构过关后再朗读改句→最后校对并用读者视角终检；发现主旨或结构硬伤，退回反向提纲。这是四份规范建议的综合推论，不是已经验证有效的固定程序。</p>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

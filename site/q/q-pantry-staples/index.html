@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>怎么搭建一个能随时做出家常菜的常备食材库？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="../../index.html">← 返回全部题目</a></p>
+<header class="page-head">
+  <p class="eyebrow">成稿指南 · AI 辅助整理</p>
+  <div class="page-title-row"><h1>怎么搭建一个能随时做出家常菜的常备食材库？</h1><span class="tag tag-done">成稿</span></div>
+  <p class="lead-note">主食、蛋白、调味、轮换</p>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link is-active" href="#step-06" aria-current="page"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown guide-body" id="step-06">
+<h1>常备食材库怎么搭：从常做菜出发，分次备齐、持续调整</h1>
+<p>常备食材库的目标不是把柜子塞满，而是让几道事先约定的家常菜在需要时做得出来：食材找得到、缺了知道补、长期不用能调整。【综合推导】家庭人数、饮食限制、厨房设备、可投入时间、采购频率和储存空间不同，因此不存在一份通用的“最佳清单”。【编辑建议】下面先区分证据层次，再给出可按自家情况试行的步骤。</p>
+<h2>一、先分清四类内容</h2>
+<h3>机构规范：本包缺位</h3>
+<p>据来源包，S01 是个人博客中的采购与组织经验，S02 是媒体采访中的个人陈述；两者都不是机构规范，也不是研究论文或对照试验。【综合推导】</p>
+<p>因此，本包没有可用的机构规范文本，不能据此推出“必须这样储存”“可以保存多久”或“某种食材是否还能吃”。【综合推导】</p>
+<p>储存条件、期限和可食用性，应回到包装上的储存指引或有权限的权威食品安全依据，不由本文判断。【编辑建议】</p>
+<h3>个体或团队实践：只有个人做法，没有团队流程</h3>
+<p>据管理方来源记录，两源均标注为“已获取原页正文（verified）”；本步未独立打开原页，因此在本步视角下对原页仍是“未获取原页正文／未复核”。这只是保留核对限制，不把管理方记录改写成更强结论。【编辑建议】</p>
+<p>S01 介绍了一套个人采购与组织经验：从常做的菜出发，整理常用且多用途的食材，按主食干货、油醋与酱汁、罐头等类别组织；购物前先检查已有食材，再决定补充什么。【直接归因｜S01】</p>
+<p>在采购节奏上，S01 明确写道：“You don’t have to buy everything at once!”【直接归因｜S01】</p>
+<p>S01 没有说明采购频率、清单规模、储存期限或效果数据，也未提供该页是否含商业推广的披露信息。【直接归因｜S01】</p>
+<p>S02 记录了若干直接受访者的个人做法：Sherman 只把常用熟悉的食材换装到容器中，陌生食材保留原包装和说明；Saffitz 用盒子收纳并用胶带标签标识；Pham 把高频食材放在可见易取处、低频食材另存；Eden 会定期整理。【直接归因｜S02】</p>
+<p>Sherman 的做法以常用为标准，文中原话是“only the ones I use regularly”。【直接归因｜S02】</p>
+<p>这些是并列的个人陈述，不能外推为厨师团队流程、共同分工或行业标准；S02 没有说明标签具体写什么、多久整理、如何划分高频与低频、低频放在哪里、Eden 的完整身份，也没有提供这些做法的效果数据。【直接归因｜S02】</p>
+<p>该采访文章有带货披露，因此受访者、品牌、容器或商品都不能被视为背书，也不据此生成采购建议。【直接归因｜S02】S01 的披露信息未提供。【直接归因｜S01】</p>
+<h3>研究报告要求：写作标准，不是厨房规范</h3>
+<p>以下是本任务对研究报告的要求，用来约束本文的表达强度，不是外部研究方法规范，也不是来源提出的厨房做法。【编辑建议】</p>
+<ul><li>分层表述：机构规范、个体实践、研究报告要求与应用建议分开写，不把个人经验写成研究结论。【编辑建议】</li><li>有限引用：只使用 S01、S02 两个固定编号；每源短摘录只出现一次，其余内容转述；不补造数量、周期、标签内容或效果数据。【编辑建议】</li><li>状态透明：同时保留管理方记录与本步“未获取原页正文／未复核”的限制，不声称本步读过或复核原页。【编辑建议】</li><li>结论限制：这些材料最多支持“有人这样做”和待检验假设，不能写成“研究表明”“机构规定”“厨师都这样做”或“保证随时能做”。【编辑建议】</li><li>商业披露：涉及 S02 时要说明采访有带货披露；来源未说明之处直接写“来源未说明”或“证据不足”。【编辑建议】</li></ul>
+<h3>自己的应用建议：待试行的应用方案</h3>
+<p>下面步骤属于基于 S01、S02 的综合推导与应用建议，未经效果验证，不是来源结论，也不是机构规范；适合先小范围试行，再按自家情况调整。【综合推导】</p>
+<h2>二、选、放、补、验：一套可执行的顺序</h2>
+<h3>1. 先定场景，再列“菜品—食材”</h3>
+<p>先写下家庭人数、饮食限制、厨房设备、可投入的做菜时间、采购频率和储存空间；这些条件决定清单能有多大、补货节奏能有多快。【编辑建议】</p>
+<p>从最近反复做的几道菜开始，把每道菜需要的食材列出来，找出在不同菜里反复出现、用途较广的食材，分成“核心常备”和“可选补充”：核心是支撑目标菜、使用较频繁且用途较广的；可选是偶尔才用、先不急着备的。【编辑建议】</p>
+<p>S01 从常做菜出发整理常用、多用途的食材，但没有给出菜品数量或筛选公式。【直接归因｜S01】具体边界要自己定。【编辑建议】</p>
+<h3>2. 首轮只补核心，不必一次买齐</h3>
+<p>S01 提醒不必一次买齐。【直接归因｜S01】据此，首轮只补“核心常备”里的缺项，已有食材先不重复购买，等实际用起来再扩充。【综合推导】</p>
+<p>这里有一个需要自己权衡的张力：“随时能做”容易让人先备很多，而 S01 的建议是逐步建立；来源没有讨论如何平衡两者，只能按家庭的采购频率、空间和实际消耗决定节奏。【综合推导】</p>
+<h3>3. 按类别放稳，按频率安排可见性</h3>
+<p>S01 按主食干货、油醋与酱汁、罐头等类别组织食材。【直接归因｜S01】可以借用这种分类思路，但类别名称和数量按自家厨房调整，重点是同类食材有固定位置，方便查找和盘点。【综合推导】</p>
+<p>Pham 把高频食材放在可见易取处、低频食材另存。【直接归因｜S02】可据此把最常用的几样放在开门就能看到、伸手就能拿到的位置，把低频食材移出常用区；这是单源做法的应用，来源没有说明如何判定高低频、多久重估，也没有证明它能减少缺货或翻找。【综合推导】</p>
+<h3>4. 常用熟悉的才换装，陌生食材保留原包装</h3>
+<p>Sherman 只把常用熟悉的食材换装，陌生食材保留原包装及说明；Saffitz 用盒子收纳并以胶带标签标识。【直接归因｜S02】</p>
+<p>可把两者组合为：常用且熟悉的食材才考虑换装，不熟悉的先保留原包装和说明；盒子与胶带标签只是可选工具，不是必须购买的商品。【综合推导】</p>
+<p>S02 没有说明 Saffitz 的标签写名称、日期还是其他信息，也没有说明这套做法用于家庭厨房还是职业厨房。【直接归因｜S02】</p>
+<p>作为编辑建议，标签可先写食材名称，是否加日期由使用者决定；无论是否加日期，都不能替代包装上的储存与期限指引。【编辑建议】</p>
+<p>把“常用性”同时用于清单筛选、摆放和换装判断，是可尝试的整合思路；但这只是把不同来源的做法组合起来，不是经过验证的固定流程。【综合推导】</p>
+<h3>5. 设两个检查时点：购物前检查，另设整理时点</h3>
+<p>S01 的做法是购物前先检查已有食材，再补充缺项。【直接归因｜S01】Eden 的做法是定期整理。【直接归因｜S02】</p>
+<p>可把两者设为不同时点：每次采购前先看现有食材和目标菜缺什么；另外设一个整理时点，把长期不用的食材移到低频区，再决定是否保留。【综合推导】</p>
+<p>S02 没有说明 Eden 的整理周期和判断标准。【直接归因｜S02】周期和整理动作由自己试行确定，不能把任何固定频率说成来源规定。【编辑建议】</p>
+<h3>6. 小范围试行，用实际结果增删</h3>
+<p>先按这套方案试行一段时间，观察三件事：想做目标菜时是否缺料、需要时是否找不到、是否有食材长期闲置。【编辑建议】</p>
+<p>根据观察结果增删清单、调整位置和备用量，让备用量与实际消耗大致匹配；“柜子很满”不等于“随时能做”，备得多也不能保证随时做得出菜。【综合推导】</p>
+<p>这些观察项是本文建议，来源没有提供缺货率、浪费量、备餐时间或“随时能做”成功率等数据，因此不能宣称这套方案能显著减少浪费或保证每顿都能做。【编辑建议】</p>
+<h3>7. 守住安全边界</h3>
+<p>常备食材库只解决“有食材、找得到、会补充”，不解决“是否安全可食”。【综合推导】</p>
+<p>储存按包装指引；遇到期限、包装异常或可食用性不确定，查包装说明或有权限的权威食品安全信息，不靠本文判断；本文也不提供营养充足性、疾病饮食、过敏原替代或特殊人群膳食建议。【编辑建议】</p>
+<p>若目标是商用厨房、团队集中采购、应急储备或长期生存物资，本文不适用。【编辑建议】</p>
+<h2>三、收尾：用几个问题回看</h2>
+<ul><li>清单是从自家常做菜反推的，还是照搬的？【编辑建议】</li><li>核心食材是否分次补齐，已有食材是否先检查再补？【综合推导】</li><li>常用食材是否容易找到、拿到，陌生食材是否保留原包装和说明？【综合推导】</li><li>购物前检查与定期整理是否分开，是否有实际试行后的增删？【综合推导】</li><li>涉及储存、期限、可食性和营养的判断，是否回到了包装或权威依据？【编辑建议】</li></ul>
+<p>这套方案能帮助家庭完成“选、放、补、调整”，但它建立在有限的两源个人经验与本文推论之上，未经对照验证，属于待验证的实践方案，不是机构规范或研究结论。【综合推导】最后仍要回到读者自家：按常做菜、实际使用情况和包装储存指引试行调整；它不能替代期限判断、食品安全或营养建议。【编辑建议】</p>
+</article>
+<section class="sources" aria-labelledby="sources-title">
+<h2 id="sources-title">公开来源</h2>
+<div class="table-wrap"><table class="source-table"><thead><tr>
+<th scope="col">来源 ID</th><th scope="col">URL</th></tr></thead><tbody>
+<tr><td class="source-id">S01</td><td><a href="https://www.budgetbytes.com/stock-kitchen-pantry-staples/" rel="noopener noreferrer">https://www.budgetbytes.com/stock-kitchen-pantry-staples/</a></td></tr>
+<tr><td class="source-id">S02</td><td><a href="https://www.domino.com/content/chefs-pantry-organization-ideas/" rel="noopener noreferrer">https://www.domino.com/content/chefs-pantry-organization-ideas/</a></td></tr>
+</tbody></table></div>
+<p class="source-note">以上来源 ID 与 URL 按原材料列示，未作独立核实；列出链接不代表结论已获专业审核。</p>
+</section>
+<p class="back-link bottom"><a href="../../index.html">← 返回全部题目</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

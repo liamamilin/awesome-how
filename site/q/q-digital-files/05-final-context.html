@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么建立一套能找到文件的电脑文件夹与命名规则？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么建立一套能找到文件的电脑文件夹与命名规则？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：文件“找得到”导向的文件夹与命名规则</h1>
+<p><strong>用途</strong>：供成稿步骤撰写最终文章。本文不写成稿，只固定读者、问题、证据、可引用推论与写作约束。</p>
+<p><strong>核对说明</strong>：2026-12-22，本步逐条只读打开并核对 S01–S10、S12–S14；其中 S10 重定向到 S09，S12 重定向到 GitHub Pages 镜像。S11 的浏览器页仍为空白，仅通过 OSF 只读 API 核对到文件元数据。未读取任何本地文件、未登录、未下载附件、未做平台限制实测。</p>
+<hr>
+<h2>一、读者画像</h2>
+<p><strong>主要读者（默认画像）</strong></p>
+<p>一位主要用 Mac 的个人使用者，文件放在本机和一个云盘同步目录中。占比最大的文件是工作文档、设计或图片素材、代码或项目文件、票据与凭证。使用者已经有一些目录，也尝试整理过，但一段时间后又会出现“最终版”“最终版2”“新建文件夹”等情况。</p>
+<p>读者真正关心的是：</p>
+<ul><li>下次找一份文件时，不必先回忆“我当时放哪了”；</li><li>能靠搜索或浏览目录，在可接受时间内打开<strong>正确的那一份</strong>，尤其是分清最新版和旧版；</li><li>规则足够简单，今天能开始用，半年后还能维持；</li><li>不想要一套需要先学很久、维护成本很高的方法。</li></ul>
+<p><strong>次要读者</strong></p>
+<p>偶尔需要一起找文件的伴侣、助理或同事。他们不熟悉作者脑中的目录，只能依赖写下来的约定。</p>
+<p><strong>不是主要读者</strong></p>
+<p>档案管理员、合规负责人、企业文档管理系统采购人员。专业保管期限、法务取证、审计留痕和权限模型不在本题范围。</p>
+<p><strong>由读者画像决定的写作姿态</strong></p>
+<ul><li>每讲一个原则，必须落到“具体怎么做”。</li><li>每个岔路口要给出默认选择；不能只写“看情况”。</li><li>方法名称先解释再使用，如 PARA、Johnny.Decimal、JDex。</li><li>承认维护成本，允许读者从最小版本开始。</li><li>不把个人场景的结论包装成适用于所有团队、平台和文件类型的普遍规律。</li></ul>
+<hr>
+<h2>二、问题界定</h2>
+<h3>1. 任务定义</h3>
+<p>在默认使用场景下，建立一套能写下来、能教给别人、能检查的文件夹结构与命名规则，使“找文件”从依赖记忆变成依赖稳定线索：使用者能通过搜索或浏览，在约定时间内找到并打开正确版本；新文件有明确去处，旧文件有可控的过渡方式，规则本身也能被复查和修订。</p>
+<p>这套规则只能<strong>降低</strong>找不到的概率，不能保证永远找得到。最终效果还取决于执行一致性、搜索工具和同步环境。</p>
+<h3>2. 必须交付的四项内容</h3>
+<ol><li><strong>目录与存放规则</strong>：顶层文件夹是什么、每类文件放在哪、如何归档。</li><li><strong>命名规则</strong>：文件名包含哪些字段、字段顺序、日期格式、分隔符、大小写、编号、缩写表、禁用名称。</li><li><strong>版本与状态规则</strong>：草稿、修改稿、最终版如何区分；旧版放哪；最终版如何保存。</li><li><strong>迁移与维持规则</strong>：新规则从何时开始、旧文件如何处理、异常如何登记、如何验证规则有效。</li></ol>
+<h3>3. 默认场景与未确认的假设</h3>
+<p>以下默认值用于成稿起步，<strong>都是未确认假设，不是已经了解的用户事实</strong>。成稿应在前言用几句话交代，并告诉读者按自身情况调整。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">项目</th><th scope="col" class="align-left">默认假设</th><th scope="col" class="align-left">对成稿的影响</th></tr></thead><tbody><tr><td class="align-left">使用主体</td><td class="align-left">个人为主，少量共享场景</td><td class="align-left">规则先保证个人能执行；团队要求另行补充</td></tr><tr><td class="align-left">设备与同步</td><td class="align-left">单台 Mac 本地，加一个云盘同步目录</td><td class="align-left">不直接外推到 Windows、多人同时编辑或移动端</td></tr><tr><td class="align-left">主要文件类型</td><td class="align-left">工作文档、设计或图片素材、代码或项目文件、票据与凭证</td><td class="align-left">四类都要有明确去处，不能只讲办公文档</td></tr><tr><td class="align-left">“找到”的含义</td><td class="align-left">不靠回忆，用搜索或浏览能在 30 秒内打开正确版本</td><td class="align-left">作为验收任务的目标，不是已证明的效果</td></tr><tr><td class="align-left">存量文件</td><td class="align-left">可以整理，但保留一段过渡期</td><td class="align-left">必须有渐进迁移方案，不能要求一夜之间全部改完</td></tr><tr><td class="align-left">失败样本</td><td class="align-left">暂无使用者提供的真实失败样本</td><td class="align-left">对现状的诊断只能写成待验证假设</td></tr><tr><td class="align-left">外部合规要求</td><td class="align-left">没有</td><td class="align-left">不展开保管期限与法律保留</td></tr></tbody></table></div>
+<h3>4. 成功标准</h3>
+<ul><li>能在约定时间内找到并打开正确文件；</li><li>不用打开多个文件就能辨认版本或最终版；</li><li>新文件仅凭规则就能放下，不需要反复问人；</li><li>另一个人照着规则也能找到；</li><li>用真实检索任务在规则实施前后各测一次，而不是只凭“感觉整齐了”。</li></ul>
+<h3>5. 明确不覆盖</h3>
+<p>专业档案与合规、企业级文档管理系统选型、备份与灾备、数据安全与权限、个人知识管理流派之争、商业软件排名、代码仓库的分支与提交流程。代码或项目文件只讨论“放在哪、怎么命名”。</p>
+<hr>
+<h2>三、可用证据清单</h2>
+<p>以下均为公开网页。每条注明本步核对状态、可以支撑什么、不能支撑什么。</p>
+<h3>S01 Johnny.Decimal 首页</h3>
+<p><a href="https://johnnydecimal.com/" rel="noopener noreferrer">https://johnnydecimal.com/</a></p>
+<ul><li><strong>核对</strong>：HTTP 200，页面正文可读；未显示发布日期或更新日期。</li><li><strong>可用</strong>：用 ID 标识资料，并另建索引记录“东西在哪里”；首页称索引能“告诉你生活中所有东西在哪里”。网站由 Johnny 和 Lucy 运营，属于作者自述。</li><li><strong>边界</strong>：方法介绍，不是效果验证；未提供检索耗时、命中率或对照数据。</li></ul>
+<h3>S02 Johnny.Decimal 文档：Introduction</h3>
+<p><a href="https://johnnydecimal.com/documentation/introduction" rel="noopener noreferrer">https://johnnydecimal.com/documentation/introduction</a></p>
+<ul><li><strong>核对</strong>：HTTP 200，正文完整；页面底部可见“© 2010–2026”。</li><li><strong>可用</strong>：区域、类别、ID 三层结构；最多 10 个区域、每个区域最多 10 个类别、每个类别下最多 100 个 ID；每个事项分配唯一 ID；文件保存在 ID 文件夹，而不是区域或类别文件夹；系统配有索引（JDex）。</li><li><strong>边界</strong>：这是 Johnny.Decimal 自定的限制，不是跨方法比较后的最优值；没有执行效果或检索实验数据。</li></ul>
+<h3>S03 Johnny.Decimal 文档：Saving files</h3>
+<p><a href="https://johnnydecimal.com/documentation/saving-files" rel="noopener noreferrer">https://johnnydecimal.com/documentation/saving-files</a></p>
+<ul><li><strong>核对</strong>：HTTP 200，正文完整。</li><li><strong>可用</strong>：文件只放在 ID 中；子文件夹“最多一层、不要太多”；子文件夹或文件以 <code>yyyy-mm-dd</code> 日期开头，并强调“year-month must come first”；给出旅行资料、短途旅行、票据等示例；不要把账单原始乱码名直接保留。</li><li><strong>边界</strong>：“一层子文件夹”是作者经验性建议，作者也自述曾反对子文件夹后改变看法；没有检索效果数据；未讨论同步冲突和平台限制。</li></ul>
+<h3>S04 Tiago Forte：PARA</h3>
+<p><a href="https://fortelabs.com/blog/para/" rel="noopener noreferrer">https://fortelabs.com/blog/para/</a></p>
+<ul><li><strong>核对</strong>：HTTP 200，正文完整；署名 Tiago Forte，页面标注 published 2023-02-24、updated 2026-04-15。</li><li><strong>可用</strong>：按行动性组织，分为四个顶层文件夹：Projects（有明确目标的短期工作）、Areas（需长期关注的责任领域）、Resources（感兴趣、可能用到的主题）、Archives（前三类中不再活跃、但可能留作参考的内容）；每个顶层下“少量子文件夹”；不活跃内容进入 Archives；作者主张可跨文件系统、云盘和笔记软件使用。</li><li><strong>边界</strong>：只解决顶层分类和归档，不规定文件名、日期、版本、分隔符或字符限制；“省半小时”是论证性叙述，没有测量数据；对票据、照片、扫描件等非项目资料没有给出具体处理规则。</li></ul>
+<h3>S05 UBC 大学记录管理办公室：Naming conventions</h3>
+<p><a href="https://recordsmanagement.ubc.ca/2025/09/15/naming-conventions/" rel="noopener noreferrer">https://recordsmanagement.ubc.ca/2025/09/15/naming-conventions/</a></p>
+<ul><li><strong>核对</strong>：HTTP 200，正文完整；署名 Liz，日期 2025-09-15；未显示其他更新日期。</li><li><strong>可用</strong>：文件名应说明内容、完成状态（草稿或最终版）和记录类型（会议纪要、议程、合同、日程、报告等）。示例：草稿 <code>Schedule2025_RevA_LMedits.docx</code>；最终版从 <code>Rev0</code> 开始；最终版再修改先变为 <code>Schedule2025_Rev0A.docx</code>，定稿后改为 <code>Schedule2025_Rev1.pdf</code>；完整例 <code>XYZ_ContractNegotiations_20241108_Rev0.pdf</code>。页面称最终版存为 PDF 对保证 document fixity 很重要。</li><li><strong>边界</strong>：没有检索测试；所称调查未公开样本、问题和结果；“PDF 保证 fixity”是主张，未做技术验证；未涉及字符限制和同步问题。</li></ul>
+<h3>S06 爱丁堡大学记录管理：Naming conventions</h3>
+<p><a href="https://data-protection.ed.ac.uk/records-management/practical-guidance/naming-conventions" rel="noopener noreferrer">https://data-protection.ed.ac.uk/records-management/practical-guidance/naming-conventions</a></p>
+<ul><li><strong>核对</strong>：HTTP 200，正文完整；页面底部注明发表于 2024-04-17。</li><li><strong>可用</strong>：13 条规则。要点包括：短而有意义；避免重复冗余；用大写字母分隔单词，不用空格或下划线；数字统一两位（年份或超过两位者除外）；日期从后往前写为 <code>YYYYMMDD</code>、<code>YYYYMM</code>、<code>YYYY</code> 或 <code>YYYY-YYYY</code>；人名先写姓再写首字母；避免 <code>draft</code>、<code>letter</code> 等通用词开头，除非更利于检索；按最利于检索的顺序排列要素；重复事件记录含日期和描述；通信或邮件附件记录分别含通信人、主题、日期、来信/去信或附件信息；版本号用 <code>V</code> 加数字，必要时加 <code>Draft</code>；避免非字母数字字符。</li><li><strong>边界</strong>：主要面向 Windows 环境和办公文档；页面致谢说明其依据 JISC infoNet 的 Office 标准及英国国家档案馆关于 Office 97 局域网环境的旧版指南；没有采用率、检查结果或检索效果数据；与 S05、S07、S12 在空格、下划线和分隔符上存在冲突。</li></ul>
+<h3>S07 普林斯顿大学记录管理：File Naming Conventions and Version Control</h3>
+<p><a href="https://records.princeton.edu/records-management-manual/file-naming-conventions-version-control" rel="noopener noreferrer">https://records.princeton.edu/records-management-manual/file-naming-conventions-version-control</a></p>
+<ul><li><strong>核对</strong>：HTTP 200，正文完整；未显示作者、发布日期或更新日期。</li><li><strong>可用</strong>：部门应先统一五类要素：词汇、标点（是否使用标点、大写、连字符、空格）、日期（如 ISO <code>YYYYMMDD</code>）、顺序（哪个要素放最前）、编号位数（如 <code>01</code> 或 <code>001</code>）。版本示例：<code>v01</code>、<code>v02</code>；轻微修改写 <code>v01_01</code>；外发修改后返回的文件带修改人缩写和日期，如 <code>policy_v01_20240716_SJ</code>，合入后改为 <code>policy_v02_20240717</code>；重要文档附“version control table”；约定谁完成最终稿并标 <code>final</code>；最终版可存为 PDF；共享空间通常只保留最终版，草稿在无用后可删除。</li><li><strong>边界</strong>：未定义“重大修改”和“轻微修改”的界线；版本控制表与“草稿可删”的建议如何并存未说明；没有效果数据；审计留痕或需要可编辑母版的场景未讨论。</li></ul>
+<h3>S08 Harvard 生物医学数据管理：File Naming Conventions</h3>
+<p><a href="https://datamanagement.hms.harvard.edu/plan-design/file-naming-conventions" rel="noopener noreferrer">https://datamanagement.hms.harvard.edu/plan-design/file-naming-conventions</a></p>
+<ul><li><strong>核对</strong>：HTTP 200，正文完整；页面注明 last updated 2024-03-01。</li><li><strong>可用</strong>：先识别元数据（如日期、样本、实验）；考虑你将来如何搜索、什么字段放最前；有意分隔元数据；避免空格或特殊字符；把编码或缩写记录下来；把命名约定写下来；在结构顶层放 README 说明如何浏览目录。示例：<code>20160104_ProjectA_Ex1Test1_SmithE_v1.xlsx</code>、<code>20160104_ProjectA_MeetingNotes_SmithE_v2.docx</code>。页面自述其命名提示改编自 S09 的 Briney（2020）工作表。</li><li><strong>边界</strong>：偏研究数据与实验文件；与 S09 非独立来源；无检索效果测试；未给出统一字段顺序或长度上限。</li></ul>
+<h3>S09 CaltechAUTHORS：File Naming Convention Worksheet</h3>
+<p><a href="https://authors.library.caltech.edu/records/mmnpf-cez11" rel="noopener noreferrer">https://authors.library.caltech.edu/records/mmnpf-cez11</a></p>
+<ul><li><strong>核对</strong>：HTTP 200；记录页可读；发布日期 2020-06-02，作者 Kristin A. Briney，类型为教学资源，DOI 为 10.7907/894q-zr22。本步未打开两个附件工作表。</li><li><strong>可用</strong>：摘要说明该工作表引导研究者为文件组建立命名约定，包括选择元数据、编码并排列元数据、加入版本信息、正确格式化文件名。</li><li><strong>边界</strong>：只能作为工作表存在及其主题的记录；不能凭记录页转述工作表内的具体规则或案例。</li></ul>
+<h3>S10 DOI：10.7907/894q-zr22</h3>
+<p><a href="https://doi.org/10.7907/894q-zr22" rel="noopener noreferrer">https://doi.org/10.7907/894q-zr22</a></p>
+<ul><li><strong>核对</strong>：重定向到 S09 的 CaltechAUTHORS 记录页。</li><li><strong>可用</strong>：同一成果的稳定标识。</li><li><strong>边界</strong>：与 S09 是同一来源，不能当作第二次独立验证。</li></ul>
+<h3>S11 OSF：RDM Checklist File Names Form</h3>
+<p><a href="https://osf.io/cbuax/files/dpu45" rel="noopener noreferrer">https://osf.io/cbuax/files/dpu45</a></p>
+<ul><li><strong>核对</strong>：浏览器页面仍为空白；OSF 只读 API 返回 200，文件名为 <code>20200804-RDM-Checklist-File-Names-Form.pdf</code>，大小 76,600 字节。此前调研记录称曾通过 PDF 渲染页读到一页工作表，提到“机器可读、人可读、配合默认排序”等表述，但本步没有重新读到 PDF 正文。</li><li><strong>边界</strong>：<strong>本步未独立核对工作表正文，不把它作为可直接引用的内容证据，也不引用其中的具体字符数建议。</strong> 如成稿必须提及，应明确标注“此前记录、本步未核实”，或只用已核对的 S12 替代。</li></ul>
+<h3>S12 Data Carpentry：File Organization: Naming</h3>
+<p><a href="https://datacarpentry.org/rr-organization1/01-file-naming/index.html" rel="noopener noreferrer">https://datacarpentry.org/rr-organization1/01-file-naming/index.html</a></p>
+<ul><li><strong>核对</strong>：原链接重定向到 <a href="https://datacarpentry.github.io/rr-organization1/01-file-naming/index.html" rel="noopener noreferrer">https://datacarpentry.github.io/rr-organization1/01-file-naming/index.html</a>；正文完整。</li><li><strong>可用</strong>：三条原则：machine readable、human readable、plays well with default ordering。具体包括：避免空格、标点和重音字符；数字或日期前置；日期使用 ISO 8601 的 <code>YYYY-MM-DD</code>；其他数字左补零；有意用 <code>_</code> 分隔元数据、用 <code>-</code> 分隔普通单词；避免只靠大小写区分文件。页面以 Mac Finder、正则和排序示例说明用意。</li><li><strong>边界</strong>：教学材料，不是受控实验；没有给出检索耗时或错误率；与 S11 的表述可能部分重合，不能据此算作两项独立验证。</li></ul>
+<h3>S13 Johnny.Decimal 论坛 Concepts 版块</h3>
+<p><a href="https://forum.johnnydecimal.com/c/jd-concepts/11-core-concepts/12" rel="noopener noreferrer">https://forum.johnnydecimal.com/c/jd-concepts/11-core-concepts/12</a></p>
+<ul><li><strong>核对</strong>：只打开到主题列表，未进入任何帖文。</li><li><strong>可用</strong>：只能证明讨论区存在“JDex seems unnecessary to me”“How to store large amounts of data in JD while syncing with other devices?”等主题。</li><li><strong>边界</strong>：不能引用任何帖文观点、结论或解决方法；不是方法有效性的证据。</li></ul>
+<h3>S14 xkcd：Documents</h3>
+<p><a href="https://xkcd.com/1459/" rel="noopener noreferrer">https://xkcd.com/1459/</a></p>
+<ul><li><strong>核对</strong>：漫画页面可读，标题为《Documents》。</li><li><strong>可用</strong>：作为“<code>Untitled</code>、<code>copy 2</code>、<code>MOM ADDRESS</code> 一类名称造成混乱”的开场插图或反例。</li><li><strong>边界</strong>：讽刺漫画，不是经验研究，不能作为论据。</li></ul>
+<h3>证据强度总评</h3>
+<ul><li><strong>多来源能互证的原则</strong>：结构要有限且稳定；日期或编号前置并保持可排序；文件名应在打开前提供内容、状态、类型或版本线索；规范要写下来并共享。</li><li><strong>没有任何来源提供效果测量</strong>：没有检索耗时、首次命中率、重复文件率、版本误用率或新人上手时间的对照数据。所有来源都停留在方法建议、机构指南、教学材料或作者经验层面。</li><li><strong>来源独立性有限</strong>：S08 明言改编自 S09；S10 与 S09 为同一成果；S11 正文未核实；S12 与之可能措辞相近；S13 只是主题列表；S14 是漫画。不能把重复出现的说法当作多次独立验证。</li><li><strong>明显缺口</strong>：空格、下划线、连字符、CamelCase 之间的选择；日期是否加连字符；版本符号与起始值；文件名长度；macOS、Windows、云盘同步和中文命名的实际限制；迁移与维护程序；非项目、非研究类资料的处理。这些缺口在成稿中必须保留。</li></ul>
+<hr>
+<h2>四、可引用的推论及其边界</h2>
+<p>以下均为<strong>综合推论或实践建议</strong>，不是任何来源原文的完整结论，也没有被现有证据直接验证。</p>
+<h3>1. 把“放哪里”和“叫什么”分开设计</h3>
+<ul><li><strong>依据</strong>：PARA 只处理顶层分类和归档（<a href="https://fortelabs.com/blog/para/" rel="noopener noreferrer">S04</a>）；多数命名指南只处理名称字段（<a href="https://recordsmanagement.ubc.ca/2025/09/15/naming-conventions/" rel="noopener noreferrer">S05</a>、<a href="https://data-protection.ed.ac.uk/records-management/practical-guidance/naming-conventions" rel="noopener noreferrer">S06</a>、<a href="https://records.princeton.edu/records-management-manual/file-naming-conventions-version-control" rel="noopener noreferrer">S07</a>、<a href="https://datacarpentry.org/rr-organization1/01-file-naming/index.html" rel="noopener noreferrer">S12</a>）。</li><li><strong>可以怎么写</strong>：先各写一份短规范，再规定两者如何衔接，避免用越来越长的文件名补救混乱的目录。</li><li><strong>边界</strong>：不是实验结论；Johnny.Decimal 本身同时处理两者（<a href="https://johnnydecimal.com/documentation/introduction" rel="noopener noreferrer">S02</a>），并非所有方法都必须拆开。</li></ul>
+<h3>2. 两套母结构二选一，不在同一层混用</h3>
+<ul><li><strong>依据</strong>：PARA 按行动性分为 Projects、Areas、Resources、Archives（S04）；Johnny.Decimal 按区域—类别—固定编号组织（S02–<a href="https://johnnydecimal.com/documentation/saving-files" rel="noopener noreferrer">S03</a>）。</li><li><strong>可以怎么写</strong>：给出明确的选择规则。以项目型工作为主、想快速起步的人，可从 PARA 开始；票据和生活资料多、希望位置靠固定编号长期稳定的人，可考虑 Johnny.Decimal，但必须接受索引维护成本。选定后在顶层保持一种逻辑。</li><li><strong>边界</strong>：没有比较测试，不能说哪一种检索效果更好。PARA 未规定票据、照片、扫描件的去处；Johnny.Decimal 的索引（JDex）也不是所有方法的必需组件，不能写成“人人都必须建索引”。</li><li><strong>给成稿的编辑建议（不是证据结论）</strong>：默认方案可从 PARA 四顶层起步，紧接着补写票据、照片、代码项目等非项目资料的归属；把 Johnny.Decimal 作为备选单独介绍。若成稿不采用此建议，必须另行给出一个明确的主方案及取舍理由。</li></ul>
+<h3>3. 限制宽度和层级，让位置稳定</h3>
+<ul><li><strong>依据</strong>：Johnny.Decimal 用每层最多 10 个区域、每区域最多 10 个类别、每类别最多 100 个 ID 来限制宽度，并强调 ID 不随新增文件夹改变位置（S02）；PARA 也要求每个顶层只放少量子文件夹（S04）；Johnny.Decimal 建议子文件夹最多一层（S03）。</li><li><strong>可以怎么写</strong>：把“少而稳定、避免无限嵌套”作为结构原则。若介绍 10、100 或一层子文件夹，注明它们分别来自谁的建议。</li><li><strong>边界</strong>：这些具体数字和层级是特定方法的设计选择或作者经验，不是普遍最优值；“一层子文件夹”尤其只是建议。</li></ul>
+<h3>4. 日期年在前，常用检索字段放前面，编号左补零</h3>
+<ul><li><strong>依据</strong>：<a href="https://johnnydecimal.com/documentation/saving-files" rel="noopener noreferrer">S03</a> 要求 <code>yyyy-mm-dd</code> 且年月在前；S05、S06、S07 使用 <code>YYYYMMDD</code>；<a href="https://datacarpentry.org/rr-organization1/01-file-naming/index.html" rel="noopener noreferrer">S12</a> 使用 <code>YYYY-MM-DD</code> 并要求数字前置、左补零；S08 的示例也以 <code>20160104_...</code> 开头。</li><li><strong>可以怎么写</strong>：日期一律年在前；最常用来搜索的字段放在最前；其他序号用前导零补位，以便排序。</li><li><strong>边界</strong>：只能互证“年在前、可排序、常用字段优先”。<code>YYYY-MM-DD</code> 与 <code>YYYYMMDD</code> 谁更好、日期是否必须精确到日、日期放文件夹还是文件名，都没有比较证据，成稿应选一套并保持前后一致。</li></ul>
+<h3>5. 文件名要让人不打开文件也能辨认</h3>
+<ul><li><strong>依据</strong>：S05 要求名称说明内容、完成状态、记录类型；S06 要求按检索顺序排列并给出通信、事件、附件等要素；S07 要求统一词汇、标点、日期、顺序和编号；S08 建议记录缩写代码并避免空格或特殊字符；S12 强调人类可读。<a href="https://johnnydecimal.com/documentation/introduction" rel="noopener noreferrer">S02</a>、S05、S08、<a href="https://xkcd.com/1459/" rel="noopener noreferrer">S14</a> 给出了 <code>Final FINAL</code>、<code>schedule 2025 final (2).docx</code>、<code>Final FINAL last version.docx</code> 等反例。</li><li><strong>可以怎么写</strong>：名称至少回答：这是什么、属于什么、状态或版本是什么。给出正例、反例和“反例如何改”。</li><li><strong>边界</strong>：没有统一字段集合或唯一字段顺序。机构指南里的合同号、项目号、实验名、样本名不能原样套到个人文件上；成稿应简化成少量字段。</li></ul>
+<h3>6. 版本体系只选一条路线，不能混用</h3>
+<ul><li><strong>依据</strong>：<ul><li>UBC 路线：草稿 <code>RevA</code>，最终稿 <code>Rev0</code>，最终稿再改回到 <code>Rev0A</code>，新最终稿 <code>Rev1</code>，最终版存 PDF（<a href="https://recordsmanagement.ubc.ca/2025/09/15/naming-conventions/" rel="noopener noreferrer">S05</a>）。</li><li>Princeton 路线：主版本 <code>v01/v02</code>，次修改 <code>v01_01</code>，外发修改加修改人缩写和日期；重要文档附版本控制表；负责人标记 <code>final</code>，最终版可存 PDF（<a href="https://records.princeton.edu/records-management-manual/file-naming-conventions-version-control" rel="noopener noreferrer">S07</a>）。</li><li>Edinburgh 路线：版本号用 <code>V</code> 加数字，必要时加 <code>Draft</code>（<a href="https://data-protection.ed.ac.uk/records-management/practical-guidance/naming-conventions" rel="noopener noreferrer">S06</a>）。</li></ul></li><li><strong>可以怎么写</strong>：选定一套后，写清楚起始值、草稿与最终版的区别、何时升级版本、谁有权标为最终版、旧版放哪。</li><li><strong>边界</strong>：<code>Rev0</code> 表示“第一版最终稿”，<code>v01</code> 表示“第一版”，两者不能直接等同或拼接。最终版转 PDF 的来源说法是“有助于固定”，没有被验证为防篡改、安全或法律意义上的不可变；是否另存可编辑母版，来源没有一致规则，只能作为建议提出。</li></ul>
+<h3>7. 规则写下来，但区分 README、索引和版本表</h3>
+<ul><li><strong>依据</strong>：<a href="https://datamanagement.hms.harvard.edu/plan-design/file-naming-conventions" rel="noopener noreferrer">S08</a> 建议把命名约定写下来并在顶层放 README；<a href="https://osf.io/cbuax/files/dpu45" rel="noopener noreferrer">S11</a> 的二手记录也提到写下规则，但本步未核实其正文；S05、S06、S07 都把一致执行作为前提。Johnny.Decimal 用 JDex 记录每个 ID 的位置（<a href="https://johnnydecimal.com/" rel="noopener noreferrer">S01</a>、S02）；Princeton 只要求重要文档附版本控制表（S07）。</li><li><strong>可以怎么写</strong>：在目录入口放一页规则说明，写清顶层定义、字段字典、版本路线和例外处理。索引记录“东西在哪”，版本表记录“文件怎么改”，README 记录“规则怎么用”，三者不是一回事。</li><li><strong>边界</strong>：JDex 是 Johnny.Decimal 体系内的组件，不能推出所有场景都需要它；也不能因为其他方法没要求索引，就推出索引没有价值。</li></ul>
+<h3>8. 分隔符、标点和大小写只能按本地条件选择</h3>
+<ul><li><strong>依据</strong>：Edinburgh 要求用大写字母分隔、不用空格或下划线，并避免非字母数字字符（S06）；Harvard 避免空格或特殊字符（S08）；Data Carpentry 有意用 <code>_</code> 分隔元数据、用 <code>-</code> 分隔单词（S12）；UBC 示例混用下划线和驼峰式（S05）；Johnny.Decimal 的文件夹示例使用空格、逗号和点号（S02–S03）；Princeton 只要求事先约定标点、大小写、连字符和空格（S07）。</li><li><strong>可以怎么写</strong>：并列说明存在冲突，然后给出一套默认选择，例如在个人 Mac + 云盘场景下采用“无空格、固定一种分隔符、固定大小写规则”，并要求在目标软件和同步环境中实际试用。</li><li><strong>边界</strong>：没有来源比较过哪种方案检索更快、更少出错。不能写“权威指南证明不能使用空格”或“下划线一定比短横线好”。本套资料没有平台官方技术文档，不能把具体字符限制写成有来源的事实；若要写，应另附操作系统或云盘官方文档并注明核对日期，否则标为“待实测/未核实”。</li></ul>
+<h3>9. 非项目文件必须有明确归属</h3>
+<ul><li><strong>依据</strong>：PARA 只覆盖项目、责任领域、兴趣资源和归档，没有具体说明票据、照片、扫描件如何放置（S04）；Johnny.Decimal 给出票据、旅行、保险等生活资料示例（S02–S03）；Edinburgh 涉及邮件、来信去信和附件（S06）。</li><li><strong>可以怎么写</strong>：为票据与凭证、照片与设计素材、代码或项目文件、扫描件分别指定默认位置和命名方式；可以在相应领域下按日期或事件建立子文件夹。</li><li><strong>边界</strong>：这是为补足来源缺口而做的设计推论，不是 PARA 原文规则；“照片一定按日期”“票据一定按事件”都不是已验证结论。</li></ul>
+<h3>10. 迁移、维持和验收只能标为实操建议</h3>
+<ul><li><strong>依据</strong>：现有来源几乎不涉及从存量混乱目录迁移、例外登记、复查频率和废弃规则；论坛主题列表只能说明有人讨论索引必要性和多设备同步（<a href="https://forum.johnnydecimal.com/c/jd-concepts/11-core-concepts/12" rel="noopener noreferrer">S13</a>），不能提供解决方法；没有任何来源做过规则实施前后的检索测试。</li><li><strong>可以怎么写</strong>：明确说“以下是可执行的试行建议”。可包括：先备份；新文件先遵守新规则；旧文件在再次使用时逐步改名或移动；保留旧路径对照；先小范围试行；用真实查找任务在前后各测一次；出现反复找不到或新文件类型无处安放时再修订。</li><li><strong>边界</strong>：不能把“每周整理一次”“21 天养成习惯”“先迁移全部旧文件”等写成研究结论或唯一正确做法。迁移步骤可能改变文件路径并影响链接，成稿应提醒风险与回退，不鼓励无备份的批量重命名。</li></ul>
+<hr>
+<h2>五、逐条写作约束</h2>
+<ol><li><strong>先回应问题，再给条件。</strong> 开头直接告诉读者“可以，而且应当这样做”，随后交代默认场景；不要花大段篇幅说“这取决于很多因素”却不给答案。</li></ol>
+<ol><li><strong>必须给出完整默认规则集。</strong> 成稿至少要让读者看到：顶层目录树、每类文件放哪、一个可直接套用的命名模板、好例与坏例、版本流转示例、旧文件迁移、复查与自测方法。不能只比较 PARA 和 Johnny.Decimal 而不落地。</li></ol>
+<ol><li><strong>默认规则必须是成稿自己的明确选择。</strong> 可以用“本文默认采用……”；如果读者不符合默认场景，再指出调整点。不能把选择责任全部推给读者。</li></ol>
+<ol><li><strong>主结构只选一套。</strong> 不在同一顶层混用 PARA 和 Johnny.Decimal，也不要把多个方法的字段、版本符号、分隔符拼成一个“大杂烩”。备选方案单独成节。</li></ol>
+<ol><li><strong>命名部分必须给出字段字典。</strong> 至少写清：字段顺序、日期格式、分隔符、大小写、编号位数、缩写和代码如何记录、哪些名字应禁止或改写。给至少三个好例子、三个真实反例及修改后的写法。</li></ol>
+<ol><li><strong>日期只选一套格式。</strong> 如果采用日期前置，必须年在前；若同时为文件夹和文件命名，要说明两者是否使用同一格式。不能一段用 <code>YYYYMMDD</code>、下一段用 <code>YYYY-MM-DD</code> 而不解释。</li></ol>
+<ol><li><strong>版本规则只走一条路线。</strong> <code>Rev0</code>、<code>v01</code>、<code>V1 Draft</code> 不能混用；必须定义草稿到最终版的流转、旧版保存位置和最终版标记权。使用“最终版”一词时，不要让读者猜是哪一天、哪一版的最终版。</li></ol>
+<ol><li><strong>对 PDF 的说法要降级。</strong> 可以写“来源建议把最终版另存为 PDF，以固定分发时的样貌”；不能写“保存为 PDF 就不能被修改”“PDF 能保证文件安全或合规”。如建议保留可编辑母版，须标明这是补充建议。</li></ol>
+<ol><li><strong>目录数字和方法名称要带归属。</strong> 10 个区域、10 个类别、100 个 ID、一层子文件夹等，必须写明是 Johnny.Decimal 的设计或作者建议；不能写成“ folders 的最优数量就是 10”。</li></ol>
+<ol><li><strong>所有“他人做法”都带链接。</strong> 例如“Johnny.Decimal 的文档建议……（链接）”“UBC 记录管理办公室的做法是……（链接）”。禁止“网上说”“有专家认为”“研究表明”而不给来源。</li></ol>
+<ol><li><strong>区分三种表述。</strong> 来源明确写过的，用“来源建议/该指南规定”；由多个来源推出的，用“综合来看/本文建议”；没有验证的，用“待实测”或“未核实”。至少让读者能分辨哪些是来源主张、哪些是作者推论。</li></ol>
+<ol><li><strong>不制造量化效果。</strong> 本套资料没有检索实验数据，不能写“效率提高 50%”“错误率下降一半”“多数人会更快找到”。PARA 的“半小时”只是论证性叙述；UBC 的调查未公开样本、方法和数据，不能写成“调查证明多数人需要命名培训”。</li></ol>
+<ol><li><strong>来源冲突要展示取舍。</strong> 对空格、下划线、连字符、大小写、日期连字符、版本符号、草稿保留与删除等冲突，先并列不同做法，再给默认选择和理由；不能按来源数量投票，也不能只说“都有道理”而不作决定。</li></ol>
+<ol><li><strong>草稿保留政策要讲清成本。</strong> Princeton 页面既建议维护版本控制表，又说共享空间通常可删除无用草稿（<a href="https://records.princeton.edu/records-management-manual/file-naming-conventions-version-control" rel="noopener noreferrer">S07</a>）。成稿不能把两者简单拼接成“既详细留档又只留最终版”；至少给出个人场景的默认做法，并提示审计、多人协作或需回退时保留草稿。</li></ol>
+<ol><li><strong>平台限制必须有官方出处或标为待实测。</strong> 不凭常识列出 macOS、Windows、云盘的字符、路径长度、大小写或同步冲突规则。若成稿要加这些内容，应另查官方文档并提供链接；当前上下文没有这些官方来源。</li></ol>
+<ol><li><strong>中文文件名示例可以写，但不能冒充已验证结论。</strong> 现有来源以英文示例为主。成稿可以用中文例子演示字段顺序和版本规则，但不要声称中文名称在所有搜索、排序或同步工具中表现相同；需要读者本机试用的，明确写“请在你的软件里试一下”。</li></ol>
+<ol><li><strong>非项目资料不能缺席。</strong> 票据、照片、扫描件、设计素材、代码项目至少各有一个明确去处或补充规则。若保留“待整理”入口，须说明它是过渡区，不能变成永久垃圾堆。</li></ol>
+<ol><li><strong>迁移、复查和自测必须标为试行建议。</strong> 不写“第一步先全盘重命名”。建议采用非破坏方式：先备份、先小范围试、新文件先行、旧文件渐进处理、保留回退路径；并设计一组取自真实查找场景的检索任务，在实施前后对比“是否找到、是否用时可接受、是否找到正确版本”。</li></ol>
+<ol><li><strong>不要把个人建议外推到团队和其他场景。</strong> 单机个人场景的结论不能直接说成适合多人共享、异地同步或合规归档。团队、多设备、合规场景只作为“如果你的情况是……”的边界提示，不冒充已被证据覆盖。</li></ol>
+<ol><li><strong>不跑题，不堆术语。</strong> 不讨论知识管理流派、备份工具、软件排名、权限模型和 Git 工作流。首次出现 PARA、Johnny.Decimal、JDex 等词时用一句话解释。语气要具体、可执行、承认代价，不居高临下。</li></ol>
+<hr>
+<h2>六、成稿结构建议与交稿自检</h2>
+<h3>建议结构</h3>
+<ol><li><strong>开场</strong>：一个具体的“找不到文件”或“分不清最终版”的场景，然后给出本文承诺。</li><li><strong>先定范围和成功标准</strong>：默认场景、不覆盖什么、什么算“找到”。</li><li><strong>核心原则</strong>：只列少量能落地的原则，并标明哪些是来源建议、哪些是综合推论。</li><li><strong>默认目录方案</strong>：顶层结构、每类文件放哪、非项目文件如何处理。</li><li><strong>命名规则</strong>：字段字典、模板、好例与坏例、缩写表、禁止名称。</li><li><strong>版本与最终版</strong>：只讲一套流转规则，给出完整示例；说明 PDF 和可编辑母版的位置。</li><li><strong>旧文件迁移与维持</strong>：渐进步骤、回退、异常处理、复查触发条件。</li><li><strong>自测与边界</strong>：真实检索任务、前后对比方法、证据缺口和适用边界。</li></ol>
+<h3>交稿前必须回答的十个问题</h3>
+<ul><li>默认读者和默认场景说清楚了吗？</li><li>顶层目录选定了哪一种逻辑？</li><li>四类主要文件以及票据、照片、扫描件都有去处吗？</li><li>文件名每个字段、顺序、日期、分隔符、大小写、编号都写死了吗？</li><li>有没有至少三个好例和三个“反例→修正”？</li><li>版本规则只选了一套吗？旧版和最终版放哪说清了吗？</li><li>对 PDF、平台限制和效果数字有没有夸大？</li><li>旧文件是渐进迁移，且保留回退吗？</li><li>规则写在哪里、何时复查、如何自测说清了吗？</li><li>所有“某人说/某机构建议”都附了实际可点击的来源，且把未核实处标出来了吗？</li></ul>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

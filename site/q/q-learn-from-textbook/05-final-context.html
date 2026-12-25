@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么在一周内搭建一门新学科的知识框架？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么在一周内搭建一门新学科的知识框架？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：交给成稿步骤</h1>
+<p>&gt; <strong>本步性质</strong>：把 01 澄清、03 调研、04 综合整理为成稿步骤可直接使用的最终上下文（读者画像、问题界定、证据清单、可引用推论及其边界、逐条写作约束）。本步不写成稿正文，不新增事实主张。
+&gt;
+&gt; <strong>核对状态声明</strong>：本步<strong>没有重新打开任何网页</strong>。下文所有链接与页面事实均来自上游 03/04 于 <strong>2026-12-24</strong> 的公开页面核对记录；按硬性约束，本步只做整理与转述。成稿引用时应表述为“据公开页面（核对日期 2026-12-24）”，不得暗示本步重新核对过，也不得把“来源自述”写成“已被独立验证”。
+&gt;
+&gt; <strong>截断声明</strong>：本步只读到 03 的前 8000 字符（F1 起被截断）与 04 的前 8000 字符（04 第六节“推论 B”表格“第 6–7 天”行之后被截断）。S14–S20 的可用信息来自 04 的复核摘要，其更细原文细节在本步不可见；<strong>04 在“第 6–7 天”之后是否还有推论 C、后续安排或其他内容，本步无法确认，属证据不足</strong>，成稿不得凭空补写。凡下文写“证据不足”，成稿必须照实保留，不得自行补全。</p>
+<hr>
+<h2>1. 读者画像</h2>
+<h3>1.1 主要读者（成稿的默认对话对象）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">维度</th><th scope="col" class="align-left">画像</th><th scope="col" class="align-left">依据与确定性</th></tr></thead><tbody><tr><td class="align-left">身份</td><td class="align-left">成年自学者：在校学生、职场人、转行者或需要快速进入某领域的从业者</td><td class="align-left">来自 01 第 3 节暂定默认“对一个成年自学者而言的新学科”</td></tr><tr><td class="align-left">当下处境</td><td class="align-left">对某门学科是新手（零基础或只有相邻领域经验），手头只有约一周时间，有一个真实用途</td><td class="align-left">01 第 1.1、3 节；具体学科与基础<strong>未被用户确认</strong></td></tr><tr><td class="align-left">起点</td><td class="align-left">会学习、会搜索、会用笔记工具，但缺的是“这门学科长什么样、先抓什么、抓到什么程度算合格”</td><td class="align-left">从 01 的核心矛盾与 04 的方法汇合反推，属画像假设</td></tr><tr><td class="align-left">时间现实</td><td class="align-left">“一周”多为日历约束，可用时间可能被工作/学业切碎；每天可用小时数<strong>未知</strong></td><td class="align-left">01 第 3 节列为待确认</td></tr><tr><td class="align-left">交付场景</td><td class="align-left">自用继续学、讲课、写报告、转行或研究立项，各场景验收标准不同</td><td class="align-left">01 第 3 节，成稿应分叉</td></tr><tr><td class="align-left">阅读状态</td><td class="align-left">多为搜索进来、会扫读；想先看到“到底能不能、怎么做”，再决定是否读细节</td><td class="align-left">写作常规假设，非调研结论</td></tr></tbody></table></div>
+<h3>1.2 次要读者</h3>
+<ul><li><strong>带人的实践者</strong>：教师、培训者、内容创作者、团队里带新人的资深从业者，需要向别人解释“一周入门”应设什么目标、怎么验收。</li><li><strong>怀疑者</strong>：已经见过大量“一周速成”“速通学科”宣传，最反感空话与伪科学包装；成稿的诚实边界反而会赢得他们。</li></ul>
+<h3>1.3 读者最可能的误解（成稿须正面回应）</h3>
+<ol><li>把“一周搭框架”理解为“一周掌握学科”或“达到能做研究/执业/独立判断的程度”。</li><li>把“框架”理解为目录、思维导图、笔记合集或收藏夹，而不是“只表达关系、可继续填充与修订的导航系统”（S09 的定义，但只是来源之一的定义，见 4.2 定义冲突）。</li><li>以为存在一套“唯一最佳的一周学习法”，或以为找一个资源清单就够了。</li><li>把个人经验帖、商业课程页、平台评分当作效果证据。</li><li>以为“框架画完就结束”，忽略做题、项目、案例、输出与外部对照（S01、S06、S08、S09、S14、S20 均指向校正环节，但无 7 天验证）。</li><li>把“来源作者自己说成功”当成“方法已被证明有效”。</li></ol>
+<h3>1.4 对成稿的含义</h3>
+<ul><li><strong>结论前置、先回答再展开</strong>：开头就告诉读者“严格意义上的‘一周搭成完整学科框架’没有直接证据；但把目标改写成‘可修订、可外检的入门地图 v0.1’后，可以拼出一个待检验的最小闭环”。</li><li><strong>给可操作产物</strong>：范围说明、候选分支、知识地图 v0.1、缺口/错题清单、外部意见、v0.2 与后续学习清单（均来自 04 推论 B，成稿需标注为推论）。</li><li><strong>显式写出默认边界</strong>，并告诉读者：目标学科类型、基础、学时、验收场景、产物粒度不同，答案要调整。</li><li><strong>不写资源推荐清单</strong>：01 明确本问题后续不覆盖具体资源推荐；03/04 也未系统评估资源。</li></ul>
+<hr>
+<h2>2. 问题界定</h2>
+<h3>2.1 成稿要回答的问题（承接 01 的工作性定义，并在无用户确认时由成稿显式声明默认）</h3>
+<p>&gt; 在给定先验基础、可用学时与资料可及性约束下，针对某一具体学科，<strong>“一周”能够合理期望产出什么层级的知识框架</strong>；一个合格框架应包含哪些要素、依据什么外部基准判断其完整性与准确性；常见失败模式与时间可行性边界在哪里；哪些说法有可核实证据支持，哪些只是经验之谈。</p>
+<p>成稿可直接回答的一句话版本（推论，非来源原文）：</p>
+<p>&gt; 一周内没有证据支持搭出“完整、经独立验证的学科框架”；有操作空间的目标是“可修订、可被外部基准检查的入门认知地图 v0.1→v0.2”，它以“先借现成结构、再用实践与外检校正”为逻辑骨架，但这一拼合<strong>尚未被任何来源在 7 天场景中测试</strong>。</p>
+<h3>2.2 强弱两种目标（成稿必须区分，源于 04 推论 A，属 <code>[综合推论]</code>）</h3>
+<ul><li><strong>弱定义／可讨论目标</strong>：一周内标出领域边界、主要分支、关键概念与程序、前置依赖、未知项，并经一次外部对照，产出“入门地图 v0.1”，再修订为 v0.2。</li><li><strong>强定义／证据不足目标</strong>：“完整学科框架”“专家级感知”“一周掌握”“能独立研究或执业”。按现有材料不能承诺，成稿不得暗示可达到。</li></ul>
+<h3>2.3 核心矛盾</h3>
+<p>不是“信息不够”，而是<strong>广度、深度与可验证性在固定时间预算下的取舍</strong>（01 第 1.2 节）。成稿应把三者取舍讲清，而不是罗列更多资料或工具。</p>
+<h3>2.4 未确认变量与成稿处理方式</h3>
+<p>用户未确认 01 第 3 节的全部维度，成稿<strong>不得替读者选定后当作事实</strong>，应采用以下两种方式之一：</p>
+<ol><li><strong>显式声明默认</strong>（仅用于给出主干答案）：对象＝成年自学者面对的新学科；周期＝连续 7 天内的可用时间；交付＝可继续学习、可被外部基准检查的入门认知地图；学科类型默认以“有较稳定公开结构的成熟学科”为主，并明确这是成稿假设。</li><li><strong>分情景分叉</strong>：<ul><li>成熟、结构清晰学科（有公开课程大纲、教材、考试基准，如 S15/S16 所指材料）：弱定义目标相对最有抓手，但仍只是推论。</li><li>新兴/交叉领域：缺稳定教科书与大纲，外部基准更难找，可核验性下降；只能用“论文/综述/学会材料拼基准”，且成稿不得声称已核实此类材料。</li><li>非良构领域（商业、投资、医学、软件工程、创业等，见 S06–S08）：S06 要求每个概念或框架读并重读 10–20 个案例、S08 承认无法评估学员心智模型，把这类要求压进 7 天<strong>没有依据</strong>；一周只能做极少量差异案例来探测框架缺口（推论）。</li><li>高度默会、实验、规范性或高风险实操领域（临床、法律、工程操作、实验技能、认证）：01 明确不覆盖，成稿须明确说“读资料搭地图不可替代”。</li><li>零基础 vs 有相邻基础：S02 作者有编程与大学计算机先修、S04 作者先修生疏且跳过一门先修，均影响结果解读；成稿不得把二者经历当作零基础 7 天证据。</li></ul></li></ol>
+<h3>2.5 明确不覆盖（承接 01 第 2.2 节，成稿可直接吸收）</h3>
+<ul><li>不承诺专家级掌握、独立研究、高风险实操、执业/认证通过、原创学术贡献。</li><li>不产出系统性文献综述，不声称覆盖全部流派与前沿。</li><li>不覆盖默会知识与技能操作。</li><li>不评判学科真伪或价值。</li><li>不把经验帖、商业课程宣传、单一个案当普遍规律。</li><li>不提供具体每日学时表、资源清单或工具推荐（来源无 7 天学时数据，且 01 禁止提前给具体资源推荐）。</li></ul>
+<hr>
+<h2>3. 可用证据清单（带链接）</h2>
+<h3>3.1 分级口径说明</h3>
+<p>级别按 01 第 5.1 节映射（本步判断，非来源自述）；此处<strong>没有 A 级或 B 级的“学习效果研究”</strong>：20 个页面全是公开博客、课程页、书摘、书目页、媒体文章或机构材料入口，<strong>没有同行评议实证研究、元分析或系统综述</strong>。这是成稿最大限制：<strong>不得写“研究表明”“学习科学证明”“心理学证实”</strong>。</p>
+<ul><li><strong>A（仅限材料基准用途）</strong>：机构官方材料页，只能证明“结构化学习材料公开可得”，不证明学习效果。</li><li><strong>C</strong>：资深从业者/作者公开方法文与项目自述，属专家观点或个人经验。</li><li><strong>D</strong>：个人经验帖、商业/课程推广页、书摘书介，只作线索，不作结论依据。</li><li><strong>未核实</strong>：本次未能进入或取得内容者。</li></ul>
+<h3>3.2 来源总表（S01–S20，链接为上游索引原样，S13 末尾多余反引号已清理）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">链接</th><th scope="col" class="align-left">类型/级别</th><th scope="col" class="align-left">上游核对记录（2026-12-24）</th><th scope="col" class="align-left">成稿可用之处</th><th scope="col" class="align-left">禁区/边界</th></tr></thead><tbody><tr><td class="align-left">S01</td><td class="align-left">https://www.scotthyoung.com/blog/2025/04/08/3-questions-meta-learning/</td><td class="align-left">作者方法文，C</td><td class="align-left">已打开全文，8,346 字符，无拦截；页面标注 April 2025</td><td class="align-left">三问元学习：先看别人如何组织领域；列事实/概念/程序；原子训练与直接实践并行；地图随实践调整</td><td class="align-left">无 7 天项目、无学员结果；Rapid Learner 为六周课程；页面带课程与 newsletter 入口</td></tr><tr><td class="align-left">S02</td><td class="align-left">https://www.scotthyoung.com/blog/myprojects/mit-challenge-2/</td><td class="align-left">项目自述，C（自评）</td><td class="align-left">已打开全文，14,826 字符</td><td class="align-left">公开考试＋官方答案可构成复核线索；证明完整课程需约 12 个月、33 门、自评</td><td class="align-left">不能证明 7 天可行；非独立验证；作者有先修优势</td></tr><tr><td class="align-left">S03</td><td class="align-left">https://www.scotthyoung.com/blog/my-projects/</td><td class="align-left">项目列表，C</td><td class="align-left">已打开全文，3,219 字符</td><td class="align-left">作者公开项目一般时间尺度约一个月至一年；列表无 7 天新学科框架项目</td><td class="align-left">作者精选列表，非全站穷举，不能据此断言其从未提过“7 天”</td></tr><tr><td class="align-left">S04</td><td class="align-left">https://www.scotthyoung.com/blog/myprojects/qm/</td><td class="align-left">项目自述，C（自评）</td><td class="align-left">已打开全文，6,425 字符</td><td class="align-left">约一个月集中学习一门课，自评约 60–65%；公开过程与自评局限</td><td class="align-left">不是 7 天；非原场试卷；非独立审计；不可外推为整门学科框架</td></tr><tr><td class="align-left">S05</td><td class="align-left">https://www.scotthyoung.com/blog/2016/07/28/ultralearn-diy-1/</td><td class="align-left">方法文，C</td><td class="align-left">已打开全文，13,627 字符</td><td class="align-left">超学习三步；准备时间经验法则；试跑一周；目标可中途再定；与 S14 形成张力</td><td class="align-left">2016 年经验总结，无对照研究；“准备时长一半”是作者经验法则，非规律</td></tr><tr><td class="align-left">S06</td><td class="align-left">https://commoncog.com/calibration-case-method/</td><td class="align-left">方法文，C</td><td class="align-left">已打开全文，13,561 字符；页面最后更新 2026-01-17</td><td class="align-left">非良构领域不能只靠框架；每概念读并重读 10–20 个差异案例；进步标准是注意到过去会漏掉的线索</td><td class="align-left">7 天邮件课需订阅，<strong>内容与效果未核实，证据不足</strong>；作者明说主要目标是感知校准，不是“更容易做对决策”</td></tr><tr><td class="align-left">S07</td><td class="align-left">https://commoncog.com/learning-ill-structured-domains-series/</td><td class="align-left">理论系列总览，C</td><td class="align-left">已打开全文，3,683 字符；2022-05-11 首发，2024-01-04 更新</td><td class="align-left">非良构领域特征与认知灵活性理论（CFT）系列导览</td><td class="align-left">只是目录与理论概览，无操作步骤、时长或结果，不能单独当实践证据</td></tr><tr><td class="align-left">S08</td><td class="align-left">https://commoncog.com/our-first-accelerated-expertise-course/</td><td class="align-left">课程复盘，C（主创自述）</td><td class="align-left">已打开全文，31,585 字符，两次分段读取</td><td class="align-left">说明四周单项认知训练都难以测量心智模型掌握度；目标是认知技能而非程序技能</td><td class="align-left">主创对自家课程自述，非独立评估；“早期迹象显示成功”不等于已证明有效；4 周只针对一项认知视角，不是整门学科框架</td></tr><tr><td class="align-left">S09</td><td class="align-left">https://sspai.com/post/67015</td><td class="align-left">个人经验文（少数派 Matrix），C/D</td><td class="align-left">已打开全文，4,702 字符；2021-06-20 发布，文末注明代表作者个人观点</td><td class="align-left">“知识框架＝知识导航系统，只表达关系不含内容”；广泛搜集→MECE 拆解→按框架学习→应用更新；产品经理框架由两模块增为三模块</td><td class="align-left">化名作者；全文只说“短时间内”，无天数、学时、外部验收；简历检验<strong>未报告结果</strong>，不能当作有效外检范例</td></tr><tr><td class="align-left">S10</td><td class="align-left">https://barbaraoakley.com/dr/</td><td class="align-left">作者公告，C/D</td><td class="align-left">已打开全文，6,985 字符；公告日期 2025-09-29</td><td class="align-left">页面称 Learning How to Learn 有免费完整版入口、不含证书、可用结课邮件作完成线索</td><td class="align-left">只是免费入口公告，不是学习法正文；未验证登录后流程、地区或账号限制</td></tr><tr><td class="align-left">S11</td><td class="align-left">https://www.coursera.org/learn/learning-how-to-learn</td><td class="align-left">课程平台页，D（事实描述可用；效果主张不可用）</td><td class="align-left">已打开未登录公开页，全文 3,226 字符</td><td class="align-left">通用学习法课程，4 模块，“2 周，每周 10 小时”，约 11 项任务、部分作业 AI 评分</td><td class="align-left">不教搭某一学科完整框架；不是 7 天方案；注册数、评分、评价条数是平台展示数据，<strong>不是学习效果研究</strong></td></tr><tr><td class="align-left">S12</td><td class="align-left">https://tinyurl.com/LHTL-free</td><td class="align-left">跳转链接</td><td class="align-left">已打开，实际跳转到 S13</td><td class="align-left">仅作跳转记录</td><td class="align-left">不独立计数、不作独立来源</td></tr><tr><td class="align-left">S13</td><td class="align-left">https://www.coursera.org/learn/learning-how-to-learn?action=showPartnerSupportedAccess#authMode=signup</td><td class="align-left">课程页（合作方免费入口），D</td><td class="align-left">已打开未登录公开页</td><td class="align-left">与 S11 同一课程页的免费入口形式</td><td class="align-left">未注册，免费流程与结课认证未核实</td></tr><tr><td class="align-left">S14</td><td class="align-left">https://fortelabs.com/blog/my-4-stage-system-for-learning-anything-new/</td><td class="align-left">方法文，C（页面标注 AI-assisted）</td><td class="align-left">04 复核：已打开；03 摘录在 F1 截断，细节在本步不可见</td><td class="align-left">四阶段（沉浸、做东西、结构化学习、社群）；做东西设“1 天到 1 周最多”的短截止；外部可验证结果是检验；多数尝试可停止</td><td class="align-left">1 周只是四阶段中的子阶段，案例是“一个周六”的 vibe coding 小项目，不是完整学科；与 S05 冲突并列；AI-assisted 标注需保留</td></tr><tr><td class="align-left">S15</td><td class="align-left">https://ocw.mit.edu/</td><td class="align-left">机构官方材料库，A（仅材料可得性）</td><td class="align-left">04 复核：已打开</td><td class="align-left">公开提供 2,500 多门课程讲义、考试、视频，无需注册</td><td class="align-left">只是材料库，无学习时长、7 天方案或学习结果</td></tr><tr><td class="align-left">S16</td><td class="align-left">https://ocw.mit.edu/collections/ocw-scholar/</td><td class="align-left">机构官方材料页，A（仅材料可得性）</td><td class="align-left">04 复核：已打开；未进入课程</td><td class="align-left">OCW Scholar 自称面向独立学习者的“完整入门科目”，按逻辑顺序组织并配多媒体</td><td class="align-left">证明结构化材料存在，不证明学习者在 7 天内能搭成框架</td></tr><tr><td class="align-left">S17</td><td class="align-left">https://tim.blog/2018/06/05/the-tim-ferriss-show-transcripts-the-art-and-science-of-learning-anything-faster/</td><td class="align-left">播客文字稿，C/D（声称）</td><td class="align-left">04 复核：已打开</td><td class="align-left">仅可作为“速成强主张存在”的例子：称“六个月或更短时间内成为世界级”可能</td><td class="align-left">声称未经独立核实；不是 7 天案例；<strong>不得作为任何结论依据</strong></td></tr><tr><td class="align-left">S18</td><td class="align-left">https://joshkaufman.net/books/</td><td class="align-left">书目/推广页，D</td><td class="align-left">04 复核：已打开</td><td class="align-left">仅说明 *The First 20 Hours* 等书被作者称为快速技能习得方法</td><td class="align-left">只是书目页，无可核对步骤与结果，证据不足，不引用其方法内容</td></tr><tr><td class="align-left">S19</td><td class="align-left">https://www.yicai.com/news/101258957.html</td><td class="align-left">媒体书摘/推广文，C/D</td><td class="align-left">04 复核：已打开；2021-12-15 发布</td><td class="align-left">框架分行业/功能性/无框架；找不到行业框架时借波特五力、商业模式、流程等；专家访谈、多框架、多维度；“框架没有正确与否，只有更合适”</td><td class="align-left">无学习时长、无结果、非 7 天证据；是书摘而非研究</td></tr><tr><td class="align-left">S20</td><td class="align-left">https://www.woshipm.com/pmd/765236.html</td><td class="align-left">个人经验文，C/D</td><td class="align-left">04 复核：已打开；2017-08-25 发布</td><td class="align-left">了解术语→建立脉络→兴趣深挖→建立联系→拓展应用；以营销、明史为例；强调输出与笔记“点—线—面”</td><td class="align-left">无时长、无外部验收，属个人经验，不可作可行性与效果证据</td></tr></tbody></table></div>
+<h3>3.3 来源簇去重（防止把同一作者多页当“多源互证”）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">来源簇</th><th scope="col" class="align-left">包含</th><th scope="col" class="align-left">去重后可算作</th></tr></thead><tbody><tr><td class="align-left">Scott H. Young</td><td class="align-left">S01–S05</td><td class="align-left">1 个作者簇（五篇/项目）</td></tr><tr><td class="align-left">Cedric Chin／Commoncog</td><td class="align-left">S06–S08</td><td class="align-left">1 个作者/机构簇</td></tr><tr><td class="align-left">少数派个人作者</td><td class="align-left">S09</td><td class="align-left">1 个个人经验簇（化名，代表个人观点）</td></tr><tr><td class="align-left">Oakley／Sejnowski／Coursera</td><td class="align-left">S10–S13</td><td class="align-left">1 个课程/机构簇（S12、S13 为跳转与入口页）</td></tr><tr><td class="align-left">Tiago Forte／Forte Labs</td><td class="align-left">S14</td><td class="align-left">1 个作者簇</td></tr><tr><td class="align-left">MIT OpenCourseWare</td><td class="align-left">S15–S16</td><td class="align-left">1 个机构簇（材料供给，不是学习法证据）</td></tr><tr><td class="align-left">Tim Ferriss</td><td class="align-left">S17</td><td class="align-left">1 个媒体/作者声称簇</td></tr><tr><td class="align-left">Josh Kaufman</td><td class="align-left">S18</td><td class="align-left">1 个书目推广簇</td></tr><tr><td class="align-left">第一财经一财号</td><td class="align-left">S19</td><td class="align-left">1 个媒体书摘簇</td></tr><tr><td class="align-left">人人都是产品经理</td><td class="align-left">S20</td><td class="align-left">1 个个人经验簇</td></tr></tbody></table></div>
+<h3>3.4 可引用的数字与日期速查（成稿引用必须与此一致，方可写“据该页”）</h3>
+<ul><li><strong>S02</strong>：2011-10-01 至 2012-09-26 约 12 个月；33 门课（8.01 为先导课，区间内官方计 32 门）；通过通常指期末约 ≥50%，按官方答案自评；初期约 60 小时/周、后期约 35 小时/周；若严格到任何小错整题作废，5 门会低于及格线；作者非 MIT 注册学生、无学位。</li><li><strong>S04</strong>：2019 年 4 月启动；约一个月；自评约 60–65%；用的是另一场试卷，约 10% 涉及未学内容；先修生疏并跳过一门先修；公开视频超过 100 小时。</li><li><strong>S03</strong>：Foundations 一年 12 项（每项约一个月）；MIT Challenge 12 个月；Year Without English 近一年（每语言约 3 个月）；30 天画像挑战（2016 年 7 月）。</li><li><strong>S05</strong>：准备时间按其经验法则不少于项目全时长 50%；例：每周 5 小时、共 8 周，准备至少一周；若每周仅 3 小时，要么周期拉到 6–12 个月，要么缩小范围。</li><li><strong>S06</strong>：每个概念或框架读并重读 10–20 个案例；最先几个差异要大；7 天邮件课每天一课。</li><li><strong>S08</strong>：4 周、4 次 90 分钟直播、共 360 分钟；每周约 2 小时预习；10 个案例；作者无法评估学员心智模型，也无法测量 effectuation 思维掌握度。</li><li><strong>S09</strong>：产品经理框架由“知识＋技能”两模块增为加“能力”的三模块；全文只说“短时间内”。</li><li><strong>S11/S13</strong>：4 模块；“2 周，每周 10 小时”；约 11 项任务；部分作业 AI 评分；约 4,208,755 人注册、4.8 分、93,337 条评价（均为平台展示数据）。</li><li><strong>S14</strong>：“做东西”期限“1 天到 1 周最多”；案例是“一个周六”的 vibe coding 项目；结构化学习阶段最多 1–3 位导师。</li><li><strong>S15</strong>：2,500 多门课程。</li><li><strong>日期</strong>：S01 April 2025；S06 最后更新 2026-01-17；S07 2022-05-11 首发、2024-01-04 更新；S09 2021-06-20；S10 公告 2025-09-29；S19 2021-12-15；S20 2017-08-25。</li><li><strong>核对日期</strong>：统一写 2026-12-24（上游核对日期），不写成今天或其他日期。</li></ul>
+<h3>3.5 明确“未核实 / 证据不足”清单（成稿不得写成已核实）</h3>
+<ol><li>S06 的 7 天邮件课正文、作业与效果——未订阅，<strong>证据不足</strong>。</li><li>S10–S13 登录后免费全流程、证书、地区/账号限制——未注册，<strong>证据不足</strong>。</li><li>S15/S16 具体课程内部——未进入课程，仅核对入口页。</li><li>S17 的“六个月成为世界级”及相关方法——仅页面声称，<strong>未核实</strong>。</li><li>S18 的 *The First 20 Hours* 方法细节与效果——仅书目页，<strong>证据不足</strong>。</li><li>S09 的“投 UI 设计师简历”检验——未报告投递结果，只能作为“作者提过这种想法”，不能作为有效验收范例。</li><li>S02/S04 的结果——自评，非独立审计；S08——主创自述；S11——平台展示数据。</li><li><strong>直接案例缺口</strong>：没有任何来源报告“某人 7 天内从零进入一门完整学科并搭出知识框架”的完整记录（含起点、每日投入、产出、外检、失败案例）。</li><li><strong>构念缺口</strong>：无统一的“知识框架”操作定义与验收量规。</li><li><strong>学时缺口</strong>：无 7 天每天应投入多少小时的来源数据。</li><li><strong>研究文献缺口</strong>：01 第 4 节 Q7–Q9 所列学习科学、专家发展、概念图/知识结构评估、信息素养研究，<strong>本次 03/04 未检索到同行评议文献</strong>；成稿如需要这些内容，只能写“本次未覆盖/证据不足”，不得自行引用或编造。</li><li><strong>失败模式普遍性缺口</strong>：01 Q9 所列“把目录当框架、收藏代替理解、二手资料偏差、术语误译、过时信息”等，本次未取得研究证据支持其普遍性；成稿只能作为“需防范的风险/识别信号”提出（推论），不能写“研究显示很普遍”。</li><li><strong>04 截断内容</strong>：04 第六节推论 B 表格第 6–7 天之后的原文不可见，不确定是否还有后续推论；成稿不得虚构“04 还建议了某某延伸计划”。</li></ol>
+<hr>
+<h2>4. 可引用的推论及其边界</h2>
+<p>&gt; 以下推论均源于 04，性质为 <code>[综合推论]</code> 或 <code>[并列]</code>，<strong>不是来源原文直接测试过的结论</strong>。成稿引用时须保留其推论身份，不得改写成“研究发现”或“公认方法”。</p>
+<h3>4.1 可引用的推论（按可引用强度排序）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">推论内容</th><th scope="col" class="align-left">来源零件</th><th scope="col" class="align-left">可用方式</th><th scope="col" class="align-left">边界</th></tr></thead><tbody><tr><td class="align-left"><strong>I1</strong></td><td class="align-left"><strong>直接证据为空</strong>：20 个公开页面中无“7 天从零搭完整学科框架”的记录；出现的“7 天/一周”分别指向三种不同对象：S06 单一方法邮件课、S14 “做东西”子阶段、S05 项目准备期</td><td class="align-left">S06、S14、S05；全部来源</td><td class="align-left">可作 <code>[证据级]</code> 的“检索结果陈述”：<strong>在本次实际打开的材料范围内</strong>没有直接证据</td><td class="align-left">限定为“本次 20 个页面”；不能升级为“世界上不存在”或“绝无可能”；也不能反过来说“所以一周完全没用”</td></tr><tr><td class="align-left"><strong>I2</strong></td><td class="align-left"><strong>方法层有汇合，结果层为空</strong>：四个独立作者/机构簇都建议“先借现成领域结构搭可修订地图，再用做题、项目、案例或输出校正它”</td><td class="align-left">簇1 S01、S09、S16、S19、S20；簇2 校正：S01、S06、S08、S09、S14、S20；簇3 可修订：S09、S01、S20、S05、S14</td><td class="align-left">可写为“多个独立实践者/材料在方法建议上汇合”；属<strong>建议层互证</strong>，不是效果证据</td><td class="align-left">各来源单位不同：一个小项目、一次输出、10–20 个案例并非同一剂量；无共同结果指标；无 7 天测试；不可写“科学验证的有效方法”</td></tr><tr><td class="align-left"><strong>I3</strong></td><td class="align-left"><strong>目标须改写</strong>：强定义（完整框架/专家感知）证据不足；弱定义（可修订、可外检的入门地图 v0.1→v0.2）在现有方法拼合下有操作空间，但仍未被 7 天测试</td><td class="align-left">04 推论 A；受 S06、S08 限制</td><td class="align-left">作为全文主线与结论前置</td><td class="align-left">必须同时写“仍是待检验推论”；不得承诺达到概率或效果；不得给出每日学时</td></tr><tr><td class="align-left"><strong>I4</strong></td><td class="align-left"><strong>推论性最小闭环</strong>：第 1 天写清边界、问题与验收物，收集 2–3 份正式结构；第 2–3 天合并去重、MECE 拆解、标类型/依赖/争议/未知，产出 v0.1；第 4 天做代表性小题/小项目/案例分析并对照官方答案或教材（非良构领域只用少量差异案例探测缺口，不把 10–20 案例/概念压成一天）；第 5 天做一次外部对照（官方答案/大纲或从业者批评）；第 6–7 天改出 v0.2，把未解决项写成后续学习计划</td><td class="align-left">S01、S09、S16、S19、S02、S06、S14、S05、S20</td><td class="align-left">可作为成稿的“怎么做”主体；须标注“逻辑排序，不是任何来源验证过的 7 天课表”</td><td class="align-left">不附每日学时；外部对照形式（对照大纲/官方答案/请从业者批评）是推论，不是来源验证过的方法；S06 的 10–20 案例/概念无法进 7 天，只可作“探测缺口”的缩减推论（且缩减本身未被测试）；04 在第 6–7 天之后截断，不得补写“第 8 天以后”或“04 另有延伸建议”</td></tr><tr><td class="align-left"><strong>I5</strong></td><td class="align-left"><strong>“一周”只证明是某些学习动作的周期</strong>：S06 邮件课、S14 做东西、S05 准备期分别是方法课、子阶段、准备期，不能相加成“7 天完整学科框架”</td><td class="align-left">S06、S14、S05</td><td class="align-left">可在“为什么不能承诺一周掌握”部分举出，用作反误读</td><td class="align-left">不得把三者拼成“7 天可行”的证据链</td></tr><tr><td class="align-left"><strong>I6</strong></td><td class="align-left"><strong>框架是暂定稿</strong>：S09 框架从两模块变三模块；S01 地图随实践调整；S20 持续增删节点；S05 目标可中途再定；S14 允许多数尝试停止</td><td class="align-left">S09、S01、S20、S05、S14</td><td class="align-left">支撑“v0.1→v0.2，不是一次成型”</td><td class="align-left">无来源给出“7 天内应修订到何种程度”的标准</td></tr></tbody></table></div>
+<h3>4.2 必须并列保留的冲突（不得替读者裁决，不得只写一方）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">冲突/张力</th><th scope="col" class="align-left">一方</th><th scope="col" class="align-left">另一方</th><th scope="col" class="align-left">成稿写法</th></tr></thead><tbody><tr><td class="align-left"><strong>先动手还是先搭框架</strong></td><td class="align-left">S14：沉浸后尽快做东西，1 天–1 周截止，做完再进导师/结构化学习</td><td class="align-left">S05：不推荐马上开始，准备不少于项目时长 50% 并试跑日程；S09、S20 先搭框架/理脉络</td><td class="align-left">标 <code>[并列]</code>；说明对象不同（技能项目 vs 超学习项目），但在 7 天从零场景中直接碰撞；无裁决数据，成稿可指出这是一个需要读者按目标选择的取舍，但不能假装已有定论</td></tr><tr><td class="align-left"><strong>“框架”是否包含知识内容</strong></td><td class="align-left">S09：只是知识导航系统，不含内容，只表达关系</td><td class="align-left">S01：粗略地图后要列事实、概念、程序；S20：从术语及含义开始</td><td class="align-left">标 <code>[并列]</code>；先明确定义再谈“搭成”；成稿必须自己显式采用一个操作性定义（例如“只表达关系的节点图＋节点标注类型/依赖/未知，不要求填满内容”），并说明这是作者选择，不是共识</td></tr><tr><td class="align-left"><strong>框架先行是否足够</strong></td><td class="align-left">S09、S20、S19：先有框架再系统学、借多框架做访谈</td><td class="align-left">S06、S07、S08：非良构领域要按概念读 10–20 个案例，认知灵活性/案例训练；S08 承认无法评估心智模型</td><td class="align-left">标 <code>[并列]</code>；成稿可分叉：“入门导航”与“专家感知”不是同一目标；不要把两者接到同一 7 天时间表；不得写“S08 证明案例课有效”</td></tr><tr><td class="align-left"><strong>广泛搜集/多框架 vs 收窄到少数导师</strong></td><td class="align-left">S09 多源广泛搜集；S19 多框架多维度；S01 先看别人如何组织</td><td class="align-left">S14：阶段三只选 1–3 位导师作信息过滤器</td><td class="align-left">标 <code>[并列]</code>；可能是先后顺序差异，但 7 天内何时收窄无证据</td></tr><tr><td class="align-left"><strong>完成一个小东西 vs 允许放弃/不定死目标</strong></td><td class="align-left">S14：短截止，完成比完美重要</td><td class="align-left">S14 同文又称多数尝试应无疾而终；S05 目标可 1/3–1/2 时再定</td><td class="align-left">标 <code>[并列]</code>，并说明 S14 同文内部也有张力；取决于把“7 天框架”当必须交付的作品还是一次试探</td></tr></tbody></table></div>
+<h3>4.3 推论禁越界清单（成稿常犯，逐条禁止）</h3>
+<ol><li>不得把 I2 的“方法汇合”写成“多研究一致证明”。</li><li>不得把 I4 的 7 天闭环写成“经过验证的课表”“最佳日程”或“推荐每天 X 小时”。</li><li>不得把 S02 的 12 个月 33 门、S04 的一个月 60–65% 借作“7 天不行/可行”的证明；它们只能说明公开学习记录的时间尺度远长于一周，且为自评。</li><li>不得把 S06 的 10–20 案例/概念缩减版说成“S06 建议”；缩减是 04 推论，且未被测试。</li><li>不得把 S09 的“简历检验”写成有效外检方法（未报告结果）；外部对照只能作为 I4 的推论提出。</li><li>不得把 S08 的“早期迹象显示成功”写成“课程已成功”或“四周即可训练认知技能”；原文明确承认无法评估心智模型、长期影响待观察。</li><li>不得把 S11 的注册人数、评分、评价条数写成课程有效性证据。</li><li>不得把 S17 的“六个月成为世界级”当作可行依据；可作“速成强主张”例子并标“未经独立核实”。</li><li>不得由 S18 书目页引用任何方法细节或效果。</li><li>不得把 S15/S16 写“材料可得所以一周可行”；材料存在不等于一周内能形成框架。</li><li>不得把 S14 的“1 天–1 周做东西”写成“一周搭完整学科”。</li><li>不得把 S05 的“准备至少一周”写成“一周学成”。</li><li>不得把 S06 的“7 天邮件课”写成“7 天登上学科框架”；它只教一种案例阅读法，内容本次未核实。</li><li>不得声称来源支持“一周掌握”“速成”“世界级”。</li><li>不得由“无直接证据”推出“一定做不到”或“方法无效”，只能说“没有直接证据、不能承诺”；也不得由“方法汇合”推出“必然有效”。</li><li>不得把来源中的作者判断、商业课程入口、平台数据单独当作效果证明；引用时保留其立场语境。</li><li>不得把 01 的 Q7–Q9 问题当作已解决；它们是本次未覆盖的证据缺口。</li></ol>
+<hr>
+<h2>5. 逐条写作约束</h2>
+<h3>A. 口径与诚实</h3>
+<ul><li><strong>W1</strong> 全文必须承认并前置说明：没有来源直接报告“7 天内从零搭成完整学科框架”；成稿给出的做法是方法拼合后的 <code>[综合推论]</code>，未经 7 天场景测试。</li><li><strong>W2</strong> 必须区分并显式标注四类内容：①来源直接报告的事实/自述（<code>[证据级]</code>，仅证明“来源如此说”）；②跨来源综合推论（<code>[综合推论]</code>）；③来源冲突（<code>[并列]</code>）；④未核实/证据不足。可使用与 01–04 一致的标签体系。</li><li><strong>W3</strong> 所有“某人说某做法”必须附上其对应链接（S01–S20 范围内）；未核实项标注“未核实”或“证据不足”。</li><li><strong>W4</strong> 不得写“研究表明/学习科学证明/心理学证实/专家普遍认为”；只能写“某作者/机构在其公开页面中建议/自述”。</li><li><strong>W5</strong> 不得替用户选定未确认的变量（学科类型、基础、学时、验收场景、产物粒度、风险偏好）；要么显式声明成稿默认并说明是假设，要么分情景给出条件化答案。</li><li><strong>W6</strong> 必须保留 01 的诚实边界：不存在脱离目标、基线、学科类型与可用时间的普遍“最佳一周法”；框架质量无统一度量；不保证学习效果。</li></ul>
+<h3>B. 结构与内容</h3>
+<ul><li><strong>W7</strong> 开头（前 2–3 段内）直接回答：严格意义的“一周搭成完整学科框架”无直接证据、不能承诺；可操作的目标是“入门地图 v0.1→v0.2”，并说明两者差别。</li><li><strong>W8</strong> 必须显式给出“知识框架”的操作性定义再展开做法；同时说明 S09 与 S01/S20 的定义冲突（<code>[并列]</code>），并说明成稿采用的是哪种操作性定义（作者选择，非共识）。</li><li><strong>W9</strong> 必须给出强弱目标对照，明确强目标证据不足，不得暗示可达到专家级/研究级/执业级。</li><li><strong>W10</strong> “怎么做”部分以 I4 的推论性闭环为主体，必须写明“逻辑排序，不是验证过的课表”，且<strong>不附每日学时</strong>。</li><li><strong>W11</strong> 必须交代外部对照的可操作形式（对照官方答案/公开大纲/教材；请从业者批评地图），但须同时标注这些形式是推论，且 S09 的简历检验无结果；不得把自评当外检。</li><li><strong>W12</strong> 必须分叉非良构领域（S06–S08）：明确 10–20 案例/概念不能压进 7 天，7 天只能少量差异案例探测缺口；不得把商业/投资/医学案例训练当作 7 天可行证据。</li><li><strong>W13</strong> 必须提示失败风险与识别信号（如把目录当框架、收藏代替理解、单一来源偏差、术语误译、过时信息、自评当外检），但只能作为“风险清单/推论”，<strong>不得声称其普遍性有研究支持</strong>（01 Q9 未完成）。</li><li><strong>W14</strong> 必须交代不覆盖范围（W6 及 2.5），尤其高风险实操、认证与默会技能。</li><li><strong>W15</strong> 结尾可给出一份简短的交付物验收清单（例如：能否标出边界与主要分支；每个节点是否有类型与依赖；是否标注未知项与争议；是否经过一次外部对照；能否据此决定下一步学什么）。该清单性质是推论/建议，不是已验证量规。</li><li><strong>W16</strong> 成稿是“怎么做”文章，不是文献综述：来源服务于判断，不要逐篇复述 20 个页面；不要变成资源推荐清单。</li></ul>
+<h3>C. 引用与链接</h3>
+<ul><li><strong>W17</strong> 只允许使用 S01–S20 这 20 个链接，逐字复制，不改写 URL、不新增链接、不引用未列出的研究、书籍、工具或课程。S13 使用清理后的链接（去掉末尾反引号）。</li><li><strong>W18</strong> S12 只是跳转链接，正文如需提免费入口，可直接用 S10 ＋ S13，不必把 S12 当独立来源计数；同一作者簇（S01–S05、S06–S08、S10–S13）不得当作多源互证。</li><li><strong>W19</strong> 引用任何来源的说法时，尽量同时给出作者/机构名＋页面简称＋链接；涉及具体说法时保留核对语境：“据该页公开内容（上游核对日期 2026-12-24）”。</li><li><strong>W20</strong> 不得虚构页码、文章标题、发表日期、作者姓名或数据；上游未给的（如 S09 作者真名、S14 具体发布日期、S15 课程学习时长）一律不写。已知日期按 3.4 节写。</li><li><strong>W21</strong> 不得把“本步未重新打开网页”写成“我们已核实所有链接可访问”；成稿统一注明核对日期为 2026-12-24，核对来自上游公开页面查阅记录。</li></ul>
+<h3>D. 数字与事实</h3>
+<ul><li><strong>W22</strong> 所有数字与 3.4 节完全一致；不得四舍五入成新数字、不得换算成“平均每天 X 小时”、不得把“约”去掉。明确区分自评结果、平台展示数据、作者经验法则与独立研究数据。</li><li><strong>W23</strong> 引用 Scott Young 项目时保留关键限定：S02 为约 12 个月、33 门（区间内官方计 32 门）、自评、有先修；S04 为约一个月、自评约 60–65%、另一场试卷、约 10% 未学内容、先修生疏且跳过一门先修。不得只取“他学得很快”一句。</li><li><strong>W24</strong> 引用 S05 时保留“经验法则”“作者自述”字样；引用 S06 时保留“目标并非决策而是感知校准”“7 天邮件课需订阅且未核实”；引用 S08 时保留“主创自述”“无法评估学员心智模型”；引用 S11 时保留“平台展示数据，非独立效果研究”。</li></ul>
+<h3>E. 禁区（出现即废稿）</h3>
+<ul><li><strong>W25</strong> 禁止承诺或暗示“一周掌握学科”“7 天速成”“达到专家/世界级”“保证框架完整准确”。</li><li><strong>W26</strong> 禁止把 S06 的 7 天邮件课、S14 的“1 天–1 周做东西”、S05 的“准备至少一周”、S11 的“2 周×10 小时”任何一项当作“7 天搭学科框架”的证据；若提及，必须同时说明它们分别是什么、为何不是。</li><li><strong>W27</strong> 禁止把 S17 的“六个月成为世界级”或 S18 的《20 小时》书名当依据；如提及 S17，须标“未经独立核实的声称”。</li><li><strong>W28</strong> 禁止用实验数据、统计显著、百分比概率、学习效率倍数等虚构量化说法包装推论。</li><li><strong>W29</strong> 禁止推荐具体商业课程、付费产品、工具或“必读书单”作为结论；S10/S11/S13/S14/S18 页面含课程或书籍入口，提及事实时须保持中性、避免促销语气。</li><li><strong>W30</strong> 禁止把 04 截断处之后的内容当成已知；禁止写“综合稿还提出了其他推论/延伸计划”之类未见于上游的内容。</li><li><strong>W31</strong> 禁止用“来源确认/已独立验证/科学共识”等词描述任何作者自述、课程复盘或平台数据。</li><li><strong>W32</strong> 禁止把“一周”强行统一为固定小时数；如要讨论时间预算，只能分情景给条件，并说明来源无 7 天学时数据。</li></ul>
+<h3>F. 风格与格式</h3>
+<ul><li><strong>W33</strong> 中文写作，术语首次出现给英文原文（如认知灵活性理论 Cognitive Flexibility Theory、非良构领域 ill-structured domains）；少用营销词与口号。</li><li><strong>W34</strong> 简洁、结论先行、小标题与表格适度；可操作部分用编号步骤；不要用大量引用块堆砌原文。</li><li><strong>W35</strong> 凡涉及“谁说了什么”，优先用转述而非长引文；因本步未见完整原文，<strong>不得加引号直接引用任何来源的原句</strong>，只能转述。如必须使用已在上游带引号的短语，也不得扩展成新引文。</li><li><strong>W36</strong> 建议篇幅以讲清“结论—边界—做法—验收—风险”为准（约 2,000–3,500 字量级为宜），不写长篇文献综述；此条为写作建议，不是硬性事实约束。</li></ul>
+<h3>G. 成稿前自检（交稿步骤逐项勾选）</h3>
+<ul><li>[ ] 开头是否直接回答了“能不能、能到什么程度”？</li><li>[ ] 是否明确声明“无 7 天直接证据，下文为方法拼合推论”？</li><li>[ ] 是否显式声明了成稿默认的读者/学科/周期/产物假设，或做了情景分叉？</li><li>[ ] 是否区分了强目标与弱目标，且未承诺强目标？</li><li>[ ] 是否给出了“知识框架”的操作性定义，并保留定义冲突？</li><li>[ ] I4 闭环是否标注为“推论性逻辑排序、非验证课表”，且没有每日学时？</li><li>[ ] 是否覆盖非良构领域的降级处理与高风险领域不覆盖？</li><li>[ ] 每个“某人说”是否附了 S01–S20 链接，且未超出上游说法范围？</li><li>[ ] 是否误把 S05/S06/S11/S14 的“一周/两周”当 7 天证据？</li><li>[ ] 是否误把 S02/S04/S08/S09/S11 的自评或平台数据当独立验证？</li><li>[ ] 是否出现“研究表明/科学证明/已证实/保证”等禁语？</li><li>[ ] 是否引入 S01–S20 之外的新来源、新链接或新数字？</li><li>[ ] 是否虚构了 04 被截断部分的内容或来源原文引句？</li><li>[ ] 是否保留“未核实/证据不足”标注（S06 邮件课、S10–S13 登录流程、S17、S18、S09 简历检验）？</li><li>[ ] 失败风险是否只作风险清单而非“研究证明很普遍”？</li><li>[ ] 是否避免变成资源推荐清单与文献综述？</li><li>[ ] 核对日期是否写为 2026-12-24，而非暗示本步重新核对？</li></ul>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

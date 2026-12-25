@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么用十分钟做一次下班后的晚间收尾？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么用十分钟做一次下班后的晚间收尾？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：十分钟晚间收尾的成稿交接</h1>
+<p>&gt; <strong>用途</strong>：本文件不是成稿，而是交给成稿步骤的写作底稿。成稿应据此写面向读者的完整回答，不得把“综合推论”改写成“研究已经证明”。
+&gt; <strong>核对口径</strong>：以下 S01–S07 七个链接均在 <strong>2026-12-22 本次会话重新打开核对</strong>。S01–S06 的详细笔记见 03，综合口径见 04；S07 为补充索引来源，本次也已打开。页面内容可能更新，成稿以本次打开时可见正文为准。</p>
+<hr>
+<h2>一、读者画像</h2>
+<p><strong>主读者</strong>：中文语境下的普通成年上班族，以室内或案头工作为主，有相对固定的下班时间；刚离开工位、正在通勤，或已经到家。他们想要一个<strong>今晚就能试、不超过十分钟、不买任何东西</strong>的收尾流程，把“工作日”放下，再进入晚间生活。</p>
+<p><strong>阅读动机</strong>：下班了，但脑子还在上班；不想再学一套效率系统，也不想看“自律”“成功人士”式说教；希望知道具体从几点开始、做什么、何时算结束，以及“这真的有用吗”。</p>
+<p><strong>可能的误解或反感</strong>：</p>
+<ul><li>把“收尾”理解成“把工作全部做完”，因此觉得十分钟不可能；</li><li>以为是睡前洗漱、放松或失眠干预；</li><li>反感被要求“必须坚持”“三十天养成习惯”；</li><li>质疑“又一篇鸡汤清单”或“别人这样做所以你也该做”。</li></ul>
+<p><strong>非默认读者</strong>：轮班或夜班者、承担照护责任者、没有可用的安静或私密空间者、必须待命或无法关闭工作设备者、极度疲惫或身心状态不佳者。这些情况只作边界提示，不硬给方案。</p>
+<p><strong>写作默认假设</strong>（不是对读者的事实断言，成稿中须显式说明）：</p>
+<ul><li>对象为有相对固定下班时间的成年受薪者，不默认其有完全不受打扰的十分钟，也不默认其有独立书房、办公桌、浴室或健身房。</li><li>“十分钟”是流程上限，<strong>包含准备和收尾，不含通勤</strong>；可以更短，不应默认超过十分钟。</li><li>“一次”指今晚可执行一次，方法可重复使用；不按三十天习惯计划来写。</li><li>成功标准是：本人在时限内结束流程，感到工作日已被标记、可以进入晚间；不承诺改善睡眠、提升绩效或保证次日精力。</li><li>主要采用中文生活语境；引用欧美材料时须标注样本与外推限制。</li></ul>
+<p><strong>读完后，读者至少应能</strong>：</p>
+<ol><li>今晚选一个版本照着做，并知道何时开始、何时结束；</li><li>分辨哪些是公开经验、哪些是综合推论、哪些根本没有直接证据；</li><li>知道自己是否属于不适用人群，以及什么时候应停止或求助。</li></ol>
+<hr>
+<h2>二、问题界定</h2>
+<h3>1. 一句话界定</h3>
+<p>为一个普通成年上班族，寻找或设计一种在结束工作后、当晚可执行、总时长不超过十分钟的“收尾”做法：用来标记工作日结束、降低工作对晚间的持续占用，并完成向非工作状态的过渡。</p>
+<p>它<strong>不以“把工作做完”为前提</strong>，也不以“治疗失眠、改善身心疾病、提升工作绩效”为承诺。</p>
+<h3>2. 三种“收尾”必须先分开</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">可能含义</th><th scope="col" class="align-left">指向</th><th scope="col" class="align-left">本题处理</th></tr></thead><tbody><tr><td class="align-left"><strong>工作日下班收尾</strong></td><td class="align-left">给当天工作画边界，从工作模式切换到晚间模式</td><td class="align-left"><strong>作为主问题</strong></td></tr><tr><td class="align-left"><strong>事务收尾</strong></td><td class="align-left">把未完成的工作、家务、消息处理完</td><td class="align-left">不等于前者，也不要求“全部做完”</td></tr><tr><td class="align-left"><strong>睡前或居家收尾</strong></td><td class="align-left">入睡前的洗漱、放松、睡眠准备，或睡前把家收好</td><td class="align-left">睡眠干预<strong>不纳入</strong>；若只是“晚上把家收好”，S04 的“每晚在家十分钟”是单独支线，不能与下班流程混为一谈</td></tr></tbody></table></div>
+<p>如果读者实际问的是失眠、焦虑、抑郁、倦怠或危机处境，这超出“十分钟晚间收尾”的范围，应改题并建议求助，而不是勉强给一个看似完整的流程。</p>
+<h3>3. 成稿必须回答的四件事</h3>
+<ol><li><strong>何时开始、何时结束、如何计时</strong>：给出开始与结束的锚点，总时长不超过十分钟；说明超时、被打断时如何结束，不把未完成说成完成。</li><li><strong>在什么条件下可执行</strong>：需要哪些前置条件，如电脑、工位、纸笔、洗手间、安静角落；如果不具备，如何降级。</li><li><strong>依据是什么</strong>：每个部分的目的与证据性质；不把相关性写成因果，不把经验写成证明。</li><li><strong>什么时候不适用、失效或应停止</strong>：列出不适用人群、停止条件和求助提示。</li></ol>
+<h3>4. 不覆盖的范围</h3>
+<ul><li>不解决如何把工作全部做完、提高效率、拒绝加班、与上级沟通或改变岗位与劳动条件。</li><li>不处理失眠、焦虑、抑郁、倦怠等身心问题的诊断与治疗，不提供药物、补充剂或替代医疗建议。</li><li>不依赖购买设备、课程、订阅、特殊场地或长期训练；不假设读者有私人空间或固定不被打扰的时间。</li><li>不覆盖家庭分工、育儿、照护、亲密关系或居住安排的系统方案；不覆盖晨间流程、全天时间管理或“三十天挑战”。</li><li>不提供驾驶、操作机械或其他安全敏感活动中的执行步骤。</li></ul>
+<hr>
+<h2>三、证据现状：成稿必须先承认的四句话</h2>
+<ol><li><strong>七条来源全部属于个人实践、单次自我实验、专家经验或职场建议汇总</strong>；没有一条是“十分钟下班后收尾”的随机对照试验、系统综述或长期追踪。</li><li><strong>没有一条来源直接研究过本文所说的“十分钟下班后收尾”</strong>；也没有两条来源给出同一套完整的十分钟流程。</li><li><strong>证据最集中的位置是“离岗前或下班边界”，不是“到家后十分钟完整流程”</strong>。成稿不能假装“到家后十分钟”已有直接证据。</li><li><strong>因此全文总判断只能是</strong>：多位作者公开采用或建议类似的下班边界动作，并有作者自述主观受益；下面给出的十分钟版本是<strong>综合推论和可自测原型</strong>，不是已被证实的处方。</li></ol>
+<p>按 01 的分级口径：</p>
+<ul><li><strong>A（直接证据）</strong>：本步没有，成稿不得标 A。</li><li><strong>B（间接证据）</strong>：本步没有核对到可支撑“十分钟打包方案”的相邻研究原文；不要为了凑等级把经验写成 B。</li><li><strong>C（实践或理论）</strong>：七条来源中的个人做法、专家经验、职场建议。</li><li><strong>D（证据不足或未核实）</strong>：没有给出处的研究声称、原发信息不明的内容、页面截断或无法核对的部分。</li></ul>
+<p>成稿可以在方法前或文末放一个简短的“证据说明”，交代以上四点；不必给每一步硬贴一个高等级。</p>
+<hr>
+<h2>四、可用证据清单（均于 2026-12-22 本次打开）</h2>
+<h3>S01｜Cal Newport，*Drastically Reduce Stress with a Work Shutdown Ritual*</h3>
+<ul><li><strong>链接</strong>：<a href="https://calnewport.com/drastically-reduce-stress-with-a-work-shutdown-ritual/" rel="noopener noreferrer">https://calnewport.com/drastically-reduce-stress-with-a-work-shutdown-ritual/</a></li><li><strong>日期与性质</strong>：2009-06-08，个人博客；本次打开时正文完整可见，无登录墙、付费墙或截断。</li><li><strong>可直接用</strong>：<ul><li>作者把“工作关闭仪式”分为三部分：快速盘点当天工作的步骤；完成时说的固定口令；和自己在口令之后不再顺着工作念头分析下去的约定。</li><li>具体步骤为：把临时收集的待办转入总任务清单并通读；给紧急事项设近期截止日期；查看未来两周日历；查看每周计划文件并记下当天完成情况；关闭电脑，说“schedule shutdown, complete.”。</li><li>口令之后若冒出工作担忧，不分析具体担忧，而是用固定回应提醒自己：已经说过结束口令，说明任务、日历和周计划都检查过了，现在不必担心。</li><li>作者建议这类仪式应当是“something you can do in 5 minutes at the end of each day”，即约 <strong>5 分钟</strong>。</li><li>作者自述这套仪式“基本消除了晚间和周末的压力性工作念头”，并说自己不确定这套具体仪式是否适合所有人。</li></ul></li><li><strong>使用边界</strong>：单一作者自述，无量化指标、无对照；时长是五分钟而非十分钟；明显依赖电脑工作、可自主维护的待办与日历系统，以及可自由执行“关机”的工作环境；文章写于 2009 年，作者今天是否仍原样使用同一套步骤<strong>未核实</strong>。</li></ul>
+<h3>S02｜Emma Gillman，Mamamia，*I tried a “shutdown routine” to end my workday feeling productive. Here&#x27;s how it went.*</h3>
+<ul><li><strong>链接</strong>：<a href="https://www.mamamia.com.au/shutdown-routine/" rel="noopener noreferrer">https://www.mamamia.com.au/shutdown-routine/</a></li><li><strong>日期与性质</strong>：2022-01-31，媒体文章、个人一周实验；本次打开时正文完整可见，页面有广告，无登录墙或付费墙。</li><li><strong>可直接用</strong>：<ul><li>她把 shutdown routine 理解为建立在工作日最后几分钟里的一组习惯，目的是“无愧疚、无压力地下线”；完成这套动作后，结束班次应当是“不容讨价还价”的。</li><li>她在班次结束前约 <strong>十分钟</strong> 开始，五步为：检查并归档邮件；查看次日日历，勾掉已完成任务、移动未完成任务、加入次日计划，并给经理发消息说明当天工作和次日计划；整理实体与数字工作空间；设一个完全与工作无关的“晚间意向”；写三件感恩的事，然后合上笔记本电脑、离开工作位，去客厅或淋浴。</li><li>她自述只实践了一周；前一两天仍会本能地想打开手机检查工作消息，后来放弃了这种冲动；她报告桌面和邮件更清楚、次日行政负担减少。</li></ul></li><li><strong>使用边界</strong>：仅一周、单一个案，没有前后测量；强烈结论属于个人体验，不是效果证据。执行位置是<strong>班次结束前</strong>，不是回家后；需要能自主收尾、给经理发消息并整理工作空间的岗位条件。文中“感恩是被证明能带来好心情的方法”没有附具体研究，<strong>未核实</strong>。</li></ul>
+<h3>S03｜Hannah Cox，*How you end your workday matters most*</h3>
+<ul><li><strong>链接</strong>：<a href="https://www.coachhannahcox.com/blog/how-you-end-your-workday-matters-most" rel="noopener noreferrer">https://www.coachhannahcox.com/blog/how-you-end-your-workday-matters-most</a></li><li><strong>日期与性质</strong>：页面显示 10 月 8 日（上游记录为 2025-10-08，2026-10-09 更新）；责任教练博客；本次打开时正文完整可见，无登录墙或付费墙；页面末尾有教练服务邀约。</li><li><strong>可直接用</strong>：<ul><li>作者每个工作日使用一套“wind-down”：收束事项（标记已完成、记下新冒出来的事）；记下至少三件当天做对的事；选明日前三件事；自查当前能量和仍压在心里的事。</li><li>她说：“The whole thing takes about 10 minutes.” 即完整版约 <strong>十分钟</strong>。</li><li>页面末尾另给一个“今晚就开始”的短版：花 <strong>五分钟</strong> 写下三件顺利的事，选出明天第一项任务，然后停止。</li><li>她用“峰值—终值规则”解释：人们对一段经历的记忆更多取决于最强烈时刻和结尾，因此设计一个短收尾可以改变对一天的记忆。</li></ul></li><li><strong>使用边界</strong>：作者是责任教练，客户以企业主、创始人和高管为主；效果全是自述，无对照或追踪数据。用 1993 年冷水实验和峰值—终值规则解释工作收尾，是把对不愉快体验的记忆研究外推到工作情绪，<strong>不是该十分钟仪式的直接证据</strong>；“自查状态”没有时限，可能拉长流程；正文十分钟版与结尾五分钟版并不完全一致。</li></ul>
+<h3>S04｜Gretchen Rubin（葛瑞琴．鲁宾），《每天做这个小习惯，更快乐：十分钟为生活收尾》</h3>
+<ul><li><strong>链接</strong>：<a href="https://cn.womany.net/read/article/22764" rel="noopener noreferrer">https://cn.womany.net/read/article/22764</a></li><li><strong>日期与性质</strong>：2020-01-30，女人迷转载；页面明确说明“本文摘自……由亲子天下出版授权原文转载”，属于<strong>书籍节选</strong>，不是完整章节，也不是独立实践报告；本次打开时正文完整可见。</li><li><strong>可直接用</strong>：<ul><li>作者认为大人也像孩子一样需要“转换时间”，在一天中的段落结束时花十分钟收尾，可以标记段落的结束。</li><li><strong>下班前十分钟</strong>：检视第二天行事历；丢掉垃圾、清理脏盘子；把零钱放进零钱杯；收好文具；归档或丢掉不再需要的文件并碎纸；关好抽屉和门；把过渡区“暂存”资料归位；打包所有属于家里的东西；离开前停一下，欣赏整洁景象。</li><li>另有“加分动作”：再做十分钟“电邮快攻”；为第二天准备必要项目。</li><li><strong>每晚在家十分钟</strong>：收鞋、挂外套、关抽屉衣柜橱柜和门、推回椅子、擦厨房台面、把盘子放进洗碗机、报刊放到回收区、遥控器归位、丢掉垃圾信件、拆包裹，最后停一下欣赏整洁的家居景象。</li></ul></li><li><strong>使用边界</strong>：是授权节选转载，被节选掉的上下文<strong>证据不足</strong>；若把“电邮快攻”也算进去，下班前部分约 <strong>二十分钟</strong>，不是十分钟；更偏向物理环境整理，对“停止想工作”的心理脱离机制着墨很少；需要可自主整理的办公桌与居家空间；无对照或量化结局。</li></ul>
+<h3>S05｜Malynn Kuangparichat，Psy.D.、J.D.，*How to Successfully Switch From Work Mode to Family Mode With a Daily Ritual*</h3>
+<ul><li><strong>链接</strong>：<a href="https://chescowellbeing.com/how-to-successfully-switch-from-work-mode-to-family-mode-with-a-daily-ritual/" rel="noopener noreferrer">https://chescowellbeing.com/how-to-successfully-switch-from-work-mode-to-family-mode-with-a-daily-ritual/</a></li><li><strong>日期与性质</strong>：2024-08-10，心理诊所博客；本次打开时正文完整可见，无登录墙或付费墙；页面末尾有服务和联系邀约，并注明博客内容不构成临床关系或替代专业服务。</li><li><strong>可直接用</strong>：<ul><li>作者自己的流程跨多个阶段：结束来访者工作后、离开办公室前看植物；开车回家时吃一个苹果；到家后换下工作服、洗脸；再根据时间和季节陪孩子户外玩或看电视。</li><li>给读者的通用步骤包括：设定固定收工时间并用“I will end my work day at [TIME] every day.”写下来；用一个容易执行的“触发器”启动收尾；回顾工作日；计划下一个工作日；整理实体与数字工作空间；选择转换仪式。</li><li>转换仪式举例：换工作服为居家服；淋浴并想象把工作烦恼冲掉；<strong>十分钟拉伸或瑜伽</strong>；听固定播放列表或播客；带狗散步或独自<strong>快走七分钟</strong>；给朋友或家人打一个简短电话。</li><li>作者建议先从一两个新仪式开始，不必很长。</li></ul></li><li><strong>使用边界</strong>：作者本人的完整流程跨越离岗前、通勤、到家后及家庭时间，<strong>不是十分钟总流程</strong>；十分钟拉伸、七分钟步行只是可单独选择的转换动作；前后变化均为自述，没有标准化测量；作者是私人执业治疗师，有办公室和通勤条件，外推受限；文中“研究显示杂乱会增加压力焦虑”没有列出来源，<strong>未核实</strong>。</li></ul>
+<h3>S06｜NPR *Life Kit*，*How to switch off your work brain*</h3>
+<ul><li><strong>链接</strong>：<a href="https://www.npr.org/transcripts/nx-s1-6040492" rel="noopener noreferrer">https://www.npr.org/transcripts/nx-s1-6040492</a></li><li><strong>日期与性质</strong>：2026-11-16，NPR《Life Kit》文字稿；主持 Marielle Segarra，嘉宾心理学家 Guy Winch；本次打开时正文完整可见，无登录墙或付费墙。页面说明文字稿可能被修订，权威记录是音频。</li><li><strong>可直接用</strong>：<ul><li>主持人和嘉宾指出：如果人在工作外仍反复咀嚼工作，等于还在工作。Winch 说：“Your workday only ends when you stop thinking about work.”</li><li>对反刍：先辨认自己是在“反复想”而不是在解决问题，把问题转成可执行的行动计划；节目举例可给自己 <strong>十五分钟</strong> 想清楚接下来怎么做。</li><li>另一个办法是做 <strong>两到三分钟</strong> 需要集中注意力的任务，例如 Wordle、说出各州首府、回忆学生时代同桌的名字，让注意力被占满，然后有意识地重新投入当下。</li><li>感官转换仪式：洗个澡；准备一个能带入下一段状态的播放列表；换衣服；调整灯光；把工作电脑合上或改变桌面布置。</li><li>谈工作也要限时：若需要向伴侣倾诉，可给倾诉设上限，例如总共 <strong>二十分钟</strong>，十分钟讲发生了什么，十分钟想怎么办；也可以直接说今天不想再谈工作。</li><li>主持人自述疫情在家办公时，关电脑后洗个澡曾帮她切换状态。</li></ul></li><li><strong>使用边界</strong>：没有单一“十分钟下班收尾”方案；十五分钟问题解决、二十分钟倾诉上限、两到三分钟注意力任务都不是完整十分钟流程；属于专家访谈与临床经验，文字稿未给研究出处，不能单独证明“十分钟打包有效”；淋浴、换衣、调灯光等需要相应住所条件、时间和一定私密性。</li></ul>
+<h3>S07｜世界经济论坛中文站，《成功人士在工作最后10分钟会做的14件事》</h3>
+<ul><li><strong>链接</strong>：<a href="https://cn.weforum.org/stories/business/14-things-successful-people-do-in-the-last-10-minutes-of-work" rel="noopener noreferrer">https://cn.weforum.org/stories/business/14-things-successful-people-do-in-the-last-10-minutes-of-work</a></li><li><strong>日期与性质</strong>：WEF 中文站转载页。本次打开时页面标注“发布日期：6月 16, 2015”“本内容由人工智能自动翻译”“这篇文章发布已超过 11 年”；上游记录称其为转载 Business Insider 的文章，但原始出处与原发日期<strong>未核实</strong>。属于职场建议汇总，不是研究报告。</li><li><strong>可直接用</strong>：<ul><li>文章汇总“工作最后十分钟”的职场习惯，包括：更新待办清单；整理办公桌和电脑桌面；回顾已完成的工作；花片刻反思当天情况；判断哪些沟通真正紧急；保持专注；确定明天首要目标；告知同事自己从当下到明早能否联系；查看次日早上的日程；不让别人一直干等；向某人道谢；道别等。</li><li>文章引用职场专家 Michael Kerr、Lynn Taylor 等人的说法，作为“如何结束工作日”的职场建议。</li></ul></li><li><strong>使用边界</strong>：是建议汇总和新闻式归纳，不是对照研究；AI 自动翻译，原始语境和原发日期<strong>未核实</strong>；讲的是“工作最后十分钟”，不是“下班后十分钟”；“成功人士”是媒体框架，不能当作论据。若要使用，只能作为补充视角，不能算六条主要来源的多重互证。</li></ul>
+<h3>共同限制</h3>
+<p>七条来源中没有任何一条对“十分钟总时长内完成全部步骤”做过计时实测；S02 只有一周自我实验，S03、S05 为教练或诊所自述，S06 为专家访谈，S07 为 AI 翻译的职场建议汇总。凡成稿要写“研究表明”，必须能指出具体研究并核对原文；当前这七条来源不足以支撑这样的表述。</p>
+<hr>
+<h2>五、可引用的推论及其边界</h2>
+<h3>1. 可以写的“动作重叠”，但不能写成“效果已验证”</h3>
+<p><strong>可写判断</strong>：这些公开来源反复出现的不是某一套固定动作，而是三类动作：</p>
+<ul><li>用一个动作标记下班边界（口令、合电脑、离开工位、转换仪式）；</li><li>把未完成事项放下或外部化，并安排明日第一件事；</li><li>用身体、感官或环境动作把注意力切换到非工作状态。</li></ul>
+<p>其中重叠最多的是“收束未完成事项并安排明日第一件事”；“边界动作”几乎每条来源都有，但形式各不相同。</p>
+<p><strong>边界</strong>：这只是<strong>动作重叠</strong>，不是效果比较。没有来源证明三类动作中哪一类最关键，也没有证明按同一顺序做会产生同样效果。不能写成“研究发现这三种动作最有效”。</p>
+<h3>2. 可用的十分钟原型（04 综合推论，不是任何来源的原方案）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">时段</th><th scope="col" class="align-left">草案动作</th><th scope="col" class="align-left">来源依据与性质</th></tr></thead><tbody><tr><td class="align-left"><strong>离岗前 3 分钟</strong></td><td class="align-left">约 1 分钟写下三行：今天完成的一件、明天第一件事、未完成的一到三件；约 1 分钟关电脑或工作标签页，收掉杯子、垃圾或散落文件；约 1 分钟说一句结束语，必要时只做一句交接，然后离开工位。</td><td class="align-left">压缩自 S01、S02、S03、S04、S07 的重叠动作；列表和边界动作有重叠，但“三分钟切分”是推论。</td></tr><tr><td class="align-left"><strong>到家后 3 分钟</strong></td><td class="align-left">约 1–2 分钟换衣、洗手洗脸，或固定一首歌、调整灯光；约 1–2 分钟收好鞋、外套、包，或只清一个台面。</td><td class="align-left">压缩自 S05、S06、S04、S02 的转换动作；总时长未经验证。</td></tr><tr><td class="align-left"><strong>晚间启动 4 分钟</strong></td><td class="align-left">约 1 分钟选一个可在三十到六十分钟内开始的非工作晚间意向，如做饭、散步、读书或陪人；约 2 分钟写三件今天顺利的事或三件感恩；约 1 分钟在 work thoughts 出现时只记入“明日清单”，不顺着分析。</td><td class="align-left">S02、S03、S05、S06 提供积极收尾、晚间意向和反刍处理；S01 提供“不分析具体担忧”的边界；把三件顺利的事和晚间意向拼在同一个四分钟块里，是重新组合。</td></tr></tbody></table></div>
+<p><strong>必须写明的边界</strong>：</p>
+<ul><li>这不是任何一位来源的原方案；七条来源中没有人测试过这个 3+3+4 组合。</li><li>十分钟指<strong>实际动手的流程时间</strong>，不含通勤和中间等待；找纸笔、设计时器这类准备也应算在十分钟内。</li><li>起点是“离岗前 3 分钟”，严格说跨过了下班边界。成稿必须解释：这不是把“下班后”偷换成“上班时”，而是把“下班”这个瞬间包进十分钟流程。证据最集中的位置本来就是离岗前，而不是到家后。</li><li>如果被打断或只剩两三分钟：只保留“写一行明天第一件事 + 一个边界动作（关标签、合电脑、收一个杯子、说一句结束语）”，其余跳过，不补时，不追求做完。此降级规则是<strong>综合推论</strong>，未经验证。</li><li>如果读者反感“感恩”，可改成“三件今天做成的事”；不同来源的表述不同，效果没有比较。</li></ul>
+<p><strong>可直接采用的表达</strong>：
+&gt; “下面这个十分钟版本，是把这些来源中重叠的动作压进时限的自测版，不是哪一位作者的原方案，也没有经过对照验证。你可以按自己的情况删改，但不要默认超过十分钟。”</p>
+<h3>3. 如果只能到家后开始：可用，但证据更弱</h3>
+<p><strong>可写判断</strong>：如果读者已经到家，可以把“离岗前 3 分钟”移到到家后：先写三行清单，但不打开工作邮箱或聊天软件；再做换衣或洗手、一个环境动作，最后进入晚间启动。</p>
+<p><strong>边界</strong>：这是证据更弱的版本。S02 的边界感来自“合电脑、离开工作空间”；S05、S06 用换衣、淋浴等动作切换状态。把离岗动作挪到到家后是推论，<strong>没有被单独验证</strong>。成稿必须写明“这是降级版”，不能与前一个版本并列为同等有据。</p>
+<h3>4. 如果读者说的是“睡前把家收好”</h3>
+<p>S04 的“每晚在家十分钟”是唯一直接模板，包括收鞋、挂外套、关抽屉柜门、推回椅子、擦台面、餐具放进洗碗机、报刊放到回收区、遥控器归位、丢掉垃圾信件、拆包裹，最后停一下欣赏整洁的家居景象。</p>
+<p><strong>边界</strong>：单一来源、单一作者清单，没有第二来源复现，也没有效果数据；不能把它说成“治疗失眠”或“所有人都适用”；若把它与下班收尾或十分钟电邮快攻叠加，按 S04 自己的口径就会超过十分钟。</p>
+<h3>5. 不能推出的结论</h3>
+<p>以下都不能写，或只能明确降级：</p>
+<ul><li>“十分钟收尾被研究证明有效”“对大多数人都有效”“能保证不再想工作”；</li><li>“五种动作必须按这个顺序做”“做完就能排毒、重置神经系统、治愈失眠、消除焦虑”；</li><li>“坚持三十天就会怎样”“长期依从性如何”“有没有不良反应”；</li><li>“成功人士都这样做，所以你也应该”；</li><li>“峰值—终值规则证明这套收尾有效”“感恩被证明能改善情绪”“杂乱会增加压力焦虑”“两三分钟注意力任务能重置大脑”；</li><li>“十分钟套餐比二十分钟、五分钟版本更好或更差”。</li></ul>
+<p>这些最多只能写成“有作者这样解释或声称，但其研究出处未在本步核实”或“有作者自述主观受益”。</p>
+<hr>
+<h2>六、逐条写作约束</h2>
+<ol><li><strong>开头先界定，不要先列清单</strong>：在开头 200 字内点出读者场景，区分“工作日下班收尾”“事务收尾”“睡前或居家收尾”，说明本文只处理第一种；不把“把工作做完”或“睡眠准备”混进来。</li><li><strong>全文总基调</strong>：可执行、平静、诚实。先承认“直接证据不足”，再给可测试的十分钟原型；不卖焦虑、不装权威、不写鸡汤。</li><li><strong>给出一套明确计时的流程</strong>：写明开始锚点、结束锚点、总时长不超过十分钟；计时包含准备和收尾，不含通勤；允许更短，不得暗加到十五或二十分钟。</li><li><strong>处理“离岗前与到家后”的证据错位</strong>：明确证据多来自离岗前；主方案可跨下班边界；若读者只能到家后开始，单独给“到家后版”，并标“证据更弱、是推论”。不得假装“到家后十分钟完整流程”已有直接证据。</li><li><strong>使用 3+3+4 草案时必须标注性质</strong>：写成“综合推论、待自测原型，不是任何来源的原方案”。可以改写、压缩、调序，但不得增加总时长，也不得称为“七条来源一致推荐”。</li><li><strong>讲每个动作时，说清“目的与证据性质”</strong>：目的是把未完成事项放下、标记边界、把注意力接到非工作活动等；证据性质用“经验做法、综合推论、未核实”。若使用 A–D，按第三节口径：整体不得标 A；不要为凑等级把经验写成 B；单个动作最多标 C；无出处机制标 D。</li><li><strong>“某人说、某作者做”第一次出现必须给出处</strong>：给链接、作者或机构、日期；只用本清单里的七个来源，不新增未核对来源；不把 01、03、04 内部文档当作对外来源引用；不编造标题、日期、引文或数据。</li><li><strong>引号只用于逐字原话</strong>：转述写“他/她建议”“她自述”；不要把自己的话放进引号，也不要改写原话后仍加引号。引用 S02 的“will change your life”或 S03 的“changed how my weeks feel”时，必须写明这是个人体验，不是结论。</li><li><strong>所有效果表述必须降级</strong>：能写“有作者报告主观受益”“有人公开这样做”，不能写“十分钟收尾有效”“对多数人有效”“保证不再想工作”“一定会放松”。不把相关当因果。</li><li><strong>数字保真，不能相加混用</strong>：S01 约五分钟；S02 班次结束前约十分钟；S03 完整版约十分钟、短版五分钟；S04 离岗核心十分钟，加电邮快攻会再十分钟，另有居家十分钟；S05 的十分钟拉伸、七分钟步行只是单个动作；S06 的十五分钟行动计划、两到三分钟注意力任务、二十分钟倾诉都不是十分钟流程；S07 是“工作最后十分钟”的职场建议汇总，不是下班后流程。</li><li><strong>机制类说法不要写成事实</strong>：S03 的峰值—终值、S06 的“研究显示”、S05 的“杂乱增加压力焦虑”、S02 的“感恩被证明”等，均未在本步核到原始研究；如必须提，写“作者用……解释”或“作者称研究显示但未列出处，未核实”，或直接删去。</li><li><strong>成功标准写清楚</strong>：做完 = 在时限内结束流程 + 本人觉得工作日被标记、可以进入晚间；不是“工作全做完”“今晚绝不想工作”“睡眠变好”。如果工作念头又出现，给一句可执行回应（记入明日清单、不顺着分析），并说明这不是失败。</li><li><strong>给被打断、只剩两三分钟、极度疲惫时的降级规则</strong>：只做“写一行明天第一件事 + 一个边界动作”；不补时，不追求做完；标明这是综合推论，不是验证过的方案。</li><li><strong>明确写出不适用于哪些情况</strong>：轮班或夜班、照护责任、没有可用的安静或私密空间、必须待命或不能关闭工作设备、极度疲惫或身体不适；对这些情况只给条件性提示，不硬塞方案，不假设有独立房间、浴室、办公桌或下班自主权。</li><li><strong>医疗红线</strong>：不诊断、不治疗、不推荐药物、补充剂或戒断；不宣称“排毒、重置神经系统、治愈失眠、消除焦虑、改善睡眠”。若读者长期失眠、情绪低落、焦虑或倦怠影响生活，或有自伤想法，明确说这不是十分钟收尾能处理的，建议联系合格的专业人员或当地紧急支持。</li><li><strong>零购买、零前置训练</strong>：不依赖课程、设备、穿搭、特定场地；若某动作需要电脑、工位、浴室或安静角落，给一个不需要这些条件的替代动作，或标注前提。</li><li><strong>不要把十分钟内做不到的内容塞进流程</strong>：清空收件箱、彻底整理房间、十五分钟行动计划、二十分钟倾诉、完整复盘都属于更长或不同的做法；若提，放到“十分钟之外”并说明会超时。</li><li><strong>语言风格</strong>：短句、具体动作，多用“可以、可选、试试”，不用“必须、自律、高效人士、改变人生、照做就对了”；不要评判读者懒、拖、抗压差；不要用“成功人士都”作论据。</li><li><strong>建议结构（非硬性）</strong>：开头场景与真相 → 十分钟时间线 → 每步依据与可选替代 → 到家后版与两三分钟降级版 → 不适用与停止 → 今晚开始的一句话 → 来源与核对说明。全文建议 1500–2500 字，时间线要一眼能看懂。</li><li><strong>文末附“来源与核对”</strong>：七个链接、作者或机构、日期、打开日期 2026-12-22；注明 S04 是授权节选转载，S07 是 AI 自动翻译且原发日期未核实，S06 是文字稿且可能修订；说明页面可能后续变化，结论以本次打开为准。</li><li><strong>不要用“我试了、我采访了”的口吻</strong>：本步没有访谈、没有实验、没有第一手体验；用“可以试”“有人报告”，不写“我亲身验证”。</li><li><strong>结尾只邀请“今晚试一次并计时”</strong>：不要扩展为三十天挑战、打卡或习惯养成承诺；是否重复由读者决定。任何来源在成稿时若无法访问、被截断或与本清单不一致，标“未核实、证据不足”，不要脑补。</li></ol>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

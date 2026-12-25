@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>03 研究 · 如何在跨团队项目开始前制作并维护一张依赖关系和对接人地图？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">如何在跨团队项目开始前制作并维护一张依赖关系和对接人地图？ · 六步成稿</p>
+  <h1><span class="step-no">03</span> 研究</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link is-active" href="03-research.html" aria-current="page"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-03">
+<h1>03 公开原文调研：跨团队依赖关系与对接人地图</h1>
+<h2>一、阅读口径</h2>
+<p>本步只整理固定来源映射中的 S01、S02。直接来自来源的内容标为“直接归因”，把两条来源合并为操作建议的内容标为“综合推导”，本轮材料没有覆盖的内容标为“证据不足”。两条来源都提供了机构或团队层面的方法、流程或规范文本，但这些文本不能单独证明实际执行情况和效果。</p>
+<h2>二、S01：Atlassian Team Playbook，Dependency Mapping</h2>
+<h3>判断</h3>
+<p>S01 把跨团队依赖放在上下游系统影响中处理：既识别哪些系统会影响本项目，也识别本项目会影响哪些系统【直接归因｜S01】。它的方法把识别、风险讨论、主动管理计划、跟进和确认后更新连成流程【直接归因｜S01】。因此，它更适合作为制作与维护依赖地图的流程素材；若要直接当作对接人模板使用，还需要补足联系人字段（综合推导）。</p>
+<h3>做法</h3>
+<ol><li><strong>识别上下游系统。</strong> S01 的核心提问是：</li></ol>
+<p>&gt; Identify which systems, both upstream and downstream, will affect or be affected by your work.</p>
+<p>【直接归因｜S01】</p>
+<ol><li><strong>记录影响和负责人。</strong> 对识别出的依赖项记录影响类型和描述，并明确负责人【直接归因｜S01】。</li><li><strong>讨论风险并形成管理计划。</strong> 识别潜在风险，制定主动管理计划，并记录缓解措施【直接归因｜S01】。</li><li><strong>记录责任、节奏和行动。</strong> 在依赖管理过程中记录利益相关方、复查节奏和后续行动【直接归因｜S01】。</li><li><strong>确认后更新并跟进。</strong> 在相关团队确认后更新记录，并安排跟进环节【直接归因｜S01】。</li><li><strong>保留方法边界。</strong> S01 明确提示，团队工作坊不能保证消除风险【直接归因｜S01】。</li></ol>
+<h3>案例</h3>
+<p>就本轮材料看，S01 呈现的是团队工作坊流程与跟进方法，没有给出某个具体项目的完整实例、地图样例、参与团队、更新次数或结果数据（证据不足）。因此，它可以作为方法模板，但不能当作案例证据（综合推导）。</p>
+<h3>原文实际支持范围</h3>
+<ul><li>支持识别上游和下游系统，并判断其对本项目的影响或受本项目影响的关系【直接归因｜S01】。</li><li>支持把影响类型与描述、负责人、风险与缓解措施、利益相关方、复查节奏和行动纳入同一套依赖管理流程【直接归因｜S01】。</li><li>支持以工作坊方式组织跨团队讨论，并在相关团队确认后更新记录【直接归因｜S01】。</li><li>支持“依赖地图需要后续跟进和复查”这一判断，而不只是完成一次初始登记【直接归因｜S01】。</li></ul>
+<h3>证据不足</h3>
+<ul><li><strong>对接人字段不足。</strong> 材料提到负责人和利益相关方，但没有给出日常联系人姓名、角色分工、备份人、沟通渠道、决策权限、响应时限或升级路径（证据不足）。</li><li><strong>启动前时点不足。</strong> 材料有工作坊和跟进流程，但没有规定工作坊必须在项目启动前完成，也没有给出启动前的准入条件；把工作坊安排在项目启动前，是使用者的应用安排（综合推导）。</li><li><strong>维护参数不足。</strong> 材料提到复查节奏和确认后更新，但没有给出固定频率、触发条件清单、版本号规则或变更记录格式（证据不足）。</li><li><strong>效果证据不足。</strong> 材料没有提供实际使用记录、依赖冲突减少、延误减少等结果证据，不能据此认定该方法已被验证有效；来源自身也保留了不保证消除风险的边界【直接归因｜S01】。</li><li><strong>适用条件不足。</strong> 材料没有说明适用团队规模、项目复杂度或行业限制（证据不足）。</li></ul>
+<h2>三、S02：GitLab 工程团队公开手册，Create</h2>
+<h3>判断</h3>
+<p>S02 把跨团队依赖提前到规划与细化阶段：先确认工作边界，并尽早邀请涉及共享代码、API 或路线图的团队参与；同时把依赖写进任务描述，对缺失信息指定补齐责任人【直接归因｜S02】。它的落点是任务描述和责任分配，可作为对接人地图中“依赖项—负责人—待补信息”机制的参考；但它本身不是一张独立的对接人地图（综合推导）。</p>
+<h3>做法</h3>
+<ol><li><strong>提前确认工作边界。</strong> 在跨团队规划与细化中，提前确认各团队之间的工作边界【直接归因｜S02】。</li><li><strong>尽早邀请相关团队。</strong> 邀请涉及共享代码、API 或路线图的团队参与规划与细化【直接归因｜S02】。</li><li><strong>在任务描述中写明依赖。</strong> 其明确要求是：</li></ol>
+<p>&gt; Explain any dependencies on other teams in the description</p>
+<p>【直接归因｜S02】</p>
+<ol><li><strong>为依赖和缺失信息指定负责人。</strong> 在任务描述中记录依赖及负责人；信息不完整时，标明由谁补齐【直接归因｜S02】。</li><li><strong>放在规划与细化场景中执行。</strong> 材料将上述要求放在跨团队规划与细化、规划拆解和细化这些场景下【直接归因｜S02】。</li></ol>
+<h3>案例</h3>
+<p>S02 是组织公开手册中的流程要求，不是某次跨团队项目的执行记录。本轮材料没有给出具体任务、参与团队、依赖样例、执行偏差或结果数据（证据不足）。因此，它提供的是规范文本，不能单独证明这些要求在实际项目中被执行（综合推导）。</p>
+<h3>原文实际支持范围</h3>
+<ul><li>支持在规划与细化阶段提前确认工作边界，并邀请涉及共享代码、API 或路线图的团队【直接归因｜S02】。</li><li>支持在任务描述中写明对其他团队的依赖【直接归因｜S02】。</li><li>支持为依赖记录负责人，并对缺失信息标明补齐责任人【直接归因｜S02】。</li><li>支持把跨团队依赖嵌入任务规划和细化流程，而不是只在项目层面做一次笼统沟通【直接归因｜S02】。</li></ul>
+<h3>证据不足</h3>
+<ul><li><strong>独立地图不足。</strong> S02 没有要求制作或维护一张独立的依赖地图或对接人地图，任务描述是其主要载体（综合推导；独立地图要求证据不足）。</li><li><strong>对接人粒度不足。</strong> 材料只提到负责人和补齐人，没有说明是否必须具体到个人，也没有给出联系方式、备份人、决策权限、响应时限或升级机制（证据不足）。</li><li><strong>维护机制不足。</strong> 材料列出规划与细化场景，但没有给出固定复查周期、更新触发条件、版本管理或地图变更流程（证据不足）。</li><li><strong>启动前时点不足。</strong> “提前确认”和“尽早邀请”支持早期介入，但没有明确必须早于项目启动完成，也没有规定启动前的完成标准（证据不足）。</li><li><strong>跨场景推广不足。</strong> 来源位于软件工程手册，协作对象集中在共享代码、API 和路线图；把其中的做法推广到非软件项目，属于综合推导，本轮材料没有提供直接证据（证据不足）。</li><li><strong>效果证据不足。</strong> 材料没有提供执行率、任务遵守情况，也没有证据表明这些要求是否改善了交付结果；不能据此证明所有团队都会按此执行（证据不足）。</li></ul>
+<h2>四、两条来源合并后的可用做法（综合推导）</h2>
+<p>以下流程是把 S01 的工作坊方法、S02 的任务级依赖登记合并后的应用建议，不是任一来源单独给出的完整模板。</p>
+<ol><li><strong>启动前集中识别（综合推导）。</strong> 安排依赖映射工作坊，列出上游和下游系统，逐项写明影响类型与描述、负责人、利益相关方，并讨论风险与缓解措施【直接归因｜S01】。把工作坊安排在项目启动前，是应用安排，不是原文明确规定的时点要求（综合推导）。</li><li><strong>把依赖落到任务（综合推导）。</strong> 对需要其他团队配合的事项，在任务描述中写明依赖；信息不全时标出由谁补齐【直接归因｜S02】。</li><li><strong>把对接人拆成角色（综合推导）。</strong> 至少区分依赖负责人、缺信息补齐人和利益相关方【直接归因｜S01】【直接归因｜S02】。是否再增加日常联系人、备份人、决策人和升级联系人，需要另行定义（证据不足）。</li><li><strong>确认后更新（综合推导）。</strong> 在相关团队确认后更新依赖地图【直接归因｜S01】，并把变化同步到对应任务的依赖描述中（综合推导）。</li><li><strong>按节奏复查（综合推导）。</strong> 按记录的复查节奏检查风险、行动和责任人【直接归因｜S01】，并在规划与细化场景检查跨团队依赖【直接归因｜S02】；具体复查频率由项目自行确定（综合推导）。</li><li><strong>保留变更痕迹（综合推导）。</strong> 记录每次确认、变更和未决问题，避免地图只保留最新状态；这是对两条来源未给出细节的补足（综合推导；版本管理细节证据不足）。</li></ol>
+<h2>五、总体证据缺口</h2>
+<p>综合两条来源，本轮能回答的是“可以怎样做”，不能回答“这样做是否有效、在哪些条件下有效、由谁实际做过”。主要缺口如下：</p>
+<ol><li><strong>执行与效果证据。</strong> 两条来源都没有提供实际使用记录、执行率或结果对比，不能表述为行业标准、最佳实践或已验证有效的方法（证据不足）。</li><li><strong>具体案例证据。</strong> S01 提供工作坊流程，S02 提供手册规范，二者都不是具名项目的案例复盘，也没有可追溯的个人实践者记录（证据不足）。</li><li><strong>对接人定义。</strong> 两条来源能支持负责人、利益相关方、补齐责任人等角色线索，但没有完整定义对接人地图所需的日常联系人、备份人、沟通渠道、决策权限、响应时限和升级路径（证据不足）。</li><li><strong>维护机制。</strong> S01 提供复查节奏和确认后更新，S02 提供规划与细化场景，但都没有给出固定的版本管理、过期标记、变更日志和完整触发条件清单（证据不足）。</li><li><strong>适用边界。</strong> S01 的团队工作坊方法与具体组织规模、项目复杂度的关系不明确；S02 主要位于软件工程语境，向非软件场景迁移只能作为推导（证据不足）。</li><li><strong>时点与参数。</strong> 两条来源都支持“尽早”处理依赖，但没有明确规定必须在项目启动前完成，也没有给出统一的启动前检查标准（证据不足）。</li></ol>
+<p>因此，若进一步形成统一模板，可把工作坊识别、任务描述中的依赖登记、负责人和补齐人字段、确认后更新以及复查节奏列为有来源依据的部分；把对接渠道、备份人、升级路径、固定频率和版本管理列为待定义部分，不能写成两条来源已经给出的结论（综合推导）。</p>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

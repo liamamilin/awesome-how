@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么从一段旋律动机发展出完整的歌曲结构？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么从一段旋律动机发展出完整的歌曲结构？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：从旋律动机到歌曲结构的写作契约</h1>
+<p>&gt; 本文件不是最终文章，而是交给成稿步骤的“写作契约”：它规定读者、问题、可用证据、可引用推论与不可越过的边界。成稿可以重新组织表达，但不能把这些边界当成可选项。</p>
+<h2>0. 证据状态与编号校准</h2>
+<p><strong>证据状态（先看这条）</strong>：本步没有实际打开任何外部链接。下文所有关于来源内容的转述，均来自上游 <code>03-research.md</code>、<code>04-synthesis.md</code> 的已有记录，核验状态统一为 <strong>U（未核实）</strong>。链接只是回查线索，不构成本步的独立核验。成稿阶段若要把“某作者说、建议、举了某例”写进正文，必须重新打开原链接；打不开、正文缺失或只能看到摘要时，按 U 处理，不得凭本文件补写引文、时间戳或案例细节。</p>
+<p><strong>编号警告</strong>：上游 03 用 S1–S10 对应本文件的 C1–C10。上游 04 正文沿用 03 的语义编号，但 04 附录把 C7 的镜像插入为 S08，使后三项顺延，导致同一来源在不同位置编号不同。<strong>两套 S 编号不可混用。</strong> 本文件统一重编为 C1–C10；成稿正文不要出现 S 或 C 编号，直接写作者、篇名和链接。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">本文件</th><th scope="col" class="align-left">来源</th><th scope="col" class="align-left">03 编号</th><th scope="col" class="align-left">04 备注</th></tr></thead><tbody><tr><td class="align-left">C1</td><td class="align-left">Andrea Stolpe, About</td><td class="align-left">S1</td><td class="align-left">04 正文 [S1]</td></tr><tr><td class="align-left">C2</td><td class="align-left">Stolpe, 4 Critical Listening Tips</td><td class="align-left">S2</td><td class="align-left">04 正文 [S2]</td></tr><tr><td class="align-left">C3</td><td class="align-left">Stolpe, Simple Tools for Better Melodies</td><td class="align-left">S3</td><td class="align-left">04 正文 [S3]</td></tr><tr><td class="align-left">C4</td><td class="align-left">Stolpe, How to Set Your Lyrics to Music</td><td class="align-left">S4</td><td class="align-left">04 正文 [S4]</td></tr><tr><td class="align-left">C5</td><td class="align-left">Stolpe, Upping Your Melody Game</td><td class="align-left">S5</td><td class="align-left">04 正文 [S5]</td></tr><tr><td class="align-left">C6</td><td class="align-left">Alper Tuzcu, About</td><td class="align-left">S6</td><td class="align-left">04 正文 [S6]</td></tr><tr><td class="align-left">C7</td><td class="align-left">Tuzcu, 7 Melody Writing and Motivic Development Techniques</td><td class="align-left">S7</td><td class="align-left">04 正文 [S7]；镜像在 04 附录作 [S8]</td></tr><tr><td class="align-left">C8</td><td class="align-left">Robin Frederick, About</td><td class="align-left">S8</td><td class="align-left">04 正文 [S8]；04 附录作 [S09]</td></tr><tr><td class="align-left">C9</td><td class="align-left">Frederick, How to Write a Song: A Step-By-Step Guide</td><td class="align-left">S9</td><td class="align-left">04 正文 [S9]；04 附录作 [S10]</td></tr><tr><td class="align-left">C10</td><td class="align-left">Frederick, TIP #3: Write Memorable Melodies</td><td class="align-left">S10</td><td class="align-left">04 正文 [S10]；04 附录作 [S11]</td></tr></tbody></table></div>
+<p>上游 03 的交接正文在 S7 处被截断；04 记录称曾重新打开 S1–S10，其中 C7 经 <code>r.jina.ai</code> 只读镜像读取。上述过程本步均未独立复核。上游记录的查阅日期为 2026-12-22。</p>
+<h2>1. 读者画像</h2>
+<h3>1.1 主要读者</h3>
+<p>中文写作的歌曲创作者与写作学习者。典型处境是：手里已有一段一到两小节、或一句能唱的旋律，知道主歌、副歌、桥段这些标签，能哼唱、录音或用简单和弦伴奏，但未必受过系统的和声或曲式训练。常见困惑包括：</p>
+<ul><li>“只有一个 loop 或 hook，怎么把它变成主歌和副歌？”</li><li>“副歌是不是一定要高？桥段必须有吗？”</li><li>“动机要重复几次才够？什么时候该变化？”</li><li>“先写旋律还是先写词？写到一半结构卡住了怎么办？”</li></ul>
+<p>他们需要能马上试用的判断依据，但对“七步写出神曲”“保证抓耳”这类承诺保持警惕。文章的说服力应来自<strong>条件清楚、例子透明、边界诚实</strong>，而不是来自术语密度或权威背书。</p>
+<h3>1.2 次要读者</h3>
+<p>歌曲写作教师、内容编辑、以及会回查来源的读者。他们关心术语是否准确、证据是否被夸大、是否把教学经验写成研究结论。成稿不能只对主读者“讲故事”，还要经得起这一类读者的核对。</p>
+<h3>1.3 阅读前设与读完应能做到</h3>
+<p>不要求读五线谱；可用唱名、简谱、文字或短小示意理解。读完后，读者应能：</p>
+<ol><li>区分“局部动机发展”与“全局歌曲结构”两个问题；</li><li>用至少三种手法把一个动机展开成两到四个乐句；</li><li>用多个维度设计一个对比段落，而不是只改音高；</li><li>有条件和有边界地选择全曲框架；</li><li>分清“实践文献的说法”“本任务的综合推论”与“证据不足的部分”。</li></ol>
+<h2>2. 问题界定</h2>
+<h3>2.1 核心问题</h3>
+<p>&gt; 给定一段短小、可辨识的旋律动机，作曲者通过哪些可以说明的局部与整体决策，把它扩展为具有可辨识段落、清楚段落功能和整体连贯性的完整歌曲？这些决策在不同歌曲类型、篇幅和创作目标下如何变化？相关说法的依据、分歧和限制是什么？</p>
+<h3>2.2 两个必须分开的层级</h3>
+<ul><li><strong>局部发展</strong>：动机如何被重复、变化、拆分、重组，或放入新的和声、节奏与歌词语境。</li><li><strong>全局结构</strong>：这些局部材料如何组成乐句、段落，并进一步形成全曲结构。</li></ul>
+<p>不能用一张“七种发展手法”清单代替全曲结构问题，也不能用“主歌—副歌—桥段”模板跳过动机如何被展开。成稿的每个主要章节都应能让读者看出：现在讨论的是哪一层，操作改变了什么，结构后果是什么。</p>
+<h3>2.3 默认范围与“完整”标准</h3>
+<ul><li><strong>默认对象</strong>：有歌词的现代流行、摇滚、民谣等歌谣体歌曲。</li><li><strong>默认语境</strong>：录音发行语境下的歌曲段落结构，不是纯器乐作品、影视配乐或完整编曲工程。</li><li><strong>非默认对象</strong>：纯器乐、古典声乐、爵士、电子舞曲、非西方传统音乐等。它们只有在提供对照或反例时才纳入，不自动套用主结论。</li><li><strong>“完整”是目标依赖的</strong>：相对于体裁和创作目标的可核对标准，不是固定的段落数量、时长或发行形态。不能把“三分钟、四段、有桥段”当作客观终点。</li></ul>
+<p>这是一组可撤销的工作假设，不是对原问题的额外限定。若读者面对的是其他体裁，范围需要重新划定，结论不能直接迁移。</p>
+<h3>2.4 明确不回答</h3>
+<ul><li>作词技巧、歌词文学质量与作词全流程；只讨论歌词韵律、音节、行长对旋律和段落的影响。</li><li>完整的和声学、配器法、复调或曲式学教材。</li><li>混音、母带、录音、音色设计、DAW 操作和软件教程。</li><li>发行、版权、营销、演出和商业策略。</li><li>对具体歌手或作品的风格模仿、作品排名或“好听程度”评判。</li><li>直接生成一首成品歌曲、代写旋律或提供成品编配。</li><li>保证“好听、抓耳、会流行”的效果承诺。</li></ul>
+<p>同时，作曲、编曲、制作必须分开。只纳入会直接影响段落判断的编曲变量，例如音区、织体、密度、能量和演唱强度；不要把编曲或制作等同于动机发展。</p>
+<h3>2.5 成稿的论证主线</h3>
+<p>建议按以下主线推进，而不是写成技巧合集：</p>
+<ol><li>先纠正两个混淆：动机不等于段落，结构不等于模板。</li><li>给出工作链：固定种子动机→展开为首段→设计对比段落→放进全曲框架→让歌词与旋律互改。</li><li>每一步都写清：目的、可选操作、适用条件、失败信号、证据来源。</li><li>保留未决问题，不卖保证。</li></ol>
+<h2>3. 可用证据清单</h2>
+<p>以下来源均来自上游记录，<strong>全部为 C 级实践/教学文献，且本步核验状态均为 U（未重开）</strong>。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">ID / 类型</th><th scope="col" class="align-left">来源（链接）</th><th scope="col" class="align-left">据上游记录可支持的内容</th><th scope="col" class="align-left">关键限制</th></tr></thead><tbody><tr><td class="align-left">C1 / 身份自述</td><td class="align-left"><a href="https://www.andreastolpe.com/about-andrea" rel="noopener noreferrer">Andrea Stolpe, About</a></td><td class="align-left">自述有纳什维尔歌曲写作经历、曾在 Berklee 学习并在 Berklee Online 任教等</td><td class="align-left">仅个人页面自述；未独立核验；不证明方法有效</td></tr><tr><td class="align-left">C2 / 教学文章</td><td class="align-left"><a href="https://www.andreastolpe.com/articles/four-critical-listening-tips-for-songwriters" rel="noopener noreferrer">Andrea Stolpe, “4 Critical Listening Tips for Songwriters”</a></td><td class="align-left">歌曲拆为旋律、和弦、歌词、律动；动机是段落中反复出现、使旋律“属于这首歌”的音符串；列出音高、音区、时值、起拍、休止、切分、与和弦低音关系等听辨维度；练习时可让和弦简单重复，以便听清旋律承担的段落对比</td><td class="align-left">无具体歌曲案例、无数据；框架未与学术来源对照；听辨练习不等于创作过程证明</td></tr><tr><td class="align-left">C3 / 教学文章</td><td class="align-left"><a href="https://www.andreastolpe.com/articles/simple-tools-for-better-melodies" rel="noopener noreferrer">Andrea Stolpe, “Simple Tools for Better Melodies”</a></td><td class="align-left">旋律是节奏加音高；常以一到两小节短动机起手；强动机“可定义、可重复”；重复不足可能是旋律不够 memorable 的原因；以《Yesterday》开头两个音说明节奏可辨认（演示性例证）</td><td class="align-left">经验判断；无重复上限；无全曲结构步骤；例证无谱例或时间戳</td></tr><tr><td class="align-left">C4 / 教学文章</td><td class="align-left"><a href="https://www.andreastolpe.com/articles/8-tips-to-setting-lyric-to-music" rel="noopener noreferrer">Andrea Stolpe, “How to Set Your Lyrics to Music: 8 Tips”</a></td><td class="align-left">歌词节奏影响旋律节奏；改变段落首行的歌词节奏，可给段落不同身份；主歌可较静态、副歌可较动态；歌词应服从新的旋律或段落结构而调整</td><td class="align-left">未点名歌曲；无比较数据；不是从动机到全曲的完整案例</td></tr><tr><td class="align-left">C5 / 教学案例</td><td class="align-left"><a href="https://www.andreastolpe.com/articles/upping-your-melody-game" rel="noopener noreferrer">Andrea Stolpe, “Upping Your Melody Game”</a></td><td class="align-left">匿名“Joe”辅导案例：减少音程大跳以便更多使用切分；用一到两小节内音节更多的歌词行、短音符和切分生成节奏动机；不必让每个段落都长而高扬</td><td class="align-left">匿名单例；无歌名、音频、谱例、修改前后版本或结果数据</td></tr><tr><td class="align-left">C6 / 身份自述</td><td class="align-left"><a href="https://www.alpertuzcu.com/about" rel="noopener noreferrer">Alper Tuzcu, About</a></td><td class="align-left">自述为 songwriter、producer、educator，曾任 Berklee 教师等</td><td class="align-left">个人页面自述；未第三方核验；不证明方法有效</td></tr><tr><td class="align-left">C7 / 教学文章</td><td class="align-left"><a href="https://flypaper.soundfly.com/write/7-melody-writing-and-motivic-development-techniques-for-songwriters/" rel="noopener noreferrer">Alper Tuzcu, “7 Melody Writing and Motivic Development Techniques for Songwriters”</a></td><td class="align-left">动机是紧凑、可模块化移动的信息群；列出七种发展手法：直接重复、前句—后句、模进、扩展、截短、碎片化、节奏移位；以多首歌曲为例；明说技法不止七种、直接重复不要过度</td><td class="align-left">单源；案例音频、视频、文字时间戳未核对；不覆盖整首歌的曲式、歌词与和弦架构；原站曾遇 Cloudflare，上游用 <a href="https://r.jina.ai/https://flypaper.soundfly.com/write/7-melody-writing-and-motivic-development-techniques-for-songwriters/" rel="noopener noreferrer">r.jina.ai 镜像</a> 读取</td></tr><tr><td class="align-left">C8 / 身份自述</td><td class="align-left"><a href="https://robinfrederick.com/about-robin-frederick1/" rel="noopener noreferrer">Robin Frederick, About</a></td><td class="align-left">自述写作及制作 500 多首歌曲、曾任 Rhino Records 的 A&amp;R 总监、出版歌曲写作书等</td><td class="align-left">仅页面自述（页面标题为 “Get In Touch”）；未独立核验；不证明方法有效</td></tr><tr><td class="align-left">C9 / 教学指南</td><td class="align-left"><a href="https://www.robinfrederick.com/write.html" rel="noopener noreferrer">Robin Frederick, “How to Write a Song: A Step-By-Step Guide”</a></td><td class="align-left">把主歌—副歌—主歌—副歌—桥段—副歌称为当代最常见结构；说明主歌、副歌、桥段的旋律、歌词、和弦差异；重复给熟悉感、变化维持兴趣；从标题开始的入口；先写一主一副再按定稿旋律补齐歌词</td><td class="align-left">单源教学指南；未给样本或统计；入口是标题而非动机；未证明优于其他顺序</td></tr><tr><td class="align-left">C10 / 教学文章</td><td class="align-left"><a href="https://robinfrederick.com/five-essential-songwriting-tips/tip-3-write-a-memorable-melody/" rel="noopener noreferrer">Robin Frederick, “TIP #3: Write Memorable Melodies”</a></td><td class="align-left">难忘旋律混合短句与长句；利用节奏与速度感；重复太少会失焦、太多会无聊；以《Twinkle, Twinkle, Little Star》《Yesterday》说明同节奏、不同音高的重复变化</td><td class="align-left">教学文章；无数据；不涉及全曲曲式、和弦或编配；例证未独立复核</td></tr></tbody></table></div>
+<h3>3.1 证据强度与缺口</h3>
+<ul><li><strong>结构</strong>：3 个身份自述页（C1、C6、C8）＋7 篇教学文章/指南（C2–C5、C7、C9、C10）。全部为 C 级实践文献。</li><li><strong>没有</strong>：A 级一手创作材料（手稿、小样、同期录音、原始访谈）；B 级学术来源（同行评审研究、大学出版社专著、语料研究）；实验、听者测试、统计比较或前后对照；独立第三方核验；逐例核听的音频或乐谱分析。</li><li><strong>覆盖偏向</strong>：英语歌曲写作教学，默认体裁为流行/摇滚/民谣；非西方、非记谱传统和地下/独立场景几乎未覆盖。</li><li><strong>结论上限</strong>：只能支持“若干实践者和教学文章怎样建议”“这些建议之间的异同”“本任务据此整理出的工作模型”；不能支持“歌曲创作应如何”“什么方法最有效”“多数歌曲都如何”。</li></ul>
+<h3>3.2 上游曾打开但不纳入证据的页面</h3>
+<p>以下页面被上游列为排除核对页；本步未重开。成稿不得把它们当作证据；除非重新核对并正式纳入证据表，否则不要引用其观点。</p>
+<ul><li>Pat Pattison：<a href="https://www.patpattison.com/structure-creates-expectations" rel="noopener noreferrer">Structure Creates Expectations</a>、<a href="https://www.patpattison.com/rhythms-and-variations" rel="noopener noreferrer">Rhythms and Variations</a>、<a href="https://www.patpattison.com/productive-repetition" rel="noopener noreferrer">Productive Repetition</a>。</li><li>Gary Ewer：<a href="https://www.secretsofsongwriting.com/about/" rel="noopener noreferrer">About This Blog</a>、<a href="https://www.secretsofsongwriting.com/2016/11/01/the-musical-cohesion-that-comes-from-motifs/" rel="noopener noreferrer">The Musical Cohesion That Comes From Motifs</a>。</li><li>projectkulture：<a href="https://projectkulture.com/guides/how-to-write-a-chorus-that-contrasts-with-your-verse/" rel="noopener noreferrer">chorus 对比教程</a>（跳转至 <a href="https://projectkulture.com/lander" rel="noopener noreferrer">lander</a>，页面空白，未取得正文）。</li></ul>
+<h2>4. 可引用的推论及其边界</h2>
+<p>以下均为本任务可以写入正文的“推论候选”，不是已经验证的事实。正文中应使用自然语言标明其性质：实践建议、教学案例、综合推论或证据不足。</p>
+<h3>I1｜“从动机到全曲的五步工作链”是综合推论</h3>
+<ul><li><strong>可写</strong>：把几份实践文献的操作拼起来，可以得到一条工作链：固定种子动机→展开为首段→设计对比段落→放进全曲框架→让歌词与旋律互改。它是把分散经验组织起来的一种方式。</li><li><strong>依据</strong>：C2–C5、C7、C9、C10；上游 04 的综合。</li><li><strong>边界</strong>：没有任何单一来源完整演示过这条链，也没有前后测或对照。不得写成“研究证明按五步就能写出完整歌曲”。每一步都要给条件与失败信号。</li></ul>
+<h3>I2｜动机可操作地理解为“短小、可重复、可辨认的音高—节奏单位”，但无统一定义</h3>
+<ul><li><strong>可写</strong>：在本文中，动机指一个短小、可重复、可辨认的音高—节奏单位。不同来源对它的长度和边界说法不一：有的强调一到两小节，有的强调它比完整旋律更小、可在段落内反复。</li><li><strong>依据</strong>：C2、C3、C7。</li><li><strong>边界</strong>：三者定义不完全等同。不得写“动机必须是 1–2 小节”或“动机就是副歌钩子”；分析前先说明采用哪种尺度。</li></ul>
+<h3>I3｜重复与变化的平衡是共同焦点，但没有阈值</h3>
+<ul><li><strong>可写</strong>：所查实践文献都把“重复与变化”的平衡视为可记忆性的核心张力：重复太少会失去焦点，变化太多会认不出原型。但没有人给出重复次数或变化比例的阈值。</li><li><strong>依据</strong>：C2、C3、C7、C9、C10。</li><li><strong>边界</strong>：这是少数教学/实践文献的聚合，不是实证规律。C3 倾向“重复不足”，C7 与 C10 提醒“不要过度”，存在直接张力。不得裁定“应多重复”或“重复三次最好”。</li></ul>
+<h3>I4｜段落对比是多维的，不是只换音高</h3>
+<ul><li><strong>可写</strong>：段落对比可以同时来自音高轮廓、音区、音程大小、节奏与起拍、休止、切分、歌词行长与音节、音符密度、演唱强度，以及和弦与律动。</li><li><strong>依据</strong>：C2、C4、C5、C9、C10。</li><li><strong>边界</strong>：这些维度是来源的合并清单，不是标准化量表；没有证据说明哪个维度“最有效”。不得写“副歌必须高音”“换节奏最有效”“对比只能靠旋律”或“只能靠和弦”。</li></ul>
+<h3>I5｜七种动机发展手法只有一篇来源集中列出，是操作清单而非完备分类</h3>
+<ul><li><strong>可写</strong>：Tuzcu 在一篇教学文章中列出七种手法：直接重复、前句—后句、模进、扩展、截短、碎片化、节奏移位；他同时说还可以发现更多。</li><li><strong>依据</strong>：C7；C3、C10 只支持更宽的“重复—变化”原则。</li><li><strong>边界</strong>：单源清单，未被其他来源独立验证，也不是封闭分类。不得写“七种手法是完整分类”或“七种方法足够写出整首歌”。歌曲案例与时间戳未经本步核听；中文手法名是上游概括，英文原名须回查。</li></ul>
+<h3>I6｜V-C-V-C-B-C 是教学参考框架，不是统计规律或必需结构</h3>
+<ul><li><strong>可写</strong>：Frederick 的教学指南把“主歌—副歌—主歌—副歌—桥段—副歌”称作当代最常见结构，并给出各段在旋律、歌词、和弦上的常见分工。该文没有给样本或统计，本任务也没有查到可支持这一频率主张的语料研究。</li><li><strong>依据</strong>：C9；C2 只提到不同段落可有不同动机，没有规定段落顺序。</li><li><strong>边界</strong>：只能作为参考框架。不得写“大多数流行歌都这样”“完整歌曲必须有桥段”“这是标准结构”。</li></ul>
+<h3>I7｜节奏、歌词韵律与音高共同作用，没有证据排出优先级</h3>
+<ul><li><strong>可写</strong>：节奏和歌词韵律是动机身份与段落对比的重要杠杆；歌词的音节、重音、行长会约束旋律节奏，新旋律也会要求改词。</li><li><strong>依据</strong>：C3、C4、C5、C7、C9、C10。</li><li><strong>边界</strong>：只有 C3 明确把节奏置于音高之上，且是作者判断；C7 的模进、前句—后句与 C10 的“同节奏、不同音高”仍操作音高。不得写“节奏比音高更重要”“必须先词后曲”或“必须先曲后词”。</li></ul>
+<h3>I8｜入口可以多样，词曲可以互改；没有“正确顺序”</h3>
+<ul><li><strong>可写</strong>：从动机、标题、歌词、和弦或律动进入都可能；不同入口更像路径差异，而不是对错；词曲应允许互改。</li><li><strong>依据</strong>：C3、C4、C5、C9；C4 的“驱动元素”是教学模型。</li><li><strong>边界</strong>：没有比较不同入口成品质量或效率的数据。不得写“必须先有动机”“必须从标题开始”；C3 建议暂时放下歌词只写旋律，是练习建议，不是普遍流程。</li></ul>
+<h3>I9｜作者身份是自述，不是方法有效的证据</h3>
+<ul><li><strong>可写</strong>：三位作者的行业与教学身份来自其个人页面自述；这些信息只说明其公开背景，不能证明其方法有效。</li><li><strong>依据</strong>：C1、C6、C8。</li><li><strong>边界</strong>：未第三方核验。不得用“Berklee 教师”“纳什维尔职业作者”“写过 500 首歌”为结论背书；正文可完全不提身份，只在来源说明中保留。</li></ul>
+<h3>I10｜现有证据的上限是“实践建议的整理”，不是“研究结论”</h3>
+<ul><li><strong>可写</strong>：本任务可用材料均为歌曲写作教学/实践文献，没有实验、听者测试、语料统计或独立前后对照；多篇来源的一致只能说明文本间互证，不等于独立实证。</li><li><strong>依据</strong>：01 的证据分层；C1–C10。</li><li><strong>边界</strong>：不得写“研究表明”“数据显示”“科学证明”“专家一致认为”“已经验证”。凡涉及“更好、更有效、更容易记住”，只能写成“某文认为”或“待检验假设”。</li></ul>
+<p><strong>补充提醒</strong>：C3 与 C10 都提到《Yesterday》，但论证点不同：C3 用开头两个音说明节奏可辨认，C10 用若干短语说明同节奏、不同音高。同一首歌出现两次，不是两个独立验证。C5 的匿名案例没有修改前后版本或结果数据，不能写成“按此修改后歌曲更好”。</p>
+<h2>5. 逐条写作约束</h2>
+<h3>5.1 范围与总体结构</h3>
+<ol><li><strong>先划范围，再回答。</strong> 开头三段内说明：默认讨论有歌词的现代流行/摇滚/民谣歌曲的段落结构；“完整”相对于体裁和创作目标，不是固定段数或时长；纯器乐、古典、爵士、EDM、非西方传统音乐等只在对照时提及，不自动套用。若原问题意在这些体裁，结论需重划。</li><li><strong>两个层级必须分开。</strong> 全文始终区分“局部动机发展”与“全局歌曲结构”；每介绍一种手法，说明它作用于哪一层、改变什么参数、带来什么结构后果。</li><li><strong>三个层面必须分开。</strong> 作曲、编曲、制作不得混为一谈；只纳入会直接改变段落判断的编曲变量，不写混音或 DAW 教程。</li><li><strong>先定义，再使用。</strong> 正文前部为动机、乐句、段落、曲式、结构、编曲给出简明工作定义，并说明动机与 hook/整句旋律、曲式与结构、段落标签与段落功能不是同义词；遇到来源用法不一时，明确“本文采用哪种用法”。</li><li><strong>用工作链组织全文，不要写成技巧清单。</strong> 推荐主线：固定种子动机→展开为首段→设计对比段落→放进全曲框架→词曲互改。每一步写清“目的—可选操作—适用条件—失败信号—证据来源”。这条链必须标注为综合推论。</li><li><strong>建议篇幅 3500–5000 个汉字</strong>（不含表格、链接、注释）。标题与开头不要承诺“万能”“保证好听”“三步写神曲”。</li></ol>
+<h3>5.2 证据与引用</h3>
+<ol><li><strong>逐条回查来源（硬约束）。</strong> 本步未打开任何链接，不能把本文件当作已核验证据。成稿中凡具体到“某作者说、建议、举了某例”，必须重新打开原链接；打不开、正文缺失或只有摘要时，标注“未核实”并删除具体引文、时间戳或案例细节，或改为概括性表述。不得凭本文件补写细节。</li><li><strong>不得编造。</strong> 不编造引文、书名、页码、发布日期、访问日期、时间戳、谱例、歌曲分析或作者履历。所有链接给出完整 URL；文末来源表注明“上游查阅日期 2026-12-22；成稿重开日期以实际为准”。</li><li><strong>使用分层的证据语言。</strong> 实践文献的说法用“教学文章认为、建议”“一位从业者在其文章中写道”；综合推论用“把上述材料放在一起，可以得到”“一种可行的工作模型是”；证据不足用“目前无法判断”“本任务没有查到”。</li><li><strong>不得作频率与效果承诺。</strong> 不写“大多数歌曲都……”“通常如此”“这样写更容易红、更抓耳、更有效”，除非给出样本、时间、地区和编码方法；本任务没有这类语料或实验证据。</li><li><strong>“最常见结构”必须加归属与限定。</strong> 若写 V-C-V-C-B-C，写成“Frederick 的教学指南把它称为当代最常见的结构”，并紧接着说明“该文未给样本或统计；本任务也没有查到语料研究支持这一频率；它只是参考框架”。不得写成“流行歌通常都是这个结构”。</li><li><strong>身份自述只作背景，不作论据。</strong> 不得用“Berklee 教师、纳什维尔职业作者、写过 500 首歌”证明方法有效；如需提及，注明“据其个人页面自述，未独立核验”。最好只放进来源说明。</li><li><strong>C7 的访问限制要说明。</strong> 若引用 Tuzcu 的七种手法，优先回查原链接；若原站仍被拦截而使用 <code>r.jina.ai</code> 镜像，须在来源注中写明“经只读镜像读取，未核对嵌入视频或音频”。不要把镜像读取写成已核对原站全部内容。</li><li><strong>歌曲案例必须核听或核谱。</strong> 具体歌曲名、段落时间戳、乐器或和声描述，只有在成稿阶段实际听到、看到谱面或可靠分析后才能写；否则用“该文提到若干歌曲案例（未逐一核听）”概括，或不用。不要把 C7 的歌曲清单当作已核实事实。</li><li><strong>同一案例不等于独立验证。</strong> 若使用《Yesterday》，要说明 C3 与 C10 的论证点不同，不得说“多个来源共同验证了同一结论”，并核听开头片段。</li></ol>
+<h3>5.3 内容与示例</h3>
+<ol><li><strong>七种手法要“可操作＋有边界”。</strong> 用一张表列出（核对英文原名后）：名称、定义、改变的音乐参数、适合解决的局部问题、风险或边界、来源。明确这是 Tuzcu 一文的清单，不是封闭分类；其他来源只支持更宽的“重复—变化”原则。不要要求读者七种全用。</li><li><strong>至少给一个透明的构造性示例。</strong> 用唱名、简谱或文字构造一个一到两小节的动机，演示：原样重复、一种变形（如模进或截短）、组成两到四个乐句、做一个对比段落、放进一个简化曲式。必须显著标注“这是为说明工作链而构造的示意，不是某首真实歌曲的创作过程，也不是文献中的谱例”。</li><li><strong>对比段落给“菜单”，不给“唯一答案”。</strong> 用矩阵列维度：与主动机的关系（相似变形或新动机）、音高轮廓与音区、音程大小、节奏与起拍、休止、切分、歌词行长与音节、音符密度、演唱强度、和弦与律动、段落功能。说明来源明确允许相似或对比动机；让和弦保持简单重复只是听辨或练习条件，不是规则。</li><li><strong>全曲框架要条件化。</strong> 以 V-C-V-C-B-C 为参考，说明各段的常见功能与材料关系；随即给出“不是必须”的理由：单源、无统计、其他曲式存在、桥段不是每首歌都需要。可加入预副歌等变体，但不得编造其数量或位置规则，也不得给未经核实的曲式流行度排序。</li><li><strong>词曲关系写成“互改”，不要写成固定先后。</strong> 说明歌词的音节、重音、行长会约束旋律节奏，新旋律也会要求改词；把“先动机、先标题、先歌词、先和弦或律动”并列成不同入口，说明没有比较证据裁定优劣。只讨论与旋律和段落有关的韵律，不展开作词技巧。</li><li><strong>冲突必须保留，不得和稀泥或强行裁断。</strong> 至少并列四组张力：①先动机还是先标题或歌词；②重复应增加还是克制；③节奏优先还是音高操作优先；④段落对比主要靠旋律还是靠和弦或编配。每组写“甲说—乙说—共同点或真正分歧—为何在本任务无法裁决”，并给出条件化的试法。</li><li><strong>至少给一个反例或范围外提醒。</strong> 明确：主歌—副歌—桥段不是所有歌曲的必经结构；本任务的证据也不能证明“完整歌曲必须有副歌、桥段或高音副歌”。如果提到通谱、分节歌、纯器乐或 EDM，只作一般性对照，不虚构具体作品分析。</li><li><strong>结尾给可操作自检，不给成功保证。</strong> 用六到八个问题帮读者检查自己的动机与段落，例如：动机能否连续重复？段落对比落在哪些维度？副歌的回归靠什么被认出？桥段是否提供了不可替代的对比？每问注明对应的维度或来源。不要写“做完就能写好歌”。</li></ol>
+<h3>5.4 语言、格式与交稿</h3>
+<ol><li><strong>语言与可读性。</strong> 中文写作；首次出现外语术语用“中文（English）”；音乐示意优先用唱名、简谱或文字，不强依赖五线谱；少用未解释的行话。避免“小白、大神、干货、封神、拿捏”等平台腔，不用夸张比喻掩盖证据不足。</li><li><strong>正文不要用 S 或 C 编号。</strong> 用“作者＋篇名（链接）”或简洁的作者年份；本文件编号只作内部对齐。文末来源表列全 10 个纳入链接和访问日期；排除页不得混入“参考来源”冒充证据。</li><li><strong>文末必须有“证据边界”小节。</strong> 用五到七条说明：全部为实践或教学文献；无实验、语料或对照；无一手创作过程材料；歌曲案例未逐一核听；体裁范围有限；重复阈值、节奏与音高优先级、入口顺序、效果优劣均未决；因此本文给的是条件化工作框架，不是规律或保证。</li><li><strong>交稿前硬检（逐项确认）。</strong> ①范围是否在前三段交代？②局部与全局是否分开？③工作链是否标为综合推论？④每个“某人说”是否有已打开链接？⑤是否出现“研究证明、大多数、最有效、必须”等越界表述？⑥V-C-V-C-B-C 是否加了归属与限定？⑦是否有标注清楚的构造性示例？⑧是否保留至少四组未决张力？⑨是否没有把身份自述当论据？⑩是否没有编造时间戳、引文、谱例或歌曲分析？</li></ol>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

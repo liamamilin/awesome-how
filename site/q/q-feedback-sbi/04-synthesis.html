@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>04 综合 · 怎么用 SBI 模型给出不伤人的批评性反馈？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么用 SBI 模型给出不伤人的批评性反馈？ · 六步成稿</p>
+  <h1><span class="step-no">04</span> 综合</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link is-active" href="04-synthesis.html" aria-current="page"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-04">
+<h1>04 综合：SBI 与“不伤人”的批评性反馈</h1>
+<h2>0. 取证口径与局限</h2>
+<ul><li>本步是桌面综合，依据上游 <code>03-research.md</code> 的来源总览、S01–S09 的可见笔记和所附公开链接。<strong>上游正文在 S09 条目中段起被截断，S10–S22 的详细笔记缺失</strong>；对这些来源只能按总览表作谨慎转述，样本、量表、原话等细目均标注“证据不足”。</li><li>本步尝试重新打开公开网页作二次核对时被环境拒绝，因此<strong>没有新增原文核对</strong>。下文链接均来自上游已核对记录；对具体人物、机构做法的转述，仍应回链复核，不能把本步视为独立二次取证。</li><li>上游“总览表编号”与文末“来源索引编号”自 S12 起不一致，且中文方法论 Wiki 的链接被长度上限截掉。例如，总览表 S12 是 Forbes 专栏，而索引 S12 是 Rowan 研究日海报。为避免混淆，S10 以后主要用<strong>来源名称 + 直接链接</strong>，不强行对齐两套编号。</li><li>以下只做互证关系、证据类型、冲突和缺口的整理，<strong>不评分、不加权、不排名</strong>。</li></ul>
+<hr>
+<h2>1. 综合结论</h2>
+<ol><li><strong>可以互证的是“表达骨架”与部分“关系条件”，不是“疗效”。</strong> 多个来源都把 SBI 描述为：情境具体化、行为可观察化、影响具体化，再以询问意图、倾听和共同讨论下一步来减少人格评判。这属于多来源的规范做法汇聚，但不是因果效果已被证实的证据级结论。</li><li><strong>“不伤人”的直接证据缺口最大。</strong> 现有材料里，没有任何来源直接测量“使用 SBI 后，接受者的受伤感、羞耻感或防御是否下降”。有的只是机构主张、客户案例、描述性课堂报告、反馈文本的内容分析，或单中心单组前后测。</li><li><strong>对主问题最稳妥的回答是：</strong> SBI 可作为降低人格化批评的表达骨架；“不伤人”取决于骨架之外的事前期望、场合与隐私、关系基础、情绪承接、检查理解和后续行动。这一整套组合是合理的<strong>综合推论</strong>，不是当前来源已验证的固定方案。</li></ol>
+<hr>
+<h2>2. 来源依赖关系：哪些“多来源”其实是同一来源</h2>
+<p>判断互证时，应先排除“同一项目多次发表、同一机构重复主张、二手复述”造成的虚假多来源。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">来源家族</th><th scope="col" class="align-left">成员</th><th scope="col" class="align-left">依赖关系与对综合的含义</th></tr></thead><tbody><tr><td class="align-left">CCL 自述与出版</td><td class="align-left"><a href="https://www.ccl.org/articles/leading-effectively-articles/sbi-feedback-model-a-quick-win-to-improve-talent-conversations-development/" rel="noopener noreferrer">S01</a>、<a href="https://www.ccl.org/articles/leading-effectively-articles/closing-the-gap-between-intent-vs-impact-sbii/" rel="noopener noreferrer">S02</a>、<a href="https://www.ccl.org/client-successes/case-studies/rpm-international-builds-a-culture-of-feedback/" rel="noopener noreferrer">S03</a>、<a href="https://shop.ccl.org/usa/feedback-that-works-how-to-build-and-deliver-your-message.html" rel="noopener noreferrer">S04</a>、<a href="https://www.ccl.org/wp-content/uploads/2019/06/Feedback-That-Works-2E-Promo-Package.pdf" rel="noopener noreferrer">S05</a></td><td class="align-left">同一机构。S02 与 S03 都出现“降低焦虑和防御”的机构主张，但都无可核研究出处，不能当成两个独立证据。S05 只是推广摘录，不含 SBI 正文。</td></tr><tr><td class="align-left">Radical Candor / Russ Laraway</td><td class="align-left"><a href="https://www.radicalcandor.com/blog/give-feedback-playbook" rel="noopener noreferrer">S06</a>、<a href="https://www.whentheywinyouwin.com/about-the-author" rel="noopener noreferrer">S07</a>、<a href="https://www.radicalcandor.com/podcast/russ-laraway-8-31" rel="noopener noreferrer">S08</a></td><td class="align-left">同一作者与培训方生态。只有 S06 实质讨论反馈做法；S07、S08 仅是作者背景，且未谈 SBI。</td></tr><tr><td class="align-left">课堂与医学教育实践</td><td class="align-left"><a href="https://eric.ed.gov/?id=EJ968658" rel="noopener noreferrer">S09</a>、<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8238687/" rel="noopener noreferrer">S10/S11</a>、<a href="https://rdw.rowan.edu/stratford_research_day/2026/may6and7/15/" rel="noopener noreferrer">Rowan 2026 海报</a>、<a href="https://rdw.rowan.edu/somfac_tnl/2025/june11/3/" rel="noopener noreferrer">Rowan 2025 海报</a>、<a href="https://www.aacom.org/detail-pages/research/teaching-students-to-provide-effective-feedback-with-the-situation-behavior-impact-sbi-framework" rel="noopener noreferrer">AACOM 摘要</a>、<a href="https://endurancelearning.com/blog/feedback-lesson-plan/" rel="noopener noreferrer">Endurance Learning</a></td><td class="align-left">S10 与 S11 是同一研究；Rowan 2025、Rowan 2026 与 AACOM 摘要指向同一教学项目，AACOM 摘要重复 Rowan 2025，并非第三项独立研究；S09 是单篇描述性报告；Endurance Learning 的教案未取得。</td></tr><tr><td class="align-left">评论、二手复述与商业博客</td><td class="align-left"><a href="https://www.forbes.com/sites/forbescoachescouncil/2018/04/03/its-not-really-feedback-if-you-never-set-expectations/" rel="noopener noreferrer">Forbes 专栏</a>、<a href="https://leadtogether.org/feedback-works-2/" rel="noopener noreferrer">LeadTogether</a>、<a href="https://www.uab.edu/humanresources/home/images/LearnDev/PerformanceMgmt/_Tools.Learning.STAFF/Feedback_Model_SBI.pdf" rel="noopener noreferrer">UAB 讲义</a>、<a href="https://www.workhuman.com/blog/sbi-feedback-model/" rel="noopener noreferrer">Workhuman</a>、<a href="https://careerminds.com/blog/sbi-model-situation-behavior-impact" rel="noopener noreferrer">Careerminds</a>、中文方法论 Wiki</td><td class="align-left">LeadTogether 与 UAB 讲义是 CCL 文本的二手复述或高度复述；Workhuman、Careerminds 是商业博客；Forbes 是专栏观点；中文 Wiki 无作者、日期、编辑说明和具体引用，且链接在上游索引中缺失。它们可说明“话语如何流传”，不能单独支撑效果。</td></tr><tr><td class="align-left">作者资历页</td><td class="align-left"><a href="https://www.inspiredexecs.com/about" rel="noopener noreferrer">Marcy Schwab</a>、S07、S08</td><td class="align-left">只用于背景核验；未提供 SBI 操作或效果证据。</td></tr></tbody></table></div>
+<hr>
+<h2>3. 能互证的部分：规范做法上的汇聚</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">综合命题</th><th scope="col" class="align-left">相互印证的来源</th><th scope="col" class="align-left">互证性质</th><th scope="col" class="align-left">不能由此推出</th></tr></thead><tbody><tr><td class="align-left">SBI 的三段骨架：情境—行为—影响</td><td class="align-left">CCL S01/S02/S05；S06 采用 CCL 的 SBI；S09 课堂使用 SBI；S17/S18 等二手复述</td><td class="align-left">多个文本共同采用同一骨架，属于规范或教学共识</td><td class="align-left">不能推出 SBI 优于其他反馈结构，也不能推出它单独就能避免伤害</td></tr><tr><td class="align-left">S 要具体，B 要聚焦可观察行为，I 要讲具体影响</td><td class="align-left">S01、S02、S05 导论与学习目标、S09 课堂正反例、S06 的准备建议</td><td class="align-left">规范主张一致，且 S09 展示了课堂中的具体用法</td><td class="align-left">实际对话中是否总能做到“无判断的 B”，来源没有保证</td></tr><tr><td class="align-left">把单向宣告扩展为双向对话：询问意图、倾听、检查理解</td><td class="align-left">S02 的 SBII；S01 的“与某人一起做”；S06 的情绪询问与事后检查；S16 的接收反馈话术</td><td class="align-left">实践性汇聚；CCL 文本、管理者文章、培训博客各自提出相近做法</td><td class="align-left">没有比较研究证明 SBII 优于 SBI，或证明问意图一定降低防御</td></tr><tr><td class="align-left">“不伤人”是对话前、中、后的系统工程，不只是换句式</td><td class="align-left">S01 的持续反馈对话；S03 的练习、教练与真实议题；S05 的不责备、不评判、情绪觉察；S06 的准备、隐私、情绪调节、检查接收；Forbes 的“事先设定期望”；Careerminds 的适用边界与停用条件</td><td class="align-left">实践与机构文本的汇聚；多数不是一手效果研究</td><td class="align-left">不能推出某一套固定顺序就是最优，也不能推出只要照做就不会有人受伤</td></tr><tr><td class="align-left">SBI 既可用于正向反馈，也可用于纠偏反馈</td><td class="align-left">S01、S09；S06 用于困难反馈情境</td><td class="align-left">教学材料中的一致用法</td><td class="align-left">正向反馈和批评性反馈的“伤害风险”不同，来源未作直接比较</td></tr></tbody></table></div>
+<p><strong>小结：</strong> 多来源能互证的是“具体化、去人格化、双向化、嵌入关系”的规范方向；这些来源之间不是独立实验的重复验证，而是教学文本、实践文章、课堂活动与二手材料的汇聚。</p>
+<hr>
+<h2>4. 不能互证或证据不足的部分</h2>
+<ul><li><strong>“SBI 能降低给反馈者的焦虑和接受者的防御”——不能作为已证实结论。</strong> 该主张出现在 <a href="https://www.ccl.org/articles/leading-effectively-articles/closing-the-gap-between-intent-vs-impact-sbii/" rel="noopener noreferrer">S02</a> 和 <a href="https://www.ccl.org/client-successes/case-studies/rpm-international-builds-a-culture-of-feedback/" rel="noopener noreferrer">S03</a>，但两者同属 CCL，且都未给出研究出处、样本或测量。S01 也没有提供“降低防御或焦虑”的直接证据。它只能记为 <strong>CCL 的机构主张</strong>。</li><li><strong>RPM 的 1,267 人与满意度数据——不能外推为 SBI 的单独效果。</strong> <a href="https://www.ccl.org/client-successes/case-studies/rpm-international-builds-a-culture-of-feedback/" rel="noopener noreferrer">S03</a> 是供应商撰写的 BCE 项目案例；SBI 只是其中工具之一，数据是项目自评，无基线、无对照、无 SBI 单独指标，也没有“受伤感”或关系质量指标；统计时点未标明。</li><li><strong>Listening Circle——只有描述性实践报告。</strong> <a href="https://eric.ed.gov/?id=EJ968658" rel="noopener noreferrer">S09</a> 说明课堂如何按 SBI 观察和反馈，但没有效果测量，不能证明参与者因此更少受伤或关系更好。</li><li><strong>928 条反馈的 SBIA 内容分析——说明“可以这样编码”，不说明“接受者没受伤”。</strong> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8238687/" rel="noopener noreferrer">S10/S11</a> 是对反馈文本的内容分析，不测量接受者的受伤感、防御或关系后果。S11 只是同一研究的期刊排版版本；其上游所附期刊链接不完整。</li><li><strong>Rowan 工作坊——只有单中心单队列的初步教学报告，不能当多项独立验证。</strong> <a href="https://rdw.rowan.edu/stratford_research_day/2026/may6and7/15/" rel="noopener noreferrer">2026 海报</a> 报告 1 小时 SBI 工作坊、75 条小组反馈、前后测与评分；<a href="https://rdw.rowan.edu/somfac_tnl/2025/june11/3/" rel="noopener noreferrer">2025 海报</a> 是同一教学项目的早期报告，且部分表格提取失真；<a href="https://www.aacom.org/detail-pages/research/teaching-students-to-provide-effective-feedback-with-the-situation-behavior-impact-sbi-framework" rel="noopener noreferrer">AACOM 摘要</a> 由 AACOM 自行生成、作者未参与，只重复 S15 摘要。三者不能算三项独立证据，也不能证明长期迁移或真实反馈场景中的伤害下降。</li><li><strong>书、作者与源流——部分未核实。</strong> <a href="https://shop.ccl.org/usa/feedback-that-works-how-to-build-and-deliver-your-message.html" rel="noopener noreferrer">S04</a> 署名机构 CCL；<a href="https://www.ccl.org/wp-content/uploads/2019/06/Feedback-That-Works-2E-Promo-Package.pdf" rel="noopener noreferrer">S05</a> 推广摘录未显示个人作者，也不含 SBI 章节正文；<a href="https://www.ccl.org/articles/leading-effectively-articles/sbi-feedback-model-a-quick-win-to-improve-talent-conversations-development/" rel="noopener noreferrer">S01</a> 未点名 Sloan Weitzel，而 <a href="https://leadtogether.org/feedback-works-2/" rel="noopener noreferrer">LeadTogether</a> 将源流归于 Weitzel/CCL。当前材料不足以核实“Weitzel 是提出者”的细节，标为 <strong>未核实</strong>。</li><li><strong>Radical Candor 的 HHIIPP、SWI 与情绪处理——单一实践来源。</strong> <a href="https://www.radicalcandor.com/blog/give-feedback-playbook" rel="noopener noreferrer">S06</a> 对反馈前准备、场合、情绪和检查接收讲得具体，但没有结果数据或后续跟踪；“SWI 由我们发明”是作者自述，未找到独立来源。</li><li><strong>Endurance Learning——教案未取得。</strong> <a href="https://endurancelearning.com/blog/feedback-lesson-plan/" rel="noopener noreferrer">该页</a> 的博客内容可读，但完整教案未取得，因此只能把它当作培训活动与接收话术的实践描述，不能核实完整流程与效果。</li><li><strong>其他二手、商业与观点来源——只能作为线索。</strong> <a href="https://www.workhuman.com/blog/sbi-feedback-model/" rel="noopener noreferrer">Workhuman</a> 的清单、例子、误区较细，但效果与统计主张多无可核原文；<a href="https://careerminds.com/blog/sbi-model-situation-behavior-impact" rel="noopener noreferrer">Careerminds</a> 对适用边界和停用条件讲得最清楚，但属商业博客、非一手实践，数据无引用；<a href="https://www.forbes.com/sites/forbescoachescouncil/2018/04/03/its-not-really-feedback-if-you-never-set-expectations/" rel="noopener noreferrer">Forbes 专栏</a> 只提供“未设期望则反馈不公平”的规范观点，不是实践案例；<a href="https://www.uab.edu/humanresources/home/images/LearnDev/PerformanceMgmt/_Tools.Learning.STAFF/Feedback_Model_SBI.pdf" rel="noopener noreferrer">UAB 讲义</a> 无署名、无日期、无引用。中文方法论 Wiki 的来源信息与链接均不足。</li></ul>
+<hr>
+<h2>5. 冲突与张力：并列呈现，不裁决</h2>
+<p>以下张力多不是非此即彼的逻辑矛盾，但现有材料无法给出统一规则，也没有证据可以判定哪一方更有效。</p>
+<ol><li><strong>“SBI 是快速工具”与“SBI 只是一套系统的一环”</strong><ul><li>一侧：<a href="https://www.ccl.org/articles/leading-effectively-articles/sbi-feedback-model-a-quick-win-to-improve-talent-conversations-development/" rel="noopener noreferrer">S01</a> 把 SBI 放进持续人才对话，强调反馈是“与某人一起做”；<a href="https://www.ccl.org/client-successes/case-studies/rpm-international-builds-a-culture-of-feedback/" rel="noopener noreferrer">S03</a> 把 SBI 放进工作坊、教练、同伴练习和真实议题。</li><li>另一侧：SBI 也常以“三步句式”被单独教授，<a href="https://www.radicalcandor.com/blog/give-feedback-playbook" rel="noopener noreferrer">S06</a> 还把它当作面对困难反馈时的表达骨架使用。</li><li><strong>并列理解：</strong> 单独使用 SBI 未必无效，但把它当作“只要句式对就不伤人”的完整方案，得不到多来源支持。</li></ul></li></ol>
+<ol><li><strong>“尽快、直接给”与“情绪唤起时先暂停”</strong><ul><li>一侧：<a href="https://www.radicalcandor.com/blog/give-feedback-playbook" rel="noopener noreferrer">S06</a> 认为五级火警式问题不应继续回避，并列出 “immediate” 等约束。</li><li>另一侧：同一来源又说，若对方愤怒、哭泣或防御，就不是“可教时刻”，可先问感受、给水、休息 15 分钟或改到第二天；<a href="https://careerminds.com/blog/sbi-model-situation-behavior-impact" rel="noopener noreferrer">Careerminds</a> 也强调适用边界与停用条件。</li><li><strong>并列理解：</strong> “及时”与“对方可接收”之间存在真实张力。现有材料没有给出硬性规则（例如生气到什么程度必须暂停），只支持把情绪状态纳入判断。</li></ul></li></ol>
+<ol><li><strong>“B 是可观察事实”与“实际范例仍含概括、判断和第三方归因”</strong><ul><li>规范侧：<a href="https://www.ccl.org/articles/leading-effectively-articles/sbi-feedback-model-a-quick-win-to-improve-talent-conversations-development/" rel="noopener noreferrer">S01</a>、<a href="https://www.ccl.org/articles/leading-effectively-articles/closing-the-gap-between-intent-vs-impact-sbii/" rel="noopener noreferrer">S02</a>、<a href="https://www.ccl.org/wp-content/uploads/2019/06/Feedback-That-Works-2E-Promo-Package.pdf" rel="noopener noreferrer">S05</a> 要求 B 只讲可观察行为，不插入意见或判断。</li><li>实践侧：<a href="https://www.radicalcandor.com/blog/give-feedback-playbook" rel="noopener noreferrer">S06</a> 的示例图据上游记录把 S 写成 “frequently when someone offers improvement ideas…”，缺少具体时间与场合；B 写成 “systematic, frequent, verbal resistance…”，带有概括和判断；I 还写 “your peers find it difficult to collaborate with you” 和 “This cannot persist”，引入第三方评价与结论性判断。</li><li><strong>并列理解：</strong> 严格 SBI 在实际冲突中很难保持“纯观察”；该示例更适合作为“准备草稿”，不宜作为规范 SBI 范例直接照搬。这不否定 SBI 规范，只说明规范与现场范例之间存在落差。</li></ul></li></ol>
+<ol><li><strong>“问意图是尊重”与“问意图可能被体验为审讯或归责”</strong><ul><li>一侧：<a href="https://www.ccl.org/articles/leading-effectively-articles/closing-the-gap-between-intent-vs-impact-sbii/" rel="noopener noreferrer">S02</a> 把询问意图、倾听作为 SBII 的关键，避免把行为后果直接等同于对方动机。</li><li>另一侧：S02 未提供问意图在防御情境下可能失效的证据；<a href="https://www.radicalcandor.com/blog/give-feedback-playbook" rel="noopener noreferrer">S06</a> 的情绪暂停条件与 <a href="https://careerminds.com/blog/sbi-model-situation-behavior-impact" rel="noopener noreferrer">Careerminds</a> 的停用条件都提示，接收状态不佳时，提问本身也可能加重压力。</li><li><strong>综合推论：</strong> “是否问、何时问、如何问”可能比“有没有第四步”更关键，但这属于推论，当前材料没有比较研究支持。</li></ul></li></ol>
+<ol><li><strong>“个人话术技巧”与“组织前提和制度条件”</strong><ul><li>一侧：SBI 常被呈现为管理者可快速掌握的语言工具，商业博客还把话术清单化。</li><li>另一侧：<a href="https://www.forbes.com/sites/forbescoachescouncil/2018/04/03/its-not-really-feedback-if-you-never-set-expectations/" rel="noopener noreferrer">Forbes 专栏</a> 主张没有事先设定期望的反馈不公平；<a href="https://www.ccl.org/client-successes/case-studies/rpm-international-builds-a-culture-of-feedback/" rel="noopener noreferrer">S03</a> 的 BCE 项目先培训高管和内部引导师、再在组织中铺开；<a href="https://www.ccl.org/articles/leading-effectively-articles/sbi-feedback-model-a-quick-win-to-improve-talent-conversations-development/" rel="noopener noreferrer">S01</a> 也把反馈放进目标澄清、期望设定和后续计划。</li><li><strong>并列理解：</strong> 同一句 SBI，可能因期望是否事先明确、权力关系和组织文化不同而被体验为“正常纠偏”或“突然审判”。来源没有测量这种差异的大小。</li></ul></li></ol>
+<ol><li><strong>SBI 的适用范围：行为反馈与工作成果反馈并不完全相同</strong><ul><li><a href="https://www.radicalcandor.com/blog/give-feedback-playbook" rel="noopener noreferrer">S06</a> 称团队另用 SWI（Situation–Work–Impact）处理工作产出、项目、交付物或绩效目标。</li><li>但这是单一作者自述，未见独立验证；它与 SBI 是替代关系还是场景分工，现有材料未说明，标为 <strong>证据不足</strong>。</li></ul></li></ol>
+<hr>
+<h2>6. 证据级与综合推论</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">陈述类型</th><th scope="col" class="align-left">当前可以怎么说</th><th scope="col" class="align-left">具体例子</th></tr></thead><tbody><tr><td class="align-left"><strong>证据级：来源文本事实</strong></td><td class="align-left">某来源明确写了或采用了某种做法</td><td class="align-left">CCL 公开文章把 SBI 讲成情境—行为—影响，并在 SBII 中增加意图询问；S06 作者描述了 HHIIPP、准备与情绪处理；S09 报告了 Listening Circle 的课堂流程；S10/S11 对 928 条反馈作了 SBIA 内容分析。</td></tr><tr><td class="align-left"><strong>证据级：研究设计的有限结论</strong></td><td class="align-left">只说明研究报告了什么、没测量什么</td><td class="align-left">S09 是描述性实践报告，无效果测量；S10/S11 不测量接受者受伤感；Rowan 海报是单中心单队列的前后测与评分；S03 是供应商项目自评案例。</td></tr><tr><td class="align-left"><strong>规范共识：多来源的实践汇聚</strong></td><td class="align-left">多个来源共同建议这样使用</td><td class="align-left">把 S 具体化、把 B 限于可观察行为、把 I 讲成具体影响，并用询问意图、倾听、隐私、期望设定、检查接收和后续行动来降低人格评判。</td></tr><tr><td class="align-left"><strong>综合推论</strong></td><td class="align-left">由跨来源比较推出的实践判断，尚未被当前来源直接验证</td><td class="align-left">“SBI 作骨架，加上意图询问、情绪检查和共同拟定下一步，可能降低伤害感”；“情绪强烈时先暂停，可能比强行完成四步更安全”；“没有事先期望时，同样的 SBI 更可能被体验为不公平”。</td></tr><tr><td class="align-left"><strong>不能当作事实陈述</strong></td><td class="align-left">现有材料不足以支持</td><td class="align-left">“SBI/SBII 已被证明能减少焦虑、防御或受伤感”；“1,267 人的满意度证明 SBI 有效”；“Rowan 项目已被三项独立研究验证”；“SBI 是最好或最不伤人的反馈模型”。</td></tr></tbody></table></div>
+<p><strong>概括：</strong> 证据级结论主要是“这些来源如何教、如何用、如何测量，以及没有测量什么”；“怎样组合才最不伤人”则主要落在综合推论层，必须与来源直接记载区分。</p>
+<hr>
+<h2>7. 主要缺口</h2>
+<ol><li><strong>结果与测量缺口：</strong> 缺接受者主观受伤感、羞耻、防御、信任、关系质量和心理安全感的直接测量；缺外部观察的行为改变与长期追踪；缺对负面副作用的记录。</li><li><strong>比较与机制缺口：</strong> 缺 SBI、SBII、其他反馈结构之间的对照；缺“拆解研究”说明起作用的究竟是具体化、意图询问、倾听、场合还是关系基础；缺培训剂量与迁移效果证据。</li><li><strong>边界与情境缺口：</strong> 权力不对等、公开与私下、远程与面对面、跨文化差异、高低语境、绩效高风险场景、对方既往创伤或神经多样性、上下级与平级关系等，来源基本没有系统覆盖。</li><li><strong>实施与失败情形缺口：</strong> 对方哭泣、愤怒、否认、沉默、表面答应背后抵触时怎么继续，材料多为原则性提示，缺失败案例和可核对的后续对话；S06 的示范本身也显示严格 SBI 难以在实际草稿中保持。</li><li><strong>来源可及性与独立性缺口：</strong> 书正文未开放，Endurance 教案未取得，S15 表格提取失真，S10–S22 详细笔记在上游截断，中文 Wiki 链接缺失；来源以培训机构、咨询博客、专栏和重复发表的教学项目为主，独立的一手效果研究缺位。</li><li><strong>概念与归属缺口：</strong> SBI 的作者源流、SBI 与 SWI 的关系、SBI 对正向反馈与负向反馈是否应作不同调整，均未充分核实。</li></ol>
+<hr>
+<h2>8. 面向主问题的可迁移表述（均属综合推论）</h2>
+<p>现有材料最多支持如下带条件的回答，而不能支持一套“照做即不伤人”的已验证手册：</p>
+<ul><li><strong>把 SBI 当作表达骨架，而不是安全保证。</strong> 用具体时间、场合和可观察行为替代人格标签；把影响讲成具体后果与感受，而不是“大家都觉得你不行”。</li><li><strong>在批评前先补关系与前提。</strong> 期望是否事先说清、场合是否私密、关系是否有基础、对方当下是否能接收，都会改变同一句话的含义；这些条件在多来源中被反复强调，但未被单独测量。</li><li><strong>把“问意图”当作双向化的可选步骤。</strong> SBII 的意图询问可能减少对动机的武断归因，但需配合倾听和去质问化的语气；是否使用、何时使用，应视接收状态而定。</li><li><strong>把情绪承接和后续行动纳入“不伤人”。</strong> 对方强烈情绪时暂停、检查对方实际听到了什么、共同确认下一步并跟进，比单纯打磨措辞更接近多来源共同指向的方向。</li><li><strong>不承诺效果。</strong> 对“SBI 或 SBII 本身能降低受伤感”应明确说：<strong>尚无来自本清单的直接证据；现有依据是机构主张、实践汇聚与有限的教学报告，合理但未被证实。</strong></li></ul>
+<p><strong>一句话结论：</strong> 多来源能互证 SBI 是一种把批评具体化、去人格化的规范骨架；不能互证它单独就能不伤人。当前更准确的表述是：在期望、场合、关系、情绪承接与后续行动都到位时，SBI/SBII <strong>可能</strong>降低人格评判和“突然受审”的感受——这是综合推论，不是已经证实的因果结论。</p>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

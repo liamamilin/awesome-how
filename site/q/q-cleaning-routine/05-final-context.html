@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么制定一份 15 分钟能完成的每日清洁清单？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么制定一份 15 分钟能完成的每日清洁清单？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：如何制定一份 15 分钟能完成的每日清洁清单</h1>
+<h2>0. 核对声明与证据编号</h2>
+<ul><li><strong>本步未打开任何外部网页，也未执行新的检索。</strong> 以下链接全部转引自上游 01/03/04。上游 03/04 称曾通过浏览器实际打开这些页面（访问日期：2026-12-22），但本步无法独立确认。因此，本稿所有具体页面内容均标为<strong>“未核实（转引）”</strong>，成稿不得将其表述为本步已核对的引文。</li><li><strong>成稿引用规则</strong>：若要写“某页面/某人建议某做法”，成稿步骤必须自行打开链接核对，并记录访问日期；无法核对则标“未核实”或删去。只转引上游时，必须写“据上游核对记录”，并保留限制说明。</li><li><strong>编号说明</strong>：上游 03 与 04 的 S 编号存在错位。本稿采用 E01–E18，以 03 附录索引为基准，<strong>以链接为准</strong>。</li><li><strong>截断与缺失</strong>：03 截断 1528 字符，E15 笔记及 E16–E18 原笔记不可见；04 截断 2769 字符，尾部来源区不完整。04 补开了 E16–E18，E15 未采用；E17 的可打印清单在订阅之后，具体任务未核实，证据不足；E08 为 Lorem ipsum 占位页，不可用。</li><li><strong>证据用语</strong>：<strong>证据级</strong>＝页面直接写出的事实、自述、估算或官方指南条文；<strong>文本互证</strong>＝多个页面出现相近说法，不等于独立验证；<strong>综合推论</strong>＝本步从对照中推出，原文未直接这样说；<strong>缺证待补</strong>＝本轮无数据；<strong>未核实</strong>＝无法打开或无法追溯；<strong>证据不足</strong>＝可打开但缺少方法、数据或被截断。</li></ul>
+<hr>
+<h2>1. 读者画像（推断，待确认）</h2>
+<p><strong>主画像</strong>：需要自己动手维持住所的成年人；可能独居、合租、与伴侣或孩子同住；通常没有专业清洁背景；每天可挤出约 15 分钟，但常被杂物、厨房、地面或洗衣堆积打断；想要一套能立刻照做、能坚持、失败时知道怎么改的清单。</p>
+<p><strong>阅读任务</strong>：先判断“这套口径是否适合我”，再拿一份可试跑的清单，而不是先看一份声称适用于所有人的标准答案。</p>
+<p><strong>知识起点</strong>：会做基本家务，但未必分清“清洁 / 消毒 / 整理（declutter）”，也未必意识到“单次连续 15 分钟”和“全天累计 15 分钟”是不同口径。</p>
+<p><strong>使用情境</strong>：手机备忘录或打印一页纸；可能早晚分散执行、可能中途被打断、可能多人同住。</p>
+<p><strong>叙述语气</strong>：务实、不训斥、不制造焦虑；不默认性别、婚育、住房产权、工具齐全、身体健康或“每天都能做到”。</p>
+<p><strong>不适用读者</strong>：专业保洁或物业人员；严重囤积、霉菌、虫害、污染处置场景；需要医疗诊断、化学品处置方案或产品测评的人。</p>
+<hr>
+<h2>2. 问题界定</h2>
+<h3>2.1 核心问题</h3>
+<p>原问题“怎么制定一份 15 分钟能完成的每日清洁清单”同时包含三层请求：</p>
+<ol><li><strong>方法</strong>：一套可复用的制定程序；</li><li><strong>产物</strong>：一份可执行的试跑版清单；</li><li><strong>验证</strong>：凭什么说它“15 分钟能完成”。</li></ol>
+<p>合格答案不是证明“15 分钟一定够”，而是：<strong>先定义口径，再过基线，再选少量任务，再写清轮换、洗衣、停止规则和排除项，最后用透明试跑校正。</strong>“15 分钟”是待验证的设计约束，不是已证事实。</p>
+<h3>2.2 必须交付的四件事</h3>
+<ol><li><strong>制定流程</strong>：定口径 → 过基线 → 选核心任务 → 写轮换/洗衣/停止规则 → 试跑修正。</li><li><strong>口径与基线工具</strong>：一句可填写的“15 分钟口径句”，加一个“先别用本清单”的基线预检。</li><li><strong>试跑版清单</strong>：少量核心任务、有限轮换或微任务、明确排除项、明确完成判据。</li><li><strong>验证与边界说明</strong>：试跑记录方法、验收指标、安全底线、证据限制与来源清单。</li></ol>
+<h3>2.3 关键前提：未确认时只能作为明示假设</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">未确认项</th><th scope="col" class="align-left">对答案的影响</th><th scope="col" class="align-left">成稿处理</th></tr></thead><tbody><tr><td class="align-left">P0-1</td><td class="align-left">空间与执行者：整套住宅/合租公共区/单间/办公室；面积、房间数、同住者、儿童宠物</td><td class="align-left">决定任务量和分工</td><td class="align-left">不得默认；用可替换的示例假设</td></tr><tr><td class="align-left">P0-2</td><td class="align-left">“15 分钟”口径：单次/累计/周均摊；硬上限/目标/平均；起止；含准备、收尾、倒垃圾、洗衣等待、打断；单人/多人</td><td class="align-left">直接决定“能否完成”的判定</td><td class="align-left">必须给口径选择器，并在示例中写死</td></tr><tr><td class="align-left">P0-3</td><td class="align-left">“清洁”边界：整理、洗碗、洗衣、换床品、倒垃圾、消毒、除霉、宠物毛、高处/窗外、深度清洁</td><td class="align-left">决定任务总量</td><td class="align-left">每项标“纳入/排除/待定”</td></tr><tr><td class="align-left">P0-4</td><td class="align-left">基线：可日常维持，还是需要恢复性清洁</td><td class="align-left">决定清单是维持型还是恢复型</td><td class="align-left">开头放基线预检，不把恢复任务混入日常</td></tr><tr><td class="align-left">P0-5</td><td class="align-left">资源与安全：工具、产品、预算、噪声时间窗、通风；过敏、哮喘、孕期、儿童宠物、化学品敏感</td><td class="align-left">决定哪些任务可行或必须排除</td><td class="align-left">安全限制优先，不作医疗诊断</td></tr><tr><td class="align-left">P0-6</td><td class="align-left">产物与验收：一页纸/手机勾选/看板；颗粒度、是否计时、是否轮换；“完成”按什么判</td><td class="align-left">决定实际可用性和验收</td><td class="align-left">给可勾选清单与试跑指标</td></tr><tr><td class="align-left">P1-7</td><td class="align-left">证据期望：是否必须有外部研究或官方指南；是否接受“无直接证据时以透明自测为准”</td><td class="align-left">决定结论能说到多强</td><td class="align-left">明确标注证据等级，不用营销页代替证据</td></tr></tbody></table></div>
+<h3>2.4 不覆盖</h3>
+<ul><li>不提供“适合所有家庭”的标准清单、不承诺 15 分钟普遍可行。</li><li>不处理开荒、搬家清洁、消杀、霉菌、虫害、污染处置等恢复性或专业场景。</li><li>不推荐品牌、具体化学品或混用配方；不进行医疗或健康诊断。</li><li>不预设国家或地区法规、住房类型、家庭结构、家政行业标准。</li><li>不把经验帖、短视频、商品页、服务营销页当作“15 分钟可行”的证明。</li></ul>
+<h3>2.5 合格答案的验收标准</h3>
+<p>读者读完应能：</p>
+<ol><li>说出自己的“15 分钟”是什么口径；</li><li>判断自己当前是否适合使用这份清单；</li><li>知道今天先做哪几项、时间到怎么办、没做完怎么办；</li><li>知道如何用连续数日的记录删减或调整任务；</li><li>知道哪些情况应停下、先恢复，或咨询专业人士。</li></ol>
+<hr>
+<h2>3. 可用证据清单（带链接；均为上游转引，待成稿复核）</h2>
+<h3>3.1 官方卫生底线</h3>
+<ul><li><strong>E14｜<a href="https://www.cdc.gov/hygiene/about/when-and-how-to-clean-and-disinfect-your-home.html" rel="noopener noreferrer">CDC, When and How to Clean and Disinfect Your Home</a></strong> — 官方指南（页面标注 UPDATED 2025-01-31）。上游要点：清洁用皂或洗涤剂加刷洗；消毒通常并非日常必需，有人生病或属高风险人群时才更可能需要；高频接触面定期清洁；先清洁再消毒；按表面选产品并读标签；遵守接触时间、通风、不混用、儿童和宠物远离；处理脏衣物后洗手。限制：无 15 分钟日程或时间数据；美国语境；不替代产品标签和当地现行指南。<strong>本步状态：未核实（转引）。</strong></li></ul>
+<h3>3.2 直接涉及“15 分钟日常清单”的实践页面</h3>
+<ul><li><strong>E12｜<a href="https://troubleshootingmotherhood.com/15-minute-cleaning-routine/" rel="noopener noreferrer">Troubleshooting Motherhood, How to Keep Your House Clean in 15 Minutes a Day (Even With Kids)</a></strong> — 上游记录页面日期 2026-03-20。要点：单次连续 15 分钟，四段时间块（垃圾杂物、厨房、洗衣、起居区复位），计时器响就停；浴室、踢脚线、电器、窗户、深度拖地不在每日范围；作者为五口之家。限制：单户自述，无计时、样本和完成率，作者非专业清洁从业者，页面有联盟链接。<strong>本步状态：未核实（转引）。</strong></li><li><strong>E13｜<a href="https://www.jaroflemons.com/15-minute-daily-cleaning-schedule-printable-checklist/" rel="noopener noreferrer">Jar of Lemons, 15-Minute Daily Cleaning Schedule (Printable Checklist)</a></strong> — 上游记录：2019-05-09 发布，2026-05-19 修改。要点：设 15 分钟计时，周一至周五按星期轮换一个区域，另列每日基础任务；周六加项、周日休息。限制：每日基础任务是否计入 15 分钟未说明；无面积、房间数、基线说明；页面有联盟链接。<strong>本步状态：未核实（转引）。</strong></li><li><strong>E16｜<a href="https://melissapenfold.com/interiors/clean-and-clutter-free-in-15-minutes-a-day/" rel="noopener noreferrer">Melissa Penfold, Clean and Clutter-Free in 15 Minutes a Day</a></strong> — 上游记录：2019-07-24。要点：称每天 15 分钟把家收拾整齐，任务按早晨/夜晚分散列出。限制：无单次时间盒、无计时、无测量。<strong>本步状态：未核实（转引）。</strong></li><li><strong>E17｜<a href="https://www.thecountrychiccottage.net/15-minutes-day-cleaning-schedule/" rel="noopener noreferrer">The Country Chic Cottage, 15 Minutes a Day Cleaning Schedule</a></strong> — 上游记录：2026-03-06。要点：把每周家务清单分成约 15 分钟的“桶”，摊到 7 天；另设每周 30 分钟深清。限制：可打印清单在订阅之后，本步及上游未取得全文，具体任务<strong>未核实、证据不足</strong>；评论区有未计时的读者反馈，只能说明体验不一致，不能当正证或反证。<strong>本步状态：未核实（转引）。</strong></li><li><strong>E18｜<a href="https://spacesmarthq.com/articles/15-minute-daily-cleaning-routine/" rel="noopener noreferrer">SpaceSmart HQ, 15 Minute Daily Cleaning Routine</a></strong> — 上游记录：页面发布/更新 2026-11-27。要点：早晨 3–5 分钟 + 每日一个 5 分钟轮换 + 晚间 5–7 分钟，相加“大约 15 分钟”；承认有时 10 分钟、有时 20 分钟，不追求秒表；明确不替代深清。限制：口径是“roughly”，不是精确计时；具体条目需复核。<strong>本步状态：未核实（转引）。</strong></li></ul>
+<h3>3.3 分区、微任务与结构参考</h3>
+<ul><li><strong>E01｜<a href="https://cleanmama.com/5-daily-tasks-that-will-change-your-life/" rel="noopener noreferrer">Clean Mama, 5 Daily Tasks that Will Change Your Life</a></strong> — 上游记录：2019-02-18 发布，2024-09-18 修改。要点：五项日常维持任务（铺床、检查地面、擦台面、清杂物、洗衣）；建议一周只加一项；评论区有人称尽量用 15 分钟做完但“分散在一天里”；杂物问题较大时单列 10–15 分钟。限制：自述/评论，非计时；无面积、人数；页面有商品和会员链接。<strong>本步状态：未核实（转引）。</strong></li><li><strong>E02｜<a href="https://cleanmama.com/the-power-of-daily-tasks/" rel="noopener noreferrer">Clean Mama, The Power of Daily Tasks</a></strong> — 上游记录：2023-10-02 发布，2023-10-07 修改。要点：分为 Daily、Weekly、Rotating、Monthly Focus 四部分；用一天中的碎片时间，不是集中大扫除；无每日总时长。限制：不能直接当作连续 15 分钟清单。<strong>本步状态：未核实（转引）。</strong></li><li><strong>E04｜<a href="https://www.flylady.net/ask-flylady/really-15-minutes" rel="noopener noreferrer">FlyLady, Really 15 Minutes</a></strong> — 上游记录：页面显示日期 2026-01-25。要点：每天 15 分钟整理杂物（declutter），持续约九个月；明确说这不是全屋清洁。限制：无计时或结果数据；不能把这 15 分钟同时当作地面、厨房、浴室清洁。<strong>本步状态：未核实（转引）。</strong></li><li><strong>E05｜<a href="https://www.flylady.net/morning-musing/15-minutes-makes-a-big-difference" rel="noopener noreferrer">FlyLady, 15 Minutes Makes a Big Difference</a></strong> — 上游记录：页面显示日期 2026-09-04。要点：睡前 routine 自估合计 15 分钟；七项中只有“擦亮水槽”约 3 分钟属于家务，其余是个人护理和睡前准备。限制：不是清洁清单；时间均为估算。<strong>本步状态：未核实（转引）。</strong></li><li><strong>E06｜<a href="https://www.flylady.net/ask-flylady/new-habit-for-july-swish-and-swipe" rel="noopener noreferrer">FlyLady, New Habit for July: Swish and Swipe</a></strong> — 上游记录：页面显示日期 2026-06-28。要点：两次大清洁之间的浴室日常维护；同页一处称约 30 秒、另一处称约 1 分钟；明确警告幼儿或宠物会碰到时不要这样做。限制：时间口径自相矛盾；旧洗发水放马桶刷罐等旧式建议未验证，不作安全依据。<strong>本步状态：未核实（转引）。</strong></li><li><strong>E09｜<a href="https://cleanmyspace.com/my-daily-kitchen-cleaning-routine/" rel="noopener noreferrer">Clean My Space, My Daily Kitchen Cleaning Routine</a></strong> — 上游记录：2016-01-04 发布。要点：厨房每天约 10–15 分钟维持；夫妻按各自擅长的项目分工；页面有“清空洗碗机不到 4 分钟”等估算。限制：自估、无计时；站点销售产品并有联盟链接；“disinfecting”用词比 CDC 的 cleaning/disinfecting 区分更宽。<strong>本步状态：未核实（转引）。</strong></li><li><strong>E10｜<a href="https://cleanmyspace.com/easy-daily-bathroom-cleaning-routine/" rel="noopener noreferrer">Clean My Space, My Easy Daily Bathroom Cleaning Routine</a></strong> — 上游记录：2015-06-20 发布。要点：在两次大清洁之间，卫生间每天少于 5 分钟维持。限制：估算、无测量；页面较旧；具体清洁剂和小苏打做法未逐项验证。<strong>本步状态：未核实（转引）。</strong></li></ul>
+<h3>3.4 只作背景、不作时长证据</h3>
+<ul><li><strong>E03｜<a href="https://cleanmama.com/about/" rel="noopener noreferrer">Clean Mama, About</a></strong> — 上游记录无日期，仅作者背景自述；不能证明任何时长。<strong>未核实（转引）。</strong></li><li><strong>E07｜<a href="https://www.flylady.net/" rel="noopener noreferrer">FlyLady 首页</a></strong> — 上游记录无日期，站点自述每日任务、每周分区、小步行动；只作背景。<strong>未核实（转引）。</strong></li><li><strong>E11｜<a href="https://cleanmyspace.com/" rel="noopener noreferrer">Clean My Space 首页</a></strong> — 上游记录无日期，自述经验与商业信息；只作背景。<strong>未核实（转引）。</strong></li><li><strong>E08｜<a href="https://www.flylady.net/about" rel="noopener noreferrer">FlyLady, About</a></strong> — 上游记录页面显示日期 2021-08-08，但正文全部为 Lorem ipsum 占位，<strong>不可用</strong>。<strong>未核实（转引）。</strong></li><li><strong>E15｜<a href="https://troubleshootingmotherhood.com/about-me/" rel="noopener noreferrer">Troubleshooting Motherhood, About Me</a></strong> — 03 笔记因截断不可见，本稿不采用。<strong>证据不足。</strong></li></ul>
+<h3>3.5 主要缺证</h3>
+<ul><li>所有分钟数均为页面自述或估算，<strong>无独立计时、样本、完成率、起止时间、执行者和打断记录</strong>。</li><li>无面积、房间数、卫浴数、家庭规模、儿童宠物、设备条件的分层数据。</li><li>无长期坚持率、次日状态或卫生结果数据。</li><li>03/04 未做学术数据库系统检索，不能反推“学术界没有证据”。</li><li>实践者页面普遍存在商品、课程、订阅或联盟入口；这些入口只作披露，不构成效果证明。</li></ul>
+<hr>
+<h2>4. 可引用的推论及边界</h2>
+<p>&gt; 以下 R1–R8、R10 均为<strong>综合推论或设计建议</strong>，不是来源共识或实证结论；R9 为官方指南（据上游记录）。成稿引用时必须保留“待试跑/有条件”的限定。</p>
+<p><strong>R1｜先定口径，再排任务。</strong>
+可写成：“在讨论 15 分钟够不够之前，先写清它是单次连续还是全天累计/周均摊，是硬上限、目标还是平均值，计时从哪到哪，是否包含准备、收尾、倒垃圾、洗衣等待和被打断的时间，是单人还是多人。”
+依据：E01、E05、E13、E16、E17、E18 的口径互相不一致。
+边界：这是设计前提，不是研究发现；不得暗中替读者选一种口径。</p>
+<p><strong>R2｜日常清单只适用于已基本维持的基线。</strong>
+可写成：“若住所处于严重堆积、搬家后、病后或长期未清理状态，先做恢复性清理或最低版本；日常清单不是恢复方案。”
+依据：E04、E09、E10、E12、E18 都指向“先回到可维持状态”。
+边界：来源没有客观量化门槛；“严重”需要写成可观察的描述，不能伪造分界线。</p>
+<p><strong>R3｜用少量核心任务簇 + 有限轮换/微任务，而不是全屋逐房清单。</strong>
+可写成：“日常维护的候选核心是可见垃圾与杂物、厨房台面与餐具、地面局部、洗衣的单一人工动作、卧室或起居区复位；浴室可作为 1 分钟级快擦或有限轮换。”
+依据：E01、E02、E09、E10、E12、E13、E18 的重复结构。
+边界：这些只是候选，不是统一配方；具体取舍必须由试跑决定。</p>
+<p><strong>R4｜完整厨房 + 完整浴室会与“单次硬上限 15 分钟”冲突。</strong>
+可写成：“按页面自估，厨房 10–15 分钟加浴室少于 5 分钟，已约 15–20 分钟；若 15 分钟是单次硬上限，就必须减少深度、采用轮换或分工，或者改写口径。”
+依据：E09、E10、E12、E18。
+边界：这是自估相加，不是实测；不能推出“全屋 15 分钟绝对不可能”，也不能反过来说“一定够”。</p>
+<p><strong>R5｜浴室是否每天做、做到多深，来源没有共识。</strong>
+可写成：“有人把浴室完全排除在每日之外，有人每周轮换一次，有人每天做 1 分钟级微任务，也有人估算每天少于 5 分钟；每周一次轮换不能算作每日浴室清洁。”
+依据：E01、E02、E06、E10、E12、E13、E18。
+边界：必须并列呈现，不选边；涉及幼儿、宠物和化学品时按 E14 与产品标签处理。</p>
+<p><strong>R6｜洗衣若进入 15 分钟，只应计人工动作。</strong>
+可写成：“15 分钟内可计的是启动、切换、折一小篮并归位这类人工动作；机器运行、烘干等待和完整折叠应另计或明确说明。”
+依据：E01、E02、E12、E13、E18 对洗衣频次和范围说法不一。
+边界：来源没有给出机器等待或完整折叠的时间，这是综合推论；不得写成“15 分钟洗完一轮”。</p>
+<p><strong>R7｜轮换任务与 15 分钟的会计关系必须写死。</strong>
+可写成：“轮换任务在 15 分钟内完成，就从核心时间扣除；在 15 分钟外完成，就不计入‘15 分钟完成’。”
+依据：E13、E17、E18 的结构差异。
+边界：这是计时规则建议，不是实证结论；不写清就会造成口径混用。</p>
+<p><strong>R8｜时间到就停，先试跑再删减。</strong>
+可写成：“时间到就停，未完成项留到下次或轮换，不把当天顺延成无上限清洁；先记录数日，再据此删减任务或调整轮换。”
+依据：E12“计时器响就停”、E18“轮换到点就停”的实践线索。
+边界：没有试验证明这是最有效写法；试跑是验证设计，不是研究证明。</p>
+<p><strong>R9｜常规家庭卫生以清洁为主，消毒不是日常默认。</strong>
+可写成：“日常用皂或洗涤剂加刷洗清洁高频接触面；有人生病或属高风险人群时才更可能需要消毒；按产品标签、遵守接触时间、保持通风、不混用化学品、让儿童和宠物远离。”
+依据：E14（官方指南，据上游记录）。
+边界：CDC 指南不含 15 分钟日程或时间估算；美国语境，不替代当地现行指南、产品标签或医疗建议。</p>
+<p><strong>R10｜现有材料只支持“实践起点/待试跑草案”。</strong>
+可写成：“多个实践者页面确实提出了 15 分钟日常维护的做法，但都是自述或估算；没有独立计时、样本和完成率。因此可以把它作为起点，不能证明任何家庭都能在 15 分钟内完成全屋每日清洁。”
+依据：E01–E18 总体。
+边界：同样不能证明“绝对不可能”；且因未系统检索学术数据库，不得说“学术界没有证据”。</p>
+<hr>
+<h2>5. 逐条写作约束</h2>
+<ol><li><strong>先方法，后清单。</strong> 开头先给制定流程（定口径→过基线→选核心任务→写轮换/洗衣/停止规则→试跑修正），再给示例清单；不要先甩一张看似权威的“标准清单”。</li><li><strong>示例假设必须明示。</strong> 建议以“一名成年人、已基本维持的普通住宅、单次连续不超过 15 分钟、只做表面维护”为贯穿示例，并在首次出现处标明“示例假设，可替换”；不得写成普遍默认。</li><li><strong>口径句必须可填。</strong> 给读者一句可复制模板：<code>在____（场景/执行者）下，每天/工作日，单次/全天累计不超过____分钟，计时从____到____，包含/不包含____，完成标准是____。</code> 至少覆盖 R1 的要素。</li><li><strong>基线预检放在清单前。</strong> 用可观察描述列出“先别用本清单”的情形（严重堆积、搬家后、病后、长期未清理等），并给“先恢复/先做最低版本”的出口；不伪造量化门槛。</li><li><strong>清单标“试跑版”。</strong> 任务只从候选簇中选；每项可勾选、有完成判据；不写“整理一下”“弄干净”；不写成全屋逐房固定清单。</li><li><strong>排除项单列。</strong> 深度清洁、踢脚线、窗户、电器内部、全屋吸尘/拖地、除霉/消杀/虫害/污染处置不混入每日清单。</li><li><strong>轮换和洗衣按 R7/R6 写死。</strong> 不得把周任务均摊成“每天 15 分钟”而不解释；不得说“15 分钟洗完一轮”。</li><li><strong>停止规则必须有。</strong> 写明“时间到就停；未完成项留到下次/轮换；不顺延成无上限清洁”，并写“如果经常超时怎么改”。</li><li><strong>给试跑记录表。</strong> 列：日期、参与人数、口径、基线、起止、完成项、未完成项、打断、超时、次日状态。建议至少连续记录数日；不得编造试跑数据。</li><li><strong>验收多维。</strong> 同时看时长、完成率、未完成原因、主观负担、次日状态；阈值由读者预设或标“示例”；不要只看“看起来干净”。</li><li><strong>时间数字一律降级。</strong> 所有分钟数写“页面自述/估算”；不得写“实测”“研究证明”“平均需要”；不要用精确数字制造科学感。</li><li><strong>证据等级必须标注。</strong> 官方指南、实践者自述/估算、文本互证、综合推论、缺证待补分开写；“综合推论”不得写成“来源共识”。</li><li><strong>具体做法引用必须可追溯。</strong> 写“某页面/某人建议”必须附成稿步骤实际打开核对的链接；未核对则标“未核实”或删去；本稿 E 编号只是转引线索。引文短引并标位置，翻译标“译”。</li><li><strong>禁止全称结论。</strong> 不写“任何家庭都能 15 分钟完成全屋”；也不写“绝对不可能”；使用 R4/R10 的限定表述。</li><li><strong>浴室冲突并列。</strong> 不把每周浴室轮换写成每日浴室清洁；不把“每天少于 5 分钟”当统一标准；说清“微任务/轮换/不做”三种选择。</li><li><strong>不混用不同口径。</strong> 连续 15 分钟、全天累计、周均摊、每小时 5 分钟不能直接相加或比较；睡前 routine、15 分钟 declutter 不能当全屋清洁清单。</li><li><strong>清洁与消毒分开。</strong> 按 E14：常规清洁用皂/洗涤剂加刷洗；消毒通常用于有人生病或高风险场景；不推荐自制配方、混用或旧式用品；安全依据只用官方指南加产品标签。</li><li><strong>健康安全只做转介。</strong> 过敏、哮喘、孕期、儿童/宠物、化学品敏感、霉菌/污染：不诊断、不给处置方案；写“咨询专业人士/当地现行指南”的触发条件。</li><li><strong>不推荐品牌或具体产品。</strong> 不排名、不按经验年限或商业权威加权；如提到实践者页面的商业入口，必须披露商品、课程、订阅或联盟链接。</li><li><strong>不预设情境。</strong> 不默认国家/地区、住房类型、家庭结构、工具齐全、身体健康、每天都能做；引用 CDC 时注明美国语境，不替代当地指南。</li><li><strong>术语统一。</strong> 首次区分并后续统一使用“清洁 / 消毒 / 整理（declutter）/ 杂物 / 日常维护 / 恢复性清洁”；不要把 declutter 译成“清洁”混用。</li><li><strong>手机可读。</strong> 短段落、可勾选、关键限制用粗体或提示框；不要把证据表整块塞进正文；文末列来源与状态。</li><li><strong>结尾给行动。</strong> 给“今天先做哪一步”“如何开始连续数日试跑”“什么情况下调整”；不要以“坚持就会干净”空话收尾。</li><li><strong>交稿前逐条自检。</strong> 对照 R1–R10 与本清单，确认没有把“待试跑”写成“已证明”，没有漏掉口径、基线、停止规则、排除项和安全边界。</li></ol>
+<hr>
+<h2>6. 建议成稿骨架（不得省略第 2、3、4、6、7 节）</h2>
+<ol><li><strong>开头</strong>：一句结论 + 边界声明——15 分钟是待定义、待试跑的设计约束，不是“全屋大扫除已被证明可行”。</li><li><strong>定口径</strong>：可填写口径句 + 选择器（单次/累计；硬上限/目标；起止；含什么；单人/多人）。</li><li><strong>基线预检</strong>：哪些情况先别用本清单 + 恢复性清理/最低版本出口。</li><li><strong>试跑版清单</strong>：核心任务簇 + 浴室微任务/轮换 + 排除项 + 停止规则。</li><li><strong>洗衣与轮换</strong>：计时边界、人工动作与等待时间如何分开。</li><li><strong>试跑与调整</strong>：记录表、验收指标、如何删减任务或改口径。</li><li><strong>安全与证据边界</strong>：CDC 底线、专业转介、商业披露、来源清单与“未核实/证据不足”标记。</li></ol>
+<p><strong>一句话交接</strong>：把 15 分钟当作需要定义和试跑的设计约束，而不是已证事实；成稿先给口径、基线和停止规则，再给候选清单，最后用透明试跑校正。</p>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

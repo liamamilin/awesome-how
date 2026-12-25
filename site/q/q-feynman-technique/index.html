@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>怎么用费曼技巧检验自己是否真的理解一个概念？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="../../index.html">← 返回全部题目</a></p>
+<header class="page-head">
+  <p class="eyebrow">成稿指南 · AI 辅助整理</p>
+  <div class="page-title-row"><h1>怎么用费曼技巧检验自己是否真的理解一个概念？</h1><span class="tag tag-done">成稿</span></div>
+  <p class="lead-note">用自己的话讲给外行、找卡点、回看资料</p>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link is-active" href="#step-06" aria-current="page"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown guide-body" id="step-06">
+<h1>怎么用费曼技巧检验自己是否真的理解一个概念</h1>
+<p>&gt; <strong>先记结论：费曼技巧最适合用来发现理解缺口，不能证明自己已经理解。</strong> 讲不出、举不出例、一被追问就乱，是值得回源检查的信号；讲得顺，也不自动等于机制、边界和迁移都懂。</p>
+<p>本文把“理解”拆成四个可观察维度，把一次自检分成三种结果。这是一套帮助谨慎判断的规范性设计，<strong>不是经过验证的心理量表，也不是评分系统</strong>。</p>
+<h2>一、先定范围：一次只查一个概念</h2>
+<p>适合用这套流程的情况：</p>
+<ul><li>你对某个概念已有初步接触，看过定义或学过一轮；</li><li>你想找出具体哪里没懂，再决定补什么；</li><li>你愿意在“有缺口”和“证据不足”时暂不下结论。</li></ul>
+<p>不适合用它来判断：</p>
+<ul><li>零基础速成、整门课或长期学习计划的全部效果；</li><li>给他人评分、资格认证或心理测量；</li><li>很简单或主要靠记忆的内容。大学学习指南把费曼技巧列为“耗时”的方法，并提醒它不一定适合简单概念或记忆型主题（[5]，本次未核实）。这不等于说它比其他方法差，只是范围提醒；记忆型内容仍可优先用背诵或检索练习。</li></ul>
+<p>开始前，在一张纸上写清三件事：</p>
+<ol><li><strong>概念名称</strong>：只写一个。</li><li><strong>范围与先修</strong>：你要检验的是哪一层，需要先知道哪些前置概念。</li><li><strong>本次目标</strong>：重点查机制、例子、边界，还是迁移与追问。</li></ol>
+<p>例如，选“复利”；“机会成本”；或“供给侧弹性”，都比用“经济学”做一次自检更合适。</p>
+<h2>二、一轮可执行的七步流程</h2>
+<p>下面是综合多份实践指南与教学建议给出的流程，属于<strong>设计建议</strong>，不是被实验验证过的唯一标准流程。多份实践指南的共同做法是：用浅白的话讲给没背景的人听，卡住就回源，再简化或换说法（[1][2][3][5]，均未核实）。</p>
+<h3>第 1 步：闭卷首轮解释</h3>
+<p>合上教材和笔记，假装面向一个完全没背景的人讲解。用纸笔写，或录音，不查资料。</p>
+<p>要求：</p>
+<ul><li>尽量用自己的话；</li><li>必须用术语时，要说明它指什么；</li><li>先别修改，把第一版原样留下。</li></ul>
+<p>这一轮的作用，是尽量暴露真实的理解缺口。开卷状态下讲得顺，不能算闭卷表现。</p>
+<h3>第 2 步：举一个自己的例子，再试边界</h3>
+<p>至少独立走通一个<strong>自己构造或改过条件</strong>的例子，并一步步解释为什么这样算、这样推。实践说明把“能用自己的话解释，并用一两个例子走通”作为练习要求（[2]，未核实）。</p>
+<p>接着再试一项：</p>
+<ul><li>说一个反例或失效条件；</li><li>改一个条件，看结论怎么变；</li><li>说出前提、适用范围，以及“什么时候不适用”。</li></ul>
+<p>只复述书上的例子不算完成；只说“要看情况”也不算边界。</p>
+<h3>第 3 步：标出卡点</h3>
+<p>把这一轮出现的下列情况圈出来：</p>
+<ul><li>讲不下去、开始绕圈；</li><li>只剩下定义或步骤名称；</li><li>靠复杂术语撑住，术语本身解释不清；</li><li>举不出自己的例子，或例子走到一半走不下去；</li><li>说不出适用条件、反例或“为什么”；</li><li>一换条件就不知道从哪推。</li></ul>
+<p>实践指南把“卡住”和“靠术语撑住”视为需要处理的问题信号（[2][3]，未核实）。</p>
+<h3>第 4 步：回源补齐，再简化</h3>
+<p>回到教材、笔记或可靠资料，针对卡点补缺。补完后，换更简单的话或类比重写。</p>
+<p>两条硬要求：</p>
+<ul><li><strong>先准确，再简单。</strong> 大学学习指南把目标写成“简单且准确”（[5]，未核实）；类比可以帮助记忆，但不能替代机制说明。</li><li><strong>回源修补要单独记录。</strong> 它是学习动作，不能拿来充当“闭卷已经讲清楚”的证据。</li></ul>
+<h3>第 5 步：脱稿复述，再做外部核验</h3>
+<p>不看笔记，再讲一次。最好换一个受众或换一道题，检查是否还能讲通。流行指南建议不看笔记讲给别人听，并把材料归档复习（[8]，未核实）。</p>
+<p>然后尽量做一项外部核验：</p>
+<ul><li>请懂行的人听你讲，并追问“为什么”“换条件呢”；</li><li>做没见过的题，并用参考答案核对；</li><li>按课程标准或评分规则检查准确性。</li></ul>
+<p>教学资料建议让真人听众指出不清楚的地方，或通过追问提供反馈（[9][10]，未核实）；也有大学指南把费曼技巧列为检查理解的方法之一，并在更广的检查清单中列出“参照评估标准”和“应用到新情境”（[11]，未核实）。</p>
+<p>注意：</p>
+<ul><li>没有答案的题只能算练习，不能算核验；</li><li>没有条件做外部核验时，结论停在“初筛通过，待外检”，不要升级成“我懂了”；</li><li>真人追问和多受众改写是可选变体，现有材料没有证明它们一定优于独自写或自己检查（证据不足）。</li></ul>
+<h3>第 6 步：记录结论和下一步</h3>
+<p>把“哪里卡住、补了什么、重测是否通过、谁来核验、结果如何”写下来。只记“懂了/没懂”没有用，下一次你不知道该改什么。</p>
+<h2>三、怎么判：四个维度，三种结果</h2>
+<h3>四个可观察维度</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">维度</th><th scope="col" class="align-left">闭卷时能拿出的证据</th><th scope="col" class="align-left">只是看起来像</th></tr></thead><tbody><tr><td class="align-left"><strong>机制</strong></td><td class="align-left">用自己的话说清“为什么、怎么起作用”，把原因、过程、结果连起来</td><td class="align-left">只背定义、步骤名称或结论</td></tr><tr><td class="align-left"><strong>例子</strong></td><td class="align-left">独立走通一个自己构造或改过条件的例子，并解释每一步</td><td class="align-left">只复述书上例子，或说“比如……”却做不下去</td></tr><tr><td class="align-left"><strong>边界</strong></td><td class="align-left">说出前提、适用范围，以及一个反例或失效条件</td><td class="align-left">只说“要看情况”，给不出具体条件</td></tr><tr><td class="align-left"><strong>迁移与追问</strong></td><td class="align-left">换条件、换情境后仍能推理，或答得出懂行者的一个追问</td><td class="align-left">背过标准问答，换一种问法就失灵</td></tr></tbody></table></div>
+<p>“知道自己不知道”是自检的产物，不是第五项加分项。能说出具体不知道什么很有价值，但不能代替上面的表现证据。</p>
+<h3>三种结果</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">结果</th><th scope="col" class="align-left">触发条件</th><th scope="col" class="align-left">下一步</th></tr></thead><tbody><tr><td class="align-left"><strong>有缺口，暂未通过</strong></td><td class="align-left">四个维度中至少一项明显失败：讲不出机制、举不出并走通例子、说不出边界、被追问就乱，或出现明显错误</td><td class="align-left">写下具体缺口，回源补齐，再闭卷重测；若反复卡住，先缩小概念或补先修</td></tr><tr><td class="align-left"><strong>证据不足</strong></td><td class="align-left">只有流畅复述或定义；全程开卷；没有自己的例子；没有边界或迁移证据；范围不清；尚未做任何准确性或外部核对</td><td class="align-left">补证据，不急着判“懂”或“不懂”</td></tr><tr><td class="align-left"><strong>初筛通过，待外检</strong></td><td class="align-left">闭卷条件下四个维度都有可展示表现，且暂未发现明显错误</td><td class="align-left">交给懂行者、新题或课程标准复核；外检通过后，才适合说“目前看来，在这个概念、这类任务、这个时间点理解了”</td></tr></tbody></table></div>
+<p>三条判定规则：</p>
+<ol><li><strong>“没有证据”和“有错误”要分开。</strong> 讲得浅但没发现错误，先判“证据不足”；一旦说出可指出的错误，才判“有缺口”。</li><li><strong>开卷修补不算闭卷通过。</strong> 回源后再讲一次，仍要脱稿。</li><li><strong>“初筛通过”不是终点。</strong> 外部核验若查出错误，退回“有缺口”。把“证据不足”单列、把外检作为升级条件，是本文的谨慎设计，不是已被证明能减少多少误判的评分体系。</li></ol>
+<h2>四、同一个概念怎么判：以“复利”为例</h2>
+<p>下面两个讲解都不长，差别在证据，不在口才。</p>
+<h3>A. 听起来流畅，但证据不足</h3>
+<p>&gt; “复利就是利滚利，利息也会生利息，所以时间越长收益越高。”</p>
+<p>检查：</p>
+<ul><li><strong>机制</strong>：只有“利滚利”这个标签，没有说清哪一笔钱在哪一期成为下一期的计息基础。</li><li><strong>例子</strong>：没有自己的例子。</li><li><strong>边界</strong>：没有前提、反例或失效条件。</li><li><strong>迁移与追问</strong>：换个条件可能就答不上来。</li></ul>
+<p>结论：<strong>证据不足</strong>。这段话没有明显错误，但不足以支持“懂了”。如果讲解者进一步断言“只要时间足够长就一定赚钱”，那就出现了可指出的错误（例如收益率为负或费用侵蚀时并不成立），应改判<strong>有缺口</strong>。</p>
+<h3>B. 四个维度都有证据，仍待外检</h3>
+<p>&gt; <strong>机制</strong>：每一期先把上一期本金和已经计入的利息合在一起，作为下一期的计息本金；所以第二期的利息会比第一期多。
+&gt;
+&gt; <strong>例子</strong>：本金 100 元，年利率 10%，两年复利。第一年后是 110 元；第二年的利息按 110 元计算，是 11 元；第二年后是 121 元。比单利多出的 1 元，就是“利息也计入下一期本金”带来的。
+&gt;
+&gt; <strong>边界</strong>：这要求利率按年固定、利息留在账户继续计息、没有税费和追加或取出。若每期都把利息取走，就不再是上述复利过程。若收益率为负，复利同样会把亏损累积放大。
+&gt;
+&gt; <strong>迁移与追问</strong>：名义年利率 12%、按月复利时，月利率是 1%，一年后是 \(100 \times 1.01^{12} \approx 112.68\) 元，不是单利的 112 元；因为一年内多次把利息并入了本金。</p>
+<p>结论：<strong>初筛通过，待外检</strong>。机制、例子、边界、换条件都拿出了闭卷证据，暂未发现错误；但还没有懂行者或外部标准核验，所以不能说“已经真懂”。</p>
+<h3>C. 反转：讲得顺，也可能被外检查出错</h3>
+<p>如果讲解者在追问中把“名义年利率 12%、按月复利”的实际年化说成 12%，懂行者指出应为约 12.68%，这一轮就应退回<strong>有缺口</strong>，回源补“名义利率与有效年利率”的区别。</p>
+<p>这说明：自检能暴露很多缺口，但<strong>不能保证抓出全部错误</strong>。外部核验不是装饰，而是防止“流畅掩盖错误”的校准环节。</p>
+<h2>五、证据到底支持到哪</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">问题</th><th scope="col" class="align-left">现有材料能回答到哪</th></tr></thead><tbody><tr><td class="align-left">流行版本怎么做？</td><td class="align-left">做法骨架较清楚：浅白解释、找卡点、回源、简化或举例，多份实践指南都有类似要素（[1][2][3][5]，未核实）。这只是做法层面的相互印证，不是效果层面的共识，也不能说四步缺一不可</td></tr><tr><td class="align-left">作为学习方法能提高成绩吗？</td><td class="align-left"><strong>证据不足。</strong> 仅有一篇论文摘要自称采用实验设计、随机分组、前后测，并报告实验组后测成绩和学习增益更高（[4]，未核实）。全文未取得，无法核对样本、基线、对照条件、效应量、盲法或实施保真度，也没有独立重复。摘要中的“proves”只是作者措辞</td></tr><tr><td class="align-left">能准确自检“我是否真的理解”吗？</td><td class="align-left"><strong>没有直接证据。</strong> 上述研究测的是测验成绩与学习增益，不是自检准确率；实践页和教学博客是自述或课程描述，不是诊断准确率研究</td></tr><tr><td class="align-left">讲得流畅就代表没懂吗？</td><td class="align-left">不能这样反推。材料能支持的是：流畅复述和术语堆叠可能掩盖缺口，所以要看自己的例子和准确性（[2][5]，未核实）；没有误判发生率的数据</td></tr><tr><td class="align-left">真人追问一定比独自写好？</td><td class="align-left"><strong>证据不足。</strong> 教学资料建议真人反馈，但没有研究比较过哪种形式更好（[9][10]，未核实）</td></tr><tr><td class="align-left">多受众、rubric、同伴反馈是必备步骤吗？</td><td class="align-left">不是。它们只见于一则护理研究生课程实践描述，且该描述未给出学生人数、rubric 条目、评分结果或前后测（[3]，未核实），不能当作普遍必备流程</td></tr><tr><td class="align-left">要花多久？</td><td class="align-left"><strong>没有计时数据。</strong> 有实践者称该方法耗时、最大抱怨是太耗时，并建议选择性使用（[5][6]，未核实）。因此只建议用于难而重要的概念，不设“几分钟内必须通过”的标准</td></tr><tr><td class="align-left">费曼本人就是这么学的吗？</td><td class="align-left"><strong>证据不足，本文不展开。</strong> 一篇作者回顾的可见预览称该技巧只是“松散地基于”费曼的实践（[6]，未核实）；另有博客介绍一种依据费曼备考故事的“费曼笔记本法”（[7]，未核实）。不能把流行四步说成费曼本人发明并验证的唯一标准法</td></tr></tbody></table></div>
+<h3>来源链接与核验状态</h3>
+<p>&gt; <strong>核验说明</strong>：本次撰写环境未能重新打开公开网页；以下链接与要点均转引上游记录，<strong>全部标为“未核实（本次）”</strong>。这不表示网页不存在或内容有误，只表示本稿未独立复核。上游记录的访问日期为 2026-12-22。使用前请回查原页。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">来源</th><th scope="col" class="align-left">本稿用途</th><th scope="col" class="align-left">本次核验</th></tr></thead><tbody><tr><td class="align-left">[1]</td><td class="align-left"><a href="https://www.scotthyoung.com/learnonsteroids/learnfast.html" rel="noopener noreferrer">Scott H. Young：Learn Faster with The Feynman Technique</a></td><td class="align-left">四步流行做法；卡点回源；作者自述</td><td class="align-left">未核实</td></tr><tr><td class="align-left">[2]</td><td class="align-left"><a href="https://collegeinfogeek.com/feynman-technique/" rel="noopener noreferrer">Thomas Frank：How to Use the Feynman Technique</a></td><td class="align-left">用自己的话解释、用例子走通；卡住靠术语是信号</td><td class="align-left">未核实</td></tr><tr><td class="align-left">[3]</td><td class="align-left"><a href="https://www.oakland.edu/cetl/teaching-tips/2025/10/Simplify-a-Study-Session-with-the-Feynman-Technique.php" rel="noopener noreferrer">Oakland University CETL：Simplify a Study Session with the Feynman Technique</a></td><td class="align-left">找出薄弱理解并回源；课程案例中的多受众、rubric、自评与同伴反馈</td><td class="align-left">未核实</td></tr><tr><td class="align-left">[4]</td><td class="align-left"><a href="https://rmrj.usjr.edu.ph/rmrj/index.php/RMRJ/article/view/958" rel="noopener noreferrer">Reyes 等（2021）摘要页</a>；<a href="https://doi.org/10.32871/rmrj2109.02.06" rel="noopener noreferrer">DOI</a>；<a href="https://rmrj.usjr.edu.ph/rmrj/index.php/RMRJ/article/download/958/243/5090" rel="noopener noreferrer">全文 PDF</a></td><td class="align-left">唯一直接研究线索；仅摘要可读，全文未取得</td><td class="align-left">未核实</td></tr><tr><td class="align-left">[5]</td><td class="align-left"><a href="https://subjectguides.york.ac.uk/study-revision/feynman-technique" rel="noopener noreferrer">University of York：Feynman Technique</a></td><td class="align-left">“简单且准确”；耗时；不一定适合简单或记忆型主题</td><td class="align-left">未核实</td></tr><tr><td class="align-left">[6]</td><td class="align-left"><a href="https://scotthyoung.medium.com/the-ultimate-strategy-for-studying-anything-feynman-technique-802e0a268f7f" rel="noopener noreferrer">Scott H. Young：2024 年 Medium 文章预览</a></td><td class="align-left">作者称只是松散基于费曼实践；称太耗时并建议选择性使用；付费墙截断，仅预览</td><td class="align-left">未核实</td></tr><tr><td class="align-left">[7]</td><td class="align-left"><a href="https://calnewport.com/the-feynman-notebook-method/" rel="noopener noreferrer">Cal Newport：The Feynman Notebook Method</a></td><td class="align-left">另一种“费曼笔记本法”，不能与四步流行版混同</td><td class="align-left">未核实</td></tr><tr><td class="align-left">[8]</td><td class="align-left"><a href="https://fs.blog/feynman-technique/" rel="noopener noreferrer">Farnam Street：Feynman Technique</a></td><td class="align-left">不看笔记讲给别人、归档复习</td><td class="align-left">未核实</td></tr><tr><td class="align-left">[9]</td><td class="align-left"><a href="https://www.k-state.edu/aac/success-tools/collection/feynman_technique.html" rel="noopener noreferrer">Kansas State University AAC：Feynman Technique</a></td><td class="align-left">真人听众可指出不清楚处，或通过追问提供反馈</td><td class="align-left">未核实</td></tr><tr><td class="align-left">[10]</td><td class="align-left"><a href="https://www.colorado.edu/artssciences-advising/resource-library/life-skills/the-feynman-technique-in-academic-coaching" rel="noopener noreferrer">University of Colorado Boulder：The Feynman Technique in Academic Coaching</a></td><td class="align-left">教学资料中的听众反馈建议</td><td class="align-left">未核实</td></tr><tr><td class="align-left">[11]</td><td class="align-left"><a href="https://www.education.library.manchester.ac.uk/mle/strategic-study/" rel="noopener noreferrer">University of Manchester：Strategic Study</a></td><td class="align-left">把费曼技巧列为检查理解的方法之一；更广清单提到评估标准与新情境</td><td class="align-left">未核实</td></tr></tbody></table></div>
+<h2>六、一页记录表：每轮只填一次</h2>
+<pre><code class="language-text">日期：
+概念：
+范围与先修：
+本次重点：□机制 □例子 □边界 □迁移与追问
+
+【闭卷首轮】
+机制（为什么、怎么起作用）：
+我的例子（每一步怎么走）：
+边界、反例或失效条件：
+换条件或追问：
+
+【卡点清单】
+□ 讲不下去  □ 绕圈或只剩定义  □ 靠术语撑住
+□ 没有自己的例子  □ 说不出边界  □ 换条件就乱
+具体卡在哪里：
+
+【回源修补】
+查了哪份资料、补了什么：
+简化后的新讲法：
+简化后是否核对过准确性：□是 □否
+
+【脱稿重测】
+这次仍卡住的地方：
+外部核验方式：□懂行者追问 □没见过的题 □课程标准或 rubric □暂无
+核验结果：
+
+【判定】
+□ 有缺口，暂未通过
+□ 证据不足
+□ 初筛通过，待外检
+□ 外检通过：目前看来，在这个概念、这类任务、这个时间点理解了
+
+下一步：</code></pre>
+<p><strong>一句话收尾：</strong> 先用它找出缺口，再用外部证据决定能不能说“懂了”。费曼技巧值得用，但它的价值在于帮你发现“原来这里没懂”，而不是替你宣布“已经真懂”。</p>
+</article>
+<section class="sources" aria-labelledby="sources-title">
+<h2 id="sources-title">公开来源</h2>
+<p class="notice warn">来源材料不完整：仅有 URL 列表，缺少明确来源 ID，未建立 ID 映射；以下仅按原样列出 URL，未作独立核实。</p>
+<ul class="source-urls">
+<li><a href="https://www.scotthyoung.com/learnonsteroids/learnfast.html" rel="noopener noreferrer">https://www.scotthyoung.com/learnonsteroids/learnfast.html</a></li>
+<li><a href="https://www.scotthyoung.com/blog/2011/09/01/learn-faster/" rel="noopener noreferrer">https://www.scotthyoung.com/blog/2011/09/01/learn-faster/</a></li>
+<li><a href="https://www.scotthyoung.com/blog/2011/12/19/the-feynman-technique/" rel="noopener noreferrer">https://www.scotthyoung.com/blog/2011/12/19/the-feynman-technique/</a></li>
+<li><a href="https://scotthyoung.medium.com/the-ultimate-strategy-for-studying-anything-feynman-technique-802e0a268f7f" rel="noopener noreferrer">https://scotthyoung.medium.com/the-ultimate-strategy-for-studying-anything-feynman-technique-802e0a268f7f</a></li>
+<li><a href="https://www.youtube.com/watch?v=FrNqSLPaZLc" rel="noopener noreferrer">https://www.youtube.com/watch?v=FrNqSLPaZLc</a></li>
+<li><a href="https://collegeinfogeek.com/feynman-technique/" rel="noopener noreferrer">https://collegeinfogeek.com/feynman-technique/</a></li>
+<li><a href="https://www.oakland.edu/cetl/teaching-tips/2025/10/Simplify-a-Study-Session-with-the-Feynman-Technique.php" rel="noopener noreferrer">https://www.oakland.edu/cetl/teaching-tips/2025/10/Simplify-a-Study-Session-with-the-Feynman-Technique.php</a></li>
+<li><a href="https://rmrj.usjr.edu.ph/rmrj/index.php/RMRJ/article/view/958" rel="noopener noreferrer">https://rmrj.usjr.edu.ph/rmrj/index.php/RMRJ/article/view/958</a></li>
+<li><a href="https://doi.org/10.32871/rmrj2109.02.06" rel="noopener noreferrer">https://doi.org/10.32871/rmrj2109.02.06</a></li>
+<li><a href="https://rmrj.usjr.edu.ph/rmrj/index.php/RMRJ/article/download/958/243/5090" rel="noopener noreferrer">https://rmrj.usjr.edu.ph/rmrj/index.php/RMRJ/article/download/958/243/5090</a></li>
+<li><a href="https://subjectguides.york.ac.uk/study-revision/feynman-technique" rel="noopener noreferrer">https://subjectguides.york.ac.uk/study-revision/feynman-technique</a></li>
+<li><a href="https://www.scotthyoung.com/blog/the-feynman-technique-explained/" rel="noopener noreferrer">https://www.scotthyoung.com/blog/the-feynman-technique-explained/</a></li>
+<li><a href="https://fs.blog/feynman-technique/" rel="noopener noreferrer">https://fs.blog/feynman-technique/</a></li>
+<li><a href="https://calnewport.com/the-feynman-notebook-method/" rel="noopener noreferrer">https://calnewport.com/the-feynman-notebook-method/</a></li>
+<li><a href="https://www.k-state.edu/aac/success-tools/collection/feynman_technique.html" rel="noopener noreferrer">https://www.k-state.edu/aac/success-tools/collection/feynman_technique.html</a></li>
+<li><a href="https://www.colorado.edu/artssciences-advising/resource-library/life-skills/the-feynman-technique-in-academic-coaching" rel="noopener noreferrer">https://www.colorado.edu/artssciences-advising/resource-library/life-skills/the-feynman-technique-in-academic-coaching</a></li>
+<li><a href="https://www.education.library.manchester.ac.uk/mle/strategic-study/" rel="noopener noreferrer">https://www.education.library.manchester.ac.uk/mle/strategic-study/</a></li>
+<li><a href="https://www.scotthyoung.com/learnonsteroids/grab/TranscriptFeynman.pdf" rel="noopener noreferrer">https://www.scotthyoung.com/learnonsteroids/grab/TranscriptFeynman.pdf</a></li>
+<li><a href="https://www.scotthyoung.com/mit/801-202.pdf" rel="noopener noreferrer">https://www.scotthyoung.com/mit/801-202.pdf</a></li>
+</ul>
+</section>
+<p class="back-link bottom"><a href="../../index.html">← 返回全部题目</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

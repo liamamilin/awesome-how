@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>01 澄清 · 怎么为普通团队的文档交接画现状流程图并记录走读差异？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么为普通团队的文档交接画现状流程图并记录走读差异？ · 六步成稿</p>
+  <h1><span class="step-no">01</span> 澄清</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link is-active" href="01-clarify.html" aria-current="page"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-01">
+<h1>01 澄清：普通团队的文档交接现状图与走读差异</h1>
+<p>&gt; 本步只界定问题、范围、可验证子任务和证据规则，不给出绘制、走读或记录的操作方案。</p>
+<h2>1. 暂定界定</h2>
+<p>本问题暂理解为：为普通团队中某一类文档交接，建立一张非流程专业成员也能读懂的现状流程图；再围绕交接实际发生的情况进行走读，把“图与实际不一致、规定与实际不一致、不同角色叙述不一致”的地方，连同证据状态记录下来，供团队确认和后续处置。</p>
+<p>核心是让“实际做法—现状图—走读证词—差异记录”四者尽量对齐，难点不在画图本身。若只画出图、却说不清图依据什么事实、走读以什么为参照、差异由谁确认，问题就没有真正被回答。</p>
+<p><strong>待确认假设</strong></p>
+<ul><li>“普通团队”暂指没有专职流程分析师、主要使用通用办公与协作工具、可投入工时有限的团队；是否跨部门、是否涉及外部客户文档，尚未确定。</li><li>目的暂指团队理解现状、支持交接改进讨论，不是审计取证、合规认证或绩效考核。</li><li>文档对象暂指团队自己产生或使用的业务、项目、运营文档；不把文档内容质量、归档分类本身作为核心问题。</li></ul>
+<p>以上任一项不成立，范围和证据标准都需要重定。</p>
+<h2>2. 问题到底在问什么</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">层次</th><th scope="col" class="align-left">真正要回答的问题</th><th scope="col" class="align-left">容易误读成</th></tr></thead><tbody><tr><td class="align-left">对象层</td><td class="align-left">哪一类文档、哪一种交接场景、谁交给谁、何时开始与结束</td><td class="align-left">把团队所有文档和所有流程都画进来</td></tr><tr><td class="align-left">事实层</td><td class="align-left">“现状”指制度规定、典型做法，还是近期真实案例；证据是什么</td><td class="align-left">把制度文件或想象流程直接抄成图</td></tr><tr><td class="align-left">表示层</td><td class="align-left">这张图给谁看；哪些交接要素必须保留；哪些细节可以省略</td><td class="align-left">图画得越细、符号越专业就越真实</td></tr><tr><td class="align-left">校验层</td><td class="align-left">走读以图、以真实案例还是以规定为参照；谁参加；谁的说法能确认哪类差异</td><td class="align-left">开一次会让大家看图提意见就算走读</td></tr><tr><td class="align-left">记录层</td><td class="align-left">什么算“差异”；记录给谁用；如何区分事实、单方陈述、推断和待核实</td><td class="align-left">记下来就等于问题已解决</td></tr><tr><td class="align-left">约束层</td><td class="align-left">普通团队的时间、技能、工具、隐私和上下级关系如何影响做法</td><td class="align-left">直接套用重型流程建模或审计方法</td></tr><tr><td class="align-left">交付与成功</td><td class="align-left">最终只要图和差异记录，还是还要改进建议；什么算“有用”</td><td class="align-left">以“图画完、会开完”作为完成标准</td></tr></tbody></table></div>
+<h2>3. 必须先锁定的歧义</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">歧义点</th><th scope="col" class="align-left">至少两种合理解释</th><th scope="col" class="align-left">为什么必须先定</th></tr></thead><tbody><tr><td class="align-left">文档交接</td><td class="align-left">离职或转岗时的文档移交；日常任务中以文档为载体的交接；文档在角色间的评审、审批与流转</td><td class="align-left">三者的起点、终点、角色和例外完全不同</td></tr><tr><td class="align-left">现状</td><td class="align-left">制度规定的流程；多数情况下的典型做法；最近若干真实案例中的实际做法</td><td class="align-left">证据来源不同，“差异”的参照物也不同</td></tr><tr><td class="align-left">走读</td><td class="align-left">对着图向执行者逐项确认；按真实案例回放；小组集体走查；个人访谈</td><td class="align-left">参与者和能发现的差异类型不同</td></tr><tr><td class="align-left">走读差异</td><td class="align-left">图与实际不符；规定与实际不符；不同角色叙述不一致；实际流程本身的例外、断点或变通</td><td class="align-left">若混在一起，会把“图没画对”和“流程本身有问题”混为一谈</td></tr><tr><td class="align-left">记录用途</td><td class="align-left">团队学习、交接培训、流程改进、审计留痕、绩效评价</td><td class="align-left">决定证据强度、是否实名、保存方式和披露边界</td></tr><tr><td class="align-left">成功标准</td><td class="align-left">执行者认可图；差异可追溯；图能用于下一次交接；差异进入改进台账</td><td class="align-left">不同标准对应不同的严谨度和成本</td></tr></tbody></table></div>
+<h2>4. 暂定范围切口</h2>
+<p>在用户未补充信息前，本文暂按以下切口工作。这是范围假设，不是方法结论。</p>
+<ul><li><strong>对象</strong>：一个团队、一类文档、一个交接场景，不追求全团队流程全景。</li><li><strong>现状</strong>：以近期真实交接案例中的典型做法为主，不只依据制度文本。</li><li><strong>差异</strong>：记录“图与实际不符”和“角色叙述不一致”；流程本身的好坏、改进方案不在本步结论内。</li><li><strong>产出</strong>：一张可读的现状图加一份带证据状态的差异记录，不附改进方案。</li><li><strong>参与者</strong>：以实际执行交接的人为主；管理者、文档作者、接收方是否必须参加，待确认。</li></ul>
+<h2>5. 明确不覆盖</h2>
+<ul><li>不设计目标流程，不做流程再造、改进方案、优先级排序或收益评估。</li><li>不选型绘图工具、模板、符号体系或流程建模标准。</li><li>不编写制度、SOP、培训材料、交接清单，也不设计文档分类、归档、保留和权限策略。</li><li>不做合规审计、法律取证、信息安全认证或正式质量体系审核。</li><li>不做绩效评价、追责或个人能力判断。</li><li>不做全组织流程架构、流程挖掘或数据分析。</li><li>不在本步实际执行走读、访谈、绘图、填表，也不验证任何具体团队的事实。</li><li>不承诺发现全部差异，不承诺差异一定被解决，不承诺零额外负担。</li></ul>
+<h2>6. 可检索、可验证的子任务</h2>
+<p>下表是后续工作包的定义，不在本步执行。检索词只是入口，不预设任何流派或结论正确。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">ID</th><th scope="col" class="align-left">澄清子任务</th><th scope="col" class="align-left">检索词示例</th><th scope="col" class="align-left">可验证动作与完成判据</th></tr></thead><tbody><tr><td class="align-left">C1</td><td class="align-left">锚定交接场景与起止边界</td><td class="align-left"><code>document handover process</code>、<code>handover vs handoff</code>、<code>文档交接 现状流程</code></td><td class="align-left">并列至少两种公开定义；各写 3 个“属于/不属于”的例子；两人独立分类，冲突处回改定义。判据：能用一句话说清“谁在什么触发下、把什么、交给谁、到哪结束”，且例子可判定。</td></tr><tr><td class="align-left">C2</td><td class="align-left">确定“现状”的证据单位</td><td class="align-left"><code>as-is process mapping</code>、<code>current state process map scope</code>、<code>process map granularity</code></td><td class="align-left">对比“制度规定/典型做法/具体案例”三种口径；列出必须纳入和可排除的要素，如口头交接、即时消息、邮件、返工、例外、审批；每个要素写明理由。判据：不把制度文本默认当成现状。</td></tr><tr><td class="align-left">C3</td><td class="align-left">确定图的读者与最小表达要求</td><td class="align-left"><code>simple flowchart non-experts</code>、<code>swimlane process map usability</code>、<code>BPMN vs simple flowchart</code></td><td class="align-left">查公开研究或讨论；用简化样例让少量非流程专业读者复述交接链；只沉淀“必须表达/可省略/不应出现”的判据，不选符号和工具。判据：读者能复述交接链，判据不依赖专业术语。</td></tr><tr><td class="align-left">C4</td><td class="align-left">界定走读的基线、参与者与证据形态</td><td class="align-left"><code>process walkthrough validation</code>、<code>process map walkthrough</code>、<code>handover walkthrough</code>、<code>walkthrough findings</code></td><td class="align-left">比较“对着图确认/按真实案例回放/个人访谈/小组走查”的基线、参与者和可见差异；明确哪类差异由谁确认。判据：形成走读定义、参与者角色和明确排除项；不写主持脚本。</td></tr><tr><td class="align-left">C5</td><td class="align-left">定义差异类型与记录字段</td><td class="align-left"><code>process discrepancy log</code>、<code>process map validation findings</code>、<code>walkthrough findings log</code>、<code>issue log template</code></td><td class="align-left">对照至少两个公开记录样例；检查类型能否区分图错、规定与实不符、角色口径不一、流程例外或断点、理解或记忆偏差、待核实。判据：类型互斥、各有例子、能保留证据状态，且不把记录等同于处置。</td></tr><tr><td class="align-left">C6</td><td class="align-left">识别普通团队的约束与不伤害红线</td><td class="align-left"><code>process mapping psychological safety</code>、<code>process walkthrough bias</code>、<code>handover documentation burden</code>、<code>process mapping privacy</code></td><td class="align-left">用公开来源核对回忆偏差、迎合或权力压力、工时负担、敏感信息暴露。判据：形成约束清单、不可记录内容类别和需团队确认的红线。</td></tr><tr><td class="align-left">C7</td><td class="align-left">建立来源台账与复核规则</td><td class="align-left">—（元数据与引文核验）</td><td class="align-left">每条外部断言登记链接、标题、发布者、访问日期、原文位置；抽查链接可打开、引文与原文一致；截断、付费墙、版本不明标“证据不足”。判据：结论可回查到来源，不能回查的删除或降级。</td></tr></tbody></table></div>
+<h2>7. 证据标准</h2>
+<ol><li><strong>实际打开才算来源</strong>：只有本次实际打开的公开网页、标准文本、论文摘要或公开报告，才能作为“外部做法”的依据；必须给链接、标题、访问日期和原文位置。搜索摘要、记忆和转述不算。</li><li><strong>主张分层</strong>：区分“来源原文”“本次归纳”“待核实推断”。不把归纳写成原文，不把“有人这样做”写成“应该这样做”。</li><li><strong>适用域标注</strong>：每个来源注明其领域、团队规模和监管强度。从高风险或强监管场景迁移到普通团队时，必须说明迁移假设，不能默认通用。</li><li><strong>差异保留证据状态</strong>：至少区分“经实物或记录核对”“单方陈述”“多方说法一致但无实物”“待核实”“证据不足”。多数人说法一致不等于事实已核实。</li><li><strong>主动找反证</strong>：每个关键判断至少寻找一个反例或失败条件；找不到时写明检索范围和未找到，不写“普遍适用”。</li><li><strong>不补全原文</strong>：网页截断、付费墙、翻译不确定或版本不明时，标“证据不足”，不用推测填空。</li><li><strong>不把模型当事实</strong>：流程图是简化模型，走读是带记忆、立场和权力关系影响的证词；三者冲突时保留冲突，不强行合并。</li><li><strong>隐私与不伤害</strong>：不记录个人绩效、敏感文档内容或可识别个人信息；引用原话需匿名并获授权。</li><li><strong>可复核</strong>：任何结论都能从“结论→证据记录→原始链接或原文位置”回查；不能回查的删除或降级。</li></ol>
+<h2>8. 诚实边界与当前未知</h2>
+<ul><li>本步未做外部检索，也未打开任何公开网页，因此文中没有外部链接，也没有声称任何“某人说”“研究表明”或“最佳实践”。第 6 节的检索词只是待查入口，所有外部结论目前均为“未核实”。</li><li>本步未读取任何本地文件或团队材料，因此不知道具体团队的文档类型、交接频率、工具、人员、合规要求和隐私限制。</li><li>第 1、4 节的工作定义以及第 3 节的差异类型都是暂定项。在用户确认前，它们只是澄清工具，不是事实结论。</li><li>无法保证差异穷尽。走读只能覆盖被说出、被展示、被记住和被允许记录的部分；“未发现差异”不等于“没有差异”。</li><li>不判断现状流程优劣，不提供改进建议，不构成合规、审计、法律或信息安全意见。</li><li>“普通团队”不是统计样本，不能从少数案例外推到所有团队。</li><li>本步不回答具体怎么画图、怎么主持走读、怎么填差异表、用什么工具；也不交付实际流程图或差异记录表。</li></ul>
+<h2>9. 进入下一步前的最小确认集</h2>
+<ol><li><strong>主场景</strong>：哪一类文档、谁向谁交接、什么事件触发、一次发生还是周期性发生？</li><li><strong>现状口径</strong>：以制度规定、典型做法还是近期具体案例为准？口头交接、即时消息和例外算不算？</li><li><strong>差异范围</strong>：只记“图与实际不符”，还是也记“规定与实际不符”“不同角色说法不一”“流程本身有例外或断点”？</li><li><strong>记录用途</strong>：给团队学习、交接培训、流程改进、审计留痕还是绩效评价使用？是否允许实名？</li><li><strong>团队约束</strong>：可投入多少工时、能否组织走读、有哪些工具限制、哪些内容属于隐私红线、是否涉及跨部门或客户文档？</li><li><strong>图的读者与验收</strong>：谁必须读懂这张图？什么情况算“这张图有用”？</li></ol>
+<p>这些答案会改变范围和证据标准，不宜用默认值悄悄替代。</p>
+<h2>10. 本澄清的可证伪点</h2>
+<ul><li>如果团队拿不出近期真实交接案例，“现状”可能只能退化为“制度规定或印象”，需要重新定义对象。</li><li>如果走读只能确认图面符号、无法确认实际做法，差异记录就只是意见清单，不能当作事实核对。</li><li>如果把所有“流程例外”都记成“图没画对”，就会把流程改进问题误判为绘图问题。</li><li>如果差异记录没有任何人使用，交付物就只是留档，不能支持交接改善。</li></ul>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

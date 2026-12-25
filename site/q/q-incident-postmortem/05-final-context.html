@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么写一份不追责的故障复盘报告？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么写一份不追责的故障复盘报告？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：交给成稿步骤</h1>
+<p>&gt; 本文件不面向最终读者，只服务于成稿。它固定读者、问题、证据、可引用推论与写作约束。成稿中不要出现“本文件”“上游步骤”“P 编号”等内部指代；如需交代出处，直接用来源名称与链接。</p>
+<hr>
+<h2>一、读者画像</h2>
+<h3>1.1 一句话画像</h3>
+<p><strong>一个刚经历线上故障、几天内要交复盘、知道不能写成批斗稿，但不知道“不写人”和“不负责”之间那条线该画在哪里的中国技术团队负责人。</strong></p>
+<h3>1.2 读者分层</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">层级</th><th scope="col" class="align-left">是谁</th><th scope="col" class="align-left">他们带着什么问题来</th><th scope="col" class="align-left">成稿要给他们什么</th></tr></thead><tbody><tr><td class="align-left">主读者</td><td class="align-left">SRE、运维、研发工程师、事故复盘主持人／记录员、刚被指定写复盘的 tech lead</td><td class="align-left">能不能写人名？写“人为失误”算不算追责？写了“系统原因”会不会变成没人负责？怎么让报告既真实又有改进？</td><td class="align-left">一套能直接套用的写法：报告骨架、去责难的句子、正反例、边界条件和检查清单</td></tr><tr><td class="align-left">次读者</td><td class="align-left">工程经理／总监、HRBP、流程与质量负责人</td><td class="align-left">复盘要不要和绩效、纪律挂钩？审批和 SLO 会不会变成新的压力？出了事到底谁来定责？</td><td class="align-left">理解“写作只能改变文本，不能单独保证制度”；知道哪些问题必须由管理层、HR、法务解决</td></tr><tr><td class="align-left">报告读者</td><td class="align-left">跨团队工程师、新人、产品、客服等非技术角色</td><td class="align-left">这份报告和我有什么关系？我能从中学到什么？</td><td class="align-left">低语境、有背景和术语说明、能看懂事件经过与改进项的报告；这也是“对外解释”之外的另一种读者</td></tr><tr><td class="align-left">边缘读者</td><td class="align-left">法务／合规／高管（高风险场景）</td><td class="align-left">这份报告会不会被监管、诉讼或纪律程序使用？能不能公开？</td><td class="align-left">只看到边界提示和“须移交法务／合规／HR”的问题清单，不需要本文替他们下结论</td></tr></tbody></table></div>
+<h3>1.3 他们此刻的场景</h3>
+<ul><li>事故刚结束，系统恢复了，人还很累；复盘有时限，报告会被全公司看到。</li><li>团队里有人怕被罚，不愿说细节；有人急着把责任落到“那个点了回滚／改配置的人”身上。</li><li>管理者可能要一个“责任人”和“整改承诺”；HR／绩效制度可能同时在运行。</li><li>他们听说过 Google SRE 的复盘模板、听说过“blameless postmortem”，但没接受过安全科学或人因训练。</li><li>他们要的是<strong>明天开会就能用</strong>的东西：怎么写一句话、怎么开一场会、怎么堵住“写成和稀泥”的质疑。</li></ul>
+<h3>1.4 他们已有的知识</h3>
+<ul><li>知道复盘通常包括：背景、影响、时间线、根因、响应过程、行动项。</li><li>知道“对事不对人”“不追责”“心理安全”这些说法。</li><li>知道 P0／P1、值班、回滚、监控、SLO 这些工程概念。</li><li>可能读过 Google SRE Book 第 15 章或某个模板，但没读过 Etsy 的原帖、Howie Guide、NHS Being Fair，也不知道“blameless”与“blame-aware”的区别。</li></ul>
+<h3>1.5 必须正面回应的六个误区</h3>
+<ol><li><strong>“不追责就是不写人名、不写个人行为。”</strong> 错。约束的是不把个人当责难对象，不是删掉人的行动；GitLab 明确允许在复盘里提及个人或团队，只要不用于归罪。</li><li><strong>“不追责就是不再追究任何责任。”</strong> 错。角色责任、决策责任、整改责任、故意与重大过失的责任，都不在“不追责”里自动消失。</li><li><strong>“开头声明一句‘本次复盘不追责’就够了。”</strong> 不够。声明只是开场；文本里的归罪、领导的后续行为、纪律与绩效流程，都会让声明失效。</li><li><strong>“系统视角就是把责任推给‘系统／流程／文化’，个人没事。”</strong> 错。系统视角要找出允许失败发生的条件，但改进项仍要有单点负责人；否则“系统原因”会变成无人负责的挡箭牌。</li><li><strong>“不追责是已经被研究证明能减少事故的最佳实践，照做就行。”</strong> 至少在本文件核验的来源里，没有独立对照证据支持这种强主张；可写“实践者主张”“案例自述”，不能写“研究证明”。</li><li><strong>“一套模板适用于所有事故；不追责也能套到客户公告、监管上报、司法或纪律程序上。”</strong> 错。目的不同，版本要分开；高风险、强制上报、犯罪嫌疑等场景先交法务／合规／HR。</li></ol>
+<p>另有两个中文语境特有的混淆，要在开头处理：</p>
+<ul><li><strong>“不追责”不是“免责”。</strong> 本文谈的是组织内部不因诚实失误责难或惩罚个人，不是法律上的责任豁免；不处理民事、行政、刑事责任。</li><li><strong>“定责”不等于“惩罚”。</strong> 至少美图的实践者把它解释为“承担改进的责任”；李道兵则直接说“事故报告不要追究人的责任”。中文里的“定责／问责／追责”必须先定义，否则全文会滑。</li></ul>
+<h3>1.6 读完后应能做到</h3>
+<ol><li>判断自己的事故、用途和严重度是否适合“不追责”的写法。</li><li>用“三层区分”向老板、HR 或同事解释：这篇在做什么、不做什么、哪些要另走程序。</li><li>按骨架起草一份 5–15 页以内的内部复盘，并在五个棘手处写对：人的行为、姓名、评价性语言、根因、行动项。</li><li>写清例外与判断路径：什么情形转个体处理，由谁判断，依据什么。</li><li>列出报告之外的五个制度条件，不把“写得好”误当成“不会出事”。</li></ol>
+<h3>1.7 不是谁，以及语气</h3>
+<ul><li>不是写给监管机构、客户、媒体或诉讼当事人的文本；这些需要另做版本。</li><li>不是写给想找“如何免责、如何把责任推给系统”的人；成稿要明确拒绝这种用法。</li><li>不是法律意见，也不是学术综述；不要让读者以为读完就能判断某份报告是否受法律保护。</li><li><strong>语气</strong>：面向同行，直接、克制、承认现实。不卖“blameless 乌托邦”，也不迎合“总得有人背锅”。可以说“这很难，但可以这样做”，不要说“只要相信就能做到”。</li></ul>
+<hr>
+<h2>二、问题界定</h2>
+<h3>2.1 核心问题</h3>
+<p><strong>在普通组织内部、以学习改进为主要用途的中文书面故障复盘里，如何在不把个人当作责难对象的前提下，保留事实完整性、因果分析深度和可执行的改进责任？</strong></p>
+<p>它不是在问“如何把事故写轻”“如何取消责任”或“如何不记录人的行为”。</p>
+<h3>2.2 三个层面必须分开</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">层面</th><th scope="col" class="align-left">含义</th><th scope="col" class="align-left">本文的位置</th></tr></thead><tbody><tr><td class="align-left"><strong>文本不归咎</strong></td><td class="align-left">报告不把个人当作责难对象；描述人的行动时放回当时的情境、信息与约束；不贴羞辱性标签</td><td class="align-left"><strong>核心落点</strong>：成稿直接教的就是这一层</td></tr><tr><td class="align-left"><strong>制度不惩罚</strong></td><td class="align-left">组织不因诚实失误对个人施加不利后果；复盘与纪律、绩效、晋升等流程隔离</td><td class="align-left"><strong>边界条件</strong>：成稿要写，但只能指出“写作不能单独保证”</td></tr><tr><td class="align-left"><strong>不追究任何责任</strong></td><td class="align-left">不区分角色责任、决策责任、整改责任，也不设故意、重大过失等例外</td><td class="align-left"><strong>不主张</strong>；与治理要求和许多法域的法律义务可能冲突</td></tr></tbody></table></div>
+<p>“不追责”也不等于法律意义上的“免责”。凡在成稿中出现“不追责”，都要让读者能判断说的是哪一层，或明确说明“本文指第一层，并以第二层为条件，不指第三层”。</p>
+<h3>2.3 工作定义</h3>
+<p>&gt; <strong>“不追责”在本文中指：不因诚实失误对个人进行责难或惩罚。它保留角色责任、决策责任和整改责任，不覆盖故意伤害、鲁莽、重大过失、重复违规、违法指令、惯常冒险等情形。</strong></p>
+<p>说明：</p>
+<ul><li>“诚实失误”暂指：当事人在当时可得信息下、为达成工作目标而采取的行动，事后看导致了不良结果；不是故意、明知违规、鲁莽或重大过失。<strong>这是工作定义，不是法律定义。</strong></li><li>这一定义是后续写作的假设，不是已经证成的普遍规范；成稿应标明其“工作定义”性质。</li></ul>
+<h3>2.4 适用范围与排除</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">适用（默认）</th><th scope="col" class="align-left">不适用／必须另做处理</th></tr></thead><tbody><tr><td class="align-left">普通组织内部的运营、技术、产品类故障</td><td class="align-left">死亡、重伤、重大财产损失、重大公共利益事件</td></tr><tr><td class="align-left">以内部学习与改进为主要用途</td><td class="align-left">犯罪嫌疑、故意伤害、重大过失、强制监管上报</td></tr><tr><td class="align-left">中文写作、团队或跨团队阅读</td><td class="align-left">客户公告、媒体回应、赔偿、投资者沟通</td></tr><tr><td class="align-left">尚未进入纪律、诉讼、行政调查程序的日常复盘</td><td class="align-left">劳动纪律、诉讼、行政或刑事程序中的陈述与举证</td></tr><tr><td class="align-left">组织有基本的心理安全与整改意愿</td><td class="align-left">需要法律意见判断“是否受保护／是否必须上报／能否作为证据”的情形</td></tr></tbody></table></div>
+<p>高风险场景不是“不能写复盘”，而是<strong>必须先经法务、合规、HR 及相应专业机构判断</strong>；通用写作指南不能替代。</p>
+<h3>2.5 成稿不回答什么</h3>
+<ul><li>不判断任何真实事故的原因、责任归属或是否应当追责。</li><li>不评价任何真实组织是否“真正做到了不追责”，只核验其公开文本怎么说。</li><li>不提供法律、劳动、监管、行业合规结论；不判断报告是否受“避风港”或保密特权保护。</li><li>不提供完整的组织文化建设方案；心理安全、领导行为、绩效制度只作为报告写作的边界条件出现。</li><li>不把“不追责”写成“无后果、无记录、无改进”。</li></ul>
+<h3>2.6 成稿要守住的四组张力</h3>
+<ol><li><strong>系统视角 ↔ 个人能动性。</strong> 把行动放回情境，不等于说人没有选择；保留决策责任，但不做人格审判。</li><li><strong>不归咎 ↔ 事实完整。</strong> 不能为了“不追责”删掉关键行动、时间线或错误；事实越完整，越需要去责难的写法。</li><li><strong>学习优先 ↔ 整改闭环。</strong> 复盘首先是学习，不是“根因审判”，也不是“整改任务会”；但行动项、负责人、期限和跟踪不能少。</li><li><strong>内部学习 ↔ 对外／监管／司法版本。</strong> 同一份文本很难同时满足学习、公关和监管目的；可以分版本，但不能用“内部学习”掩盖必须上报或披露的内容。</li></ol>
+<p>另有一个贯穿性的张力：<strong>心理安全 ↔ 绩效压力</strong>。Atlassian 的“审批 + 4／8 周 SLO + 经理定期查看未修复清单”可能推动整改，也可能把学习变成绩效压力；Etsy、Howie 更依赖主持人、领导行为和复盘与惩罚的隔离。成稿应并列，不替读者裁决。</p>
+<h3>2.7 交付形态</h3>
+<ul><li><strong>写作指南 + 边界说明</strong>，不是正式政策文件，也不是模板下载页。</li><li>建议以“原则—写法—正反例—边界—清单”组织；给一个可裁剪的骨架，但明确“不是唯一模板”。</li><li>结尾必须落到可执行清单，而不是口号或免责声明。</li></ul>
+<hr>
+<h2>三、可用证据清单（本次实际打开核对）</h2>
+<p><strong>编号说明</strong>：本文件新设 P01–P17，<strong>不要沿用上游 03／04 的 S 编号</strong>。上游 03 与 04 对同一来源使用了不同编号（例如 Etsy 原帖在 03 是 S01，在 04 是 S06），混用会直接造成引注错误。</p>
+<p><strong>核验方式说明</strong>：</p>
+<ul><li>Google SRE 三页、GitLab、Atlassian、Howie 三页、Nora Jones 博客、SegmentFault、掘金：本次直接抓取公开 HTML 并提取正文。</li><li>Etsy 两篇与 Medium 一篇：直接访问被反爬／Cloudflare 拦截，<strong>经 r.jina.ai 的只读 Markdown 抓取读取原文</strong>；Etsy PDF 仅验证了可访问（HTTP 200，application/pdf），未解析版式。</li><li>NHS：长文 HTML 被 WAF 拦截，本次<strong>直接读取其官方 PDF</strong> 并提取文本。</li><li>其余未打开或无法打开的，均在表中标“未核验／未解析”。</li></ul>
+<h3>3.1 英文技术实践来源</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">ID</th><th scope="col" class="align-left">来源与日期</th><th scope="col" class="align-left">链接</th><th scope="col" class="align-left">可用之处</th><th scope="col" class="align-left">证据类型与限制</th></tr></thead><tbody><tr><td class="align-left"><strong>P01</strong></td><td class="align-left">John Allspaw（Etsy），“Blameless PostMortems and a Just Culture”，2012（上游标注 2012-05-22）</td><td class="align-left"><a href="https://www.etsy.com/codeascraft/blameless-postmortems/" rel="noopener noreferrer">原文</a></td><td class="align-left">“不追责”的原始定义：当事人可无惧惩罚或报复地讲清行动、观察、预期、假设与时间线；“第二故事”（First Stories / Second Stories 对照）；工程师仍对改进负责；“点名—羞辱—惩罚—沉默”循环</td><td class="align-left">立场／实践文章；无事故样本、无独立评估；循环是论证模型，不是实证数据；直接访问被拦截，经 r.jina.ai 读取</td></tr><tr><td class="align-left"><strong>P02</strong></td><td class="align-left">John Allspaw（Etsy），“Etsy’s Debriefing Facilitation Guide for Blameless Postmortems”，2016（上游标注 2016-11-17）</td><td class="align-left"><a href="https://www.etsy.com/codeascraft/debriefing-facilitation-guide/" rel="noopener noreferrer">原文</a></td><td class="align-left">复盘首先是学习机会，不只是“找根因／产整改项”；主持人应为非直接当事人，最好有共同主持与专职记录；邀请时间线中所有人；用“描述”而非“解释”；“8 看成 0”的仪表盘误读案例</td><td class="align-left">指南发布说明；无培训效果数据；PDF 完整版本次未解析；直接访问被拦截，经 r.jina.ai 读取</td></tr><tr><td class="align-left"><strong>P03</strong></td><td class="align-left">Etsy，“Debriefing Facilitation Guide” PDF</td><td class="align-left"><a href="https://extfiles.etsy.com/DebriefingFacilitationGuide.pdf" rel="noopener noreferrer">PDF</a></td><td class="align-left">官方 PDF 入口</td><td class="align-left">本次仅验证可访问，未解析正文；正文以 P04 的 GitHub Markdown 核对；版式、页码未比对</td></tr><tr><td class="align-left"><strong>P04</strong></td><td class="align-left">Etsy，“DebriefingFacilitationGuide” GitHub 仓库（已归档）</td><td class="align-left"><a href="https://github.com/etsy/DebriefingFacilitationGuide" rel="noopener noreferrer">仓库</a> ・<a href="https://raw.githubusercontent.com/etsy/DebriefingFacilitationGuide/master/guide/04-structure-and-preparation.md" rel="noopener noreferrer">结构篇</a> ・<a href="https://raw.githubusercontent.com/etsy/DebriefingFacilitationGuide/master/guide/05-the-art-of-asking-questions.md" rel="noopener noreferrer">提问篇</a></td><td class="align-left">主持人中立、会前熟悉时间线但不预设立场、筹备与提问的具体做法</td><td class="align-left">仓库 API 显示 <code>archived: true</code>、<code>pushed_at: 2024-07-01</code>；不能证明 Etsy 现行培训未变化；本次只读了导论、结构、提问三篇</td></tr><tr><td class="align-left"><strong>P05</strong></td><td class="align-left">John Lunney、Sue Lueder，“Postmortem Culture: Learning from Failure”，Google SRE Book 第 15 章，2017</td><td class="align-left"><a href="https://sre.google/sre-book/postmortem-culture/" rel="noopener noreferrer">原文</a></td><td class="align-left">不追责的定义：不指控个人或团队“行为不当”，假定当事人基于当时信息出于善意行动；复盘触发条件；资深工程师评审；月度分享、读书会、Wheel of Misfortune；公开致谢与同行奖金</td><td class="align-left">组织自述；无独立对照数据；2017 年文本，不代表 Google 现行政策</td></tr><tr><td class="align-left"><strong>P06</strong></td><td class="align-left">Daniel Rogers 等，“Postmortem Culture: Learning from Failure”，Google SRE Workbook 第 10 章，2018</td><td class="align-left"><a href="https://sre.google/workbook/postmortem-culture/" rel="noopener noreferrer">原文</a></td><td class="align-left">同一卫星机架事故的坏／好复盘对照；坏版本的问题：点名归罪、“粗心无知”、情绪化语言、行动项笼统、优先级全同、负责人多人、仅团队内分享、延迟发布；好版本：单点 owner、行动项类型／优先级／跟踪单／状态、跨团队分享、事故 8 月 11 日而好版本 8 月 15 日发布；“改造人不如改造系统”；Ben Treynor 关于“没有后续行动的复盘等于没有复盘”的判断</td><td class="align-left">好版本是实际复盘，但“部分姓名与团队名经过虚构、数值用占位符替换”；3 年后类似事故影响较小的说法是内部回顾，不是独立因果评估；2018 年文本</td></tr><tr><td class="align-left"><strong>P07</strong></td><td class="align-left">Google SRE Book Appendix D，“Example Postmortem”</td><td class="align-left"><a href="https://sre.google/sre-book/example-postmortem/" rel="noopener noreferrer">原文</a></td><td class="align-left">模板骨架：摘要、影响、根因、触发条件、解决、检测、行动项表、经验教训（做得好／出了什么问题／哪些地方幸运）、时间线、支持材料</td><td class="align-left">书内演示示例（Shakespeare Sonnet++），不是真实事故证据；人名与情节带演示性质</td></tr><tr><td class="align-left"><strong>P08</strong></td><td class="align-left">GitLab Handbook，“Incident Review”，页面最后修改 2026-11-02</td><td class="align-left"><a href="https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/incident-review/" rel="noopener noreferrer">原文</a></td><td class="align-left">明确“不归罪个人，不等于禁止提及个人或团队”；提及姓名只为第一手情境，“never intended to cast blame”；Review Initiator／DRI／Bar Raiser 三角色；服务所属团队是 DRI，“no exceptions”；完成标准；内部 5 个工作日内关闭；Sev1 对外 RCA 7 天内提供；对外版本可单独写，“更短，但不能更含糊”；每周事故评审会</td><td class="align-left">GitLab 公司手册，非独立评估；SLO 是 GitLab 内部规则，不是行业标准；各团队执行一致性无公开数据</td></tr><tr><td class="align-left"><strong>P09</strong></td><td class="align-left">Atlassian，“Incident postmortems”（页面未标日期，未署名）</td><td class="align-left"><a href="https://www.atlassian.com/incident-management/handbook/postmortems" rel="noopener noreferrer">原文</a></td><td class="align-left">不追责的三项技术：开场声明并解释原因、用角色代替姓名、把时间线／因果链／改进放在系统与流程背景中；追问“为什么系统允许他这样做”；Sev1／2 必做复盘；postmortem owner 对完成负责；Priority Action 与 Improvement Action；4 或 8 周 SLO；工程经理定期查看未修复清单；“积压检查”</td><td class="align-left">页面自述为内部文档摘要，无日期；带模板／手册商业入口；审批＋SLO＋经理查看可能转为绩效压力（本文综合推论，非原文自评）；无实际执行数据</td></tr><tr><td class="align-left"><strong>P10</strong></td><td class="align-left">Howie Guide 总览（PagerDuty／Jeli）</td><td class="align-left"><a href="https://docs.pagerduty.com/ops-guides/howie-guide" rel="noopener noreferrer">原文</a></td><td class="align-left">“Blame-aware”定义：承认人有追责与点名的倾向，再有意识地越过它；“learning review”“incident investigation”等术语选择；investigator、calibration document、incident report／“how we got here”报告的定义</td><td class="align-left">页面无日期／版本；PagerDuty 托管并销售事故分析服务，存在商业关联；导言中“our research shows”无对应引文（上游记录）</td></tr><tr><td class="align-left"><strong>P11</strong></td><td class="align-left">Howie Guide，“Report”</td><td class="align-left"><a href="https://docs.pagerduty.com/ops-guides/howie-guide/report" rel="noopener noreferrer">原文</a></td><td class="align-left">报告是“我们如何走到这里”的叙事，不只是单点事实清单；同时写技术故障、社会与组织过程、技术历史与协调过程，使客服、新人、非技术角色也能学习；报告可吸收评审会后的澄清与反馈</td><td class="align-left">页面无日期／版本；原文称与 Netflix、Slack、Adaptive Capacity Labs 同行共同开发，但开发过程与效果未公开；所链接示例报告本次未打开</td></tr><tr><td class="align-left"><strong>P12</strong></td><td class="align-left">Howie Guide，“Authors &amp; Acknowledgements”</td><td class="align-left"><a href="https://docs.pagerduty.com/ops-guides/howie-guide/authors" rel="noopener noreferrer">原文</a></td><td class="align-left">作者：Dr. Laura Maguire、Nora Jones、Vanessa Huerta Granda；Jeli 团队出品</td><td class="align-left">仅用于来源归属，不能当效果证据</td></tr><tr><td class="align-left"><strong>P13</strong></td><td class="align-left">Nora Jones，“Learning from Major Incidents: The Opportunities We’re Missing”，2024-07-22</td><td class="align-left"><a href="https://www.pagerduty.com/blog/incident-management-response/learning-from-major-incidents-the-opportunities-were-missing/" rel="noopener noreferrer">原文</a></td><td class="align-left">对外事故说明（维持客户信心）与内部学习评审分开；“day 1 flash”“day 5”“day 30”；day 1 仍在学习，不宜过早承诺；由未参与事故的技术人员主持内部评审；同时收集高管与一线视角；把少数专家的隐性知识扩散为更多人的专长</td><td class="align-left">观点型博客；作者与 PagerDuty 提供事故分析服务，有商业关联；非系统研究</td></tr><tr><td class="align-left"><strong>P14</strong></td><td class="align-left">J. Paul Reed，“Why ‘Blameless’ ‘Postmortems’ Can Feel Wrong”，2016-08-07（Medium；原发 TechBeacon）</td><td class="align-left"><a href="https://medium.com/@jpaulreed/why-blameless-postmortems-might-feel-wrong-cbeee00d51b2" rel="noopener noreferrer">原文</a></td><td class="align-left">直接写“There is no such thing as a blameless postmortem”；提出 blame-aware；追责冲动会中止对情境的探索；高管每周要求下属“take responsibility”导致团队互撕；建议事故后 48 小时内开会；管理者必须示范</td><td class="align-left">观点／咨询经验文章；引用 Brené Brown 的 TED 演讲等，但“research shows positive impact”未给引文；无系统数据；有商业咨询关联；直接访问被 Cloudflare 拦截，经 r.jina.ai 读取</td></tr></tbody></table></div>
+<h3>3.2 中文实践与政策工具</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">ID</th><th scope="col" class="align-left">来源与日期</th><th scope="col" class="align-left">链接</th><th scope="col" class="align-left">可用之处</th><th scope="col" class="align-left">证据类型与限制</th></tr></thead><tbody><tr><td class="align-left"><strong>P15</strong></td><td class="align-left">李道兵（TakinTalks 分享，SegmentFault 转载），“10年稳定性保障经验总结，故障复盘要回答哪三大关键问题？”，2022-08-01</td><td class="align-left"><a href="https://segmentfault.com/a/1190000042252265" rel="noopener noreferrer">原文</a></td><td class="align-left">事故报告包含影响、时间线、原因分析、提升项；时间线“不要加逻辑”；“不能揣测事故的原因，要排除大量合理怀疑”；提升项覆盖监控、定位、根因、架构；负责人、预期完成时间、项目经理团队跟进；“不要给低等级事故设指标”（怕诱发隐瞒）；“事故报告不要追究人的责任”；报告集中管理作新人培训材料</td><td class="align-left">社区分享／演讲整理，非同行评议，无对照数据；大型云平台实践背景；与 P16 同属 TakinTalks 社区，<strong>不是两个独立来源</strong></td></tr><tr><td class="align-left"><strong>P16</strong></td><td class="align-left">石鹏（美图 SRE 负责人，TakinTalks 分享，掘金），“故障复盘究竟怎么做？美图SRE结合10年经验做了三大总结（附模板）”，2022-10-14</td><td class="align-left"><a href="https://juejin.cn/post/7154274618226769934" rel="noopener noreferrer">原文</a></td><td class="align-left">美图 <strong>No-Blame</strong>：“不指责，重改进”；“定责”被解释为承担改进责任，“并不等于惩罚、更不等于扣绩效或工资”；定责原则：高压线、健壮性、第三方默认无责、分段判定、自由裁量；模板包含“责任部门／责任人”；故障分／故障预算与 OKR 绑定、故障管理委员会；周期性回顾</td><td class="align-left">社区分享，无对照数据；与 P15 同一社区；No-Blame 与“责任部门／责任人”字段、故障分／OKR 处分如何共存，原文未展开；不能当作“不追责”的纯正样本，也不能当作普遍有效</td></tr><tr><td class="align-left"><strong>P17</strong></td><td class="align-left">NHS England，“Being fair tool: Supporting staff following a patient safety incident”，PDF，© 2025</td><td class="align-left"><a href="https://www.england.nhs.uk/wp-content/uploads/2025/05/prn01822-i-being-fair-tool.pdf" rel="noopener noreferrer">PDF</a></td><td class="align-left">系统学习优先；工具<strong>仅</strong>用于“学习回应中提出个体行为或执业能力关切”的情形，非常规使用；前置条件；替代测试（同侪在类似情境下会否同样行动）、预见测试、故意伤害测试、健康测试、减轻情节；若存在鲁莽、故意忽视、恶意，按组织指南处理，可能联系监管机构或警方；若无减轻情节，后续管理“可能包括补救、监督、额外培训或纪律处分”；须由患者安全团队与 workforce 团队联合使用</td><td class="align-left">英格兰医疗患者安全语境，<strong>不是通用法律标准</strong>；本次读的是官方 PDF，长文 HTML 被 WAF 拦截未核验；PDF 中“remediation,supervision”排版缺空格，引用时可规范为“remediation, supervision”，意思不变</td></tr></tbody></table></div>
+<h3>3.3 证据强度分层</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">层级</th><th scope="col" class="align-left">包含</th><th scope="col" class="align-left">能证明什么</th><th scope="col" class="align-left">不能证明什么</th></tr></thead><tbody><tr><td class="align-left"><strong>规范／指南／手册</strong></td><td class="align-left">P01、P02、P04、P05、P06、P08、P09、P10、P11、P15、P16</td><td class="align-left">这些组织或实践者<strong>主张</strong>应当这样写、这样做</td><td class="align-left">不能证明这样做一定有效，更不能当行业标准</td></tr><tr><td class="align-left"><strong>案例／示例</strong></td><td class="align-left">P06 的坏／好版本、P05 的 TGIF 致谢故事、P07 的模板示例</td><td class="align-left">有人这样写过、这样对照过</td><td class="align-left">不能当原始事故证据；P07 是演示；P06 好版本有虚构／脱敏</td></tr><tr><td class="align-left"><strong>制度／政策文本</strong></td><td class="align-left">P17；P08 的 SLO、P09 的审批与 SLO 也属组织规则</td><td class="align-left">某个组织在特定语境下规定的程序</td><td class="align-left">不能推出其他国家、行业或组织也适用</td></tr><tr><td class="align-left"><strong>批评／观点</strong></td><td class="align-left">P14、P10–P13 部分内容</td><td class="align-left">存在另一种实践主张与反例</td><td class="align-left">不能当系统研究；商业关联要注明</td></tr><tr><td class="align-left"><strong>独立实证</strong></td><td class="align-left"><strong>本次清单中没有</strong></td><td class="align-left">—</td><td class="align-left">不能写“研究证明”“数据表明”；这是“本清单内未收录”，不是“学界证明无效”</td></tr></tbody></table></div>
+<h3>3.4 不能当证据使用的内容</h3>
+<ul><li>P06 好版本中的人名、团队名、数值：原文明确说部分虚构／用占位符替换，不能当真实事故细节。</li><li>P07 的 Shakespeare Sonnet++：书内演示，不是真实事故。</li><li>P08 的 5 个工作日／7 天：GitLab 内部 SLO，不是行业标准。</li><li>P17 的测试与纪律路径：英国医疗政策工具，不是中国法律，也不是通用标准。</li><li>P15／P16：同一社区的两篇分享，不能算两个独立证据；也不能代表“中国企业共识”。</li><li>P05 中“因为复盘文化，Google 停机更少”一类自述：不能当因果结论。</li><li>上游提到但本次未逐页重开的：Etsy PDF 版式、NHS 长文 HTML、Howie 示例报告、03 的 S17／S19–S25。成稿如要引用具体细节，先打开核对，否则标“未核实”。</li></ul>
+<h3>3.5 证据缺口</h3>
+<ol><li><strong>效果证据不足</strong>：本次未找到独立对照研究、准实验或系统综述，证明“采用不追责写法”能减少事故、提高报告率或改善业务结果。不要反过来说“已证明无效”。</li><li><strong>中国法域与行业义务未核验</strong>：强制上报、证据保全、保密／特权、劳动纪律、刑事责任，本次没有打开任何中国法规或监管文件；成稿只能写“交法务／合规／HR 复核”，不能写具体法条或结论。</li><li><strong>“重大过失／鲁莽／重复违规”的统一阈值不存在</strong>：P17 只是医疗领域的一种工具，不能当通用标准。</li><li><strong>心理安全与报告率的因果关系未核验</strong>：P14 说“research shows”，但未给引文；成稿不要把这句话当证据。</li><li><strong>真实组织的执行情况无法核验</strong>：只能核验公开文本，不能核验 Etsy、Google、GitLab、Atlassian、美图等实际是否做到。</li></ol>
+<hr>
+<h2>四、可引用的推论及其边界</h2>
+<h3>4.1 可直接引用的原文短句</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">来源</th><th scope="col" class="align-left">原文（节选）</th><th scope="col" class="align-left">可用在成稿哪里</th></tr></thead><tbody><tr><td class="align-left"><a href="https://www.etsy.com/codeascraft/blameless-postmortems/" rel="noopener noreferrer">P01</a></td><td class="align-left">“...they can give this detailed account <strong>without fear of punishment or retribution</strong>.” ・ “engineers are not at all ‘off the hook’ ... on the hook for helping Etsy become safer and more resilient.”</td><td class="align-left">定义“不追责”的双面：无惧惩罚 + 仍对改进负责</td></tr><tr><td class="align-left"><a href="https://sre.google/sre-book/postmortem-culture/" rel="noopener noreferrer">P05</a></td><td class="align-left">“Writing a postmortem is not punishment—it is a learning opportunity for the entire company.” ・ “You can’t ‘fix’ people, but you can fix systems and processes...”</td><td class="align-left">回应“复盘是不是变相处罚”</td></tr><tr><td class="align-left"><a href="https://sre.google/workbook/postmortem-culture/" rel="noopener noreferrer">P06</a></td><td class="align-left">“In general, trying to change human behavior is less reliable than changing automated systems and processes.” ・ “a postmortem without subsequent action is indistinguishable from no postmortem.”</td><td class="align-left">行动项为什么指向系统而不是“改造人”；为什么必须跟踪整改</td></tr><tr><td class="align-left"><a href="https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/incident-review/" rel="noopener noreferrer">P08</a></td><td class="align-left">“Incident Reviews may contain references to individuals or team names ... but these references are never intended to cast blame.”</td><td class="align-left">人名问题：可以提及，但不得归罪</td></tr><tr><td class="align-left"><a href="https://www.atlassian.com/incident-management/handbook/postmortems" rel="noopener noreferrer">P09</a></td><td class="align-left">“why did the system allow them to do this, or lead them to believe this was the right thing to do”</td><td class="align-left">从“为什么他这样做”转到“系统为什么会允许”</td></tr><tr><td class="align-left"><a href="https://medium.com/@jpaulreed/why-blameless-postmortems-might-feel-wrong-cbeee00d51b2" rel="noopener noreferrer">P14</a></td><td class="align-left">“There is no such thing as a blameless postmortem.”</td><td class="align-left">呈现争议；不要写成“blameless 已是共识”</td></tr><tr><td class="align-left"><a href="https://docs.pagerduty.com/ops-guides/howie-guide" rel="noopener noreferrer">P10</a></td><td class="align-left">“Blame-aware – An evolution from ‘blameless’ ... we acknowledge our tendency to blame and name names and move past it in order to be productive.”</td><td class="align-left">解释 blame-aware 与 blameless 的差别</td></tr><tr><td class="align-left"><a href="https://www.england.nhs.uk/wp-content/uploads/2025/05/prn01822-i-being-fair-tool.pdf" rel="noopener noreferrer">P17</a></td><td class="align-left">“This tool should only be used when concerns about an individual’s conduct or fitness to practise are raised during a patient safety learning response. It is not for routine use.”</td><td class="align-left">例外不是常规流程；系统学习先行</td></tr><tr><td class="align-left"><a href="https://segmentfault.com/a/1190000042252265" rel="noopener noreferrer">P15</a></td><td class="align-left">“事故报告不要追究人的责任” ・ “不要给低等级事故设指标”</td><td class="align-left">中文实践中的两个关键判断；后者说明指标可能诱发隐瞒</td></tr><tr><td class="align-left"><a href="https://juejin.cn/post/7154274618226769934" rel="noopener noreferrer">P16</a></td><td class="align-left">“这里的定责并不等于惩罚、更不等于扣绩效或工资。这里的定责更多的是指要你承担改进的责任”</td><td class="align-left">中文“定责”的多义：先定义，再写作</td></tr></tbody></table></div>
+<p>&gt; 引用英文时保留原文；中文引用保持原意，不要为了顺口改变“主张”与“证据”的性质。</p>
+<h3>4.2 十二条可引用的综合推论</h3>
+<p>&gt; 以下每条都是<strong>本文综合</strong>，不是单一来源原话。成稿可直接采用，但要保留“依据”和“边界”。</p>
+<p><strong>I1｜先拆三层，再谈写法。</strong></p>
+<ul><li><strong>推论</strong>：讨论“不追责”前，先分清文本不归咎、制度不惩罚、不追究任何责任。本文的写作指南主要落实第一层，把第二层当作制度条件，明确不主张第三层。</li><li><strong>依据</strong>：01 澄清的工作定义；P01（Just Culture 平衡安全与问责）；P08（不归罪但可提及姓名）；P14（对“blameless”的质疑）；P17（系统优先但保留个体路径）。</li><li><strong>边界</strong>：这是工作定义，不是公认定义；“组织不惩罚”需要政策和行为验证，写作指南不能保证。</li></ul>
+<p><strong>I2｜不追责不是删名字，而是改变描述方式与用途。</strong></p>
+<ul><li><strong>推论</strong>：不追责的复盘仍要写人的行动、判断和失误；区别在于把它们放回当时的信息、目标、约束与预期中，解释“为什么在当时说得通”，并且不把报告用于羞辱或惩罚。</li><li><strong>依据</strong>：P01 的“第二故事”；P05 对 blameless 的定义；P08 的“never intended to cast blame”；P09 的“系统为什么允许”；P06 的坏版本对照。</li><li><strong>边界</strong>：不能推出“任何情况都不该写名字”（P08 明确允许）；也不能推出“随便写名字也没关系”（P06 显示点名归罪的风险）；“解释当时为何说得通”是规范做法，不是效果定论。</li></ul>
+<p><strong>I3｜先把事实与时间线立起来，再谈解释。</strong></p>
+<ul><li><strong>推论</strong>：报告应先重建可观察的事件、时间戳和证据，再进入原因分析；把事实、推断和未知分开标注；时间线尽量只写“发生了什么”，不夹带因果判断；原因分析要说明为何排除其他合理假设，而不是只讲一个顺耳的故事。</li><li><strong>依据</strong>：P02（客观数据、时间线、描述而非解释）；P07（带时间戳的时间线与支持材料）；P06（关键细节缺失、用可核实数据）；P15（时间线“不要加逻辑”；“不能揣测事故的原因，要排除大量合理怀疑”）。</li><li><strong>边界</strong>：这是体裁规范与实践建议，不是实证效果；“根因”是否应作为中心有争议（P02、P10 对“root cause”的保留）；不要强制单一根因；“时间线不夹带逻辑”不等于不需要筛选、脱敏与注明证据来源。</li></ul>
+<p><strong>I4｜骨架有重叠，但没有统一标准。</strong></p>
+<ul><li><strong>推论</strong>：跨来源反复出现的模块是：摘要与影响、时间线、触发与促成条件／原因、响应与恢复、检测、经验教训、行动项（负责人／期限／跟踪／状态）、支持材料。面向跨团队读者时，补背景、术语表，以及社会与组织过程。</li><li><strong>依据</strong>：P05、P06、P07、P11、P15。</li><li><strong>边界</strong>：“多个来源都这样写”不等于效果已被验证；各来源的读者、行业、严重度不同；不要写成“业界标准规定必须七段”；Google 偏重根因与行动项，Howie 偏重叙事，中文实践常是“影响—时间线—原因—提升项”；可以裁剪，但要说明为什么裁。</li></ul>
+<p><strong>I5｜去责难与强整改不矛盾，行动项不能虚。</strong></p>
+<ul><li><strong>推论</strong>：行动项要针对系统、流程、检测与响应，而不是“改造人”；每条要有单点负责人、期限或 SLO、跟踪单、优先级与完成定义；团队和部门对整改负责，不能用“系统原因”制造无人负责。</li><li><strong>依据</strong>：P01（工程师仍对改进负责）；P06（坏／好行动项对照；Ben Treynor 的判断）；P08（DRI、指正行动分配至团队、完成标准）；P09（Priority Action、4／8 周 SLO、积压检查）；P15（负责人、预期完成时间、PM 跟进）。</li><li><strong>边界</strong>：不能承诺“有行动项就不会复发”；“没有后续行动的复盘等于没有复盘”是 Google 高管的内部判断，不是独立研究；审批、SLO 与经理定期查看可能制造绩效压力（P09 的张力）；不要要求所有组织都设故障预算或与 OKR 挂钩（P16 与 P15 在此有冲突）。</li></ul>
+<p><strong>I6｜人名不是判断标准，目的才是。</strong></p>
+<ul><li><strong>推论</strong>：可以在必要时提及姓名或团队，以保留第一手情境、致谢或明确决策链；但不得用于归责。常见默认做法是用角色／岗位／团队指称，减少人格化归罪。若报告可能进入纪律或法律程序，先咨询 HR／法务并另做版本。</li><li><strong>依据</strong>：P08（可提及，但不得归罪）；P09（用角色代替姓名）；P16（模板保留“责任部门／责任人”，但“定责”被解释为改进责任）；P05（公开致谢案例）；P06（点名归罪的反例）。</li><li><strong>边界</strong>：没有统一规则；不要写“必须匿名”或“必须实名”；“用角色”也可能淡化个人决策责任（这是本文综合推论，非来源原话）；P16 的“责任人”字段不能被解读为惩罚依据，原文明确说“定责不等于惩罚”。</li></ul>
+<p><strong>I7｜“blameless”本身有争议，成稿要并列呈现。</strong></p>
+<ul><li><strong>推论</strong>：至少有三种进路：(a) blameless 作为可操作的规范目标（Etsy、Google、GitLab）；(b) blame-aware，承认人会追责，给追责冲动一个不伤害学习的出口（Reed、Howie）；(c) 系统学习优先，仅在罕见情形转入个体处理路径（NHS Being Fair）。</li><li><strong>依据</strong>：P01／P05／P08 对 P14／P10 对 P17。</li><li><strong>边界</strong>：不能写“blameless 已被证明失败”（Reed 是观点文章，无系统数据）；也不能写“blameless 已解决一切”；三种进路适用于不同语境，不能互相冒充，更不能把 NHS 的医疗工具当通用法律程序。</li></ul>
+<p><strong>I8｜报告之外的条件，决定“不追责”能否成立。</strong></p>
+<ul><li><strong>推论</strong>：写作只能降低文本归罪，不能单独保证组织不惩罚。领导的公开行为、复盘与纪律／绩效的隔离、主持与评审的相对独立、参与者是否敢说、整改资源与跟踪，决定“不追责”能否落地。写报告的人应在报告外确认这些条件，至少不制造反效果。</li><li><strong>依据</strong>：P01（点名—羞辱—惩罚—沉默循环，论证模型）；P05（管理参与、奖励正确行为、公开致谢）；P09（开场声明、审批与 SLO）；P14（高管周会要求“take responsibility”使团队互撕）；P13（分开对外与内部；未参与者主持；收集高管与一线视角）；P17（患者安全团队与 workforce 团队联合使用）。</li><li><strong>边界</strong>：这些多为规范主张或实践自述，不是因果证据；“心理安全提高报告率”在本清单内没有独立实证；审批、SLO、绩效挂钩既可能推动整改，也可能制造压力，需并列。</li></ul>
+<p><strong>I9｜内部学习、对外说明与监管／司法用途应分版本。</strong></p>
+<ul><li><strong>推论</strong>：内部学习报告与对外事故说明目的不同，应分开写。对外版本可以更短、更少内部细节，但不应更含糊，仍应说明发生了什么、影响、原因和防止再发生的措施；事故早期仍在学习，不宜过早作承诺。</li><li><strong>依据</strong>：P13（对外评审与内部学习评审分开；day 1／5／30；day 1 不宜承诺）；P08（对外 RCA 可单独写，更短但不能更含糊）；P06（可广泛分享，甚至面向客户）。</li><li><strong>边界</strong>：分开不等于可以隐瞒法定必须报告的内容；强制上报、证据保全、信息披露、内部文件是否可被调取，均需法务判断，本文不给结论；P08 是 GitLab 的特定流程，不适用于所有法域。</li></ul>
+<p><strong>I10｜例外必须写在前面，不能当“随时收回承诺”的后门。</strong></p>
+<ul><li><strong>推论</strong>：负责任的“不追责”指南要写明例外与判断机制：故意伤害、鲁莽／故意忽视、重大过失、重复违规、违法指令、惯常冒险等；由谁判断、何时移交 HR／法务／监管，要在事故前或至少在复盘开头写清。NHS Being Fair 提供了一个“系统学习先行、仅当学习回应提出个体行为或执业能力关切时再启动”的示例工具。</li><li><strong>依据</strong>：P17（前置条件、替代测试、预见测试、故意伤害测试、健康测试、减轻情节）；P01（Just Culture 平衡安全与问责）；P16（高压线原则）；P05（假定善意）。</li><li><strong>边界</strong>：NHS 工具只适用于英格兰医疗患者安全事件，不是通用法律标准；各组织对“重大过失／鲁莽／重复”的阈值不同；成稿不给“谁该被追责”的结论；不能把例外写成“领导不满意就可以转追责”；中国法域与行业的具体义务未核验。</li></ul>
+<p><strong>I11｜中文语境里“定责”多义，必须先定义。</strong></p>
+<ul><li><strong>推论</strong>：不要假设中文组织里“定责”就等于惩罚。有实践者把“定责”解释为承担改进责任，同时保留“责任部门／责任人”字段，并把故障分／预算与 OKR 挂钩；也有实践者明确“事故报告不要追究人的责任”，并警告给低等级事故设指标会诱发隐瞒。成稿应先让读者确定：本组织的“定责／不追责”指什么。</li><li><strong>依据</strong>：P16（美图：No-Blame 与定责并行；定责≠惩罚；故障分／预算／OKR）；P15（李道兵：不追究人的责任；不给低等级事故设指标）。</li><li><strong>边界</strong>：两篇同属 TakinTalks 社区，不是独立来源，都是实践分享、无对照数据；不能代表“中国企业共识”；故障预算与 OKR 挂钩是否与“不追责”相容，来源本身未解决，成稿应并列而不是替读者裁决。</li></ul>
+<p><strong>I12｜效果只能有限表述。</strong></p>
+<ul><li><strong>推论</strong>：这些做法被多家组织作为规范主张，并有一些内部案例自述；但在本次核验的来源中没有独立对照研究证明“采用 blameless 写法会减少事故、提高报告率或改善业务结果”。成稿宜写“目标是……”“实践者主张……”“某组织的案例自述……”，不宜写“研究证明……”。</li><li><strong>依据</strong>：P05 的“Our experience shows...”是组织自述；P06 的“三年后类似事故影响较小”是内部回顾；P14 的“research shows”未给引文；P13、P12 无实证数据；P17 是政策工具。</li><li><strong>边界</strong>：不能反过来说“已证明无效”；准确说法是“在本文件核验的范围内未找到独立对照证据”。若要写效果，需另行系统检索并标明研究类型与质量。</li></ul>
+<h3>4.3 成稿的综合立场（必须标明“本文选择”）</h3>
+<p><strong>建议采用：blame-aware、系统优先、保留例外。</strong></p>
+<ul><li><strong>blame-aware</strong>：承认人有追责与点名的倾向（P14、P10），不假装“只要声明不追责，大家就真的不追责”。</li><li><strong>系统优先</strong>：报告的首要产出是学习与改进；默认用系统视角解释行动（P01、P05、P08）。</li><li><strong>保留例外</strong>：不主张“不追究任何责任”；对故意、鲁莽、重大过失、重复违规等保留个体处理路径，由组织事先指定判断主体（P17 仅作示例）。</li></ul>
+<p><strong>这是本文的整合选择，不是各来源的共识。</strong> P14 与 P10 会反对继续用“blameless”这个词；P01、P05、P08 仍把 blameless 当规范目标；P17 更强调系统学习但保留个体路径。成稿必须把这层“选择”写出来，不能包装成“业界一致同意”。</p>
+<h3>4.4 可直接改写的七句话</h3>
+<ol><li>不追责的复盘，首先约束的是把个人当作责难对象的叙述与惩罚性回应，而不是删掉人的行动和姓名。</li><li>描述人的行为时，先问：在当时的信息、目标与约束下，这个行动为什么说得通？</li><li>时间线只写发生了什么；解释、推断和未知另起一段。</li><li>姓名不是判断标准，目的才是：为还原情境可以写名，为归责写名不行。</li><li>系统原因不等于无人负责：每条行动项都要有单点负责人、期限和跟踪方式。</li><li>报告能改变叙述，不能单独改变制度；不追责需要领导行为、纪律隔离和整改资源一起成立。</li><li>这些做法是实践者主张与经验，不是“研究证明”。</li></ol>
+<h3>4.5 不能写进成稿的绝对化句子（黑名单）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">不写</th><th scope="col" class="align-left">应改为</th></tr></thead><tbody><tr><td class="align-left">“不追责就是删除所有姓名／不提个人。”</td><td class="align-left">“不追责约束的是归罪，不是禁止提及个人；是否写名按目的与风险决定。”</td></tr><tr><td class="align-left">“不追责就是不再追究任何责任。”</td><td class="align-left">“不追责不取消角色责任、决策责任和整改责任。”</td></tr><tr><td class="align-left">“研究证明，不追责的复盘能减少事故、提高报告率。”</td><td class="align-left">“实践者主张如此，部分组织有内部案例自述；本文件未找到独立对照证据。”</td></tr><tr><td class="align-left">“Google／Etsy 已经做到了真正的不追责。”</td><td class="align-left">“Google／Etsy 的公开指南这样主张；实际执行情况无法由公开文本核验。”</td></tr><tr><td class="align-left">“只要开头声明不追责，复盘就不会变成批斗。”</td><td class="align-left">“声明只是开场；文本写法、领导行为、评审与纪律是否隔离，共同决定复盘会不会变成审判。”</td></tr><tr><td class="align-left">“遇到重大过失，NHS 的做法就是标准答案。”</td><td class="align-left">“NHS Being Fair 是英国医疗场景下的一种决策工具，只作示例，不是通用标准。”</td></tr><tr><td class="align-left">“用了这个模板，就能写出不追责的报告。”</td><td class="align-left">“模板只是骨架；能不能不归罪，取决于每个棘手处的写法与制度条件。”</td></tr><tr><td class="align-left">“系统原因＝没有人需要负责。”</td><td class="align-left">“系统原因要找到允许失败的条件，同时把整改落到具体的人和期限上。”</td></tr><tr><td class="align-left">“不追责的报告不能用于监管上报或对外披露。”</td><td class="align-left">“内部学习、对外说明、监管或司法用途目的不同，应分版本并由法务判断；不得用‘内部学习’掩盖必须上报的内容。”</td></tr><tr><td class="align-left">“blameless 已经过时，blame-aware 才是正确做法。”</td><td class="align-left">“blameless 与 blame-aware 是两种有分歧的实践主张；本文选择 blame-aware 作为综合立场，并说明理由。”</td></tr></tbody></table></div>
+<hr>
+<h2>五、逐条写作约束</h2>
+<p>&gt; 以下约束供成稿直接执行。每条后附“检查”，写完可逐条自问。</p>
+<h3>A. 定位与边界</h3>
+<ul><li><strong>W01 先划范围，再给方法。</strong> 开头 300 字内交代：适用对象（普通组织内部、技术／运营类故障复盘）、用途（学习改进）、不追责的层级（文本不归咎，并以制度不惩罚为条件）、不覆盖的高风险与法律情形。<strong>检查</strong>：读者只看前三段，能不能判断“我的事故适不适用”？</li><li><strong>W02 三层区分贯穿全文。</strong> 每次出现“不追责”，都要让读者看出是文本不归咎、组织不惩罚，还是不追究任何责任。结论落在“文本不归咎 + 不惩罚诚实失误（制度条件）”，明确不主张“不追究任何责任”。<strong>检查</strong>：全文搜索“不追责”，有没有哪一处让读者误以为“什么都不用负责”？</li><li><strong>W03 写明工作定义与不取消的责任。</strong> 使用“诚实失误”的工作定义，并声明不是法律定义；同时写明保留角色责任、决策责任、整改责任，不覆盖故意、鲁莽、重大过失、重复违规、违法指令等。<strong>检查</strong>：有没有把“不追责”写成“没有后果、没有记录、没有改进”？</li><li><strong>W04 三不写，加一条移交。</strong> 不提供法律结论，不对具体事故定责，不评价真实组织是否真正做到；涉及高风险、强制上报、犯罪嫌疑、纪律或诉讼的，写明“交法务／合规／HR 及专业机构复核”。<strong>检查</strong>：有没有任何一句在替读者判断“这份报告会不会被调取／要不要上报”？</li><li><strong>W05 不写成“模板下载”或“万能公式”。</strong> 成稿是“写作指南 + 边界说明”；模板只作可裁剪示例，并说明不同来源的模板差异。<strong>检查</strong>：有没有暗示“照抄这个模板就一定不追责”？</li></ul>
+<h3>B. 证据与归属</h3>
+<ul><li><strong>W06 每个外部主张有出处。</strong> 首次出现给出来源名称、发布者／作者、日期、链接；如果某个说法只能找到二手转述、页面打不开或原文截断，标“未核实／证据不足”。<strong>检查</strong>：凡出现“某机构说”“某研究建议”“某公司做法”，能不能在三秒内找到链接与原文位置？</li><li><strong>W07 四类陈述不互相冒充。</strong> 明确区分：规范建议（应当这样做）、经验自述（某组织说自己这样做）、政策／规则（NHS 工具、GitLab 内部 SLO）、本文推论（综合）。<strong>检查</strong>：有没有把“Google SRE 这样建议”写成“研究证明”？</li><li><strong>W08 不把实践建议写成实证结论。</strong> 对“Our experience shows”“research shows”这类没有给出研究设计的说法，只能作为“原文这样写”，不能作为独立证据。<strong>检查</strong>：全文有没有“研究证明”“数据表明”“科学证实”之类的强词？</li><li><strong>W09 效果表述要限定范围。</strong> 可以写“实践者主张”“某组织的内部案例自述”；写“未找到独立对照证据”时，要限定为“在本文件核验的来源中”。不要写“学界已经证明无效”。<strong>检查</strong>：有没有把“没找到”写成“证明没有”？</li><li><strong>W10 标出来源性质与时效。</strong> GitLab 页面最后修改 2026-11-02；Etsy 两篇为 2012／2016 年，GitHub 仓库已归档；Atlassian 页面无日期、为内部文档摘要并带商业入口；Howie 无日期、有商业关联；P15／P16 同属一个社区；NHS 为 2025 年英国医疗政策工具。<strong>检查</strong>：有没有把 2012／2016 年的文章当成 2026 年的现行公司政策？</li></ul>
+<h3>C. 内容与写法</h3>
+<ul><li><strong>W11 不把“不追责”写成“不写名字”。</strong> 要写出：GitLab 允许提及个人或团队但不得归罪；Atlassian 默认用角色指称；美图模板保留“责任人”字段但把它解释为改进责任。给出编辑建议“默认角色指称，必要时写名并说明用途”，同时说明没有统一规则。<strong>检查</strong>：有没有把“用角色”写成硬性禁令？</li><li><strong>W12 写“当时为什么说得通”，但不编动机。</strong> 描述人的行为时，写当时的信息、目标、约束、预期与时间线理解，不停在“粗心／没注意／无知”；不能替当事人编造心理活动，必须有当事人叙述、证据或多视角支撑；“说得通”不等于替行为开脱。<strong>检查</strong>：有没有用“他就是没上心”这类评价性标签代替可核实描述？</li><li><strong>W13 事实、推断、未知分开；时间线只写事实。</strong> 时间线用时间戳与可核实事件，不夹带因果判断；原因分析写“触发、促成条件、根因（如适用）”，说明为何排除其他合理解释；不强制单一根因。<strong>检查</strong>：时间线里有没有“因为……所以……”？原因段有没有把推测写成事实？</li><li><strong>W14 给骨架，但声明不是唯一模板。</strong> 覆盖：摘要／影响、背景与术语、时间线、检测与响应／恢复、原因与促成条件、经验教训（做得好／可改进／幸运）、行动项（类型／优先级／单点负责人／期限或 SLO／跟踪单／状态）、支持材料；可按严重度裁剪；说明 Google 的根因中心、Howie 的叙事中心、中文实践的“影响—时间线—原因—提升项”之间的差异。<strong>检查</strong>：有没有写成“所有复盘必须包含以下七段，缺一不可”？</li><li><strong>W15 行动项指向系统，不写“改造人”。</strong> 写代码、配置、测试、灰度、监控、告警、回滚、降级、文档、流程；不要只写“加强培训”“提高意识”“下次注意”；用 P06 的“改造人不如改造系统”作为依据。<strong>检查</strong>：行动项里有没有“让某人更小心”这类以人为对象的措施？</li><li><strong>W16 行动项要有单点负责人和跟踪。</strong> 每条明确单点负责人（或明确团队）、期限／跟踪方式、完成定义；不写“大家负责”；可介绍 Atlassian 的 Priority Action 与 Improvement Action、4／8 周 SLO 作为示例，但写成“Atlassian 的做法”，不写成硬性标准；不要求所有组织设故障分／OKR。<strong>检查</strong>：有没有行动项没有 owner 或没有验收标准？</li><li><strong>W17 必须写“报告之外的条件”。</strong> 至少覆盖：领导在事故后的公开行为（不羞辱、奖励报告）、复盘与纪律／绩效的隔离、主持与评审的相对独立、参与者不被打扰、整改资源与跟踪、管理者示范。明确“写作不能单独保证这些”。<strong>检查</strong>：读完以后，读者会不会以为“改好措辞就万事大吉”？</li><li><strong>W18 必须写“内部 vs 对外／监管”的分版。</strong> 两种目的不同；对外版本可以更短，但不能更含糊（GitLab）；day 1 仍在学习，不宜过早承诺（Nora Jones）；强制上报、证据保全、披露、内部文件是否被调取，交法务，不下结论。<strong>检查</strong>：有没有把“内部学习”当成不披露的理由？</li><li><strong>W19 必须写例外与判断机制。</strong> 列明故意伤害、鲁莽／故意忽视、重大过失、重复违规、违法指令、惯常冒险等；写明“谁判断、依据什么、何时移交 HR／法务／监管”。用 NHS Being Fair 作为示例：系统学习先行，仅当学习回应提出个体行为／执业能力关切时启动；替代测试、预见测试、故意伤害测试、健康测试、减轻情节；注明英国医疗语境，不写成通用法律标准。<strong>检查</strong>：例外部分有没有回答“谁来决定是不是例外”？</li><li><strong>W20 必须写立场之争，并标明本文选择。</strong> 并列 blameless（Etsy／Google／GitLab）、blame-aware（Reed／Howie）、系统优先 + 例外（NHS）；可采用“blame-aware、系统优先、保留例外”作为综合立场，但写清“这是本文的整合选择”，不写成“业界共识”或“唯一正确”。<strong>检查</strong>：有没有把“blameless”写成“西方大厂神话”或“普世真理”？</li></ul>
+<h3>D. 引用准确</h3>
+<ul><li><strong>W21 引用 Google 时要准确。</strong> 不追责的定义是“不指控个人或团队行为不当，假定当事人基于当时信息出于善意行动”，不是“免除责任”；P06 的坏／好版本是同一事故的改写，好版本部分姓名／团队虚构、数值脱敏，不能当原始证据；3 年后类似事故影响较小是 Google 内部回顾，不是因果证明。<strong>检查</strong>：有没有把好版本的人名、数值当作真实原始记录？</li><li><strong>W22 引用中文实践时要准确、并列。</strong> P16 的“定责不等于惩罚、更不等于扣绩效或工资，而是承担改进责任”；P15 的“事故报告不要追究人的责任”“不要给低等级事故设指标”；不要把两篇合并成“中国企业都这样”，也不要当成两个独立证据；故障分／OKR 与“不给低等级事故设指标”应并列，不自行裁决。<strong>检查</strong>：有没有把美图写成“不追责的纯正样本”，或把李道兵写成“反对一切定责”？</li><li><strong>W23 引用 NHS 时要准确。</strong> 仅用于“学习回应中提出个体行为或执业能力关切”的罕见情形，不是常规流程；怀疑犯罪或故意伤害时，按组织指南处理，可能联系监管机构或警方；无减轻情节时，后续管理才可能包括补救、监督、额外培训或纪律处分；须由患者安全团队与 workforce 团队联合使用。<strong>检查</strong>：有没有把 NHS 简化为“支持追责”或“任何错误都要纪律处分”？</li><li><strong>W24 不要把“及时性”合并成一个期限。</strong> Google 示例事故 8 月 11 日、好版本 8 月 15 日发布；GitLab 内部 5 个工作日内关闭、Sev1 对外 RCA 7 天内提供；Reed 建议 48 小时内开会；Nora Jones 提 day 1／5／30 更新；Etsy 说学习可以一直继续。它们指会议、初稿、关闭、对外更新等不同对象。<strong>检查</strong>：有没有写“复盘必须在 48 小时内完成”这种把不同时钟合并的说法？</li></ul>
+<h3>E. 语言与验收</h3>
+<ul><li><strong>W25 语言克制、术语有英文。</strong> 中文为主；首次出现给英文原文（blameless postmortem、just culture、blame-aware、second story、hindsight bias、DRI、RCA、SLO 等）；不用“零容忍”“绝不追责”“100% 安全”“彻底杜绝”等绝对化词；不写营销体，不堆口号。<strong>检查</strong>：有没有一段读起来像“blameless 产品广告”或“免责声明模板”？</li><li><strong>W26 正反例短、具体、可改写。</strong> 反例可用 P06 中的“某某无视自动化设置”“粗心无知”“荒唐”“不敢信我们居然活下来了”，但必须注明这是 Google 示例中的坏版本、不是真实个人；正例给“角色／系统”对照句；不要拿真实组织或真实个人当反面教材。<strong>检查</strong>：正反例是否一眼能改成自己团队的句子？</li><li><strong>W27 结尾必须给“写前／写中／写后”清单。</strong> 写前：定用途、定层级、定例外、定版本；写中：事实／推断／未知、时间线、人的行为、姓名、行动项；写后：回链、时效、效果表述、是否越过法律线。每一项写成“检查问题”，不是口号。<strong>检查</strong>：读者合上文章后，能不能直接拿这张清单去审自己的草稿？</li><li><strong>W28 最低验收线。</strong> ① 先写明适用前提、排除情形和“不追责”的层级，再给写作建议；② 不把“不归咎个人”“不惩罚诚实失误”“不追究任何责任”混为一谈；③ 每个外部观点有可打开链接和原文定位，每个实证主张标明类型与强度；④ 争议与反例不被删去；⑤ 不越过“法律结论／具体事故定责／真实组织评价”三条线；⑥ 不把“不追责”写成“无后果、无记录、无改进”。<strong>检查</strong>：六条逐条打勾，缺一条即返工。</li></ul>
+<hr>
+<h2>六、建议的成稿结构（非硬约束）</h2>
+<p>&gt; 若成稿篇幅为 4,000–6,000 字，可按以下比例裁剪；如平台另有篇幅要求，可压缩第 6 节的制度部分，但不要删掉 W01、W19、W28。</p>
+<ol><li><strong>开场：一个写复盘的卡点</strong>（约 400 字）</li></ol>
+<p>从“把名字删掉，报告好像变薄了；把人名写上，又像在批斗”切入，点出真正的难题不是“写不写名字”，而是“怎么描述人的行为、怎么落地改进、边界在哪里”。</p>
+<ol><li><strong>先分清三层“不追责”</strong>（约 700 字）</li></ol>
+<p>三层表格 + 工作定义 + 适用／不适用。把“不追责 ≠ 免责”“定责 ≠ 惩罚”一次说清。</p>
+<ol><li><strong>报告骨架：七块，每块写什么、不写什么</strong>（约 900 字）</li></ol>
+<p>摘要与影响、背景与术语、时间线与事实、检测与响应、原因与促成条件、经验教训、行动项与支持材料。用一张表；注明可裁剪、不是唯一模板。</p>
+<ol><li><strong>五个去责难写法</strong>（约 1,500 字）</li></ol>
+<p>每条按“原则—反例—正例—边界”写：</p>
+<ul><li>从“谁错了”到“当时为什么说得通”（第二故事）；</li><li>时间线只写事实，解释另起；</li><li>用角色指称，必要时写名但不归罪；</li><li>用可核实描述替换评价性标签；</li><li>行动项指向系统，不指向“改造人”。</li></ul><ol><li><strong>行动项与责任：不追责，但要有人负责</strong>（约 500 字）</li></ol>
+<p>行动项表（类型、优先级、单点负责人、期限／跟踪、状态）+ 反例 + “系统原因不等于无人负责”。</p>
+<ol><li><strong>边界与例外：不是所有事故都适用</strong>（约 800 字）</li></ol>
+<p>NHS Being Fair 作为示例（注明英国医疗语境）；谁来判断例外；内部／对外／监管版本分开；高风险交法务。</p>
+<ol><li><strong>报告之外的条件</strong>（约 500 字）</li></ol>
+<p>领导行为、纪律隔离、主持独立性、整改资源、跟踪；一句话点明“写作不能单独改变制度”。</p>
+<ol><li><strong>写前／写中／写后清单 + 收束</strong>（约 600 字）</li></ol>
+<p>清单直接可复制；结尾回答“本文能承诺什么、不能承诺什么”。</p>
+<hr>
+<h2>七、本文件的限制与未决事项</h2>
+<ol><li><strong>上游 03、04 均有截断</strong>：03 在 S13 处截断；04 仅见前 8,000 字符（到 3.3 节中途），后续“证据强度／写作约束”等章节未见。本文件只使用可见部分与本次直接核验的来源，不继承未读内容。</li><li><strong>编号冲突已处理</strong>：上游 03 与 04 的 S 编号不一致；本文件统一用 P01–P17。成稿不要沿用 S 编号。</li><li><strong>未找到独立效果证据</strong>：这是本证据清单的缺口，不是对学界全体的断言；成稿不得写“研究证明有效”，也不得写“已证明无效”。</li><li><strong>未核验任何中国法律、法规、监管指南或行业标准</strong>：成稿涉及强制上报、证据保全、保密／特权、劳动纪律、刑事责任时，只能提示“交法务／合规／HR”，不能给具体法条或结论。</li><li><strong>访问方式已披露</strong>：Etsy 两篇与 Medium 一篇经 r.jina.ai 只读抓取；NHS 长文 HTML 被 WAF 拦截，本次读官方 PDF；Etsy PDF 仅验证可访问、未解析版式；Howie 示例报告、NHS 长文页面、上游 S17／S19–S25 本次未核验。</li><li><strong>成稿引用前可再次打开链接</strong>：尤其是 GitLab（页面会更新）、Atlassian（无日期）、Howie（无日期）与 Etsy GitHub（已归档）。所有访问日期可统一写“2026-12-21”。</li></ol>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

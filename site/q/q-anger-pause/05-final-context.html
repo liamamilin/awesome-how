@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么在情绪上头时按下暂停键避免冲动发言？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么在情绪上头时按下暂停键避免冲动发言？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文｜情绪上头时怎样按下暂停键、避免冲动发言</h1>
+<p><strong>本文件性质：</strong> 交给成稿步骤的最终上下文，只汇总读者画像、问题界定、可用证据与链接、可引用推论及其边界、逐条写作约束。本文件<strong>不是</strong>面向读者的成稿，也不新增任何来源。</p>
+<p><strong>本步核对状态：</strong> 2026-12-24，本步对下列 4 个链接再次发起只读请求，均返回 HTTP 200，并核对到关键表述（SBNRR；flooding / twenty minutes / twenty-four hours / Elguren；four seconds / story / Justin Hale；Myra Walden / self-empathy / needs）。正文的完整读取由 03 完成；本步不再扩展检索，不新增来源。04-synthesis.md 在传入时尾部被截断 461 字符，截断位置在“来源链接清单”后半段，缺失的 3 条链接已由附带的稳定链接索引完整补齐，未发现实质内容丢失；本文件不依赖被截断的残句。</p>
+<hr>
+<h2>1. 读者画像</h2>
+<h3>1.1 默认读者（来自 01 的显式假设，不是已知事实）</h3>
+<ul><li>非临床成年人，没有即时人身危险。</li><li>处在或曾处在真实人际互动中的日常到较高强度冲突里：情绪唤醒明显升高，并伴随强烈的“马上要说 / 马上要发”的行动冲动。</li><li>情绪不限于愤怒，也可能是羞耻、焦虑、委屈、兴奋等。</li><li>渠道以实时口头表达为主；文字即时通讯是迁移场景。</li><li>想解决的是一类具体困扰：在高唤醒下说出或发出的话，事后被自己判定为过度、后悔、违背目标，或被他人判定为失当。</li></ul>
+<h3>1.2 未获得的信息（成稿不得当成已知）</h3>
+<p>提问者的年龄、性别、关系类型（伴侣 / 家庭 / 职场 / 朋友 / 陌生人）、发言渠道（当面 / 电话 / 群聊 / 私信）、文化背景、既往经历、是否曾因发言遭受或造成伤害，以及本人对“避免冲动发言”的判定标准。上游 01 把这些列为缺口；成稿只能以“如果你属于……”“在常见的……场景里”这类假设句式展开，不能写成对某类人的确定诊断或定论。</p>
+<h3>1.3 阅读状态与由此产生的写作要求</h3>
+<ul><li>读者可能在仍有些上头时点开文章。开头不要评判、不要说教、不要要求“你先冷静下来再读”；用短段落、清晰小标题、可扫读的列表。</li><li>读者最想要的是“下次具体怎么做”，但同时需要知道这些做法<strong>没有被证实一定能减少冲动发言</strong>。成稿要在“给做法”和“不给虚假保证”之间保持张力，不能为了可读性把限定语删光。</li><li>读者可能把“暂停”理解成压抑情绪、冷战、永远闭嘴或单方面忍让。成稿必须在定义部分就把这些区分开。</li><li>读者可能是冲突中受力更多的一方（面对真实伤害、反复失信或权力不对等），文章不能读起来像在劝其“更善意、更忍耐”。也不能预设读者一定是那个“说错话的人”或一定是“强势方”。</li><li>读者可能觉得“我停不下来”“对方根本不会给我暂停的时间”。本批材料对这两点没有证据回答，成稿不得假装有答案。</li><li>读者不是专业读者。术语首次出现时必须用白话解释，例如 flooding（被淹没：情绪过载到难以听进对方、难以想清楚）、反刍（一遍遍回放争执或排练对话）、自我同理、软化开场、高唤醒。</li><li>读者可能带着“有没有科学证明”的疑问，也可能被大量“情绪管理话术”内容误导。成稿要明确区分“来源这样建议”与“研究证明有效”。</li></ul>
+<h3>1.4 读者最可能的反对意见（成稿宜预先回应但不假装已解决）</h3>
+<ol><li>“暂停不就是冷暴力 / 逃避吗？”→ 用 04 的“暂停不是终点，之后要返回”回应，同时说明本批材料未验证 “暂停一定不被误解”。</li><li>“对方不接受我暂停怎么办？”→ 证据不足，只能承认本批材料未涉及。</li><li>“我越停越气 / 越想越气。”→ 04 张力一和 CNVC 未讨论反刍风险，可并列两条路径，不保证哪种适合谁。</li><li>“我不想憋着，我有正当不满。”→ 01 与 04 都强调目标不是消灭情绪或一律沉默，而是减少违背目标、伤害关系或带来风险的表达。</li></ol>
+<hr>
+<h2>2. 问题界定</h2>
+<h3>2.1 原问题与澄清后的问题</h3>
+<p><strong>原问题：</strong>“怎么在情绪上头时按下暂停键避免冲动发言？”</p>
+<p><strong>澄清后的问题（01 定稿）：</strong></p>
+<p>&gt; 对非临床成年人，在真实人际互动中且情绪唤醒较高、即将发言或发送消息时，有哪些可核实的方法能增加从冲动到表达之间的选择空间，从而减少本人事后后悔、目标偏离或他人判定为失当的发言；这些方法的有效条件、比较效果、局限和风险是什么？</p>
+<p>原问题实际包含三层：</p>
+<ol><li>在情绪升高到即将开口或发送消息的短时间内，人能否形成一个“先不立刻说”的选择点？</li><li>哪些方法能降低冲动发言发生的概率或严重程度？</li><li>这些方法对谁、在什么场景下有效，代价、副作用和失效条件是什么？</li></ol>
+<p><strong>“减少”的界定：</strong> 降低概率或严重程度，<strong>不承诺完全避免</strong>。</p>
+<h3>2.2 工作定义（来自 01，成稿须遵守）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">概念</th><th scope="col" class="align-left">工作定义</th><th scope="col" class="align-left">不等于</th></tr></thead><tbody><tr><td class="align-left">情绪上头</td><td class="align-left">情绪唤醒明显升高，伴随强烈的“马上要说”的行动冲动；不限于愤怒，也包括羞耻、焦虑、委屈、兴奋等</td><td class="align-left">不等于临床诊断，也不等于“不该有情绪”</td></tr><tr><td class="align-left">冲动发言</td><td class="align-left">在高唤醒下说出的话或发出的消息，事后被本人判定为过度、后悔、违背目标，或被他人判定为失当</td><td class="align-left">不等于所有情绪表达，也不等于说了不中听的话</td></tr><tr><td class="align-left">暂停键</td><td class="align-left">从“想立刻说”到“实际说出或发出”之间出现的延迟或重新选择空间，是比喻，不预设为某一个固定动作</td><td class="align-left">不等于闭嘴、压抑情绪或永远回避冲突</td></tr><tr><td class="align-left">避免</td><td class="align-left">冲动发言概率、强度或负面后果的下降</td><td class="align-left">不等于保证不发生，也不等于单方面顺从</td></tr></tbody></table></div>
+<p><strong>关键提醒：</strong> “按下暂停键”是比喻，可能把复杂的情绪—表达过程简化成单一瞬间、单一动作；成稿不得把它当作已证实的机制或步骤。</p>
+<h3>2.3 范围</h3>
+<p><strong>纳入：</strong> 非临床成年人；无即时人身危险的真实人际互动，日常到较高强度冲突；以实时口头表达为主，文字即时通讯作为迁移边界且须单独标注；情绪升温到发言前的短窗口；结局包括发言行为、延迟情况、事后后悔、目标偏离、关系后果、可接受性与不良反应。</p>
+<p><strong>排除：</strong> 精神障碍的诊断、治疗、药物或心理治疗建议；严重暴力、虐待、威胁、自伤风险等危机情境；长期人格改变、长期愤怒管理课程或组织级培训；话已出口后的道歉、修复与冲突降级；改变对方或操纵他人；法律、人力资源政策、举报与安全规划；具体课程、App、商业产品或流派评测；“永远不要表达不满”或“所有冲突都要避免”；100% 避免冲动发言的承诺。</p>
+<p><strong>成稿的成功标准（建议）：</strong> 读者读完后应能：① 准确说出“暂停”是什么、不是什么；② 知道 3–5 个有来源依据的候选做法，并知道每个做法的证据只到“页面明确建议”这一层；③ 知道这 4 个来源都没有证明这些做法能减少冲动发言；④ 知道至少两条彼此有张力的做法选项，而非被塞进唯一流程；⑤ 知道何时不应继续“善意假设”或“自我同理”，以及本批材料不覆盖危机、临床与严重伤害情境；⑥ 知道哪些问题只能回答“证据不足”。</p>
+<hr>
+<h2>3. 可用证据清单（带链接）</h2>
+<p><strong>总说明：</strong> 以下 4 条是本任务唯一允许引用的外部来源。均为公开、免费、只读可访问的机构网页；03 完整读取正文，本步再次请求均返回 200。<strong>四条全部不是同行评议研究，也没有任何一条提供针对“冲动发言 / 冲动发送消息 / 事后后悔”的效果数据。</strong> 它们能支撑的是“来源这样建议或叙述”，不能支撑“这样做有效”。</p>
+<h3>3.1 来源总表</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">来源与链接</th><th scope="col" class="align-left">页面性质与署名日期</th><th scope="col" class="align-left">能直接支持的内容（E1：页面明确写出）</th><th scope="col" class="align-left">二手叙述 / 案例（E2）</th><th scope="col" class="align-left">关键限定与不可写成</th></tr></thead><tbody><tr><td class="align-left">S01</td><td class="align-left">SIYLI，*Mindfulness and Negative Emotions*：<a href="https://siyli.org/resources/resilience/mindfulness-and-negative-emotions" rel="noopener noreferrer">https://siyli.org/resources/resilience/mindfulness-and-negative-emotions</a></td><td class="align-left">机构资源页；未显示作者与发布日期；无研究引用或效果数据</td><td class="align-left">SBNRR 五步：Stop（先停下、给自己一点时间，页面称最重要的一步）、Breathe（深呼吸）、Notice（留意身体感受与情绪及其是否与触发相称）、Reflect（问情绪由何引起、是否反应适当、是否感到被攻击/轻视/威胁、自己是否有一个“故事”）、Respond（想出不同行动选项，考虑最善意、最有同情心的回应，再有意识地决定）</td><td class="align-left">无人物案例、无实施结果</td><td class="align-left">不得写成“正念呼吸被证明能降低冲动发言”；不得把“帮助大脑平静”写成已核实生理事实；“Stop 最重要”是页面判断；未给每步时长、练习频率、不适用情形</td></tr><tr><td class="align-left">S02</td><td class="align-left">The Gottman Institute，*Emotional Regulation: Who Has to Calm Down First?*：<a href="https://www.gottman.com/blog/emotional-regulation-during-an-argument/" rel="noopener noreferrer">https://www.gottman.com/blog/emotional-regulation-during-an-argument/</a></td><td class="align-left">研究所官方博客；署名 Alexander Elguren；页面标示发布与更新均为 2026-10-30；文末注明参考 John Gottman &amp; Julie Schwartz Gottman 的 *Fight Right* 及 John Gottman &amp; Nan Silver 的 *The Seven Principles for Making Marriage Work*</td><td class="align-left">① 表达强烈感受本身不是问题，问题是 flooding（过载到难以听进对方、难以想清楚）；② 任一方过载时双方先暂停；③ 提暂停要说自己的状态（“我现在承受不了”），不要说“你现在被淹没了”；④ 约定并主动按时返回；⑤ 休息至少约 20 分钟、建议 24 小时内回到讨论、到时仍过载则说明并另约；⑥ 散步或阅读等转移注意，反复排练接下来要说的话可能让身体继续激动；⑦ 回来后用软化开场，先由提出议题者说，对方提问、复述、确认再交换；语气变冲时可用道歉或“重新开始”作为修复尝试</td><td class="align-left">① Love Lab 叙述：伴侣讨论 15 分钟后以调整设备为由打断，30 分钟阅读杂志不碰话题，重新开始后心率与互动质量更好；② Tyler 与 Noah 例子：一人提高音量、一人沉默离开，末尾称二人理解彼此冲突风格后更能接触；页面未说明真实、化名或合成</td><td class="align-left">不得把 Love Lab 写成“实验证明”，不得补写原始论文、样本量、统计值或同行评议信息；“至少 20 分钟”“24 小时内返回”“不排练争执”都只是该页建议或主张，未展示推导；“冲突风格”不是固定分类；场景原文是伴侣冲突，不能直接推到职场、家庭、线上；未测量刻薄话、消息发送或关系伤害减少</td></tr><tr><td class="align-left">S03</td><td class="align-left">Crucial Learning，*Why Their Behavior Is Driving You Crazy*：<a href="https://cruciallearning.com/blog/why-their-behavior-is-driving-you-crazy/" rel="noopener noreferrer">https://cruciallearning.com/blog/why-their-behavior-is-driving-you-crazy/</a></td><td class="align-left">署名 Justin Hale，2026-09-02；“Dear Crucial Skills”答复专栏，非研究</td><td class="align-left">① 让人烦躁的常是自己极短时间内给对方行为编的“故事”，随后把故事当事实反应；② 被触发时不在适合谈话的位置，第一件事是不要在“四秒判断”运行时把小火变成森林大火；③ Step 1 先什么都别说，不探测、不修理、不马上谈；④ Step 2 像倒带一样只列可观察事实，拿掉“困惑”“不一致”“情绪化”等标签，分开“发生了什么”和“我认为这意味着什么”；⑤ Step 3 问“一个通情达理的人可能正在经历什么”，作最善意的假设，再准备下一段对话；⑥ Step 4 用“意图—事实—故事—提问”开口，把“我的故事”作为故事而非事实说出，最后问“你能帮我理解你是怎么看的吗？”</td><td class="align-left">匿名来信者“Reacting Anyway”描述身边有人行为令人困惑、不一致、情绪化；某餐饮业负责人“通往成功的道路铺着被处理好的错误”及其团队“先作最善意假设，再写下一章”的说法（无姓名、机构与过程细节）；均属轶事</td><td class="align-left">不得把“大约四秒形成判断”“情绪温度会快速下降”写成有来源的科学事实；不得写成“研究显示”；页面没有讨论真实伤害、反复失信或权力不对等时“最善意假设”是否会被误用；未说明“先别说”要停多久、何时必须进入对话；“作最善意假设”不是替行为开脱，也不是必须原谅</td></tr><tr><td class="align-left">S04</td><td class="align-left">Center for Nonviolent Communication，*The Purpose of Nonviolent Communication*：<a href="https://www.cnvc.org/about/purpose-of-nvc" rel="noopener noreferrer">https://www.cnvc.org/about/purpose-of-nvc</a></td><td class="align-left">NVC 概念与课程说明；未显示发布日期；文末注明“This description of NVC was created by Myra Walden, Certified Trainer”；无实证数据</td><td class="align-left">① NVC 目标是重视所有人福祉、创造各方需要都得到照顾的连接质量；② 自己失败于共情倾听、愤怒或无法敞开心时，先给自己共情：内心私下安放评判、辨认并连接未被满足的需要、为需要未被满足而哀悼，等出现更平静、更清晰的转变，再问自己能做什么；③ 诚实表达＝脆弱而不带批评或指责地说感受和需要，提出请求而不是要求；④ 冲突中先寻求共情连接，再寻找解决方案；⑤ 开口和行动前五项自查：意识、想法、语言、非语言沟通、使用权力（是想压过对方还是把请求伪装成要求；能否听见“不”、保持连接并继续寻找双方都能接受的方案）</td><td class="align-left">无人物案例、无对话记录、无实施结果</td><td class="align-left">不得写成 Marshall Rosenberg 本人原文；不得把“普遍人类需要”当成已被证明的普遍性；不得称其为效果研究或“被验证的方法”；未讨论“私下释放评判”是否转为反刍；未给暂停时长、练习频率、适用边界或失败条件；该说明由认证培训师撰写，是机构官网材料</td></tr></tbody></table></div>
+<h3>3.2 证据分层（供成稿措辞使用）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">层级</th><th scope="col" class="align-left">含义</th><th scope="col" class="align-left">本批对应内容</th></tr></thead><tbody><tr><td class="align-left"><strong>E1 原文明确陈述</strong></td><td class="align-left">页面直接写出的步骤、建议、判断</td><td class="align-left">上表“能直接支持的内容”所列全部内容</td></tr><tr><td class="align-left"><strong>E2 来源自述的二手观察 / 轶事</strong></td><td class="align-left">来源转述的个案、实验或信件，缺原始数据</td><td class="align-left">S02 的 Love Lab 叙述、Tyler 与 Noah 例；S03 的匿名来信与餐饮业负责人轶事</td></tr><tr><td class="align-left"><strong>I 综合推论</strong></td><td class="align-left">跨来源归纳，未被任一来源直接验证</td><td class="align-left">第 4 节全部推论，包括“识别—停—调—返—说”最小候选流程</td></tr><tr><td class="align-left"><strong>G 缺口</strong></td><td class="align-left">本批材料完全未提供</td><td class="align-left">第 6 节全部内容</td></tr></tbody></table></div>
+<p><strong>关键限定：</strong> 本批材料<strong>没有“效果证据级”</strong>。E1 只表示“来源这样建议”，E2 只表示“来源这样叙述”。多源一致也不等于有效。</p>
+<h3>3.3 来源之间可互证与不可互证</h3>
+<p><strong>可互证（文本层面，不等于效果）：</strong></p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">跨来源主张</th><th scope="col" class="align-left">互证来源</th><th scope="col" class="align-left">互证到哪里</th><th scope="col" class="align-left">不能互证的部分</th></tr></thead><tbody><tr><td class="align-left">被触发或过载时先停、先不冲动回应</td><td class="align-left">S01 Stop；S02 过载时暂停；S03“先什么都别说”；S04 愤怒或无法倾听时先自我同理</td><td class="align-left">四个来源在“先中断即时反应”上文本一致</td><td class="align-left">停多久、何时不该继续停、实际是否减少冲动发言</td></tr><tr><td class="align-left">暂停后要把话题接回来</td><td class="align-left">S02 约定并主动返回；S01 Respond；S03 Step 4；S04 转变后再行动</td><td class="align-left">四个来源都不把“停”当永久回避</td><td class="align-left">强度不同：只有 S02 给时间上限</td></tr><tr><td class="align-left">松动即时解释、区分事实与解释</td><td class="align-left">S03 事实/故事分离；S01 Reflect 问“故事”；S04 安放评判、辨认需要</td><td class="align-left">三个来源都认为要松动即时解释</td><td class="align-left">机制语言不同；是否减少冲动发言、是否增加反刍，均未验证</td></tr><tr><td class="align-left">重新开口时降低指责</td><td class="align-left">S02 软化开场与复述确认；S03 意图—事实—故事—提问；S04 感受、需要、请求，不批评不指责</td><td class="align-left">三个来源都给出具体表达结构</td><td class="align-left">对话效果、关系后果、事后后悔均无比较证据</td></tr></tbody></table></div>
+<p><strong>单源主张（不能写成多源共识）：</strong></p>
+<ul><li>至少 20 分钟、24 小时内返回、不排练争执、主动返回、不说“你被淹没了”而说自己的状态、软化开场与听者复述确认、Love Lab 叙述：仅 S02。</li><li>SBNRR 五步及“Stop 最重要”：仅 S01。</li><li>“大约四秒形成判断”、最善意假设、意图—事实—故事—提问：仅 S03。</li><li>五项开口自查、权力自查、普遍人类需要、为未满足需要哀悼：仅 S04。</li></ul>
+<h3>3.4 来源之间的四组张力（成稿须并列呈现，不评分、不加权）</h3>
+<ol><li><strong>暂停期间“转移注意”还是“内部加工”。</strong> S02 建议散步、阅读，并提醒反复排练争执可能让身体继续激动；S01、S03、S04 分别安排留意身体与情绪、列事实/标故事、安放评判/辨认需要，都是对内部经验的加工。S04 未讨论“私下释放评判”是否会转为反刍。本批材料没有直接比较。</li><li><strong>暂停时长“固定数值”还是“状态转变”。</strong> S02 给“至少约 20 分钟、24 小时内返回、仍过载则另约”；S04 说等更平静、更清晰的转变，不给时长；S01、S03 不给时长。固定时限便于约定返回，但“对方不接受暂停怎么办”未展开；以状态为准更灵活，但缺少“何时必须回来”的界限。</li><li><strong>“最善意假设”与权力、真实伤害的边界。</strong> S03 说最善意假设不是替行为开脱，但未讨论真实伤害、反复失信、权力不对等时是否会被误用；S04 把“使用权力”列为开口前自查；S02 提醒不用标签式说法、把暂停说成自己的状态并承担返回责任。三处都反对用“为你好”或标签压制对方，但分属不同框架，不能互相替代。</li><li><strong>适用对象不完全重合。</strong> S02 原文场景是伴侣冲突，步骤围绕双方轮流说、听者复述与修复尝试；S01、S03、S04 表述更一般，可指向工作、家庭或一般沟通，但原文未分别验证不同场景。不能把伴侣冲突中的“约定返回”直接当作所有关系和渠道的通用规则。</li></ol>
+<hr>
+<h2>4. 可引用的推论及其边界</h2>
+<p>以下均为<strong>综合推论（I）</strong>，是成稿可以写、但必须标注为归纳或建议而非已验证结论的内容。每条给出“可引用表述”“依据”“边界”。</p>
+<h3>I1 四个来源都把“先中断即时反应”写成明确建议</h3>
+<ul><li><strong>可引用表述：</strong>“这四个公开页面都提到，在被触发或情绪过载时，先不要马上回应或马上开口。”配 S01–S04 链接。</li><li><strong>依据：</strong> S01 Stop；S02 过载暂停；S03 Step 1；S04 愤怒或无法倾听时先自我同理（E1 文本一致）。</li><li><strong>边界：</strong> 只能说明“它们都这样建议”；不能写“所以它有效”“所以四个来源都同意这是最有效的第一步”。S01 的“Stop 最重要”只是其页面判断。未说明停多久、何时不该继续停。</li></ul>
+<h3>I2 暂停不是终点，之后要重新回应</h3>
+<ul><li><strong>可引用表述：</strong>“这些页面都没有把‘暂停’当作永久闭嘴：S02 要求按约定时间主动回来说；S01 的流程最终走到 Respond；S03 给出重新对话的开口结构；S04 主张等更平静清晰后用感受、需要和请求表达。”</li><li><strong>依据：</strong> E1，多源一致。</li><li><strong>边界：</strong> “必须返回”的强度在来源间不同，只有 S02 给出时间上限；不能写成“暂停的标准定义就是必须返回”。S02 的伴侣对话结构不能直接推广到职场、家庭、线上。</li></ul>
+<h3>I3 暂停期间有两条并列路径，没有比较证据</h3>
+<ul><li><strong>可引用表述：</strong>“如果你属于‘越停越反复想’的类型，可以留意 S02 的建议：散步、阅读、把注意力从争执上移开，别反复排练对白；如果你容易把猜测当事实、或因愤怒难以开口，S01、S03、S04 提供了三种内部加工：留意身体感受与情绪并追问‘故事’、只列事实并标出解释、先安放评判并辨认未被满足的需要。这两种思路本批材料没有直接比较，不能判断哪种更好。”</li><li><strong>依据：</strong> S01、S02、S03、S04（E1），并列成选项是 I 级归纳。</li><li><strong>边界：</strong> “哪类人适合哪条路径”是<strong>未经检验的匹配猜测</strong>，须明说；不能写“研究表明越停越气的人应当转移注意”；CNVC 未讨论自我同理转为反刍的风险。</li></ul>
+<h3>I4 最小候选流程：“识别触发或过载 → 先中断即时反应 → 在暂停中降唤醒并松动‘故事’ → 约定或明确返回点 → 用不指责的方式重新开口”</h3>
+<ul><li><strong>可引用表述：</strong>“把四个页面放在一起，可以得到一条候选流程……这是本文件的跨来源归纳，不是任何单一来源的原方案，也没有经过效果检验。”须明确标注为“综合推论 / 未验证”。</li><li><strong>依据：</strong> 四源 E1 拼接成 I。</li><li><strong>边界：</strong> 各环节来源不同（识别用词来自 S02/S03/S04；返回时限来自 S02；不指责表达来自 S02/S03/S04）；不能写成“四步科学暂停法”“经研究验证的流程”。环节顺序本身未被检验。</li></ul>
+<h3>I5 把“至少 20 分钟”“24 小时内返回”“四秒判断”当作来源主张，而不是规律</h3>
+<ul><li><strong>可引用表述：</strong>“Gottman 研究所的博客建议休息至少约 20 分钟、最好 24 小时内回到讨论；该页没有展示这个数字的推导、样本或效应量。Crucial Learning 的专栏则用‘大约四秒形成判断’来提醒人先别把故事当事实，这一说法同样未附来源。”</li><li><strong>依据：</strong> S02、S03（E1 作为页面陈述）。</li><li><strong>边界：</strong> 不得写成“科学证明需要 20 分钟”“大脑需要 20 分钟才能平静”；不得写成通用公式。成稿可以用“Gottman 研究所建议”引出，但必须同时说明它是单源、博客层面的建议。</li></ul>
+<h3>I6 重新开口时降低指责，三个来源给出不同结构</h3>
+<ul><li><strong>可引用表述：</strong>“若决定重新开口，三个页面提供了可参考的结构：S02 的软化开场与听者复述确认；S03 的意图—事实—故事—提问；S04 的感受、需要、请求，并检查自己是否在压过对方。”</li><li><strong>依据：</strong> E1，三源文本一致于“降低指责”，表达结构各属单源。</li><li><strong>边界：</strong> 没有任何来源测量这些结构对冲动发言、对话结果、关系后果或事后后悔的效果；不能写“这样说能避免吵架”“这样对方就会理解你”。不能把 S03 的“问通情达理的人可能正在经历什么”模板写成对对方意图的读心。</li></ul>
+<h3>I7 “提出暂停时说自己的状态，不给对方贴标签”是单源建议</h3>
+<ul><li><strong>可引用表述：</strong>“Gottman 研究所的博客特别提醒：请求暂停时不要说‘你现在被淹没了’，而要说‘我现在承受不了’，并承诺按时回来。”</li><li><strong>依据：</strong> 仅 S02（E1，单源）。</li><li><strong>边界：</strong> 其余三源没有直接讨论如何向对方提出暂停；不能写成“多来源一致推荐这句句式”。本批材料没有检验这样说的效果，也没讨论对方拒绝暂停时怎么办。</li></ul>
+<h3>I8 面对真实伤害、反复失信或明显权力不对等，不把“最善意假设”或“自我同理”当作必须忍耐的理由</h3>
+<ul><li><strong>可引用表述：</strong>“最善意假设的原文目的是松动自己已经认准的故事，不是替行为开脱；Nonviolent Communication 官网的说明也把‘使用权力’列为开口前自查。本批材料没有讨论在真实伤害、反复失信或明显权力不对等时该如何判断，因此‘先善意假设’‘先自我同理’不应被理解为必须忍耐或必须原谅。”</li><li><strong>依据：</strong> S03 与 S04 的 E1 内容，加上本步审慎推论（I）。</li><li><strong>边界：</strong> 这不是 S03 或 S04 原文结论，也不是说“不该作善意假设”；只是在材料未覆盖的情境中划出边界。不得编造“研究显示权力不对等时应……”；不得给出法律、HR、安全规划建议。</li></ul>
+<h3>I9 对“冲动发言”直接证据的缺口必须显式写出</h3>
+<ul><li><strong>可引用表述：</strong>“这四个页面都没有测量冲动发言、刻薄话、消息发送或撤回、事后后悔或关系伤害是否减少；唯一接近实验的是 Gottman 研究所博客对 Love Lab 的一段二手叙述，未给原始论文、样本量或统计值。”</li><li><strong>依据：</strong> 03 与 04 的复核。</li><li><strong>边界：</strong> 不得把这句写成“没有研究证明有效”（本批只是没有检索到/未提供直接效果数据），准确说法是“本批来源没有提供针对该结局的直接效果数据”。也不得暗示 Gottman 方法“被实验证明”。</li></ul>
+<h3>I10 目的不是消灭情绪或一律沉默</h3>
+<ul><li><strong>可引用表述：</strong>“情绪本身不是问题；被研究页面的共同关切是表达是否违背本人目标、伤害关系或带来风险，而不是要求人没有情绪或永远不说不满。”S02 明确说表达强烈感受本身不是问题；S04 明确说自我同理不等于忍到没情绪；01 也把“不等于闭嘴、压抑、单方面顺从”写进定义。</li><li><strong>依据：</strong> 01 工作定义 + S02、S04 的 E1。</li><li><strong>边界：</strong> 这不是说“所有表达都同样安全”或“对方一定应该接受你的表达”；也不能用这句话否定读者在冲突中确实需要保护自己的情境。</li></ul>
+<hr>
+<h2>5. 逐条写作约束</h2>
+<h3>A. 证据与引用</h3>
+<ol><li><strong>只允许引用 S01–S04 四个链接。</strong> 不得新增研究、论文、专家、课程、App、畅销书、名人、统计数字、DOI 或热线电话。若成稿想补充本批材料之外的信息，只能写“本批材料未涉及 / 证据不足”，不得凭印象补写。</li><li><strong>每个“某人说 / 某机构建议 / 某页面写道”必须给出对应 S01–S04 的超链接</strong>（可附编号），并让读者能看出是机构网页还是专栏；同一段落首次出现时给链接即可，但不能只写“有专家建议”。</li><li><strong>禁止写“研究表明 / 实验证明 / 科学证明 / 心理学研究发现 / 数据表明”。</strong> 本批没有研究。可替换为：“四个公开页面都建议……”“Gottman 研究所的博客建议……”“Crucial Learning 的署名专栏写道……”“SIYLI 的资源页把……列为……”“CNVC 官网的说明写道……”。</li><li><strong>涉及 Love Lab 的写法：</strong> 必须写成“Gottman 研究所的博客在文章中叙述了一个 Love Lab 片段……该博客没有给出原始论文、样本量、统计值或同行评议信息”，不得写成“实验发现”“研究证明”“高特曼的实验表明”。不得补写“15 分钟 + 30 分钟”以外的细节。</li><li><strong>涉及 CNVC 的写法：</strong> 必须写成“CNVC 官网关于 NVC 的说明（文末注明由认证培训师 Myra Walden 撰写）”，不得写成“Rosenberg 说”“创始人之言”；不得把 NVC 写成“被验证有效的疗法”或“科学方法”。</li><li><strong>涉及 SIYLI 的写法：</strong> 可写“SIYLI 的这篇资源页”，并注意该页无作者、无日期、无研究引用；不得补写发布日期或作者。</li><li><strong>不得把 Tyler 与 Noah 写成真实来访者案例；</strong> 如需提及，写“该页举的例子（页面未说明是真实、化名还是合成）”。“Reacting Anyway”是匿名来信署名，餐饮业负责人的话是轶事；都不得写成“真实案例显示”。</li><li><strong>数字与主张的来源归属：</strong> “至少约 20 分钟”“24 小时内返回”“不排练争执”“主动返回”：S02；“大约四秒形成判断”“情绪温度会快速下降”“帮助大脑平静”：S03/S01，且必须说明是页面主张、未附来源；不得升级为规律或生理学事实。</li><li><strong>区分四类内容并让读者看得出来：</strong> ①来源明确建议（E1）；②来源自述的二手观察 / 轶事（E2）；③跨来源综合推论（I，如“识别—停—调—返—说”流程、两条暂停路径、I8）；④证据不足（G）。本批没有“个人经验”（提问者信息未知）和独立的“专家意见”，不得虚构。</li><li><strong>多源一致≠有效。</strong> 凡写“四个来源都……”“三个来源都……”，后面不得紧接“所以有效”“所以值得信赖”；必须至少有一次明确写出“文本一致不等于效果已被证实”。</li></ol>
+<h3>B. 措辞校准</h3>
+<ol><li><strong>“避免”只能解释为降低概率或严重程度。</strong> 标题、开头、结尾、小标题、图片文字都不得出现“彻底避免”“保证不发火”“从此不再冲动”“100% 有效”或同义承诺。不得使用“立竿见影”“一停就冷静”“永久改变”。</li><li><strong>用“可能/有助于/可以尝试/来源建议”，不用“能治愈/必然/一定/立刻见效”。</strong> 对效果保持“未验证”的诚实。</li><li><strong>不得把“冲动发言”写成“所有情绪表达”或“说了不中听的话”。</strong> 要保留 01 的判定口径：事后被本人判定为过度、后悔、违背目标，或被他人判定为失当。可以补充说明“判定者不同，结论会不同”。</li><li><strong>不得把“暂停”写成“闭嘴 / 压抑 / 冷战 / 冷暴力 / 回避”。</strong> 同时要承认：<strong>暂停确实可能被对方感受为冷处理</strong>，也可能变成回避；这是本批材料未讨论但读者会担心的风险，成稿可以把它作为“需要注意的代价/风险”写出，但不得声称来源已研究。</li><li><strong>不得把“最善意假设”或“自我同理”写成对读者的道德要求。</strong> 避免“成熟的人都会”“你应该先反省自己”“一个巴掌拍不响”式表述；不得暗示读者遭受的伤害是自己“故事”造成的。</li><li><strong>不得写“先冷静下来再谈”作为对读者的命令。</strong> 开头尤其避免；也不要写“你之所以会说错话，是因为你情绪管理能力差”。</li><li><strong>不得给临床标签，也不得做诊断。</strong> 不写“你这是情绪失调 / 间歇性暴怒 / 焦虑症 / ADHD / 创伤反应”。不写药物、心理治疗、住院、诊断标准建议。不使用“治疗”“疗愈”“痊愈”描述这些做法。</li><li><strong>不得把“反刍”“高唤醒”“自我同理”“软化开场”“flooding”“权力不对等”等术语不加解释地丢给读者。</strong> 第一次出现给一句白话解释；能用日常词就不用术语。</li><li><strong>不得用性别、年龄、文化刻板印象。</strong> S02 原文是伴侣情境，不得写成“女性更容易被淹没”“男性更容易沉默”“东亚人不适合直接表达”；不得假设读者性别或性取向。</li><li><strong>不得把“普遍人类需要”当作事实。</strong> 若介绍 S04 的“未被满足的需要”，说明这是 NVC 框架的前提，本页没有证明其普遍性。</li></ol>
+<h3>C. 结构与内容完整性</h3>
+<ol><li><strong>开头应完成三件事：</strong> 用日常语言承认“情绪上头时不想说错话”的处境；说明“暂停”是比喻，指在“想立刻说”和“实际说出/发出”之间多出一个选择空间；交代本文不承诺完全避免，也不要求人没有情绪或一味沉默。</li><li><strong>正文应逐项回应 01 的子任务</strong>，至少覆盖：①“暂停”发生在哪些时间点（开口前 / 消息发出前；不同阶段证据能否混用——本批材料没有分阶段直接证据，必须写“证据不足”）；②四个来源的做法要点与来源归属；③证据强度分层（E1/E2/I/G）；④来源之间的张力（至少写出“转移注意 vs 内部加工”和“固定时长 vs 状态转变”两组，以及“最善意假设与权力/真实伤害”的边界）；⑤直接结局缺口、比较效果缺口、不良反应缺口；⑥适用边界（伴侣冲突为主 vs 其他场景未核实；口头为主 vs 文字沟通未核实；中文真实互动未核实）；⑦危机与临床不覆盖的提示。</li><li><strong>如果给出“下次可以怎么做”的流程或清单</strong>，必须：标注“综合推论 / 未经验证”；每个动作后用括号或脚注标明来源编号或“本批材料未涉及”；不得删去限定语以追求简洁；不得包装成“科学四步法”“研究验证的方法”。至少提供两条暂停路径并列，而不是只给一条必经路线。</li><li><strong>“对方不接受暂停”“对方持续施压”“我越停越气”“暂停期间该想什么不该想什么”“如何区分自我同理与反刍”</strong>——本批材料无答案，若在成稿中出现，必须标注“证据不足 / 本批材料未涉及”。可以给出低风险的一般性提醒（如“如果暂停被对方当作追着问的信号，这一点来源没有讨论”），但不得写成来源建议，也不要编造对策冒充证据。</li><li><strong>文字即时通讯（微信、短信、邮件、群聊）</strong>属于迁移边界：本批来源没有验证任何针对消息发送的做法；若成稿举例“发送前先放草稿箱”“延迟发送”，必须明确标注为“从口头场景迁移的推测，本批材料未核实”，且不能归到任何来源名下。</li><li><strong>不写“修复 / 道歉 / 话已出口后怎么办”的具体做法</strong>（01 明确排除）。如果重新开口后冲突升级，不展开事后修复步骤；可提示“本批材料只涉及重新开口的结构，不涵盖事后的道歉与修复”。</li><li><strong>不提供法律、HR、举报、安全规划建议；不评测任何课程、App、商业产品或流派（包括不评测 NVC、正念课程、Gottman 课程）。</strong> 提到 NVC 时只作为来源 S04 的页面说明。</li><li><strong>结尾应给出确定性与不适用范围</strong>，而不是只留一份方法清单。建议包含：本批材料只能说明四个公开页面不约而同地建议“先停、之后返回、降低指责”；没有本批来源直接测量它对冲动发言的效果；不适用于危机、临床、严重暴力与虐待情境，遇到即时人身危险应优先寻求当地紧急支持与专业帮助。</li><li><strong>危机提示</strong>：只可写“如果你面临即时人身危险、暴力、虐待、威胁或自伤风险，本文不适用，请联系当地紧急服务或专业支持”。<strong>不得编造具体热线号码、机构名称或地址</strong>；不得用沟通建议替代危机处置。</li><li><strong>篇幅与格式：</strong> 原任务未给硬性字数上限，成稿自行把握；但必须使用清晰小标题和短段落，保证情绪上头的读者可扫读。不得用耸动标题（如“3 秒按暂停，再也不说错话”）。</li></ol>
+<h3>D. 风格与诚实</h3>
+<ol><li><strong>语气：</strong> 平和、具体、不评判、不居高临下；不用“你应该”“你只要”“聪明的做法是”；多用“可以”“如果……或许”“来源建议”。</li><li><strong>不追求“金句”牺牲准确性。</strong> 任何比喻（“暂停键”“情绪温度”“小火变大火”）若用于成稿，不得让读者误以为它是科学机制；S03 的“小火变森林大火”是专栏作者比喻。</li><li><strong>遇到上游缺失或不确定，写“证据不足”，不要填平。</strong> 不得为了文章完整而虚构“研究背景”“专家访谈”“读者来信”“真实故事”。如需举例，只能写“假设……”“比如你可以想象……”并让读者看出是示意，不冒充真实个案。</li><li><strong>不创造新的“事实”：</strong> 如“20 分钟是因为身体需要代谢压力激素”“四秒是大脑边缘系统反应时间”——这些都没有出现在核对文本中，禁止写入。</li><li><strong>保留来源身份限定：</strong> S02 作者 Alexander Elguren、日期 2026-10-30、研究所官方博客的二次转述；S03 作者 Justin Hale、日期 2026-09-02、建议专栏；S04 文末注明 Myra Walden 撰写、无日期；S01 无作者、无日期。若成稿列出来源清单，按此写，不要自行补全缺失信息。</li></ol>
+<hr>
+<h2>6. 必须写“证据不足 / 本批材料未涉及”的清单</h2>
+<p>以下是 03、04 已确认的缺口；成稿若触及，必须明确说明，不得用其他内容冒充答案：</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">缺口</th><th scope="col" class="align-left">成稿处理</th></tr></thead><tbody><tr><td class="align-left">针对冲动发言次数、刻薄话、消息发送/撤回、事后后悔、关系伤害减少的直接效果数据</td><td class="align-left">写“本批四个来源都没有提供直接效果数据”；不得把“情绪变平静”当作“冲动发言减少”</td></tr><tr><td class="align-left">与“不处理”、主动对照、其他方法的比较效果；效应量、置信区间、随访、长期维持</td><td class="align-left">写“本批材料未提供”；不得写“比不处理好很多”</td></tr><tr><td class="align-left">Gottman Love Lab 的原始论文、样本量、统计值、同行评议信息</td><td class="align-left">写“博客未给出，无法核实原始研究”</td></tr><tr><td class="align-left">“至少约 20 分钟”“24 小时内返回”的推导依据</td><td class="align-left">写“该页建议，未展示推导、样本或效应量”</td></tr><tr><td class="align-left">“大约四秒形成判断”“情绪温度快速下降”“帮助大脑平静”的来源</td><td class="align-left">写“页面主张，未附来源，未核实”</td></tr><tr><td class="align-left">暂停的时长参数：停多久、练习频率、何时不应继续停</td><td class="align-left">写“本批材料未涉及”；S02 的 20 分钟/24 小时只是单源建议</td></tr><tr><td class="align-left">对方不接受暂停、对方追着问、对方拒绝返回时怎么办</td><td class="align-left">写“本批材料未涉及”</td></tr><tr><td class="align-left">对方反应：暂停是否会被误解为冷暴力、拒绝或抛弃</td><td class="align-left">写“本批材料未讨论，来源未核实”</td></tr><tr><td class="align-left">自我同理 / 反思 / 列事实是否会转为反刍或让情绪更强烈</td><td class="align-left">写“本批材料未讨论”</td></tr><tr><td class="align-left">失败案例、不良反应、误用风险（以暂停为回避或控制手段）</td><td class="align-left">写“四源均未报告”</td></tr><tr><td class="align-left">调节变量：年龄、性别、文化、关系结构、权力差异、神经多样性、人格</td><td class="align-left">写“无直接证据，未核实”</td></tr><tr><td class="align-left">文字即时通讯（消息发送前暂停）的适用性</td><td class="align-left">写“迁移边界，未核实”</td></tr><tr><td class="align-left">职场、家庭、朋友、陌生人、群聊场景的分别验证</td><td class="align-left">写“仅 S02 明确以伴侣冲突为场景；其余为一般表述，未分别验证”</td></tr><tr><td class="align-left">中文真实互动中的可迁移性</td><td class="align-left">写“未核实”</td></tr><tr><td class="align-left">儿童、青少年、临床人群、神经发育差异人群</td><td class="align-left">写“不在本批范围，未核实”</td></tr><tr><td class="align-left">危机、暴力、虐待、威胁、自伤风险</td><td class="align-left">明确不适用，提示寻求当地紧急与专业支持；不给一般沟通建议</td></tr><tr><td class="align-left">话已出口 / 消息已发出后的道歉、修复、冲突降级</td><td class="align-left">01 已排除；写“不属于本批材料范围”</td></tr><tr><td class="align-left">提问者本人年龄、关系、渠道、文化、既往经历、“避免”的判定标准</td><td class="align-left">未获得；成稿用假设句式，不把默认画像写成对读者的断言</td></tr><tr><td class="align-left">四源之外的学术研究、系统综述、RCT</td><td class="align-left">本批未检索、未纳入；不得凭印象补写 “研究显示”，也不得断言“学界没有研究”</td></tr></tbody></table></div>
+<hr>
+<h2>7. 推荐措辞与禁用措辞对照</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">场景</th><th scope="col" class="align-left">推荐写法（示例）</th><th scope="col" class="align-left">禁用写法（示例）</th></tr></thead><tbody><tr><td class="align-left">引出四个来源的共同点</td><td class="align-left">“这四个公开页面不约而同地写到，被触发时先不要马上回应。”</td><td class="align-left">“四份权威研究一致证明，先停是有效的。”</td></tr><tr><td class="align-left">介绍 SBNRR</td><td class="align-left">“SIYLI 的这篇资源页推荐 SBNRR 五步……该页没有附研究引用或效果数据。”</td><td class="align-left">“正念五步法能让你立刻冷静。”</td></tr><tr><td class="align-left">介绍 20 分钟</td><td class="align-left">“Gottman 研究所的博客建议至少休息约 20 分钟，并约定 24 小时内回来谈；该页未展示这个数字的推导。”</td><td class="align-left">“科学证明情绪需要 20 分钟才能平复，所以你必须等 20 分钟。”</td></tr><tr><td class="align-left">介绍 Love Lab</td><td class="align-left">“该博客还叙述了一段 Love Lab 观察……未给原始论文、样本量或统计信息，不能视为实验证明。”</td><td class="align-left">“高特曼实验室证明，暂停 30 分钟能降低心率、改善沟通。”</td></tr><tr><td class="align-left">介绍“四秒”</td><td class="align-left">“Crucial Learning 的署名专栏用‘大约四秒形成判断’作提醒，该说法未附来源。”</td><td class="align-left">“大脑会在四秒内做出判断，所以你要数四秒。”</td></tr><tr><td class="align-left">介绍“最善意假设”</td><td class="align-left">“该专栏说，作最善意假设不是替行为开脱，而是松动自己已认准的故事；专栏没有讨论真实伤害或权力不对等时怎么办。”</td><td class="align-left">“只要往好处想，冲突就能解决；对方一定有苦衷。”</td></tr><tr><td class="align-left">介绍 CNVC</td><td class="align-left">“CNVC 官网的说明（由认证培训师 Myra Walden 撰写）提出……”</td><td class="align-left">“非暴力沟通创始人罗森伯格说……”</td></tr><tr><td class="align-left">给出综合流程</td><td class="align-left">“把这些页面放在一起，可以得到一条候选流程……这是归纳，不是经检验的方案。”</td><td class="align-left">“按这五步做，你就不会再冲动发言。”</td></tr><tr><td class="align-left">描述效果</td><td class="align-left">“目前只能说，这些做法在多个页面被建议；是否减少冲动发言，本批来源没有测量。”</td><td class="align-left">“实践表明，这套方法能减少 80% 的冲动发言。”</td></tr><tr><td class="align-left">描述暂停</td><td class="align-left">“暂停是从‘想立刻说’到‘实际说出口’之间多出一个选择空间，之后仍要回来谈。”</td><td class="align-left">“暂停就是压住火气、什么都别说，等对方先低头。”</td></tr><tr><td class="align-left">描述自我同理</td><td class="align-left">“CNVC 的说明把自我同理描述为……并说它不等同于忍到没情绪；页面没有讨论它会不会变成反刍。”</td><td class="align-left">“先在心里原谅对方，你的气就消了。”</td></tr><tr><td class="align-left">危机情境</td><td class="align-left">“如果你正面临即时人身危险、暴力、虐待或自伤风险，本文不适用，请优先寻求当地紧急支持与专业帮助。”</td><td class="align-left">“先深呼吸，数到十，再和对方好好谈。”</td></tr><tr><td class="align-left">未知之处</td><td class="align-left">“对方不接受暂停怎么办？本批材料没有涉及。”</td><td class="align-left">“如果对方不让你暂停，你就告诉他你在乎他。”</td></tr></tbody></table></div>
+<hr>
+<h2>8. 成稿交付前自查清单</h2>
+<ul><li>[ ] 每个“某人说 / 某机构建议”都有可点击的 S01–S04 链接，且没有 S01–S04 之外的来源或编造引用。</li><li>[ ] 全文没有“研究表明 / 实验证明 / 科学证明 / 数据显示”。</li><li>[ ] 没有把 Love Lab 写成实验证明；没有补写原始论文或统计值。</li><li>[ ] 没有把 CNVC 页面写成 Rosenberg 本人原文；没有把 NVC 写成已证实有效。</li><li>[ ] “20 分钟”“24 小时”“四秒”“大脑平静”“情绪温度下降”均标注为单源建议或未附来源的主张。</li><li>[ ] 没有承诺“完全避免 / 100% / 再也不 / 立竿见影”。</li><li>[ ] “暂停”被定义为选择空间，不等于闭嘴、压抑、冷战或永远回避；同时提到暂停可能被误解为冷处理的代价。</li><li>[ ] 没有把“冲动发言”等同于一切情绪表达；没有暗示读者不该有情绪。</li><li>[ ] 没有临床诊断、治疗、药物建议；没有把危机情境用一般沟通建议处理；没有编造热线号码。</li><li>[ ] 明确写出本批四个来源都没有测量冲动发言、消息发送、事后后悔、关系伤害的减少；没有间接指标冒充直接结局。</li><li>[ ] 至少呈现“转移注意 vs 内部加工”和“固定时长 vs 状态转变”两组张力，且没有评判谁更优。</li><li>[ ] 给出了“最善意假设 / 自我同理”在真实伤害、反复失信、权力不对等情境下的边界，且标注为审慎推论。</li><li>[ ] 任何候选流程都标注为“综合推论 / 未经验证”，各环节来源标明。</li><li>[ ] 职场、家庭、线上文字、中文互动的适用性写为未核实；没有把伴侣冲突的“约定返回”当成通用规律。</li><li>[ ] “对方不接受暂停”“越停越气”“自我同理会不会变反刍”等写为证据不足，而不是编造答案。</li><li>[ ] 没有涉及话已出口后的道歉与修复步骤（或明确说明不属于本批范围）。</li><li>[ ] 读者画像以非临床成年人为默认假设，没有对读者年龄、性别、关系、文化作确定断言；没有刻板印象。</li><li>[ ] 标题、开头、结尾均不含过度承诺，结尾给出确定性与不适用范围。</li><li>[ ] 情绪上头时也能扫读：短段落、清晰小标题、术语有白话解释。</li><li>[ ] 没有写入本文件第 6 节以外的新“证据不足”之外的空白，也没有为了完整而虚构案例或细节。</li></ul>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>02 从业者 · 怎么维护一份项目风险清单？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么维护一份项目风险清单？ · 六步成稿</p>
+  <h1><span class="step-no">02</span> 从业者</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link is-active" href="02-practitioners.html" aria-current="page"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-02">
+<h1>02 实践者筛选：怎么维护一份项目风险清单？</h1>
+<h2>一、筛选口径</h2>
+<p>沿用 <code>01-clarify.md</code> 的暂定定义：本问题关注的是<strong>已经建立或准备建立风险清单之后，如何让清单在项目推进中持续保持准确、可用、可追溯</strong>。因此，本段把“维护”拆成四类可观察活动：</p>
+<ol><li><strong>字段与责任</strong>：清单记什么、每项风险由谁负责、谁维护整份清单；</li><li><strong>更新节奏与触发条件</strong>：何时定期评审、哪些事件要求立即更新；</li><li><strong>评审与升级</strong>：如何集体审议、如何上报超出容忍度的风险；</li><li><strong>质量与留痕</strong>：如何避免清单过长、过期、失焦，如何保留变更和评审证据。</li></ol>
+<p>筛选标准如下：</p>
+<ul><li><strong>有一手实践证据</strong>：本人或机构实际参与风险登记册的编制、评审、审计或维护，而不只是转述二手概念；</li><li><strong>公开写过具体做法</strong>：公开材料包含字段、责任人、节奏、触发条件、升级、质量控制等可操作内容；</li><li><strong>网页可免费打开</strong>：原始页面可公开访问，能够核对上下文；</li><li><strong>类型与局限清楚</strong>：区分官方制度、实践者文章、审计报告和供应商宣传。</li></ul>
+<p>以下按来源类型归类，<strong>不评分、不排名</strong>，顺序不代表推荐强度。</p>
+<h2>二、入选对象及理由</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">对象</th><th scope="col" class="align-left">来源类型</th><th scope="col" class="align-left">公开材料中的核心做法</th><th scope="col" class="align-left">在本轮中的用途</th></tr></thead><tbody><tr><td class="align-left">NHS England</td><td class="align-left">A 级，官方风险管理框架</td><td class="align-left">区分风险责任人与清单责任人；至少季度评审；新风险即发现即加入；重大决策时评审；紧急风险不等季度；统一平台记录</td><td class="align-left">正式制度、受监管组织分支</td></tr><tr><td class="align-left">Martin Hopkinson</td><td class="align-left">C 级，有署名的实践者文章</td><td class="align-left">分组字段；控制字段数量和风险数量；数据质量四问；工具审计追踪；常见故障清单</td><td class="align-left">轻量维护、最小可行分支</td></tr><tr><td class="align-left">英国国家审计署（NAO）</td><td class="align-left">A 级，官方审计报告</td><td class="align-left">审阅风险登记册等文件；英国水文局的月度常设议题和仪表盘案例；“活文件”判断；风险信息未支持决策的失效现象</td><td class="align-left">诊断、监督与案例证据</td></tr></tbody></table></div>
+<h3>1. NHS England：把角色、节奏和升级写入正式框架</h3>
+<p><strong>材料信息</strong>：NHS England《Risk Management Framework》，版本日期 2025 年 6 月 30 日，版本表记为 V4.0（2025 年全面修订），19 页 PDF。原文：
+<a href="https://www.england.nhs.uk/wp-content/uploads/2025/07/item-5-risk-management-annex-3.pdf" rel="noopener noreferrer">https://www.england.nhs.uk/wp-content/uploads/2025/07/item-5-risk-management-annex-3.pdf</a></p>
+<p><strong>公开写到的具体做法：</strong></p>
+<ul><li><strong>风险责任人与清单责任人分开。</strong> 风险责任人是一项风险的联络点，负责确保风险被识别、评估、管理和监测，清单信息至少按季度更新；清单责任人负责保存清单、定期评审并按规定升级。</li><li><strong>最低评审频率。</strong> 风险责任人至少每季度评审一次，适当的管理论坛也在同一时间尺度集体审议；文件还明确说，评审证据可能在评估遵守情况时被要求提供。</li><li><strong>新风险即时加入。</strong> 原文要求清单保持最新，评审不少于每季度一次，新发现的风险应立即加入。</li><li><strong>接受的风险也要监测。</strong> 即使风险被接受，仍须定期监测，因为情况变化可能改变处理方式。</li><li><strong>重大决策触发评审。</strong> 风险不仅要按周期看，还要在战略、业务规划、重大项目和新项目等重大决策中考虑。</li><li><strong>紧急情况绕开季度节奏。</strong> 新出现的高影响、高可能性风险，超出风险偏好的风险，或严重程度快速上升至红色的风险，应马上升级，不应等待季度报告周期。</li><li><strong>项目风险进入统一平台。</strong> 所有风险必须记录在统一平台，不能只保存在本地，项目风险也不例外；统一平台用于共享语言、升级、监督、保证和汇总。</li></ul>
+<p><strong>入选理由：</strong> 这份框架不是泛泛说“要定期评审”，而是把风险责任人、清单责任人、季度最低频率、重大决策触发、紧急升级和记录平台放在同一份可核对的公开文件中。对于“制度化维护”分支，它是直接的一手制度文本。</p>
+<p><strong>待核实项：</strong></p>
+<ul><li>这是 NHS England 的内部框架，适用于其组织结构和治理安排，不能直接当作所有项目的通用标准；</li><li>“至少每季度”是制度最低要求，不等于已被证明的最优频率；</li><li>文中提及的《Risk management process and procedures manual》未在本轮打开，具体流程、评分和升级阈值仍需另行核对；</li><li>框架覆盖企业级战略与运营清单，项目层面的要求主要体现在第 4 级“团队、工作项和项目”，直接搬到单个小项目时需要裁剪；</li><li>统一的 CoreStream 平台是 NHS England 的特定做法，不能据此推断其他工具或表格不适用。</li></ul>
+<h3>2. Martin Hopkinson：把“别维护太多”写成实践指南</h3>
+<p><strong>材料信息</strong>：Martin Hopkinson，《Risk Registers: A brief guide》，PM World Journal，Vol. XII，Issue IV，2023 年 4 月，3 页实践指南。作者介绍写明其有 30 年项目管理与项目风险咨询经验，曾任 APM《PRAM Guide》工具与技术部分的主要作者之一。PDF：
+<a href="https://pmworldjournal.com/wp-content/uploads/2023/04/pmwj128-Apr2023-Hopkinson-risk-registers-a-brief-guide.pdf" rel="noopener noreferrer">https://pmworldjournal.com/wp-content/uploads/2023/04/pmwj128-Apr2023-Hopkinson-risk-registers-a-brief-guide.pdf</a>
+网页摘要：<a href="https://pmworldjournal.com/article/risk-registers-a-brief-guide" rel="noopener noreferrer">https://pmworldjournal.com/article/risk-registers-a-brief-guide</a></p>
+<p><strong>公开写到的具体做法：</strong></p>
+<ul><li><strong>先明确清单用途。</strong> 风险登记册用于保存风险和风险应对的数据，并用于风险评审和报告；在建立清单之前，应先想清楚数据将怎样被使用。</li><li><strong>把字段压缩到能支持决策的五组：</strong><ol><li>描述：风险标题、风险状态、风险描述；</li><li>责任：风险责任人、风险承担组织；</li><li>行动：行动描述、行动责任人、计划完成日期、行动状态；</li><li>估计：发生概率，以及对进度、成本、产品的影响；</li><li>排序或筛选字段：如项目阶段、升级状态。</li></ol></li><li><strong>警惕字段过多。</strong> 作者建议先数一数：如果一项风险配五个缓解行动，把工具里的所有字段都填满，需要多少数据；再问这些字段是否真的用于决策。</li><li><strong>控制风险数量。</strong> 风险太多会造成注意力分散和不可持续的行政负担；把风险拆得过细，还可能把责任从最有影响力的管理者手中移走。作者建议从较少的关键风险开始，随着流程取得信任再增加。</li><li><strong>把数据质量当作维护问题。</strong> 作者提出的四个检查点是：风险责任人是否定期评审、信息是否被用于报告；风险是否被清楚描述；责任分配是否合适；行政负担和风险总数是否适当。</li><li><strong>把审计追踪列为工具问题。</strong> 选择工具时要问：能否方便地查找、更新和共享数据；能否生成支持评审和决策的报告；是否提供易于访问的数据变更审计追踪；是否易于使用。</li><li><strong>常见故障包括：</strong> 维护对管理价值很小的字段；没有根据使用需要及时刷新数据；把风险登记册当成默认流程，即使其他方法更合适。</li></ul>
+<p><strong>入选理由：</strong> 这是少见的、直接以“维护风险登记册”为对象的实践者短文，具体到字段分组、风险数量、数据质量和审计追踪，适合回答“最小可行做法”和“为什么清单越填越死”。</p>
+<p><strong>待核实项：</strong></p>
+<ul><li>这是作者基于经验的实践指南，不是同行评议的实证研究，没有样本、对照或效果数据；</li><li>文章没有给出固定的评审频率，也没有规定具体的版本号、归档格式或保留年限；</li><li>“通常最重要的字段”是作者建议，不是标准强制要求；</li><li>发表于 2023 年，使用时应结合当前项目和组织要求核对；</li><li>没有具体项目案例，只有做法与故障清单。</li></ul>
+<h3>3. 英国国家审计署（NAO）：用审计案例看清单是否“活着”</h3>
+<p><strong>材料信息</strong>：National Audit Office，《Risk management in government: improving capability and decision-making》，HC 768，2026 年 11 月 18 日，52 页。原文：
+<a href="https://www.nao.org.uk/wp-content/uploads/2026/11/Risk-management-in-government-improving-capability-and-decisionmaking.pdf" rel="noopener noreferrer">https://www.nao.org.uk/wp-content/uploads/2026/11/Risk-management-in-government-improving-capability-and-decisionmaking.pdf</a></p>
+<p><strong>公开写到的具体做法与案例：</strong></p>
+<ul><li><strong>审计方法本身说明清单是核心证据。</strong> 报告说明，在案例研究中，审计人员审阅了风险管理框架、风险登记册、风险偏好声明和委员会文件等一套共同材料。</li><li><strong>英国水文局（UK Hydrographic Office）案例。</strong> 该机构基于用户研究开发了内部风险登记册和仪表盘：清单为风险责任人提供个性化视图，帮助他们管理风险和缓解措施；仪表盘让风险信息清晰可见，并成为月度部门管理会议和执行领导会议的常设议程。</li><li><strong>用仪表盘检查“是否最新”。</strong> 报告称，仪表盘使高级管理者能够监测风险信息是否最新、缓解行动是否逾期，并据此跟进个人和团队；引入仪表盘后，逾期行动数量显著下降。</li><li><strong>“活文件”判断。</strong> 报告图 2 把“确保风险登记册稳健，是反映重大风险的‘活文件’”列为持续监测和报告的做法之一；该图注明来源为 NAO 2023 年的另一份报告。</li><li><strong>失效现象。</strong> 报告同时指出，有些领导者不把风险管理视为支持知情决策的手段，在治理论坛中对其重视有限；这可能导致风险信息未被用于支持决策。</li></ul>
+<p><strong>入选理由：</strong> NAO 提供的不是模板，而是审计和案例证据：清单是否被用作会议常设议题、是否能显示最新性和逾期行动、是否真的进入决策。它适合用来判断清单是“活着”还是“交差”。</p>
+<p><strong>待核实项：</strong></p>
+<ul><li>报告明确说，案例研究提供的是定性证据，不具有统计代表性；英国水文局的案例不能证明所有组织照做都会得到同样结果；</li><li>仪表盘由该机构内部开发，逾期行动下降是报告中的案例收益，不是独立因果评估；</li><li>报告没有给出项目级维护模板，也没有规定统一的评审频率；</li><li>报告讨论的是英国政府范围，直接迁移到其他行业、地区或小团队仍需核对；</li><li>“活文件”表述来自报告引用的 2023 年 NAO 文件，不是 2026 年报告新做的效果研究。</li></ul>
+<h2>三、明确排除项</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">候选对象</th><th scope="col" class="align-left">打开与核对情况</th><th scope="col" class="align-left">排除理由</th></tr></thead><tbody><tr><td class="align-left">HM Treasury《Orange Book》</td><td class="align-left">已打开 GOV.UK 页面及核心 HTML；2023 年 5 月版，页面最近更新于 2026 年 11 月 18 日</td><td class="align-left">属于 A 级官方框架，但核心文本只在保证映射等少数位置提到风险登记册，未集中回答“清单如何维护”。本轮不把它当作维护做法的直接证据，避免用宏观原则替代具体实践</td></tr><tr><td class="align-left">ISO 31000 官方标准页面</td><td class="align-left">原始页面返回 403，未能核对标准正文或摘要</td><td class="align-left">无法核实具体条款，不纳入；任何关于 ISO 31000 如何规定风险登记册维护的说法均属未核实</td></tr><tr><td class="align-left">PMI Learning Library 风险管理入口</td><td class="align-left">原始页面返回 403</td><td class="align-left">未能打开具体文章，不纳入；不引用未核对的内容</td></tr><tr><td class="align-left">David Hillson / Risk Doctor 的 Briefings 索引页</td><td class="align-left">原始页面返回 403</td><td class="align-left">未能核对具体简报内容，不纳入</td></tr><tr><td class="align-left">Atlassian Confluence 风险登记册模板</td><td class="align-left">原始页面可访问，列有字段、责任人、状态和“每周前五项”等建议</td><td class="align-left">属于 D 级供应商模板和营销内容，无法核查真实使用情况、维护节奏和效果；按 01 的证据标准，只能说明“存在这种模板”，不能作为一手实践证据或最佳做法依据。因此不进入主名单</td></tr></tbody></table></div>
+<h2>四、证据边界</h2>
+<p>本轮三位入选对象可以支撑以下判断：</p>
+<ul><li>正式制度中可以把<strong>风险责任人</strong>和<strong>清单责任人</strong>分开，并把季度最低评审与重大决策、紧急风险触发结合起来；</li><li>轻量维护需要把字段和风险数量控制在可承受范围内，并把“责任人是否定期评审、信息是否用于报告”作为数据质量检查点；</li><li>判断清单是否有效，不能只看“有没有填”，还要看它是否是最新信息、是否驱动行动、是否进入会议和决策。</li></ul>
+<p>仍缺证或只能有限使用的地方：</p>
+<ol><li><strong>最优频率和触发阈值缺证待补。</strong> NHS England 给的是“至少每季度”，NAO 案例是“月度常设议题”，Hopkinson 只说“定期评审”，没有比较不同频率效果的研究。</li><li><strong>版本控制和归档细则缺证待补。</strong> Hopkinson 把审计追踪列为工具选择问题，NHS England 说评审证据可能被要求提供，但公开原文没有规定版本号规则、保留年限或归档格式。</li><li><strong>小团队、受监管项目、多项目组合之间的直接比较缺证待补。</strong> 现有材料分别展示了正式制度与轻量做法，但没有对照试验说明哪种维护方式在何种条件下更有效。</li><li><strong>评审做法与项目结果之间的因果关系缺证待补。</strong> NAO 的案例报告了逾期行动减少，但没有证明这直接带来项目成功率提升。</li><li><strong>英国以外情境的可迁移性未核实。</strong> 三份材料均来自英国语境，其他法域和行业需另行核对。</li><li><strong>供应商模板的独立有效性缺证待补。</strong> 本轮不把 Atlassian 模板纳入证据链，也不据其提出规范性建议。</li></ol>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么用电饭煲煮出一锅软硬合适的米饭？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么用电饭煲煮出一锅软硬合适的米饭？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：电饭煲煮出软硬合适的米饭</h1>
+<h2>0. 本步状态与使用约定</h2>
+<p>本文是交给成稿步骤的最终上下文，供成稿时直接取用，不需要再回读 01、03、04。</p>
+<p><strong>核对状态说明。</strong> 本步在只读访问 S1 至 S4 的页面链接时，访问请求被环境拒绝，因此未完成本会话内的重新打开。以下涉及这些页面具体内容的陈述，均按“未核实（05 未复核）”管理，只沿用 03 于 2026-12-23 的实际打开与核对记录；04 也记录了重新打开失败。成稿步骤应优先重新打开并复核关键句；若仍无法打开，正文只能以“据该来源页面”或“据 03 核对记录”呈现，并在来源表标注“未核实”，不得写成“本次已核实”。</p>
+<p>04 的正文在本步输入中被截断，缺失部分不补写，不引用其中不可见的“I1 至 I5”等编号。以下推论编号仅在本文件内部使用。</p>
+<p><strong>链接处理。</strong></p>
+<ul><li>S1 的正确链接是 <a href="https://store.zojirushi.com/pages/faq-rice-cookers" rel="noopener noreferrer">https://store.zojirushi.com/pages/faq-rice-cookers</a>。04 附录中的 <code>S05: https://store.z</code> 是残缺链接，在本文中不得使用。</li><li>S3 的 Markdown 版本与主页同文，不构成第二个独立来源。</li><li>E1 至 E3 是 02 的排除项，未进入 03 的原文核对，不作为本题证据。</li><li>所有来源只读公开页面，未登录、未绕过付费墙、未递归抓取整站。</li></ul>
+<hr>
+<h2>一、读者画像</h2>
+<p>以下是根据写作任务设定的<strong>编辑用假定读者画像</strong>，不是用户调研统计。</p>
+<h3>1.1 核心读者</h3>
+<p>中文家庭做饭者，家里有电饭煲，平时以煮白米饭为主；愿意动手试一两次，但不想研究食品科学；希望读完几分钟内就知道“下一锅该怎么改”；典型困扰不是完全不会煮饭，而是同一袋米、同一台锅，有时偏硬、有时偏软、有时粘成团。</p>
+<p>读者可能使用普通机械式、电子式、IH 或压力型电饭煲，也可能使用配套量杯、刻度线或自己的量杯。读者未必能准确说出自己的米是粳米还是籼米、新米还是陈米、是不是免洗米；文章不能假设读者已经知道这些。</p>
+<h3>1.2 三类典型处境</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">处境</th><th scope="col" class="align-left">读者最需要什么</th><th scope="col" class="align-left">写作含义</th></tr></thead><tbody><tr><td class="align-left">按刻度或“1 杯米 1 杯水”煮，结果仍不稳定</td><td class="align-left">知道哪些条件没有对齐，以及下一锅只改哪一个变量</td><td class="align-left">先给条件表，不急着给一个“更准的比例”</td></tr><tr><td class="align-left">换米、换品牌或换电饭煲后失准</td><td class="align-left">一套能迁移的调整方法，而不是只针对某台锅的配方</td><td class="align-left">把“先建基线、再小步试煮”写成主线</td></tr><tr><td class="align-left">常煮小份量，或常用预约、快煮</td><td class="align-left">这些程序选择可能怎样影响软硬，什么时候该查说明书</td><td class="align-left">单列程序变量，并注明证据多为方向性、单源</td></tr></tbody></table></div>
+<h3>1.3 认知起点与常见误区</h3>
+<p>写作时可以把以下误区当作“需要先松动的前提”，但不要用嘲讽口吻：</p>
+<ol><li>以为存在一个“米水比 1:1”或“1:1.2”几行字的万能答案。</li><li>以为所有电饭煲的“标准煮”“快煮”“预约”含义相同。</li><li>以为洗米越久、水越清越好，或者所有米都必须反复洗。</li><li>以为免洗米不需要调整水量或米量。</li><li>以为快煮只是更快、预约只是更方便，不影响口感。</li><li>以为米饭偏硬就是水少，夹生也可以中途开盖加水补救。</li><li>以为保温时间越长，米饭越软、越好吃。</li></ol>
+<h3>1.4 读完应能获得什么</h3>
+<p>成稿读完后，读者应能：</p>
+<ol><li>用“偏硬、适中、偏软”描述自己的目标，而不是把作者说的“适中”当成唯一正确答案。</li><li>说清自己这一锅的米种与状态、电饭煲和程序、量杯口径、米量、浸泡或预约情况。</li><li>知道下一锅大致往哪个方向改，以及一次只改一个变量。</li><li>知道公开来源没有回答什么：没有统一的“每杯加减多少毫升”，没有适用于所有机型的固定比例，也没有一洗就灵的补救步骤。</li></ol>
+<h3>1.5 语气与阅读场景</h3>
+<ul><li>面向“正在厨房里或准备煮下一锅”的人，不像论文摘要。</li><li>先给判断，再给条件；先给可执行动作，再解释来源和边界。</li><li>手机阅读为主：短段落，关键句加粗，优先用清单和表格。</li><li>语气像懂行的朋友：不吓唬、不卖产品、不把“可能”写成“一定”。</li><li>不确定处直接说“公开来源没有给出数值”或“这一点是个人经验”，不隐藏不确定性。</li></ul>
+<hr>
+<h2>二、问题界定</h2>
+<h3>2.1 核心问题</h3>
+<p>&gt; 在给定米种与米的状态、电饭煲类型与程序、烹饪份量和食用者偏好的条件下，如何确定可重复的记录方式与调整方向，使米饭软硬度落入可接受范围，并知道条件变化时大致该往哪个方向改？</p>
+<p>这不是在寻找唯一标准答案，而是在建立一套<strong>条件化的决策规则</strong>。成稿要回答三件事：</p>
+<ol><li>什么叫“软硬合适”，由谁定义；</li><li>哪些条件决定这一锅的起点和基线；</li><li>一锅不理想时，下一锅只改什么、为什么改，何时停止调整并查说明书。</li></ol>
+<h3>2.2 “软硬合适”的操作定义</h3>
+<p>以下是编辑用工作定义，用来帮助读者自评，<strong>不是来源验证过的感官量表或科学标准</strong>。成稿不得把它包装成实验结论。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">档位</th><th scope="col" class="align-left">可观察描述</th><th scope="col" class="align-left">写作提示</th></tr></thead><tbody><tr><td class="align-left">偏硬</td><td class="align-left">米粒中心有明显抵抗，咀嚼需要更久；表面偏干；颗粒可能发散或过硬</td><td class="align-left">不要自动等同于“夹生”；夹生是另一类失败</td></tr><tr><td class="align-left">适中</td><td class="align-left">米粒能咬透，有弹性，不粘牙；颗粒可分开又不至于散开；入口不干</td><td class="align-left">这是多数人的目标之一，但不是唯一正确目标</td></tr><tr><td class="align-left">偏软</td><td class="align-left">米粒容易压扁，粘牙或成团明显；表面湿软，颗粒轮廓较弱</td><td class="align-left">不要与“发粘”完全画等号；黏连感要单独看</td></tr></tbody></table></div>
+<p>写作时必须把三个维度分开问：</p>
+<ul><li><strong>硬度</strong>：咬下去需不需要费力，中心是否透。</li><li><strong>干湿度</strong>： Surface 是否偏干、偏湿，是否粘匙。</li><li><strong>黏连感</strong>：颗粒是松散、轻微粘连，还是明显成团。</li></ul>
+<p>“粘”不等于“软”，“干”也不完全等于“硬”。读者若说“太粘”，不能直接翻译成“水太多”或“没洗米”，只能作为可能原因之一。</p>
+<p>最终定义应是：</p>
+<p>&gt; 合适 = 读者选定的目标档位 + 该档位下可接受的范围 + 在固定米、锅、程序、量具和份量后能重复出现的结果。</p>
+<h3>2.3 每锅必须记录的条件</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">维度</th><th scope="col" class="align-left">至少要问什么</th><th scope="col" class="align-left">对写作的用途</th></tr></thead><tbody><tr><td class="align-left">米种与状态</td><td class="align-left">短粒或长粒、粳型或籼型、白米或糙米、免洗米、蒸谷米或转化米、新米或陈米、是否混米</td><td class="align-left">决定起点和适用条件；不能见一个比例就套所有米</td></tr><tr><td class="align-left">电饭煲与程序</td><td class="align-left">普通机械式、电子式、IH、压力型；标准煮、精煮、快煮、预约；品牌型号</td><td class="align-left">决定程序差异和说明书优先；不能把一个机型的结果外推</td></tr><tr><td class="align-left">量具与份量</td><td class="align-left">用配套量杯还是自己的杯；是毫升杯还是“电饭煲杯”；几杯米；是否刮平</td><td class="align-left">决定“1 杯”到底是什么；避免跨来源误换</td></tr><tr><td class="align-left">水与预处理</td><td class="align-left">淘洗几次、怎么洗、是否浸泡、浸泡多久、是否用预约、是否沥干</td><td class="align-left">决定有效浸泡和实际水量；也是冲突最多的地方</td></tr><tr><td class="align-left">目标与评价</td><td class="align-left">谁吃、想要偏软还是偏硬、评价硬度/干湿度/黏连感、何时试吃</td><td class="align-left">决定“合适”的标准；不能由作者单方面指定</td></tr></tbody></table></div>
+<p><strong>硬性要求：</strong> 成稿凡出现一个比例或数字，至少带上前三项条件；涉及浸泡、预约、快煮或免洗米时，再加对应条件。条件不全的数字，只能作为“某来源在其条件下的说法”，不能作为直接操作指令。</p>
+<h3>2.4 本题范围</h3>
+<p><strong>纳入讨论：</strong></p>
+<ul><li>家庭电饭煲煮白米，重点是短粒白米、长粒白米和日式短粒白米的常见场景。</li><li>普通白米与免洗米在计量上的差异；蒸谷米、预熟米只作为“不推荐或需另看标签”的边界。</li><li>机械式、电子式、IH、压力型作为条件变量；标准煮、快煮、预约作为程序变量。</li><li>偏硬、偏干、偏软、偏湿、黏连等家庭常见结果，以及下一锅的方向性调整。</li><li>小份量、米龄、品牌批次等条件变量，但只按现有证据的强度写。</li><li>糙米只在 S2 给出的单源建议范围内出现，不扩展成糙米专章。</li></ul>
+<p><strong>不纳入讨论：</strong></p>
+<ul><li>明火、砂锅、蒸锅、微波炉、普通压力锅等其他烹饪方式。</li><li>品牌、型号、价格和购买推荐；品牌只作为来源名称出现，不构成产品推荐。</li><li>食品安全、营养治疗、医学建议、特殊人群饮食、过敏或疾病限制。</li><li>粥、炒饭、寿司饭、糯米饭等其他米制品；这些另有目标。</li><li>大规模餐饮或商业厨房标准化。</li><li>电饭煲故障维修、电器改造、内胆损坏。</li><li>把“合适”扩展成香味、甜味、光泽、营养等全部品质。</li><li>夹生、糊底、溢锅的详细补救步骤；这些只作为边界，提醒读者不要把所有失败都归因于水量。</li><li>中途开盖加水、加米、换程序等“救这一锅”的操作；现有来源没有提供这类证据。</li></ul>
+<h3>2.5 最终回答的形态</h3>
+<p>成稿不应写成“记住这个比例”的单一食谱，而应写成：</p>
+<ol><li>一句条件化结论；</li><li>一张“先对齐条件”的表；</li><li>一套“先建基线，再一锅只改一个变量”的方法；</li><li>一张“看到什么现象，下一锅先试什么”的决策表；</li><li>一段“哪些问题目前没有答案”的证据边界。</li></ol>
+<hr>
+<h2>三、可用证据清单（带链接）</h2>
+<p>&gt; 以下内容均依据 03 于 2026-12-23 的实际打开与核对记录；05 未能重新打开，统一标注为“未复核”。页面内容具体表述是否与原文逐字一致，成稿前应再次核对。</p>
+<h3>3.1 来源总表</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">来源与页面性质</th><th scope="col" class="align-left">页面信息</th><th scope="col" class="align-left">证据地位</th><th scope="col" class="align-left">05 核对状态</th></tr></thead><tbody><tr><td class="align-left">S1</td><td class="align-left"><a href="https://store.zojirushi.com/pages/faq-rice-cookers" rel="noopener noreferrer">象印在线商店：FAQ-Rice Cookers</a></td><td class="align-left">制造商官方 FAQ；页面无发布日期；Q1 至 Q32 正文可读</td><td class="align-left">厂商操作建议与自述测试；不独立</td><td class="align-left">03 已核对；05 未复核</td></tr><tr><td class="align-left">S2</td><td class="align-left"><a href="https://www.goodhousekeeping.com/food-recipes/cooking/a73404200/how-to-cook-perfect-rice-rice-cooker/" rel="noopener noreferrer">Good Housekeeping Test Kitchen：How to Cook Perfect Rice in a Rice Cooker</a></td><td class="align-left">署名媒体测试厨房文章；标注 2026-08-11；含联盟链接</td><td class="align-left">媒体测试声明与操作建议；未披露原始数据</td><td class="align-left">03 已核对；05 未复核</td></tr><tr><td class="align-left">S3</td><td class="align-left"><a href="https://help.yum-asia.com/cooking-and-more/my-cooked-rice-is-too-hard-or-soft" rel="noopener noreferrer">Yum Asia Help Centre：My cooked rice is too hard or soft</a></td><td class="align-left">品牌支持文档；无个人署名；元数据称 2026-08-22 发布、08-23 修改；带商店导航</td><td class="align-left">品牌售后/支持建议；有商业利益</td><td class="align-left">03 已核对；05 未复核</td></tr><tr><td class="align-left">S4</td><td class="align-left"><a href="https://www.justonecookbook.com/how-to-make-rice/" rel="noopener noreferrer">Just One Cookbook：How to Cook Rice in a Rice Cooker</a></td><td class="align-left">个人食谱博客；作者 Namiko Hirasawa Chen；标注更新 2025-02-25</td><td class="align-left">个人家庭经验与操作建议</td><td class="align-left">03 已核对；05 未复核</td></tr><tr><td class="align-left">S3-MD</td><td class="align-left"><a href="https://help.yum-asia.com/cooking-and-more/my-cooked-rice-is-too-hard-or-soft.md" rel="noopener noreferrer">Yum Asia 同文 Markdown</a></td><td class="align-left">S3 的同文版本</td><td class="align-left">不独立，不计为第二来源</td><td class="align-left">03 已核对；05 未复核</td></tr><tr><td class="align-left">E1</td><td class="align-left"><a href="https://www.usarice.com/thinkrice/how-to-cook-rice" rel="noopener noreferrer">USA Rice：How to Cook Rice</a></td><td class="align-left">02 排除项，未进入 03</td><td class="align-left">未核实，不作证据</td><td class="align-left">未复核</td></tr><tr><td class="align-left">E2</td><td class="align-left"><a href="https://www.epicurious.com/expert-advice/my-rice-cooker-isnt-fancy-but-its-perfect-article" rel="noopener noreferrer">Epicurious 产品随笔</a></td><td class="align-left">02 排除项，未进入 03</td><td class="align-left">未核实，不作证据</td><td class="align-left">未复核</td></tr><tr><td class="align-left">E3</td><td class="align-left"><a href="https://thewoksoflife.com/how-to-cook-rice-without-a-rice-cooker/" rel="noopener noreferrer">The Woks of Life：不用电饭煲煮饭</a></td><td class="align-left">02 排除项，未进入 03；原请求有重定向</td><td class="align-left">未核实，不作证据</td><td class="align-left">未复核</td></tr></tbody></table></div>
+<h3>3.2 S1 象印 FAQ</h3>
+<p>以下均据 03 记录，05 未复核：</p>
+<ul><li><strong>流程与机型差异。</strong> Q9 称煮饭分浸泡、加热、蒸制三部分：米需浸泡约 30 分钟，糙米更久；煮后再蒸约 15 分钟。Micom 电饭煲自动完成这些步骤，传统式只负责加热，浸泡和蒸制需手动完成。Q25 又明确时间取决于米量、米种和型号，所以“30 分钟、15 分钟”是总体流程说明，不是所有机型的固定程序。</li><li><strong>量杯口径。</strong> Q22 称随附量杯约 6 盎司，约为美制杯的 3/4；容量以未煮短粒白米的 6 盎司杯计。按美制液量换算约为 177 毫升，这只是单位换算，不是原文数值。</li><li><strong>洗米。</strong> Q17 称洗米可去除表面多余淀粉，使饭更蓬松。Q18 给出流程：用配套量杯量米，加冷水后立刻倒掉；不加水时用手画圈搅约 30 次；再加水、倒水，重复 2 至 3 次。</li><li><strong>免洗米导致偏硬的直接案例。</strong> Q28 称免洗米表面更光滑，一杯能装进更多米；若电饭煲没有“免洗米”专用程序，应按每杯少放一满茶匙米，否则米饭可能“cook up too hard”。这是本页最直接的水量之外导致偏硬的机制，但限定于免洗米计量。</li><li><strong>长粒白米与机型限制。</strong> Q19 称长粒白米可按每杯米配 1 又 1/4 杯水，使用“Mixed rice”程序；同时明确传统式电饭煲主要按短粒或中粒白米设计，这些比例不适用。</li><li><strong>蒸谷米或转化米。</strong> Q6 称这类米在象印电饭煲中会得到软烂、过度煮熟的结果，不推荐。</li><li><strong>海拔。</strong> Q31 称所有象印电饭煲测试到海拔 5000 英尺，压力机型也没有为高于 5000 英尺设计。</li><li><strong>测试声明。</strong> Q19 写有“We&#x27;ve conducted thorough tests on different rice and grains”，Q6 写有“Our extensive testing ensures...”，但页面没有样本量、测试米品牌、仪器、统计结果或测试日期。只能证明“制造商这样声称”，不能证明其量化依据。</li></ul>
+<h3>3.3 S2 Good Housekeeping</h3>
+<p>以下均据 03 记录，05 未复核：</p>
+<ul><li><strong>测试厨房声明。</strong> 页面称测试厨房发现“1:1”对长粒白米（包括 basmati、jasmine）和短粒白米效果最好，但同一段明确要求“check the manufacturer’s instructions”，因为具体比例会随型号变化。</li><li><strong>白米配方与流程。</strong> 1 杯长粒白米配 1 杯水，盐可选；在细网筛或内胆中洗米；把米、水、盐放入内胆，搅匀并铺平；盖盖启动；程序结束后静置约 10 分钟，再翻松。文章另一处谈静置时写的是 5 至 10 分钟，配方步骤写 10 分钟。</li><li><strong>糙米。</strong> 1 杯糙米配 2 又 1/4 杯水，沿用同一流程。</li><li><strong>洗米与发粘。</strong> 文章称应洗到水变清，约三次冲洗；米饭发粘可能是水太多和/或没有洗米，并称洗米是避免发粘、获得蓬松分离颗粒的“must”。</li><li><strong>时间。</strong> 白米通常 20 至 30 分钟，糙米 45 至 50 分钟；同时说明时间受米量、米种和型号影响。</li><li><strong>证据限制。</strong> 有署名测试厨房声明，但未披露测试了多少款电饭煲、哪些米品牌、样本量、评价者，也没有盲评或质构数据。页面没有说明短粒品种、是否浸泡和具体机型，因此不能直接裁决它与其他来源的冲突。</li></ul>
+<h3>3.4 S3 Yum Asia Help Centre</h3>
+<p>以下均据 03 记录，05 未复核：</p>
+<ul><li><strong>影响因素。</strong> 开篇称最终口感受米的种类、水量、烹饪方法和所选程序影响；质地不理想不一定代表电饭煲故障。</li><li><strong>预约与快煮。</strong> 使用预约功能会让米在烹饪前浸泡吸水，可能使饭更软；快煮程序加热时间更短，可能比标准程序略硬。</li><li><strong>水量微调。</strong> 如果饭太硬或偏干，下次“加一点水”；如果太软或偏湿，下次“少一点水”；并明确建议“make small adjustments rather than making large changes to the water level”。</li><li><strong>米的状态。</strong> 要求使用未煮过的生米，不要用预熟米、快熟米或蒸谷米。</li><li><strong>煮后处理。</strong> 煮完后在“KEEP WARM”状态静置数分钟，再轻搅，让水分重新分布并散出蒸汽。</li><li><strong>批次差异。</strong> 不同品种、品牌、米龄和加工方式都会让结果不同，即使步骤相同也可能需要调整水量。文章末尾请读者在仍无法解决时提供米种、米量、水量、所选程序和成品照片，说明它属于售后排障语境。</li><li><strong>证据限制。</strong> 品牌支持文档，不是实验报告；没有说明建议来自测试数据、客服统计还是工程经验；没有具体型号、米种、每杯增减多少水的数值；“加一点/少一点”无法直接换算为操作单位。</li></ul>
+<h3>3.5 S4 Just One Cookbook</h3>
+<p>以下均据 03 记录，05 未复核：</p>
+<ul><li><strong>适用米种与比例。</strong> 文章明确针对日式短粒白米。按体积给出“米比水 1:1.1 或 1:1.2”的日式做法：一个电饭煲杯 180 毫升米，加 200 毫升室温水；如果坚持 1:1，则必须先在另外的水中浸泡 20 至 30 分钟并充分沥干，再按 1:1 量水。</li><li><strong>操作流程。</strong> 用杯量米并刮平；快速冲洗两次，再轻柔洗米并冲洗三次；用细网筛充分沥干；把米和量好的水放入内胆；浸泡至少 20 至 30 分钟；选择白米程序启动；作者的电饭煲从启动到结束约 55 分钟，其中含 10 分钟蒸制；若机器不包含蒸制，煮完再让饭蒸 10 分钟；最后用饭勺竖切翻松。</li><li><strong>换米与批次。</strong> 新米应略微减少水；换不同品牌米时先试煮再调水。作者写道，她家常在进口日本米的电量线之上再多加一点水，因为按刻度线煮会“a bit too dry”。</li><li><strong>份量。</strong> 建议一次至少煮 2 至 3 个电饭煲杯，理由是锅内米量太少时受热和蒸汽循环不如中等份量均匀。</li><li><strong>设备条件。</strong> 作者使用 5.5 杯象印压力 IH 电饭煲，文中列出该机型有 white（regular、softer、harder）等菜单，但本页没有解释何时选择 softer 或 harder。</li><li><strong>证据限制。</strong> 个人家庭经验，没有对照试验、重复次数、盲评或仪器测量；“略减水”“略多水”没有量化。米水比例只针对日式短粒白米，不直接外推到中式粳米、籼米、糙米或免洗米。</li></ul>
+<h3>3.6 不计入证据或不可使用的链接</h3>
+<ul><li><strong>S3-MD</strong> 是 S3 的同文版本，不是独立互证。</li><li><strong>E1 至 E3</strong> 是 02 的排除项，未进入 03 的原文核对；仅保留链接以备查，不写进正文证据。</li><li><strong><code>https://store.z</code></strong> 是 04 附录中的残缺链接，疑似从 S1 的 URL 排版错误产生；不得使用，也不得据此设立“S05”。</li><li>任何未在 S1 至 S4 原文中出现、仅凭标题或二手转述补出的数字、机理或操作，均不得写入。</li></ul>
+<h3>3.7 证据缺口</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">缺口</th><th scope="col" class="align-left">对成稿的直接影响</th></tr></thead><tbody><tr><td class="align-left">没有“偏硬或偏软时每杯加减多少水”的量化梯度</td><td class="align-left">只能写方向与小步调整，不能写每杯固定毫升数</td></tr><tr><td class="align-left">没有独立复现实验，测试声明未附样本量、型号清单、米品牌、仪器或原始记录</td><td class="align-left">不能写“研究证明”“实验表明最佳”</td></tr><tr><td class="align-left">来源主要覆盖日式短粒白米、美国长粒米或厂商自述</td><td class="align-left">不能直接代表所有中式粳米、籼米、新陈混掺、免洗米和普通机械式电饭煲</td></tr><tr><td class="align-left">没有可重复的家庭感官评分或质构数据</td><td class="align-left">“偏硬、适中、偏软”只能作为编辑工作定义，不能声称是科学标准</td></tr><tr><td class="align-left">白米 1:1 与 1:1.1 至 1:1.2、洗米必要性、煮后蒸还是保温等冲突未在同一条件下验证</td><td class="align-left">只能并列呈现条件差异，不能按来源数量投票</td></tr><tr><td class="align-left">没有中途补救的可靠证据</td><td class="align-left">不写成“开盖加水再煮”等救锅步骤</td></tr><tr><td class="align-left">来源没有给出米和水的克重换算</td><td class="align-left">不自行编造“多少克米配多少毫升水”的精确配方</td></tr></tbody></table></div>
+<hr>
+<h2>四、可引用的推论及其边界</h2>
+<p>以下推论是编辑层面的整合，不是来源原文直接写出的结论。成稿可以采用其“方向”，但必须保留“边界”和证据强度。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">可写入的结论</th><th scope="col" class="align-left">依据</th><th scope="col" class="align-left">证据强度</th><th scope="col" class="align-left">必须写出的边界与禁止升级</th></tr></thead><tbody><tr><td class="align-left">I1</td><td class="align-left">不存在跨米种、跨机型、跨口味的万能水米比；基线必须条件化。</td><td class="align-left">S1 Q25；S2 要求查制造商说明；S3 开篇列多种因素；S4 限定日式短粒白米</td><td class="align-left">四源方向一致；不是独立实验</td><td class="align-left">只能说“条件化”；不能说明哪个因素最重要，不能写“水量决定一切”或“米种决定一切”</td></tr><tr><td class="align-left">I2</td><td class="align-left">“杯”不是统一单位：S1 的配套杯约 6 盎司，约为美制杯的 3/4；S4 的电饭煲杯为 180 毫升；S2 没有定义“cup”。</td><td class="align-left">S1 Q22；S4；S2</td><td class="align-left">强，属于单位事实与直接换算</td><td class="align-left">只能说明跨来源比较要换算；不能据此说某来源比例错；不能擅自把 S2 默认成 240 毫升杯；来源没有给克重换算，不要自行给克数</td></tr><tr><td class="align-left">I3</td><td class="align-left">米饭太硬或偏干时，下一锅可小幅增加水量；太软或偏湿时，下一锅可小幅减少水量；原则是“小步调整”，不是大幅改变。</td><td class="align-left">S3 最直接；S4 有“按刻度偏干、略多加水”的对应经验；S1 有免洗米过量导致偏硬的单一案例</td><td class="align-left">方向：中，S3 为通用规则单源，S4 部分对应；量化：缺证</td><td class="align-left">只有方向，没有每杯毫升数、没有线性曲线、没有“几次必成”；硬不一定是水少，可能涉及夹生、程序或米本身；不要写中途开盖加水；“干”和“硬”要分开描述</td></tr><tr><td class="align-left">I4</td><td class="align-left">预约或预浸泡可能让米饭偏软；快煮可能比标准程序略硬。</td><td class="align-left">S3；S1 称 Micom 自动浸泡约 30 分钟；S4 人工浸泡 20 至 30 分钟</td><td class="align-left">方向：S3 单源；S1、S4 只支持“浸泡是日式流程常见环节”</td><td class="align-left">仅对具备相应程序的机型；自动浸泡后再手动浸泡可能叠加；快煮是“可能略硬”，不是必然；不能推广到所有机型或所有米</td></tr><tr><td class="align-left">I5</td><td class="align-left">米的加工方式会改变“同样一杯米”的实际效果：免洗米表面更光滑、每杯装米更多，按普通米计量可能偏硬；蒸谷米或预熟米另有适用性问题。</td><td class="align-left">S1 Q28；S1 Q6；S3 要求用生米、不用预熟米/快熟米/蒸谷米</td><td class="align-left">建议层面两源一致；免洗米机理为 S1 单源</td><td class="align-left">只适用于对应米型与机型；不是所有免洗米都要减米；不等于“免洗米不能洗”；不引出健康结论；不把“不推荐”写成“有毒”或“绝对不能吃”</td></tr><tr><td class="align-left">I6</td><td class="align-left">常规白米洗米可去除表面多余淀粉，有助于米饭松散、不粘。</td><td class="align-left">S1 Q17、Q18；S2；S4</td><td class="align-left">三源方向一致；机理为来源自述，无独立测量</td><td class="align-left">不覆盖免洗米、强化米等特殊加工米；“洗到水清”和“必须洗”不能绝对化；没有数据把洗米次数与软硬程度量化；不写农药、砷、健康等未经本题核对的延伸</td></tr><tr><td class="align-left">I7</td><td class="align-left">程序结束后不要立刻开盖翻动，应先停留一段时间，再翻松；翻松有助于散汽和水分再分布。</td><td class="align-left">S1 蒸约 15 分钟；S2 静置约 10 分钟，另一处 5 至 10 分钟；S3 保温数分钟；S4 蒸约 10 分钟</td><td class="align-left">四源方向一致；动作与时长不一致</td><td class="align-left">“蒸”“静置”“保温”不是同一个动作；不能统一写成“固定 10 分钟”；S2 自身有 5 至 10 与 10 分钟两种写法；应按具体机型说明书；不要写无限保温；这不是水量错误的补救措施</td></tr><tr><td class="align-left">I8</td><td class="align-left">米龄、品牌、批次和加工方式会影响所需水量；新米可略微减少水，换品牌应先试煮。</td><td class="align-left">S3 列米龄、品牌、加工为变量；S4 给新米与换品牌经验</td><td class="align-left">变量方向多源；新米具体做法为 S4 个人经验</td><td class="align-left">“新米”定义未统一，“略减”无量化；不能写所有新米都少水；换品牌先试煮是个人建议，不是实验结论</td></tr><tr><td class="align-left">I9</td><td class="align-left">米量会影响时间；份量过小可能受热不均；海拔是机型说明书需要核对的条件。</td><td class="align-left">S1、S2 称时间受米量影响；S4 称至少 2 至 3 杯；S1 称测试至 5000 英尺</td><td class="align-left">时间方向多源；“2 至 3 杯”“5000 英尺”均单源</td><td class="align-left">不能写“必须至少煮 2 杯”；不能说所有电饭煲在 5000 英尺以上都不能用；没有海拔调整参数；成稿最多提醒查说明书，不能给通用海拔方案</td></tr><tr><td class="align-left">I10</td><td class="align-left">现有证据只能支持条件化的方向判断，不足以支持精确预测、最佳比例或独立验证。</td><td class="align-left">四源均无样本量、原始记录、盲评或仪器数据；S1、S2 测试声明未附数据</td><td class="align-left">强，属于证据质量判断</td><td class="align-left">可以写“厂商建议”“媒体测试厨房声明”“个人经验”；不可写“研究证明”“科学实验表明”“最佳比例”；S1、S2 的测试只是自述，不是本文独立核实</td></tr></tbody></table></div>
+<h3>4.1 最需要守住的四条边界</h3>
+<ol><li><strong>方向不等于剂量。</strong> S3 说“太硬加一点水、太软少一点水”，只支持方向，不支持“每杯加 10 毫升”或“每杯减 10%”。</li><li><strong>单源不等于无效，但不能升级。</strong> S3 的预约/快煮方向、S1 的免洗米减米、S4 的新米减水，可以写，但要署名并限定条件。</li><li><strong>条件不对齐的冲突不裁决。</strong> 白米 1:1 与 1:1.1 至 1:1.2 的差异，不能按“哪个来源多”投票，也不能说“其中一个错了”。</li><li><strong>家庭验证只能降低不确定性。</strong> 米量、杯口、水位、环境和主观口感都有误差；一次成功不证明找到万能公式，一次失败也不证明来源全错。</li></ol>
+<hr>
+<h2>五、成稿建议框架</h2>
+<p>以下是推荐的信息顺序和可用组件，不是逐字模板。成稿可以调整文风，但不能省略条件、证据性质和边界。</p>
+<h3>5.1 推荐结构</h3>
+<ol><li><strong>开头：先拆掉“万能比例”。</strong> 用一句话告诉读者：软硬合适取决于米、锅、程序、份量和口味；今天要做的，是找到自家基线，而不是背一个数。</li><li><strong>先定目标：</strong> 给出“偏硬、适中、偏软”的工作定义，让读者认领自己的目标，并提醒把硬度、干湿度、黏连感分开看。</li><li><strong>再对齐条件：</strong> 用一张简表列出米种与状态、电饭煲与程序、量杯与份量、浸泡或预约、目标结果。</li><li><strong>建基线：</strong> 先按电饭煲说明书或当前配方煮一锅，不急着大改；量具、米量和程序都记下来。</li><li><strong>一锅只改一个变量：</strong> 按“症状—下一锅方向”表调整，不改其他条件；尽量重复一次再判断。</li><li><strong>处理例外：</strong> 夹生、糊底、溢锅、中途开盖等不要套用水量规则，转为查说明书或售后。</li><li><strong>收束到证据边界：</strong> 说明公开来源没有给出精确增量、独立复现和统一感官标准，读者需要在自己家里完成最后一步。</li></ol>
+<h3>5.2 “一锅法”操作框架</h3>
+<p>标注为<strong>编辑建议的试验方法，不是来源验证过的方案</strong>：</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">步骤</th><th scope="col" class="align-left">读者做什么</th><th scope="col" class="align-left">写作要点</th></tr></thead><tbody><tr><td class="align-left">1</td><td class="align-left">选定目标档位：偏硬、适中或偏软</td><td class="align-left">不替读者规定“适中才是正确”</td></tr><tr><td class="align-left">2</td><td class="align-left">记下米种与状态、电饭煲与程序、量杯、米量、水量、浸泡或预约</td><td class="align-left">建议用手机备忘录或文末表格</td></tr><tr><td class="align-left">3</td><td class="align-left">按说明书或当前配方煮一锅，作为基线</td><td class="align-left">不一开始同时改水、改程序、换米</td></tr><tr><td class="align-left">4</td><td class="align-left">按说明书完成煮后停留，再翻松；按三维度评价</td><td class="align-left">不同机器的“蒸/保温”不同，不统一固定时长</td></tr><tr><td class="align-left">5</td><td class="align-left">下一锅只改一个方向：水多一点、水少一点、换标准程序或检查浸泡</td><td class="align-left">只改一个变量，其他条件保持不变</td></tr><tr><td class="align-left">6</td><td class="align-left">若结果仍不稳定，重复一次；仍无规律就回到条件表和说明书</td><td class="align-left">不把一次偶然结果当规律</td></tr></tbody></table></div>
+<h3>5.3 “症状—下一锅方向”决策表</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">读者看到的现象</th><th scope="col" class="align-left">下一锅优先尝试</th><th scope="col" class="align-left">依据与强度</th><th scope="col" class="align-left">不要写成</th></tr></thead><tbody><tr><td class="align-left">米饭偏硬、偏干，但米粒能咬透</td><td class="align-left">下次把水量小幅上调；若正用快煮，可改用标准程序试一次；若用免洗米且按普通米满杯计量，检查是否装得过多</td><td class="align-left">S3 水量方向；S3 快煮方向；S1 免洗米案例。均按条件化方向使用</td><td class="align-left">“每杯加多少毫升”；“所有硬饭都只是水少”</td></tr><tr><td class="align-left">米饭偏软、偏湿，米粒容易压扁</td><td class="align-left">下次把水量小幅下调；若使用预约或机器带自动浸泡，检查是否又叠加了手动浸泡</td><td class="align-left">S3 水量方向；S3 预约方向；S1 自动浸泡说明</td><td class="align-left">“每杯减多少毫升”；“所有软饭都只减水”；“浸泡越久越软”</td></tr><tr><td class="align-left">米饭黏连明显、成团</td><td class="align-left">先分开看是偏湿、偏软还是品种本身的黏性；再检查水量和洗米情况</td><td class="align-left">S2 称发粘可能是水太多和/或没洗米；属于可能的排查方向</td><td class="align-left">“发粘就是没洗米”；“洗到水清一定解决”；“粘就是软”</td></tr><tr><td class="align-left">米粒中心硬、夹生；糊底；溢锅</td><td class="align-left">不套用“加水/减水”规则；先查说明书、操作步骤或售后，把失败类型分开</td><td class="align-left">不属于本题证据覆盖范围</td><td class="align-left">“夹生就开盖加水再煮”；“糊底刮掉继续吃”；用一句“水少”解释所有失败</td></tr></tbody></table></div>
+<h3>5.4 家庭试煮记录表</h3>
+<p>建议成稿附一个可复制的小表，标注为编辑建议：</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">日期</th><th scope="col" class="align-left">米种与状态</th><th scope="col" class="align-left">米量</th><th scope="col" class="align-left">量杯与水量</th><th scope="col" class="align-left">程序/预约/浸泡</th><th scope="col" class="align-left">结果：硬度/干湿/黏连</th><th scope="col" class="align-left">下一锅只改什么</th></tr></thead><tbody><tr><td class="align-left"></td><td class="align-left"></td><td class="align-left"></td><td class="align-left"></td><td class="align-left"></td><td class="align-left"></td><td class="align-left"></td></tr></tbody></table></div>
+<h3>5.5 标题与导语方向</h3>
+<p>可选方向，均为编辑表述，不是来源原句：</p>
+<ul><li>“电饭煲煮饭没有万能水米比：先定条件，再一锅只改一个变量。”</li><li>“米饭偏硬还是偏软？先别急着加水，看看米、锅和程序。”</li><li>“同一袋米煮出两种口感：你缺的可能不是比例，而是基线。”</li></ul>
+<p>导语应避免“今天教你一个绝招”式承诺，改用“公开来源能确认方向，但精确增量要你在家试出来”的诚实口吻。</p>
+<hr>
+<h2>六、逐条写作约束</h2>
+<p>以下为成稿阶段的硬性写作约束。每一条都按成稿最终文本检查。</p>
+<ol><li><strong>开头先给条件化结论，不先抛单一比例。</strong> 首段或前两段必须让读者知道：“没有万能水米比；先看米、锅、程序、份量和口味，再找自家基线。”不得用“1:1.2 是黄金比例”作标题或导语。</li><li><strong>核心答案必须是决策规则，不是一份食谱。</strong> 成稿至少要包含“条件表”“症状—下一锅方向表”“证据边界”三个组件；只给步骤而不给条件，不合格。</li><li><strong>必须先定义“软硬合适”。</strong> 使用本文的三档工作定义，并明确它是编辑用描述，不是科学量表；不得把“适中”写成唯一正确目标。</li><li><strong>每个比例必须带条件四元组。</strong> 米种与状态、电饭煲与程序、量杯与份量、浸泡或预约情况；缺一项的条件化数字，只能作来源介绍，不能写成直接操作建议。</li><li><strong>第一次出现“杯”时必须说明口径。</strong> 写清是配套量杯、180 毫升电饭煲杯，还是自己的量杯；不得把 S1 的 6 盎司杯、S4 的 180 毫升杯和 S2 未定义的“cup”混着用。</li><li><strong>来源比例只能各自带条件呈现，不能合并。</strong> S1 长粒白米 1:1.25 配“Mixed rice”程序；S2 白米 1:1；S4 日式短粒白米 1:1.1 至 1:1.2。不得把它们平均成“大约 1:1.1 万能比例”。</li><li><strong>每处来源性说法都要标出来源性质。</strong> 用“厂商建议”“媒体测试厨房声明”“品牌支持文档”“个人经验”区分；不得把四者混成“研究发现”。</li><li><strong>单源说法必须降级措辞。</strong> S3 的预约/快煮方向、S1 的免洗米减米、S4 的新米减水，用“可能”“据……页面”“在作者的经验中”等表述；不得写“已经证实”“肯定”。</li><li><strong>不得编造任何来源没有的量化说法。</strong> 禁止写“每杯加 10 毫升”“每杯减 5%”“浸泡 40 分钟一定更软”“某个温度一定正确”等，除非成稿阶段找到可核对的新来源并补充引用；不得把编辑猜测写成来源结论。</li><li><strong>不得把“小步调整”伪装成精确数字。</strong> 可以写“每次只做小幅调整，并记录结果”，或“以你能量准的最小单位为一步”；不得给出没有来源的固定毫升数。若编辑坚持给起步增量，必须明确标注“编辑建议，未经来源验证”，且不得归到任何来源名下。</li><li><strong>不得提供中途救锅步骤。</strong> 不写“开盖加水再煮”“中途加米”“反复重启程序”等；现有来源没有这类证据。失败的一锅只用于决定下一锅，不承诺救回。</li><li><strong>必须区分偏硬、偏干、夹生、偏软、偏湿、黏连。</strong> “硬”与“干”分开，“软”与“粘”分开；夹生、糊底、溢锅归为边界，不套用“水少/水多”的单一解释。</li><li><strong>不得裁决来源冲突。</strong> 白米 1:1 与 1:1.1 至 1:1.2、蒸 15 分钟与蒸/保温 5 至 10 分钟、洗米“必须”与免洗米另计，都要并列条件差异；不得写“其实 1:1 是错的”或“多源证明 1:1.2 更好”。</li><li><strong>洗米表述必须条件化。</strong> 只写“常规白米洗米可去除表面多余淀粉，有助于松散”；不得写“所有米都必须洗”“不洗就一定粘”“免洗米不能洗”。涉及免洗米、强化米时提醒看米袋标签。</li><li><strong>煮后停留与翻松按说明书，不统一固定时长。</strong> 可以写“四源都提到程序结束后先停留再翻松”，但必须说明“蒸/静置/保温”不是同一动作，时长从数分钟到约 15 分钟不等；不得写“固定焖 10 分钟最好”。</li><li><strong>不得写“保温越久越软”或“长时间保温更入味”。</strong> 来源只提到短时间停留和水分再分布，没有支持长时间保温的证据；不得鼓励长时间保温。</li><li><strong>关于新米、品牌、份量、海拔的说法只能作为条件变量。</strong> 新米“略减水”是 S4 个人经验，无量化；“至少 2 至 3 杯”是 S4 个人经验；“5000 英尺”是 S1 单源机型说明。不得写成普遍规律或直接操作指令。</li><li><strong>“一锅只改一个变量”和记录表必须标为编辑建议。</strong> 这是帮助读者做家庭验证的方法，不是来源实验结论；不得写成“科学实验证明一锅只改一个变量最有效”。</li><li><strong>决策表必须包含“什么时候停止调整并查说明书”。</strong> 夹生、糊底、溢锅、异常噪音、漏电、内胆损坏等情况，不继续套水米比，转说明书、售后或专业维修；不要把故障当口感问题。</li><li><strong>不得涉及健康、营养、食品安全延伸。</strong> 不写“洗米去农药”“免洗米更安全”“蒸谷米更有营养”“某米升糖更低”等；本题没有核对这类证据，也不在问题范围内。</li><li><strong>不得做品牌或购买推荐。</strong> 象印、Yum Asia、Good Housekeeping 只作为来源出现；不能写“买某品牌就对了”“某机型煮得最好”。不比较产品优劣。</li><li><strong>不得把测试声明写成独立研究。</strong> S1 的“thorough tests”、S2 的测试厨房声明，都只能写“该页面自称/该测试厨房称”；不得写“科学研究表明”“独立测试证明”“实验数据显示最佳”。</li><li><strong>来源引用要完整可查。</strong> 正文使用来源名称加脚注；文末列页面标题、机构/作者、页面标注日期、URL、访问日期，以及“03 已核对、05 未复核”的核对状态。成稿阶段若重新打开成功，再改为实际复核状态。</li><li><strong>不要在读者正文中暴露内部编号。</strong> 成稿用来源名称或 [1] 至 [4] 的脚注，不出现“S1”“01-clarify”“03-research”“04-synthesis”等内部代号。</li><li><strong>语言要短、直、具体，但不装确定。</strong> 手机阅读优先；每段 2 至 4 行；表格不超过必要列数；少用“糊化”“吸水动力学”等术语，必须用时先解释。把“条件—现象—下一步—边界”说清楚，比堆砌来源更有用。</li><li><strong>结尾必须回到证据边界。</strong> 明确告诉读者：公开来源能支持方向判断，但没有给出每杯精确增减量、没有独立复现、没有统一感官标准；最后的“合适”仍要由读者在自家米、锅和口味上确认。</li></ol>
+<h3>6.1 推荐避免的成稿句式</h3>
+<p>以下句式极易把推论升级为确定结论，除非后文有充分限定，否则不要使用：</p>
+<ul><li>“记住这个黄金比例：1:1.2，所有电饭煲都适用。”</li><li>“研究发现，1:1 是最佳水米比。”</li><li>“米饭偏硬，下次每杯多加 10 毫升水就行。”</li><li>“米一定要洗到水清，否则一定发粘。”</li><li>“免洗米不用洗，也不用调米量。”</li><li>“快煮一定偏硬，预约一定偏软。”</li><li>“浸泡越久越软，保温越久越香。”</li><li>“新米一定要少放水。”</li><li>“夹生就是水少，开盖加点水再煮。”</li><li>“按这个比例煮，保证一次成功。”</li></ul>
+<h3>6.2 成稿前最后检查</h3>
+<ul><li>是否每个比例都带了米、锅、程序、杯和份量条件？</li><li>是否每一处“某人说”都给了可核对链接，并标明来源性质与核对状态？</li><li>是否把“可能”“单源”“个人经验”写成了“已证实”“最佳”“一定”？</li><li>是否把 1:1、1:1.1 至 1:1.2、1:1.25 错误合并成一个万能值？</li><li>是否给了来源没有的精确增量、时长或温度？</li><li>是否把“洗米必须”“免洗米不用洗”绝对化？</li><li>是否把“蒸、静置、保温”写成同一个动作，并统一成固定分钟数？</li><li>是否把夹生、糊底、溢锅错误地纳入“加水/减水”规则？</li><li>是否超出范围写了健康、营养、品牌购买或故障维修建议？</li><li>结尾是否明确说明：现有证据只能支持条件化方向，精确调整仍需读者在自家条件下小步验证？</li></ul>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

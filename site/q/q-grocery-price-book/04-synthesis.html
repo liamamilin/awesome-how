@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>04 综合 · 怎么建立一份常购商品的价格与规格对照表？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么建立一份常购商品的价格与规格对照表？ · 六步成稿</p>
+  <h1><span class="step-no">04</span> 综合</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link is-active" href="04-synthesis.html" aria-current="page"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-04">
+<h1>04 综合：常购商品价格与规格对照表的跨来源证据</h1>
+<p><strong>核对日期</strong>：2026-12-22。<strong>范围</strong>：03 入选的五个公开来源 S01–S05。本步重新打开并读取了这五个页面的可见正文；S06–S09 仅有索引，未进入本轮综合，不作为证据。上游 03 的跨来源归纳尾部在上下文中被截断，本步不引用被截断部分，而以五个原页面的复核结果重新综合。</p>
+<p><strong>判定口径</strong>：</p>
+<ul><li><strong>证据级（E）</strong>：页面原文可直接定位的主张或做法。按形态区分“机构规则/机构说明”“个人操作自述”“新闻核查/示例”，<strong>不评分、不排序、不加权</strong>。</li><li><strong>综合推论（I）</strong>：跨来源对照后由本步归纳出的设计或判断，原文没有直接这样说，需后续实践或研究验证。</li><li>“互证”仅指多条来源的文本支持同一主张，不等于该主张已被独立实验或系统性数据验证。</li></ul>
+<p><strong>结论先行</strong>：五个来源能互相印证的核心只有三点：先盯常购商品；同一商品必须把包装规格折算成共同单位后再比单位价；记录商店和时间，用于识别趋势与促销。它们<strong>不能</strong>互相印证完整字段表、更新频率、基准价规则、节省金额、线上线下的普遍价差，以及任何中国本地规则。把这些材料拼成一张完整对照表，属于本步的<strong>综合推论</strong>。</p>
+<hr>
+<h2>一、证据级：多来源能够互证的部分</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">主张</th><th scope="col" class="align-left">原文依据</th><th scope="col" class="align-left">互证边界</th></tr></thead><tbody><tr><td class="align-left">E1</td><td class="align-left">从最常购买的少量商品起步，不一次覆盖全部。</td><td class="align-left">S01 从收据选购买最频繁的 10 项；S02 建议从购买最多的前 25 项开始；S03 说价格簿记录“最常买商品”的价格。</td><td class="align-left">三者都是个人实务建议，10 与 25 不同，没有客观标准；S04、S05 不涉及个人选品。</td></tr><tr><td class="align-left">E2</td><td class="align-left">每件商品至少需要商品/品牌、规格、商店、日期、价格或单位价等信息。</td><td class="align-left">S01 五栏：Date、Store、Brand、Total Price per Size、Price per Unit；S02 五栏：Item Name、Full Price、Price By Unit、Store、Date；S03：品名、品牌（如适用）、看到商品的商店、看到日期、当天价格，并建议记规格或单位成本。</td><td class="align-left">字段名称相同不等于定义相同；S03 把规格说成“也建议记”；没有任何来源给出完整、经过测试的字段表。</td></tr><tr><td class="align-left">E3</td><td class="align-left">单位价是比较同商品不同包装、不同商店的核心口径。</td><td class="align-left">S01 设“Price per Unit”；S02 设“Price By Unit”；S03 说单位成本可避免被不同包装规格误导；S04 把单位价作为跨包装比较的关键工具；S05 说明单位价帮助比较同类商品性价比。</td><td class="align-left">S02 结尾把 Tide 的比较口径从“每负载”切到“每瓶”；S03 没有给出公式；S04、S05 不教个人长期维护。</td></tr><tr><td class="align-left">E4</td><td class="align-left">包装规格、净含量或计量单位不同的商品，必须先标准化再比较。</td><td class="align-left">S03：不同商店用不同规格让商品“看起来更便宜”；S04：按净重/每盎司比较、识别缩水式涨价、卫生纸按平方英尺；S05：按重量、体积、长度、面积或数量选标准单位，并给柠檬“每个”与“每千克”示例；S01 的“Total Price per Size”和 S02 的“32 负载”示例也把规格放进记录。</td><td class="align-left">没有来源给出所有品类的完整换算表；S05 允许同一商品有多种计量选项。</td></tr><tr><td class="align-left">E5</td><td class="align-left">单位价低不等于“真省”，还要看浪费、储存、资金成本等。</td><td class="align-left">S04 引专家意见：大包装单位价低但吃不完、存不下、会过期，或用信用卡付款产生利息，就不是真节省；S03 提醒不要过早囤货、可凑免自提门槛；S02 说在预算允许内囤货；S01 说在“免费用或很便宜”时囤会用到的商品。</td><td class="align-left">除 S04 的定性提醒外，没有量化模型；“预算允许”与“浪费/利息”没有在任一来源中合并成规则。</td></tr><tr><td class="align-left">E6</td><td class="align-left">用历史价格识别趋势和促销周期，并指导购买时机。</td><td class="align-left">S01 看价格趋势、考虑替代品、判断促销是否值得囤；S02 用基准价和“促销是周期性的”决定何时买、何时等；S03 用当前价对比历史趋势、在清单上标高价/低价；S04 用单位价找更划算的商品。</td><td class="align-left">没有来源提供销售周期的实测数据；“周期”是经验陈述，不能推出固定周期长度。</td></tr><tr><td class="align-left">E7</td><td class="align-left">初始数据和更新来自收据、传单、货架标签或网页，并且要持续更新。</td><td class="align-left">S01：收据、传单及博主分享的价格；每周约 15 分钟新增或更新 10 项。S03：旧收据按从旧到新录入，再加最新传单形成基线；每次购物后用收据更新，传单有时间再做。S04：在货架标签或网站商品页找单位价。</td><td class="align-left">S01 的“博主价格”未要求地区、门店、会员条件或观察时间；S03 无固定复核周期；没有来源检验哪种更新频率更准确。</td></tr><tr><td class="align-left">E8</td><td class="align-left">线上与店内、不同门店或地区的价格和单位价展示可能不同。</td><td class="align-left">S01：自述见过相当大的店内/线上价差，并称最好的价格仍在店内；S03：用手机应用自提价与历史价格比较；S04：线上单位价有的缺失、有的单位不一致，并提到美国分州规则；S05：澳大利亚多数超市、大型杂货店和线上杂货店须展示单位价。</td><td class="align-left">S01 是个人经验，S04 是时点观察，S05 是澳大利亚规则；不能合并成“线上一定更贵”或“各国都强制”。</td></tr><tr><td class="align-left">E9</td><td class="align-left">制度规则有地域、经营主体和品类边界。</td><td class="align-left">S05：ACCC 执行 Unit Pricing Code；多数超市、大型杂货店和线上杂货店须在店内、线上和广告中展示；小型或杂货种类有限的店不强制但可自愿；多数食品、饮料、清洁和个人护理用品须展示，硬件、电器、服装豁免；四项展示要求为 prominent、proximate、legible、unambiguous；不同种类组合包、相似商品不同规格同价有例外。S04 称美国九个州加华盛顿特区强制单位价，并称来源为 NIST。</td><td class="align-left">S04 所引 NIST 原页、S05 的 Unit Pricing Code 原文均未打开；S04 是新闻引述，不是法条原文；美/澳规则不能外推到中国。</td></tr></tbody></table></div>
+<h3>只有单一来源支持，不能当作多源共识</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">主张或做法</th><th scope="col" class="align-left">来源</th><th scope="col" class="align-left">证据状态</th></tr></thead><tbody><tr><td class="align-left">从 10 项起步、每周 15 分钟、每周新增或更新 10 项</td><td class="align-left">S01</td><td class="align-left">个人实务自述；无外部验证。</td></tr><tr><td class="align-left">从 25 项起步；新低价成为新基准；只买等于或低于基准；到“绝对最低价”时在预算内囤货</td><td class="align-left">S02</td><td class="align-left">个人实务自述；无发布日期；该“只降不升”规则未获其他来源支持。</td></tr><tr><td class="align-left">一物一页、按九个类别组织、用旧收据加最新传单建基线</td><td class="align-left">S03</td><td class="align-left">个人实务自述；无具体价格或公式；所称免费追踪表未下载核实。</td></tr><tr><td class="align-left">在促销价旁加星号标注</td><td class="align-left">S01 评论区（Tiffany，2014-06-04）</td><td class="align-left">单一作者评论，不在文章正文，时间较早；不能当作主模板规则。</td></tr><tr><td class="align-left">比较前先减适用优惠券或折扣；卫生纸按“每卷平方英尺 × 卷数”算总平方英尺；把浪费、储存和信用卡利息纳入判断</td><td class="align-left">S04</td><td class="align-left">单一新闻核查/解释文章；外部计算器、应用、NIST 页面未打开复核。</td></tr><tr><td class="align-left">澳大利亚强制展示主体、四原则、品类豁免、组合包例外</td><td class="align-left">S05</td><td class="align-left">单一监管机构页面；Unit Pricing Code 原文未打开；页面无更新日期。</td></tr><tr><td class="align-left">线上商家单位价展示差异的具体名单</td><td class="align-left">S04</td><td class="align-left">特定时点的观察，不是系统抽样；不能外推为所有平台长期状态。</td></tr><tr><td class="align-left">美国九个州加华盛顿特区强制，另有部分州和地区对自愿标示设规则</td><td class="align-left">S04</td><td class="align-left">原文称引 NIST；本步未打开 NIST 原页，属于未独立核实的转述。</td></tr></tbody></table></div>
+<hr>
+<h2>二、来源冲突与口径差异（并列呈现，不评分）</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">议题</th><th scope="col" class="align-left">各来源并列呈现</th><th scope="col" class="align-left">性质与未决点</th></tr></thead><tbody><tr><td class="align-left">记录哪种价格</td><td class="align-left">S01 说价格簿记录“你为某些商品支付的价格”，但第 4 步又纳入传单和博主价格；S02 的“Full Price”未定义，且用“以更低价格买到”更新基准；S03 记“看到商品那天商家收取的价格”；S04 要求比较前先减适用优惠券或折扣；S05 展示的是总售价旁的标准单位价。</td><td class="align-left">标价、货架价、实付价、券后价、会员价、含运费/税价没有统一口径。S04 只明确了扣券，未讲税费、运费、会员费、返利；其余来源基本未定义。</td></tr><tr><td class="align-left">日期指哪一天</td><td class="align-left">S01 的 Date 是“购买日期”；S03 是“看到商品的日期”；S02 只写 Date，未定义；S04 的具体价格例子未逐条附观察日期；S05 不涉及历史记录。</td><td class="align-left">购买日期与观察日期可能不同；促销有效期、价格失效日、复核日期均无规则。</td></tr><tr><td class="align-left">单位口径是否始终一致</td><td class="align-left">S01 每件商品固定用某单位，但不同商品分别用盎司、磅、条、个，这不必然是冲突；S02 例中按“每负载”算，结尾却说 Tide 应为“每瓶 $2.50，而不是每瓶 $4.00”；S04 主张统一单位，但有一句把“磅数除以 16”说成换算成盎司；S05 允许同一商品按“每个”或“每千克”展示。</td><td class="align-left">主要是来源内部表述不一致或歧义，不是来源间硬件事实冲突。S02 未给 $2.50 瓶的负载数，无法与 $0.125/负载直接对齐；S04 该句按字面会误导，见下节复算。</td></tr><tr><td class="align-left">什么时候该买、该囤多少</td><td class="align-left">S02：除非价格等于或低于基准，否则不买；买到更低价格就把基准更新为该价；到“绝对最低价”时在预算允许内尽量囤。S03：等促销周期，囤到下一轮促销，或凑到免自提门槛；不要过早囤。S01：在免费或很便宜时囤会用到的商品。S04：单位价再低，若会浪费、存不下或产生利息，就不算真省。</td><td class="align-left">价格触发规则与家庭使用、预算、储存、浪费约束没有在任一来源中合并；S02 的“基准只降不升”未设复核期，也未处理一次性清仓价或规格变化。</td></tr><tr><td class="align-left">线上还是店内</td><td class="align-left">S01：自述见过大的店内/线上差异，“最好的价格仍在店内”。S03：用手机应用自提，拿当前价与历史比较。S04：线上单位价有的有、有的没有、有的单位不一致。S05：澳大利亚线上杂货店也在强制展示范围内。</td><td class="align-left">四者在回答不同问题：价格水平、渠道使用、单位价透明度、法定展示义务。不能互相否定，也不能合成“线上一定更贵”；需要把渠道单列。</td></tr><tr><td class="align-left">品牌是否必须记</td><td class="align-left">S01 把 Brand 列为五项固定信息之一；S02 说只对不会换或不能换的商品记品牌，可替代商品按通用品类比较；S03 说品牌“如适用”。</td><td class="align-left">是记录粒度差异，不是事实冲突；可通过“比较组”区分“固定品牌”与“通用品类”。</td></tr><tr><td class="align-left">起步数量与载体</td><td class="align-left">S01 建议 10 项，自荐纸笔但说能被使用的形式优先；S02 建议 25 项，手写或电子均可，但要能放在手机或手提包中；S03 不设固定数量，在电子表格与纸质之间反复后回到纸质。</td><td class="align-left">是参数偏好与实践差异，不是事实冲突；没有证据表明某一种载体或某个起步数量更有效。</td></tr></tbody></table></div>
+<h3>原文内部问题：本步复算</h3>
+<p>S01 的五项年度节省示例可复算性如下：</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">来源</th><th scope="col" class="align-left">原文说法</th><th scope="col" class="align-left">本步复算</th><th scope="col" class="align-left">结果</th></tr></thead><tbody><tr><td class="align-left">S01 有机整鸡</td><td class="align-left">Trader Joe&#x27;s $2.69/lb，Costco $2.49/lb；每月约 10 磅；一年省 $24</td><td class="align-left"><code>($2.69 − $2.49) × 10 × 12 = $24.00</code></td><td class="align-left">吻合。</td></tr><tr><td class="align-left">S01 有机苹果</td><td class="align-left">Costco 平均 $1.75/lb；应季农夫市集 $1.25/lb，其余时间约 $1.50/lb；每周 5 磅；应季省 $32.50、其余时间省 $48.75，合计 $81.25</td><td class="align-left">应季差 $0.50 × 5 × 周数 = $32.50，须为 13 周；非应季差 $0.25 × 5 × 39 周 = $48.75</td><td class="align-left">只有在“应季 13 周、其余 39 周”的未明示拆分下才吻合；原文未给周数。</td></tr><tr><td class="align-left">S01 有机鸡蛋</td><td class="align-left">普通店 12 枚 $4.99；折扣店 20 枚 $4.79；每月约 2 打；一年省 $51</td><td class="align-left">每枚价：<code>$4.99/12 = $0.4158</code>，<code>$4.79/20 = $0.2395</code>；每月 24 枚节省约 <code>$4.23</code>，全年约 <code>$50.78</code></td><td class="align-left">约等于 $51；按每枚折算，未计 20 枚装购买时可能的整包余量或保存问题。</td></tr><tr><td class="align-left">S01 黑豆</td><td class="align-left">普通超市 1 磅 $1.69；族裔市场 99¢；每月 1 磅；一年省 $12.50</td><td class="align-left">若 99¢ 对应 1 磅：<code>($1.69 − $0.99) × 1 × 12 = $8.40</code></td><td class="align-left"><strong>与 $12.50 不符，差 $4.10</strong>。若 99¢ 对应不同规格，原文未说明，无法按原文复算。</td></tr><tr><td class="align-left">S01 北非小米</td><td class="align-left">Whole Foods 散装 $2.99/lb；Amazon 10 磅装折合 $1.36/lb；每月 1 磅；一年省 $19.50</td><td class="align-left"><code>($2.99 − $1.36) × 1 × 12 = $19.56</code></td><td class="align-left">约等于 $19.50，可视为舍入。</td></tr><tr><td class="align-left">S01 合计</td><td class="align-left">五项合计 $188.25/年</td><td class="align-left">沿用原文黑豆 $12.50 时为 $188.25；黑豆改为可复算的 $8.40 后为 $184.15；若北非小米取 $19.56，则为 $184.21</td><td class="align-left">合计不能在“按原文给出的数量与单价全部复算”下重现。</td></tr></tbody></table></div>
+<p>另外两处：</p>
+<ul><li><strong>S02 的单位切换</strong>：<code>$4.00 ÷ 32 负载 = $0.125/负载</code>，这一步成立；结尾改为“$2.50 每瓶，而不是 $4.00 每瓶”，从“每负载”切换为“每瓶”，且没有给出 $2.50 对应瓶的负载数。它说明按负载设的单位价没有被坚持用于最终结论。</li><li><strong>S04 的换算句</strong>：原文先给出 <code>16 ounces = 1 pound</code>，随后写“convert the per-pound item to ounces by dividing the number of pounds by 16”。按字面把磅数除以 16 得不到盎司数；按上下文应理解为“每磅价格 ÷ 16 = 每盎司价格”，或“磅数 × 16 = 盎司数”。这是原文表述错误或至少是歧义。S04 的豌豆、麦片、孜然、苹果与柠檬示例本身可复算：例如 12 盎司 $4.99 为 41.6¢/oz，18 盎司 $8.79 为 48.8¢/oz；$3.99 ÷ 11 个为约 $0.36/个；两罐孜然按每磅 $52.59 与 $44.56 反推净重，后者的确约多 20%。</li></ul>
+<p>这些复算问题不推翻“记单位价”本身，但说明：<strong>来源中的节省数字和换算示例不能直接照抄，必须在自己的表里重算。</strong></p>
+<hr>
+<h2>三、缺口清单</h2>
+<ol><li><strong>没有完整、经过检验的字段表</strong>。S01–S03 给的是五栏或近似五栏的个人模板，S04–S05 给的是单位价原理和规则；没有来源明确区分必填/选填、规格版本、促销类型、凭证、复核日期等字段。</li><li><strong>没有“到手价”的统一口径</strong>。税费、运费、配送费、自提服务费、会员费、优惠券、返利、现金回馈、忠诚卡价、多件优惠如何进入价格，五个来源均未完整处理。S04 只明确“先减适用优惠券或折扣”；S03 只提到免自提门槛；S01 提到忠诚卡和返利可能不在比价应用中体现，但未给记录规则。</li><li><strong>没有价格失效与复核规则</strong>。S01 说每周更新，S03 说每次购物后更新，S02 说遇到更低价就更新基准；但多久重盘、何时把旧价格判为过期、规格或包装变化后如何处理，均无规则。</li><li><strong>质量、替代、浪费与现金流没有量化方法</strong>。S04 提出浪费、储存、利息和卫生纸品质问题，S02 提出品牌可替代性，S03 提到囤货与免自提门槛，但没有可核对的评分或换算方式；卫生纸外部计算器也未核实。</li><li><strong>没有效果证据</strong>。没有来源报告受控试验、长期用户样本或可复核的节省结果。S01 的 $188.25 是作者自述且存在上述复算问题；S02、S03 也没有具体节省数字。价格簿“能省钱”在这里是经验与推理，不是已被本组来源验证的因果结论。</li><li><strong>地域空白</strong>。五个页面均为英语来源：S01–S03 主要是美国个人实践，S04 谈美国各州，S05 是澳大利亚规则。没有中国零售场景、平台、社区团购、菜市场、会员店或中国计量/标价规则的证据。美国或澳大利亚的法定展示义务不能直接用于中国，也不能据此判断中国线上平台是否应显示单位价。</li><li><strong>品类边界</strong>。S05 明确把硬件、电器、服装排除在强制单位价之外；S01–S03 主要针对食品和家庭日用品。若“常购商品”包含耐用品，本轮来源不能提供质量、参数、兼容性、保修与价格之间的规格对照框架。</li><li><strong>个性化定价只被提出，没有建表方案</strong>。S04 提到个性化定价和监控定价对“统一定价”的挑战，但没有说明个人价格簿应如何记录或应对。</li></ol>
+<hr>
+<h2>四、综合推论：如何搭一张可用的对照表</h2>
+<p>&gt; 以下 <strong>I1–I5 均为综合推论</strong>：由证据级材料与缺口推得，不是任一来源的原文模板。先把它当作可测试的方案，而不是已被验证的标准。</p>
+<h3>I1. 先用八列最小表起步</h3>
+<pre><code class="language-text">比较组/商品 | 规格原文 → 标准化单位 | 商店 + 渠道 | 观察日期 | 价格类型 | 到手总价 | 到手单位价 | 凭证/复核日期</code></pre>
+<ul><li>“比较组”用来决定谁和谁可比：固定品牌商品放在一组；可替代商品按通用品类放在另一组；不同组不直接比单位价。这对应 S02 的品牌原则，也兼容 S01 始终记品牌、S03 “如适用”记品牌的做法。</li><li>“规格原文 → 标准化单位”同时保留原包装写法和换算后的数量，便于发现换包装、缩水式涨价和单位口径变化。</li><li>“商店 + 渠道”把店内、线上、自提、配送分开；这是对 S01 与 S03/S04 线上差异的回应。</li><li>“观察日期”和“价格类型”把货架/网页看到的价与实际支付或促销价分开；购买日期可先放在备注，扩展时再单列。</li><li>这张最小表只能支持“同组、同单位、同渠道口径”的比较，不应直接拿来跨渠道排名。</li></ul>
+<h3>I2. 需要长期维护时，拆成“商品主表 + 价格记录表”</h3>
+<p>规格会变、门店会变、促销会变；把商品身份与每次观察混在一行，历史价格就会被规格变化污染。S02 的“每负载/每瓶”切换、S01 的购买日/观察日混用、S04 的换包装问题，都指向拆表。</p>
+<pre><code class="language-text">商品主表
+商品ID | 比较组 | 品名 | 品牌规则 | 规格原文 | 标准化数量与单位 | 质量/替代备注 | 规格版本日期
+
+价格记录表
+记录ID | 商品ID | 规格版本 | 渠道 | 商店/门店或平台 | 观察日期 | 购买日期 | 价格类型 | 标价 | 直接优惠 | 计入的附加费 | 到手总价 | 标准化数量 | 到手单位价 | 促销标记 | 凭证 | 复核日期 | 备注</code></pre>
+<ul><li><strong>规格版本</strong>：包装或净含量变化时新建版本，不把新旧规格的价格接成同一序列；否则“新低价”可能只是规格缩水。</li><li><strong>价格类型</strong>：至少区分常规价、促销价、会员价、券后价、清仓价；不确定时留空或标“未说明”，不要猜。</li><li><strong>直接优惠与附加费</strong>：直接优惠如券、折扣；附加费如运费、配送费、自提服务费、会员费。附加费是否计入必须事先定规则并整单分摊，不能这次算、下次不算。</li><li><strong>凭证</strong>：收据、货架标签、传单、商品页截图等；S01 的“博主价格”若要使用，至少补地区、门店、渠道和观察时间，否则只能作线索，不能当核验过的价格。</li><li><strong>复核日期</strong>：给每条基准价或历史价设定重新检查的时间；这是对来源普遍缺失的失效规则的补丁。</li></ul>
+<h3>I3. 公式与单位</h3>
+<p>以下是建议口径，不是原文规定：</p>
+<ol><li><strong>到手总价</strong>：<code>标价 − 直接优惠 + 你选择计入的必需附加费</code>。</li></ol>
+<p>S04 仅直接支持“比较前先减优惠券或折扣”；把运费、配送费、会员费计入并分摊，是本步的扩展。</p>
+<ol><li><strong>到手单位价</strong>：<code>到手总价 ÷ 标准化数量</code>。</li></ol>
+<p>标准化数量必须带单位，例如每 100 克、每千克、每升、每个、每卷、每平方英尺；同一比较组内固定一种基准，不要把“每盎司”和“每磅”、“每负载”和“每瓶”混排。</p>
+<ol><li><strong>重量/体积</strong>：按 S04 的换算关系先统一单位，再算单位价。</li></ol>
+<p><code>16 盎司 = 1 磅</code>；<code>16 液量盎司 = 1 品脱</code>；<code>2 品脱 = 1 夸脱</code>；<code>4 夸脱 = 1 加仑</code>。
+从每磅价格求每盎司价格时用“每磅价格 ÷ 16”，不是把磅数除以 16。</p>
+<ol><li><strong>袋装生鲜按个卖/按袋卖</strong>：<code>袋价 ÷ 个数 = 每个价格</code>，对应 S04 的苹果例。</li><li><strong>非重量规格</strong>：卫生纸用 <code>每卷平方英尺 × 卷数 = 每包总平方英尺</code>，再算 <code>包价 ÷ 总平方英尺</code>；层数、纸张尺寸和柔软度另记备注，不并入单位价，对应 S04。</li><li><strong>多件优惠</strong>：按你实际会买的数量计算总价与单位价，不用“第二件半价”等宣传语直接代替。此为 I，不是来源原文。</li><li><strong>复核</strong>：每次填入或改基准后，至少用计算器重算一次总价和单位价；S01 与 S04 的原文错误说明这一步不能省。</li></ol>
+<h3>I4. 建表步骤</h3>
+<ol><li><strong>选品</strong>：从最近收据或订单中选 10–25 个最常购商品；数量是起点，不是标准。S01 用 10 项，S02 用 25 项，S03 只说“最常买”。</li><li><strong>定比较组与品牌规则</strong>：固定品牌、不能替代的商品单独成组；可替代商品按通用品类成组；每件商品占一行或一页。对应 S02、S03。</li><li><strong>建基线</strong>：用旧收据按时间顺序录入，再加最近货架、传单或网页价格；每一行写清观察日期、渠道、价格类型和来源。对应 S03、S04；同时修复 S01 把购买日和观察日混用的问题。</li><li><strong>更新</strong>：每次购物后用收据更新实付价格；传单或网页价格有空再补；若需要固定节奏，可沿用 S01 的“每周约 15 分钟”作为个人时间盒，但它是 S01 的自述，不是最优频率。对应 S01、S03。</li><li><strong>用表决策</strong>：只在同一比较组、同一单位、同一渠道口径内比较；同时看促销周期、预算、储存和浪费。价格低但用不完、存不下或需付利息时，不判为“真省”，对应 S04。</li><li><strong>复核基准</strong>：把基准价视为“带复核日期的参考价”，而不是永久有效的下限；规格版本、渠道或地区变化时，旧基准不直接沿用。此为 I。</li></ol>
+<h3>I5. 使用规则：不要把 S02 的“只降不升”直接设为默认</h3>
+<p>S02 的规则是：新低价出现后设为新基准，只买等于或低于基准的价格；到“绝对最低价”时在预算允许内囤货。它提供了一个清晰的触发机制，但原文没有说明：</p>
+<ul><li>基准多久失效；</li><li>一次性清仓价或会员首单价是否应成为长期基准；</li><li>换包装、缩水、品牌替换后如何处理；</li><li>与 S03 的“按促销周期囤到下一轮”、S04 的“浪费和利息可能抵消节省”如何合并。</li></ul>
+<p>因此本步的综合推论是：<strong>保留“参考价/基准价”的思路，但给它加复核日期、规格版本和例外条件；把它当决策辅助，而不是硬性禁令。</strong> 这条规则本身需要实际使用后检验。</p>
+<hr>
+<h2>五、未核实事项与适用边界</h2>
+<ul><li><strong>S01</strong>：页面含联盟链接与课程推广；$188.25 为作者家庭口径自述，存在上节复算问题；促销星号来自 2014 年评论，不在正文；其价格例子未注明具体观察日期和是否含税/运费。</li><li><strong>S02</strong>：页面无发布日期，示例年份与地区不明；“Full Price”未定义；Tide 例存在从“每负载”到“每瓶”的单位切换。</li><li><strong>S03</strong>：页面标注更新于 2026-09-15，但这是页面更新时间，不是实践数据日期；正文无具体价格或公式；所称免费价格追踪表未下载核实。</li><li><strong>S04</strong>：文章发表于 2026-10-02；美国九州加华盛顿特区的说法系转引 NIST，本步未打开 NIST 原页；佛罗里达州废除自愿单位价规则的说法未独立核实；文中所提外部卫生纸计算器、应用、专家链接未打开；各价格是特定地点和时点的示例，不是当前市场报价；换算句存在表述问题。</li><li><strong>S05</strong>：ACCC 页面无发布或更新日期；Unit Pricing Code 原文、视频、豁免清单细节未打开；仅适用于澳大利亚，且 ACCC 表示不处理个人个案投诉。</li><li><strong>S06–S09</strong>：仅有索引，未进入本步证据。</li><li><strong>整体</strong>：本轮没有任何中国本地来源，也没有任何长期实测或对照实验。本文件能支撑的是“如何设计一张可复核的对照表”的证据整理与综合方案，不能支撑具体商品报价、具体节省金额、中国合规判断或“哪种表格最优”的结论。</li></ul>
+<hr>
+<h2>来源索引</h2>
+<p>[S01]: <a href="https://dontwastethecrumbs.com/grocery-budget-basics-creating-a-price-book/" rel="noopener noreferrer">https://dontwastethecrumbs.com/grocery-budget-basics-creating-a-price-book/</a> “Tiffany, Don&#x27;t Waste the Crumbs, Create a Supermarket Price Comparison Book in 5 Quick Steps!, 2023-09-05”
+[S02]: <a href="https://redefinedmom.com/getting-organized-creating-price-book/" rel="noopener noreferrer">https://redefinedmom.com/getting-organized-creating-price-book/</a> “Kelly, Redefined Mom, How To Create a Price Book To Save Money（无发布日期）”
+[S03]: <a href="https://housewifehowtos.com/frugal-tips/how-to-use-a-grocery-price-book/" rel="noopener noreferrer">https://housewifehowtos.com/frugal-tips/how-to-use-a-grocery-price-book/</a> “Katie Berry, Housewife How-Tos, How I Tame High Food Costs With A Grocery Price Book, 更新于 2026-09-15”
+[S04]: <a href="https://www.consumerreports.org/money/grocery-stores-supermarkets/save-money-with-unit-pricing-a8426386708/" rel="noopener noreferrer">https://www.consumerreports.org/money/grocery-stores-supermarkets/save-money-with-unit-pricing-a8426386708/</a> “Tobie Stanger, Consumer Reports, Want the Best Grocery Deals? Use This Savings Tool, 2026-10-02”
+[S05]: <a href="https://www.accc.gov.au/consumers/pricing/unit-prices-for-groceries" rel="noopener noreferrer">https://www.accc.gov.au/consumers/pricing/unit-prices-for-groceries</a> “ACCC, Unit prices for groceries（QC 480，无发布日期）”</p>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

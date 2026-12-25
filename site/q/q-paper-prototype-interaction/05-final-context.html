@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么为小软件的一条路径制作可手动切换的纸面交互原型？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么为小软件的一条路径制作可手动切换的纸面交互原型？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：为小软件的一条路径制作可手动切换的纸面交互原型</h1>
+<h2>一、读者画像</h2>
+<p>以下画像由提问和开放项推断，属于写作判断，不是来源结论。</p>
+<p><strong>主要读者</strong></p>
+<ul><li>小软件的产品经理、独立开发者、界面或交互设计初学者、需求分析者。</li><li>要在资源有限时，把某个具体任务流程做成可讨论、可试走的纸面原型。</li><li>知道原型和线框图的用途，但不确定如何把“一条路径”拆成屏幕与状态，也不清楚怎样让纸质件按人的操作切换。</li></ul>
+<p><strong>阅读情境与期待</strong></p>
+<ul><li>可能正在准备内部讨论、方案探索或早期试走，希望先低成本做出可见的东西，再决定是否投入更高成本。</li><li>期待开篇直接回答“能不能做、能做到什么程度”，再依次说明“先定什么、画什么、怎么预演、观察后怎么改”。</li><li>对空泛原则和效果承诺较敏感，需要可照着组织的候选流程、明确边界和检查清单，而不是工具采购单或学术综述。</li></ul>
+<p><strong>不应替读者假设</strong></p>
+<ul><li>软件类型、平台、目标用户；</li><li>选定哪条路径以及为什么选它；</li><li>原型用途、操作者与观察者；</li><li>是否接受打印件、混合材料或人工控制幻灯片；</li><li>可投入的时间、材料和参与者数量。</li></ul>
+<p><strong>写作姿态</strong></p>
+<p>务实、克制、先结论后解释；短段落、少术语；首次出现的术语就地解释。证据强的地方直说，证据不足的地方明说“证据不足”；操作性建议标为“建议”或“候选做法”，不伪装成已验证结论。</p>
+<h2>二、问题界定与回答边界</h2>
+<h3>2.1 核心问题</h3>
+<p>针对一个小软件，只取一条使用路径，用纸张、卡片等可见材料承载界面与状态，并让状态转换由人触发。回答要解决的是“怎样组织这条原型的制作与切换”，而不是替读者选路径、比较具体机关或承诺效果。</p>
+<h3>2.2 默认语境与回答层级</h3>
+<ul><li>纸面原型可用于以较低成本绘制屏幕和状态【直接归因｜S01】；草图有助于早期探索和与同事讨论基本想法【直接归因｜S02】。把两者合为“纸面或草图适合低成本早期探索与讨论”属于原则层面的综合推导，不能扩大为两条记录对纸面原型的同等直接验证【综合推导｜S01】【综合推导｜S02】。</li><li>成稿默认面向低成本早期探索与讨论；若读者要用于正式测试或对外演示，仍可参考纸面呈现与预演原则，但现有记录不提供效果证明【综合推导｜S01】【综合推导｜S02】。</li><li>回答层级是“候选组织流程 + 证据边界”，不是唯一方案、标准教程或效果保证。</li></ul>
+<h3>2.3 工作定义</h3>
+<p>以下定义是写作约定，不是来源结论。</p>
+<ul><li><strong>小软件</strong>：功能范围有限的应用或工具；不限定桌面、移动或网页。</li><li><strong>一条路径</strong>：从明确起点到具体目标的单一任务流程，只包含这条流程所需的屏幕与状态；不扩展到多条路径或完整信息架构。</li><li><strong>纸面交互原型</strong>：用纸张、卡片等物理材料呈现界面与状态，由人代替系统作出响应。不把“纸面”限定为纯手绘，但打印件、混合材料、幻灯片等变体不在现有记录的比较范围内，证据不足。</li><li><strong>可手动切换</strong>：界面状态之间的转换由人触发，并按事先计划与预演发生。成稿不比较整页换卡、局部叠片或抽拉、用户亲手操作、人工控制幻灯片等具体方式，也不替读者选定机关【综合推导｜S01】【综合推导｜S02】。</li></ul>
+<h3>2.4 覆盖与不覆盖</h3>
+<p><strong>覆盖：</strong> 单条路径；低成本早期探索与讨论；屏幕与状态的纸面表达；局部小纸片与长纸的线索；切换预演；状态卡与假设试走记录的参照；观察后改稿；阶段边界。</p>
+<p><strong>不覆盖：</strong> 多条路径、完整信息架构、全应用流程、高保真数字原型、可点击电子原型、代码实现、用户测试执行与数据收集、成本估算、视觉设计规范、具体材料采购与模板制作。</p>
+<h2>三、正文提纲</h2>
+<p><strong>标题建议：</strong> 为小软件的一条路径制作可手动切换的纸面交互原型：候选做法与证据边界</p>
+<p><strong>总体结构：</strong> 开头 + 六个主体部分 + 收束清单。按“先界定问题与保真度，再画屏幕与状态，随后预演切换，试走后改稿，最后守住边界”的顺序展开。</p>
+<p><strong>篇幅建议：</strong> 3000–4500 字；开头两段；主体每节三至五段；收束用六至八条清单。</p>
+<h3>开头（2段）</h3>
+<ul><li><strong>第1段：</strong> 直接回答：可以为一条路径做纸面原型，并让状态转换由人按预演触发；但现有记录支持的是候选组织方式，不是唯一教程。用一句话给出主线：“先定问题与整体保真度，再画单路径屏幕与状态，随后预演切换，试走后改稿。”【综合推导｜S01】【综合推导｜S02】</li><li><strong>第2段：</strong> 先交代三条边界：不替读者选路径；不比较具体切换机关；不承诺效果、生产可行或已验证可用性。点明下文按“候选流程 + 每步的证据边界”展开【综合推导｜S01】【综合推导｜S02】。</li></ul>
+<h3>第1节 先锁定一条路径和要回答的问题</h3>
+<ul><li><strong>第1段：</strong> 给出“一条路径”的工作定义：从明确起点到具体目标的单一任务流程，只画这条流程所需的屏幕和状态；不扩展到多路径或完整信息架构。说明这是写作约定，不是来源结论。</li><li><strong>第2段：</strong> 路径选择标准：现有记录没有给出“选哪条路径”或筛选依据，证据不足；成稿不替读者选。读者若尚未选定，应先自行明确起点、终点和这条路径要回答的问题【综合推导｜S01】【综合推导｜S02】。</li><li><strong>第3段：</strong> 先定问题再定整体保真度：按需要回答的问题选择原型保真度【直接归因｜S02】。若目的是低成本早期探索与讨论，草图或纸面是现有记录可支持的方向；但一般原型一侧的直接支持对象是草图，不能据此说纸面手动切换已被验证【综合推导｜S01】【综合推导｜S02】。</li><li><strong>第4段：</strong> 范围声明：不覆盖多路径、完整信息架构、高保真数字原型、可点击电子原型、代码实现、测试执行与数据收集、成本估算或视觉规范；自然过渡到保真度。</li></ul>
+<h3>第2节 定保真度：整体按问题，路径内要一致</h3>
+<ul><li><strong>第1段：</strong> 解释“保真度”指界面细节与完整程度；整体按需要回答的问题选择【直接归因｜S02】。具体档位、评估方法和选择规则未展开，证据不足。</li><li><strong>第2段：</strong> 早期探索多用草图，草图有助于与同事探索和讨论基本想法【直接归因｜S02】；遇到真实交互需求或辅助技术需求时，应升级为适当原型，而不是始终停留在草图【直接归因｜S02】。但判定标准、升级到何种原型、由谁决定、如何与单路径纸面原型衔接，均未展开，证据不足；不能把“升级”直接写成进入高保真数字原型、可点击电子原型、编程部署或生产实现。</li><li><strong>第3段：</strong> 同一条路径中的屏幕应保持保真度一致【直接归因｜S01】。这只约束路径内屏幕呈现，不决定整体采用哪一档保真度。</li><li><strong>第4段：</strong> 把两者并列为“整体按问题选择、路径内屏幕一致”的候选约束【综合推导｜S01】【综合推导｜S02】。明确这不是两条记录共同明说的规则；路径中途升级时如何处理未说明，证据不足；不能推出必须升级、必须停留纸面，或可以中途混档。</li></ul>
+<h3>第3节 画屏幕、画状态，把局部界面交给纸片</h3>
+<ul><li><strong>第1段：</strong> 先画屏幕与状态：纸面原型以较低成本绘制屏幕和状态【直接归因｜S01】。</li><li><strong>第2段：</strong> 局部界面与滚动：菜单、浮层等局部界面使用小纸片表达；需要滚动时用长纸模拟【直接归因｜S01】。完整制作步骤、裁剪件做法、状态纸片规格、滚动模拟细节未展开，证据不足；套件只作方法参照，不复制套件本身【直接归因｜S01】。</li><li><strong>第3段：</strong> 覆盖边界：未绘制的页面要明确标为超范围，不能默认视为已覆盖【直接归因｜S01】。这不等于未画页面不重要，也不提供路径选择标准。</li><li><strong>第4段：</strong> 状态卡与假设试走记录：虚构图书清单的单路径示例产出草图、状态卡和假设试走记录，并限定不接触真实人员数据、不编程部署、不宣称证明生产可行【直接归因｜S02】。状态卡粒度与假设试走记录写法未展开，证据不足；始终称其为虚构且有限定的示例，不写成真实项目案例，也不当作读者场景。</li><li><strong>第5段：</strong> 小结：本节只给可见状态的承载线索，不是完整制作教程；过渡到切换。</li></ul>
+<h3>第4节 让切换由人按预演发生</h3>
+<ul><li><strong>第1段：</strong> 限定“可手动切换”：状态转换由人触发，而不是由系统自动完成；现有记录的直接线索是围绕切换进行预先熟悉与演示前预演，使界面转换在人工操作下按预期发生【直接归因｜S01】。</li><li><strong>第2段：</strong> 预演是演示前动作，不是效果保证；预演步骤、次数、参与者、切换失败时的处理均未展开，证据不足【直接归因｜S01】。</li><li><strong>第3段：</strong> 不比较具体机关：整页换卡、叠加或抽拉部件、用户亲手操作、人工控制幻灯片等做法，现有记录均未比较，不能判定哪种更适合；局部小纸片与长纸只是局部界面与滚动的线索，不是机关优劣结论【综合推导｜S01】【综合推导｜S02】。</li><li><strong>第4段：</strong> 可把预演切换、状态卡与假设试走记录组合为轻量探索闭环【综合推导｜S01】【综合推导｜S02】。但一般原型一侧的记录未说明状态卡用于纸面手动切换，纸面原型一侧未提状态卡或假设试走记录；这是组合推论，不是共同验证，粒度、格式与映射方式证据不足。</li></ul>
+<h3>第5节 试走、记录、改稿，并守住阶段边界</h3>
+<ul><li><strong>第1段：</strong> 观察或测试后修改草稿，不把首版纸面原型当固定成品【直接归因｜S01】。这只支持迭代原则，不证明改稿必然提升效果。</li><li><strong>第2段：</strong> 假设试走记录可作为单路径轻量探索的参照，但它来自虚构且明确限定的示例，不是真实项目案例；与读者软件、路径、参与者是否同构未知【直接归因｜S02】。</li><li><strong>第3段：</strong> 把“预演切换、留下状态卡与假设试走记录、观察后改稿”合并为候选闭环【综合推导｜S01】【综合推导｜S02】。这是组合推论，具体操作和效果未知，不能写成两条记录共同验证的流程。</li><li><strong>第4段：</strong> 阶段边界：参照虚构示例的限定——不接触真实人员数据、不编程部署、不宣称证明生产可行【直接归因｜S02】。把这三条迁移为读者项目的边界属于综合推导，不是对所有纸面原型的普遍规定；同时保留“未绘制页面标超范围”的覆盖管理【综合推导｜S01】【综合推导｜S02】。</li><li><strong>第5段：</strong> 若出现真实交互或辅助技术需求，按现有记录的原则应考虑升级为适当原型【直接归因｜S02】；但不能把升级直接等同于进入高保真数字原型、可点击电子原型或生产实现。判定标准与衔接证据不足；效果与可迁移性未知。</li></ul>
+<h3>第6节 收束：一页检查清单与未决问题</h3>
+<ul><li><strong>第1段：</strong> 重述候选流程，明确“非标准步骤”：先明确要回答的问题并据此定整体保真度【直接归因｜S02】；画单路径屏幕与状态，局部用纸片、滚动用长纸，未画页面标超范围【直接归因｜S01】；路径内屏幕保真度一致【直接归因｜S01】；演示前预演切换【直接归因｜S01】；辅以状态卡与假设试走记录（虚构示例，有限定）【直接归因｜S02】；观察后改稿【直接归因｜S01】；守住阶段边界【综合推导｜S01】【综合推导｜S02】。这一段整体属于候选综合，不是已验证教程【综合推导｜S01】【综合推导｜S02】。</li><li><strong>第2段：</strong> 检查清单六至八条：<ol><li>是否已写清这条原型要回答的问题，并据此选择整体保真度？【直接归因｜S02】</li><li>是否只画一条路径，并把未绘制页面标为超范围？【直接归因｜S01】</li><li>同一条路径中的屏幕保真度是否一致？【直接归因｜S01】</li><li>菜单、浮层是否用小纸片，滚动是否用长纸模拟（如适用）？【直接归因｜S01】</li><li>演示前是否围绕切换做过预演？【直接归因｜S01】</li><li>是否准备用状态卡与假设试走记录辅助探索，并知道其虚构示例的限制？【直接归因｜S02】</li><li>是否计划在观察后改稿，而不是把首版当成品？【直接归因｜S01】</li><li>是否避免把探索产物说成生产可行，或说成已经验证了可用性？前者有明确限定【直接归因｜S02】，后者不能由现有记录支撑【综合推导｜S01】【综合推导｜S02】</li></ol></li><li><strong>第3段：</strong> 未决问题：路径选择标准、手动切换方式比较、制作细节、升级判定与衔接、状态卡与假设试走记录格式、路径中途保真度、表现范围、效果与可迁移性，均证据不足或未知；不把未决写成结论【综合推导｜S01】【综合推导｜S02】。结尾收束：先做一版能回答小问题的原型，把未覆盖页面标出来，演示前预演，观察后改稿；不要把它说成生产验证。</li></ul>
+<h2>四、证据原则</h2>
+<h3>4.1 三种表达，不得混写</h3>
+<ul><li><strong>直接归因：</strong> 只用于单条记录边界内的命题，写【直接归因｜S01】或【直接归因｜S02】。纸面原型一侧的做法不能写成一般原型一侧的观点，一般原型一侧的论述也不能扩大为对纸面手动切换的直接支持。</li><li><strong>综合推导：</strong> 组合两条记录、向读者场景迁移或作覆盖范围判断时，写【综合推导｜S01】【综合推导｜S02】，并把前提与限制放在同句或紧邻句。综合推论不能写成“记录指出”“研究表明”式的直接陈述。</li><li><strong>工作定义/编辑建议：</strong> 写成“本文把……定义为”“建议”“可以考虑”，不加直接归因，也不用引用装饰。三种表达不能互相冒名。</li></ul>
+<h3>4.2 可直接归因的命题范围</h3>
+<p><strong>纸面原型一侧可直接归因的命题：</strong></p>
+<ul><li>纸面原型以较低成本绘制屏幕和状态【直接归因｜S01】。</li><li>菜单、浮层等局部界面使用小纸片表达；长纸用于模拟滚动【直接归因｜S01】。</li><li>同一条路径中的屏幕保真度应保持一致【直接归因｜S01】。</li><li>围绕切换进行预先熟悉与演示前预演，使界面转换在人工操作下按预期发生【直接归因｜S01】。</li><li>未绘制的页面明确标为超范围，不默认视为已覆盖【直接归因｜S01】。</li><li>在观察或测试后修改草稿，不把首版纸面原型视为固定成品【直接归因｜S01】。</li><li>套件做法只作方法参照，不复制套件本身【直接归因｜S01】。</li></ul>
+<p><strong>一般原型一侧可直接归因的命题：</strong></p>
+<ul><li>按需要回答的问题选择原型保真度【直接归因｜S02】。</li><li>早期探索多用草图；草图有助于与同事探索和讨论基本想法【直接归因｜S02】。</li><li>遇到真实交互需求或辅助技术需求时，应升级为适当原型，而不是始终停留在草图【直接归因｜S02】。</li><li>虚构图书清单的单路径示例产出草图、状态卡和假设试走记录；该示例限定不接触真实人员数据、不编程部署、不宣称证明生产可行【直接归因｜S02】。</li></ul>
+<h3>4.3 只能综合推导的范围</h3>
+<ul><li><strong>候选组织流程：</strong> 把“按问题选保真度”“画屏幕与状态”“局部纸片与长纸”“切换预演”“状态卡与假设试走记录”“观察后改稿”“阶段边界”组合成候选流程【综合推导｜S01】【综合推导｜S02】。限制：不是任一记录直接给出的完整教程；不涉及路径怎么选、机关怎么比；没有具体尺寸、规格、脚本；不是唯一或最优。</li><li><strong>两层保真度约束：</strong> 整体按问题选择、路径内屏幕一致，可并列理解【综合推导｜S01】【综合推导｜S02】。限制：不是两条记录共同明说的规则；没有档位标准；路径中途升级如何处理未说明；不能推出必须升级、必须停留纸面或可以混档。</li><li><strong>轻量探索闭环：</strong> 预演切换、状态卡、假设试走记录与观察后改稿可组合为闭环【综合推导｜S01】【综合推导｜S02】。限制：一般原型一侧未说明状态卡用于纸面手动切换，纸面原型一侧未提状态卡或假设试走记录；粒度与格式证据不足；效果未知。</li><li><strong>阶段边界迁移：</strong> 把虚构示例的“三条限定”作为本阶段边界参照，并保留“未绘制页面标超范围”【综合推导｜S01】【综合推导｜S02】。限制：三条限定是对虚构示例的限定，不是对所有纸面原型的普遍规定；迁移属于推论。</li><li><strong>答案层级判断：</strong> 现有证据足以给候选做法与组织方式，不足以给路径选择、切换方式择优、效果承诺、生产可行性或已验证可用性结论【综合推导｜S01】【综合推导｜S02】。</li></ul>
+<h3>4.4 证据不足与未决清单</h3>
+<ul><li><strong>路径取舍标准：</strong> 没有给出选哪条路径或依据什么标准选，证据不足【综合推导｜S01】【综合推导｜S02】。</li><li><strong>切换方式比较：</strong> 整页换卡、局部叠片或抽拉、用户亲手操作、人工控制幻灯片等方式均未比较，没有选择依据，证据不足【综合推导｜S01】【综合推导｜S02】。</li><li><strong>制作细节：</strong> 完整制作步骤、裁剪件做法、状态纸片规格、滚动模拟细节、切换预演步骤未展开，证据不足【综合推导｜S01】。</li><li><strong>升级衔接：</strong> 真实交互或辅助技术需求的判定标准、应升级到何种原型、由谁决定、如何与单路径纸面原型衔接未展开，证据不足【综合推导｜S02】。</li><li><strong>记录工具：</strong> 状态卡粒度、假设试走记录写法、切换预演如何映射到单一路径未展开，证据不足【综合推导｜S01】【综合推导｜S02】。</li><li><strong>保真度衔接：</strong> 路径中途升级是否允许、如何处理未说明，证据不足；这是未决边界，不是已证实的来源冲突【综合推导｜S01】【综合推导｜S02】。</li><li><strong>表现范围：</strong> 除屏幕、状态、菜单与浮层、滚动、状态卡、假设试走外，其他交互状态、反馈与异常情形如何用纸面呈现未展开，证据不足【综合推导｜S01】【综合推导｜S02】。</li><li><strong>效果与同构：</strong> 在读者软件、路径、参与者中的效果和可迁移性未知；虚构示例与读者场景是否同构未知；生产可行性、可交付开发与已验证可用性不能支撑【综合推导｜S01】【综合推导｜S02】。</li></ul>
+<h3>4.5 未核实不升级与状态规则</h3>
+<ul><li>未核实来源不得升级为直接归因，也不得升级为更强的确认状态。若某条记录标注为“未获取原页正文／未复核”，必须原样保留该限制，只能写“证据不足”或“仅作线索”，不得标直接归因，不得改写成更强的确认版本。</li><li>正文不自行声明任何获取、阅读或确认状态，不回填访问状态、状态码或访问日期；不出现访问状态块；真实链接、来源表与状态块不在正文中出现，由外部程序按可信记录统一追加。</li><li>不写任何个人取证式或联网式自述；不出现被禁止的取证示例语句。即使来源没有上述限制标注，也不得自行宣布其状态。</li></ul>
+<h3>4.6 边界与禁止升级</h3>
+<ul><li>不把候选流程升级为“标准步骤”“最佳实践”“唯一方法”或“完整教程”。</li><li>不把原则层面的互证升级为共同验证；不把虚构示例升级为真实案例；不把升级建议升级为必须转高保真数字原型。</li><li>不把探索结果升级为生产可行、可交付开发或已验证可用性；不写“保证有效”“一定成功”“最优方案”等承诺。</li><li>不做纸面与数字原型的优劣比较，不把纸面限定为纯手绘，也不替读者决定是否接受打印件、混合材料或幻灯片。</li></ul>
+<h2>五、逐条写作约束</h2>
+<h3>5.1 格式与结构</h3>
+<ol><li>只输出一份 Markdown 正文；使用标题、段落与列表组织；不加前言、后记、代码块或额外信封，不使用 HTML。</li><li>结构固定为“开头 + 第1节至第6节 + 收束清单”；不增删主体章节；不写工具推荐、材料采购、完整模板、案例库或学术综述等超范围章节。</li><li>标题用具体、克制的短句，不用“终极”“必看”“一招搞定”等夸大表达；开头两段先给结论和三条边界，不先铺陈背景。</li><li>篇幅建议 3000–4500 字；开头不超过三段；主体每节三至五段；收束清单六至八条；一段只讲一个中心。</li><li>首次出现“保真度、单路径、状态、预演、状态卡、假设试走记录”等词时，用一句话解释；避免未定义缩写；中文标点，语气克制。</li></ol>
+<h3>5.2 引用与来源</h3>
+<ol><li>只使用 S01、S02 两个固定ID；直接归因写【直接归因｜S01】或【直接归因｜S02】，综合推导写【综合推导｜S01】【综合推导｜S02】；不重编号、不新增、不删除、不借号，不改写标签格式，不把两个ID合并成一个标签。</li><li>正文不写作者名、账号名、文章标题、栏目或定位名、摘录引文等来源元数据；这些信息不进入正文，引用只保留固定ID标签。</li><li>不出现任何网址、域名、裸链接、Markdown 链接或图片语法、HTML 链接、自动链接、二维码或“点这里看原文”式提示。</li><li>不自建来源表、来源清单、参考文献、出处表或伪表；不设“资料来源”“延伸阅读”“参考”等板块；普通业务表格只能用于检查清单等业务内容，不得登记固定ID与链接或状态的对应关系。</li><li>不输出访问状态、状态码、访问日期、核实结论或状态块；不回填这些信息；不写个人取证式或联网式自述；不声明任何获取、阅读或确认状态。</li><li>对标注为“未获取原页正文／未复核”的记录，必须原样保留该限制，只能写“证据不足”或“仅作线索”，不得标直接归因，不得改写成更强的确认版本。</li><li>不把“固定ID映射”“脱敏”“上游产物”“本步”“06”等内部流程词写进成稿正文；成稿只对读者说话。</li></ol>
+<h3>5.3 证据与内容</h3>
+<ol><li>严格区分三种表达：直接归因只用于单条记录边界内；综合推导必须与前提、限制同句或紧邻出现，并标两个ID；工作定义、编辑建议、操作提示写成“本文把……定义为”“建议”“可以考虑”，不加直接归因，不用引用装饰。</li><li>所有未展开处直接写“证据不足”“未展开”或“未知”，不补造步骤、档位、尺寸、裁剪件、预演脚本、状态卡粒度或记录格式；如需操作性建议，必须写成建议，并说明不是已验证结论。</li><li>不把候选流程写成标准五步、唯一方法、最佳实践或完整教程；不写保证、一定、必然、最优、唯一、证明等承诺词（否定句与原文限定语除外）；不承诺效果、生产可行、可交付开发或已验证可用性。</li><li>只写一条路径；不扩展到多路径、完整信息架构、全应用流程、高保真数字原型、可点击电子原型、代码实现、用户测试执行、数据收集、成本估算或视觉规范。</li><li>不替读者选路径；明确“路径选择标准证据不足”；不默认软件类型、平台、目标用户、用途、操作者、观察者、材料或参与者。</li><li>“可手动切换”只写到“由人触发、演示前预演、按预期发生转换”这一层；不比较整页换卡、局部叠片或抽拉、用户亲手操作、人工控制幻灯片等具体方式，不说哪种最好，不写具体机关制作步骤。</li><li>保真度分两层写，不能合并：整体按问题选择，并说明升级条件与判定标准证据不足；路径内屏幕一致；路径中途升级如何处理写成未决，不说成已证实的来源冲突，也不推出可以或不可以中途改变。</li><li>虚构图书清单示例每次出现都要保留“虚构且明确限定”的身份，不称其为真实案例、实测案例或读者场景；其“不接触真实人员数据、不编程部署、不宣称证明生产可行”只在参照意义上使用，不写成对所有纸面原型的普遍规定。</li><li>纸面原型一侧的套件只作方法参照，不复制、不写裁剪件、规格或完整制作步骤；一般原型一侧的直接支持对象是草图，不能写成对纸面手动切换的直接支持；不做纸面与数字原型的优劣比较，不把纸面限定为纯手绘，也不替读者决定是否接受打印件、混合材料或幻灯片。</li><li>结尾用检查清单和未决问题收束，不用口号；让读者分清“现在可以照着组织的候选做法”和“证据不足、不能承诺的部分”。</li></ol>
+<h3>5.4 可用句式模板</h3>
+<ul><li><strong>直接归因：</strong> “现有记录指出，同一条路径中的屏幕应保持保真度一致【直接归因｜S01】。”</li><li><strong>综合推导：</strong> “把整体按问题选择保真度与路径内屏幕一致放在一起，可形成‘整体按问题、路径内一致’的候选约束；这不是两条记录共同明说的规则，且中途升级如何处理证据不足【综合推导｜S01】【综合推导｜S02】。”</li><li><strong>证据不足：</strong> “关于预演的具体步骤、次数和角色分工，现有记录未展开，证据不足，不能据此编写操作脚本。”</li><li><strong>操作建议：</strong> “如果希望演示时按计划切换，建议先围绕切换做一次预演；这是操作建议，不是效果保证。”</li><li><strong>虚构示例：</strong> “该示例是虚构且明确限定的单路径示例，产出草图、状态卡和假设试走记录，不接触真实人员数据、不编程部署，也不宣称证明生产可行【直接归因｜S02】。”</li></ul>
+<h3>5.5 禁用写法</h3>
+<ul><li>把候选流程写成“按这五步做就能保证成功或有效”。</li><li>写“纸面原型一定比数字原型有效，而且只能用于早期”。</li><li>写“整页换卡”或“叠片”是唯一或最佳切换方式。</li><li>写“两条记录共同验证了这套流程，可直接交付开发”。</li><li>写“虚构示例证明所有单路径纸面原型都适用”。</li><li>写“路径中途可以随时升级保真度”。</li><li>写“未绘制的页面默认已经覆盖”。</li><li>把一般原型一侧对草图的支持直接写成对纸面手动切换的支持，或把两侧做法互换归属。</li></ul>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

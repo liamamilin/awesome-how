@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>02 从业者 · 怎么给一项不熟悉的任务做工期估算？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么给一项不熟悉的任务做工期估算？ · 六步成稿</p>
+  <h1><span class="step-no">02</span> 从业者</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link is-active" href="02-practitioners.html" aria-current="page"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-02">
+<h1>02 实践者筛选：怎么给一项不熟悉的任务做工期估算？</h1>
+<h2>2.1 本步口径</h2>
+<p>本步只回答“谁有资格进入 03 的原文调研”，不回答“哪种方法最好”，不评分、不排名。</p>
+<p>筛选标准：</p>
+<ol><li><strong>有一手实践证据</strong>：本人或本机构实际做过相关工作，并在公开原文中留下可核对的做法、步骤或案例，不是二手介绍或书摘站。</li><li><strong>公开写过具体做法</strong>：不是只给“要留缓冲”“要分解”这类口号，而是能看出步骤、参数、条件或使用场景。</li><li><strong>公开网页可免费访问</strong>：不需要登录、付费或申请权限即可读到方法正文。</li><li><strong>与“不熟悉/非例行任务”的工期有关</strong>：直接处理“缺少同类经验时如何估、如何表达不确定性、何时能承诺”的问题之一。</li></ol>
+<p>&gt; “一手实践”不等于“效果已被证明”。下列来源可以支持“实践者确实这样做、具体这样做”，但不能自动证明这些做法在个人不熟悉任务上普遍有效；这一区分在 03 中逐条标注。</p>
+<h2>2.2 入选名单</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">人选/机构</th><th scope="col" class="align-left">直接实践证据</th><th scope="col" class="align-left">公开做法关键词</th><th scope="col" class="align-left">主要对应子任务</th></tr></thead><tbody><tr><td class="align-left">P1</td><td class="align-left">Bent Flyvbjerg</td><td class="align-left">受英国交通部委托与 Cowi 完成优化偏差研究，产出并实际应用参考类预测 uplift</td><td class="align-left">参考类预测三步、风险分位、外部视角</td><td class="align-left">S3、S4、S5、S6</td></tr><tr><td class="align-left">P2</td><td class="align-left">Joel Spolsky / Fog Creek Software</td><td class="align-left">在 Fog Creek 内部开发并使用证据驱动排期系统</td><td class="align-left">16 小时以内分解、估算/实际速度、蒙特卡洛模拟、置信分布</td><td class="align-left">S4、S5、S9</td></tr><tr><td class="align-left">P3</td><td class="align-left">Steve McConnell / Construx</td><td class="align-left">Construx 原始发布的软件估算书摘，长期软件工程实践与咨询培训背景</td><td class="align-left">不确定性锥、早期区间因子、承诺时点</td><td class="align-left">S3、S4、S5</td></tr><tr><td class="align-left">P4</td><td class="align-left">Hubbard Decision Research</td><td class="align-left">在咨询与培训项目中训练估算者校准判断，文中称已训练 3000+ 人</td><td class="align-left">90% 置信区间、校准反馈、专家聚合、信息价值</td><td class="align-left">S3、S5、S9</td></tr></tbody></table></div>
+<h3>P1 Bent Flyvbjerg：参考类预测（Reference Class Forecasting）</h3>
+<ul><li><strong>身份与直接实践</strong>：该文记录他受英国交通部委派，与咨询公司 Cowi 一起完成优化偏差研究，并为英国大型交通项目建立可操作的参考类预测 uplift；文中将 2004 年英国交通部的采用记为 RCF 的首次实践应用。</li><li><strong>公开写明的方法</strong>：三步——先找“足够宽以有统计意义、又足够窄以真正可比”的参考类；再用可比项目的经验数据建立结果分布；最后把当前项目放进该分布，用分位数确定估计值。英国交通部在道路项目中采用 50% 与 80% 等风险分位，并给出道路、铁路、桥隧的不同 uplift。</li><li><strong>为什么入选</strong>：这是四者中最直接处理“非例行项目”的一手实践记录。作者明确把 RCF 的比较优势指向“本地从未做过”的项目，并且不是停留在概念，而是给出了英国交通部的实际分位数和算例。</li><li><strong>待核实</strong>：<ul><li>文中的完整算例是<strong>成本超支</strong>，不是工期；RCF 用于工期的专门 uplift 表未在本文给出，需另找资料。</li><li>对于真正使用全新技术、找不到可比项目的任务，原文承认参考类更难构造，但没有给出可操作的替代方案。</li><li>数据来自 2006 年以前的大型交通项目与英国制度背景；现行指南是否仍沿用同一套 uplift、能否迁移到个人小任务，未核实。</li></ul></li><li><strong>原链接</strong>：<a href="https://arxiv.org/abs/1302.3642" rel="noopener noreferrer">https://arxiv.org/abs/1302.3642</a></li></ul>
+<h3>P2 Joel Spolsky / Fog Creek Software：证据驱动排期（Evidence-Based Scheduling）</h3>
+<ul><li><strong>身份与直接实践</strong>：Joel Spolsky 是软件开发者，该文以第一人称记录 Fog Creek 在约一年内开发并内部使用的 EBS 系统；文中直接说明他们如何从历史工时数据生成“某日之前交付”的概率曲线。</li><li><strong>公开写明的方法</strong>：把任务拆到不超过 16 小时；按开发者记录“估算/实际”的 velocity 分布；用历史 velocity 做蒙特卡洛模拟；新估算者没有历史时，先用一个范围很宽的“假历史”，直到完成约半打真实任务；再把小时数据换算成日历排期。</li><li><strong>为什么入选</strong>：这是直接针对“估算值系统偏乐观、单点加总不可靠”的一手实践记录，且给出了可复算的输入、公式与模拟步骤。它不要求任务完全重复，只要求能把工作拆成可比较的小块并积累自己的速度数据。</li><li><strong>待核实</strong>：<ul><li>文中称系统产出“extremely reliable”的排期，但没有给出样本量、准确率、回测结果或独立复现；需查后续验证。</li><li>这是 2007 年 Fog Creek 的软件团队实践；当前是否仍沿用、是否适用于非软件任务，未核实。</li><li>“新估算者使用假历史”是作者给出的经验做法，文中未给出验证数据。</li></ul></li><li><strong>原链接</strong>：<a href="https://www.joelonsoftware.com/2007/10/26/evidence-based-scheduling/" rel="noopener noreferrer">https://www.joelonsoftware.com/2007/10/26/evidence-based-scheduling/</a></li></ul>
+<h3>P3 Steve McConnell / Construx：不确定性锥（Cone of Uncertainty）</h3>
+<ul><li><strong>身份与直接实践</strong>：Construx 是 Steve McConnell 创办的软件咨询培训公司，其团队页自述 McConnell 为 “Construx Founder”；该文是 Construx 原始发布的《The Cone of Uncertainty》书摘，不是第三方转载。需要说明：页面没有给出具体客户项目数据，因此它是“原始出版方公开的实践方法”，不是严格项目记录。</li><li><strong>公开写明的方法</strong>：早期“初始概念”阶段的估算可能高 4 倍或低到 0.25 倍，总体范围达 16 倍；需求完成、界面设计完成后可收窄到约 1.6 倍或约 ±25%；显著收窄通常发生在项目日历时间的前 20%–30%。页面强调：仅花更多时间做估算不会收窄区间，必须通过定义产品、需求和界面来减少项目本身的变异性；有意义的承诺应等到项目约 30% 处，而不是在概念阶段。</li><li><strong>为什么入选</strong>：它直接回答“不熟悉任务早期该给多宽的区间、什么时候能承诺”这一决策层问题，且给出了具体倍数与承诺时点，适合与 P1、P2 的区间/分布做法互相校验。</li><li><strong>待核实</strong>：<ul><li>4 倍、16 倍、1.6 倍、±25% 的原始研究或数据来源未在页面列出；需追溯其引用。</li><li>页面是书摘，不是完整估算流程；如何从工作分解得到区间、如何记录实际值，页面未展开。</li><li>这些因子是否适用于非软件知识工作，未核实。</li></ul></li><li><strong>原链接</strong>：<a href="https://www.construx.com/books/the-cone-of-uncertainty/" rel="noopener noreferrer">https://www.construx.com/books/the-cone-of-uncertainty/</a></li></ul>
+<h3>P4 Hubbard Decision Research：校准估计（Calibrated Estimates）</h3>
+<ul><li><strong>身份与直接实践</strong>：Hubbard Decision Research 是从事决策分析与校准培训的机构；该文作者为 Peter Mallik、Kathleen Schmidt，文中称该机构在咨询项目和独立培训中训练了 3000 多名估算者，并反复观察到“人类在 90% 置信区间和二元概率判断上系统性过度自信”。</li><li><strong>公开写明的方法</strong>：在缺少数据时使用领域专家的“校准估计”；校准被定义为“反复做估计时，声称 90% 置信的区间大约有 90% 的次数包含真值”；通过校准练习和反馈改善判断；对多名专家做聚合，并按每个人过去的校准表现调整；再把这些估计放进决策模型，用“信息价值”判断哪些不确定性值得花钱去测。</li><li><strong>为什么入选</strong>：它把“我不知道，但我要给区间”变成可训练、可评分的能力，直接对应“不熟悉任务”的认知不确定性；而且它明确指出：不是所有数据缺口都值得填，应先看哪些不确定变量真正影响决策。</li><li><strong>待核实</strong>：<ul><li>3000+ 受训者、校准可改善表现都是机构自述；没有同行评议、对照设计、样本明细或效果量。</li><li>90% 区间校准是通用判断训练，如何从“校准过的问题答案”构造任务工期区间，页面未给完整步骤。</li><li>专家聚合与按历史校准调整的具体算法未展开；机构同时提供相关培训与咨询，存在利益相关，需独立验证。</li></ul></li><li><strong>原链接</strong>：<a href="https://hubbardresearch.com/the-role-of-calibration-in-risk-analysis/" rel="noopener noreferrer">https://hubbardresearch.com/the-role-of-calibration-in-risk-analysis/</a></li></ul>
+<h2>2.3 明确排除项</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">排除对象</th><th scope="col" class="align-left">本轮处理与排除理由</th></tr></thead><tbody><tr><td class="align-left">二手解释、书籍摘要、百科或课程测评页</td><td class="align-left">检索中出现的 RCF 五步解释、书籍摘要等只作线索；不是实践者原始发布，无法确认具体步骤是否被改写。</td></tr><tr><td class="align-left">课程或咨询销售页</td><td class="align-left">只看到课程介绍或购买信息，未免费核对完整做法；不作为本轮方法证据。</td></tr><tr><td class="align-left">行业专用指南或定额</td><td class="align-left">本轮见到道路 RCF 指南的入口，仅核对到来源页与封面；领域专用，不作为通用主样本。</td></tr><tr><td class="align-left">只有结论、口号、模板或轶事的个人博客、论坛帖</td><td class="align-left">缺少实际使用记录、步骤细节或可核对数据；不满足“公开写过具体做法、可核对”的要求。</td></tr><tr><td class="align-left">声称自动估算但无公开实际案例的 AI/工具宣传页</td><td class="align-left">供应商自述、缺独立案例与可复核数据；本轮不采信。</td></tr></tbody></table></div>
+<h2>2.4 筛选后的覆盖边界</h2>
+<ul><li>四个入选对象分布为：<strong>2 个软件实践</strong>（Spolsky、Construx）、<strong>1 个大型交通基建实践</strong>（Flyvbjerg）、<strong>1 个通用专家判断/咨询实践</strong>（Hubbard Decision Research）。</li><li>没有一位直接研究“个人第一次做某项知识工作”的工期；因此本步只完成“有直接实践且公开具体做法”的筛选，不声称这些方法已被证明适用于所有不熟悉任务。</li><li>03 将只围绕这四组原文取证，并逐条写出抓取状态、适用条件、失效模式与缺证项；不追加来源凑数。</li></ul>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么用主动回忆代替反复阅读来备考？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么用主动回忆代替反复阅读来备考？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：用主动回忆代替反复阅读来备考</h1>
+<p>&gt; <strong>给成稿步骤的核心判断</strong>：对已经初步学过一轮、正在复习的自主备考者，现有可核材料支持的答案不是“从此不再阅读”，而是：<strong>把“反复阅读”从主要复习方式降为首次输入和提取后的纠错工具，把复习主循环改为“闭卷提取 → 核对补缺 → 间隔再测”</strong>。这属于<strong>做法层面的归纳与条件化建议</strong>；它能说明“怎么安排”，但不足以证明“完全取消阅读仍有效”，也不足以给出普适提分幅度。</p>
+<p>&gt; <strong>核对说明</strong>：本上下文在 01、03、04 基础上，于 2026-12-21 以只读方式重新打开并核对了关键公开页面。标 <strong>✅</strong> 者为本步实际读到正文关键段或摘要；<strong>◐</strong> 为只看到页面外壳或介绍；<strong>❌</strong> 为未取得，不得引用。04 上游仅可见到第五节开头，本上下文不依赖其截断后的内容。Springer 原论文仅摘要可见，全文为订阅预览。</p>
+<hr>
+<h2>一、读者画像</h2>
+<h3>1. 主读者</h3>
+<ul><li><strong>身份</strong>：16 岁以上、正在自主备考的学习者，包括高中生、大学生、研究生和职业资格考试考生；不预设特定学科，也不针对临床记忆障碍人群。</li><li><strong>学习阶段</strong>：已经通过听课、阅读或做题接触过一轮材料，当前处于复习阶段；不是完全没学过、第一次接触新知识的状态。</li><li><strong>原有习惯</strong>：熟悉反复看教材、笔记、讲义和画重点；可能正在使用或听说过闪卡、Anki、错题本、思维导图；把“读得顺、看着眼熟”当成“已经掌握”。</li><li><strong>核心痛点</strong>：花了不少时间重读，但合上书就说不全、换个问法就不会；担心不把书看完会漏知识点；不确定“主动回忆”到底该怎么做、要不要完全放弃阅读。</li><li><strong>阅读期待</strong>：想要一套能马上动手的复习方式，同时不希望再被“高效学习法”收割；愿意看到证据边界，不需要“包提分”的承诺。</li><li><strong>阅读耐心</strong>：中文阅读为主，愿意看短例子和条件分支，不愿读长篇文献综述；英文术语首次出现时需要用一句白话解释。</li></ul>
+<h3>2. 他们读完应能判断的事</h3>
+<ol><li>自己当前哪些复习时间可以换成主动回忆，哪些阅读应保留；</li><li>下一次复习具体怎么提取、怎么核对、怎么安排再次提取；</li><li>面对事实记忆、计算解题、论述写作等不同任务，提取方式应怎样变化；</li><li>哪些情况下不应照搬，哪些问题现有材料回答不了。</li></ol>
+<h3>3. 次要读者</h3>
+<ul><li>教师、辅导者、学习类内容创作者。正文以备考者为本位，不以课堂管理或教师教学设计为主；涉及课堂案例时，只作为方法示例。</li></ul>
+<hr>
+<h2>二、问题界定</h2>
+<h3>1. 一句话问题</h3>
+<p><strong>对于已初步接触过材料、正在复习的自主备考者，怎样用“闭卷提取”替换部分“反复阅读”，既不丢掉必要的阅读，又能把复习从“看过”变成“能提取、能应用”，以及这种替代的边界在哪里？</strong></p>
+<h3>2. 最终稿必须回答的三问</h3>
+<ol><li><strong>替代对象与程度</strong>：替代的是“反复阅读作为主要复习方式”，还是“所有阅读”？完全取消阅读是否可行？</li><li><strong>具体怎么做</strong>：在下一次复习中，提取什么、用什么形式提取、提取后如何核对、隔多久再提取？</li><li><strong>条件与边界</strong>：刚学新内容、没有答案反馈、目标考试是选择题／计算题／论述题时，分别怎么调整？哪些结论仍不确定？</li></ol>
+<h3>3. 默认范围</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">维度</th><th scope="col" class="align-left">本稿默认解释</th></tr></thead><tbody><tr><td class="align-left">学习者</td><td class="align-left">自主备考的青少年或成人，排除临床记忆障碍人群</td></tr><tr><td class="align-left">学习阶段</td><td class="align-left">已通过听课、阅读或做题初步接触过材料，讨论复习阶段</td></tr><tr><td class="align-left">主动回忆</td><td class="align-left">合上材料，从记忆中写出、说出、画出或解题；包括自由回忆、带提示回忆、再认题、口头解释、解题等不同形式</td></tr><tr><td class="align-left">反复阅读</td><td class="align-left">对照条件或原有习惯，指重复阅读教材、笔记、讲义；不包括“第一次阅读”和“提取失败后查书补缺”</td></tr><tr><td class="align-left">“代替”</td><td class="align-left">指用提取替换部分反复阅读时间，或让提取成为主复习形式；完全取消阅读作为独立问题处理</td></tr><tr><td class="align-left">备考结果</td><td class="align-left">首要看延迟保持与考试成绩；其次看理解、应用与迁移；再次看时间成本、坚持情况、信心校准与焦虑负担</td></tr></tbody></table></div>
+<h3>4. “代替”的三层含义，必须先说清</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">层次</th><th scope="col" class="align-left">含义</th><th scope="col" class="align-left">本批材料的支持程度</th></tr></thead><tbody><tr><td class="align-left">A. 完全取消阅读</td><td class="align-left">除了做题，不再读教材、讲义或解析</td><td class="align-left"><strong>未检验</strong>：本批来源没有任何一项测试“零阅读”的主动回忆方案</td></tr><tr><td class="align-left">B. 用提取替换大部分重读时间</td><td class="align-left">复习以闭卷提取、做题、自测为主，阅读只占少部分</td><td class="align-left"><strong>做法上接近，但无直接等时对照</strong>：多个来源这样安排，但不能据此下因果结论</td></tr><tr><td class="align-left">C. 顺序重排</td><td class="align-left">先学习/阅读 → 合上材料提取 → 核对补缺 → 间隔再测</td><td class="align-left"><strong>来源直接展示的操作模式</strong>：最符合本批材料，也是最稳妥的表述</td></tr></tbody></table></div>
+<p><strong>成稿应明确</strong>：本稿讨论的是 <strong>C 及其延伸出的 B 的变体</strong>；A 既不能推荐，也不能断言“一定失败”，只能标注为未检验。</p>
+<h3>5. 概念操作化：至少拆五个维度</h3>
+<p>本批来源都使用“主动回忆／retrieval practice／testing”等说法，但操作并不相同。成稿提到任何“主动回忆”时，至少要说清：</p>
+<ol><li><strong>提取前有没有输入</strong>：先读、先听、先看例题，还是直接提取；</li><li><strong>线索强弱</strong>：无线索自由回忆、问题或填空线索、选择题再认、口述步骤；</li><li><strong>输出方式</strong>：写、说、画图、解题；</li><li><strong>提取后的反馈</strong>：自己查书核对、教师给答案、同伴讨论、重教后复查；</li><li><strong>时间位置</strong>：学习前预测试、读后立即提取、当堂或隔天提取、间隔再测。</li></ol>
+<p>不要把“选择题再认”“填空提示回忆”“合上书自由回忆”“向别人讲解”“解计算题”混成一个东西。</p>
+<h3>6. 不覆盖</h3>
+<ol><li>每日学习计划、卡片模板、刷题流程、复习日历；</li><li>间隔、交错、精细提问、自我解释、笔记、画线、思维导图等其他技巧的完整评价；</li><li>特定学科、特定考试大纲的押题式方案；</li><li>闪卡 App、题库、课程、培训机构或 AI 学习工具评测；</li><li>考试焦虑、睡眠、动机、时间管理的干预方案；</li><li>记忆障碍、注意缺陷、学习障碍等临床问题；</li><li>具体考试是否允许某种自测或互助形式的规则判断。</li></ol>
+<hr>
+<h2>三、可用证据清单（带链接）</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">来源与核对状态</th><th scope="col" class="align-left">本步核对到的事实</th><th scope="col" class="align-left">证据类型与限制</th><th scope="col" class="align-left">成稿用途</th></tr></thead><tbody><tr><td class="align-left"><strong><a href="https://doi.org/10.1007/s10648-021-09595-9" rel="noopener noreferrer">Agarwal, Nunes &amp; Blunt (2021), Educational Psychology Review</a></strong> ✅ 仅摘要，全文订阅预览</td><td class="align-left">筛选近 2,000 篇摘要，编码 <strong>50 项课堂实验</strong>；得到 <strong>49 个效应量</strong>、总样本 <strong>N=5,374</strong>；<strong>57% 的效应量为中到大</strong>。摘要称提取练习在多种学段、学科、实验设计、终测延迟、提取与终测形式、反馈时机中均见改善；仅 <strong>6% 的实验来自非 WEIRD 国家</strong>。</td><td class="align-left">本步最完整的一般性证据，但只读到摘要：未见全文、均值、各效应量及剩余 43% 的分布；是“课堂中的 retrieval practice”综述，<strong>不是“用回忆替代重读”的直接对照</strong>，也不是自主备考研究；第一作者是 RetrievalPractice 平台创办人，但论文发表于同行评议期刊。</td><td class="align-left">用于说明“课堂提取练习总体有积极迹象”及外部效度边界；不能用于证明具体替代比例或提分幅度。</td></tr><tr><td class="align-left"><strong><a href="https://www.retrievalpractice.org/strategies/2019/10/28/database-of-retrieval-practice-research" rel="noopener noreferrer">RetrievalPractice 研究数据库页</a></strong> ✅ 正文</td><td class="align-left">平台对同一综述的摘要与资源入口；称 50 项课堂实验、5,000 多名学生、49 个效应量、57% 中到大、94% 来自美国与西欧；链接到论文与数据库。</td><td class="align-left">与上条同源，<strong>不是第二项独立证据</strong>；页面提供的 50 项研究表格本步未读取。</td><td class="align-left">可作补充链接或资源入口；不能把此页与论文当成两项独立证据。</td></tr><tr><td class="align-left"><strong><a href="https://theeffortfuleducator.wordpress.com/2017/01/30/retrieval-practice-in-the-high-school-classroom/" rel="noopener noreferrer">Blake Harvard (2017)：AP Psychology 课堂记录</a></strong> ✅ 正文关键段</td><td class="align-left">作者称 <strong>71 名 AP Psychology 学生</strong>参加学期第一次测验，班级均分“almost 82”；此前五年同类测验均分 <strong>72–74</strong>。做法：讲授后（当堂末到一两天后）用 AP 风格选择题；学生先只用脑作答，不看笔记和同伴；之后有时同伴讨论、教师给答案、学生回看作答并反思准备方式。作者明确承认存在许多混杂变量。</td><td class="align-left">单班、自报、无对照；无标准差、试卷等值性、延迟测验、期末或 AP 最终成绩；以选择题再认为主。</td><td class="align-left">用来说明“先独立提取 → 给答案 → 反思”的课堂样子；不得写成因果证明或提分案例。</td></tr><tr><td class="align-left"><strong><a href="https://aliabdaal.com/studying/the-ultimate-guide-to-studying-for-exams/" rel="noopener noreferrer">Ali Abdaal 备考指南</a></strong>、<strong><a href="https://aliabdaal.com/about/" rel="noopener noreferrer">About</a></strong> ✅ 关键段</td><td class="align-left">自述：用闭卷蜘蛛图回忆 essay plan，再打开原计划补缺；闭卷解释；根据大纲自拟问题；Anki 用于药理事实和可套入 essay 的段落。文章称主动回忆“可从第一次接触材料开始”，称“测试一次优于重读一章四遍”，并引 Dunlosky 等 2013 年综述将重读、画线、总结评为“low utility”；同时说闪卡不是“银弹”。About 显示其课程、书、应用等商业业务。</td><td class="align-left">个人回顾性自述；无原始成绩、学习总时长或对照记录；“四遍”所依据的 2011 年研究、Dunlosky 2013 原文本步均未核；有商业利益。</td><td class="align-left">作为自学场景的做法例证；“从第一次接触开始”和“四遍”只能写成“Ali 这样声称／转引”，不能当本稿结论。</td></tr><tr><td class="align-left"><strong><a href="https://tipsforteachers.co.uk/desirable-difficulties-and-four-key-retrieval-opportunities/" rel="noopener noreferrer">Craig Barton：四类提取机会</a></strong>、<strong><a href="https://tipsforteachers.co.uk/do-now/" rel="noopener noreferrer">Do Now 专页</a></strong> ✅ 关键段</td><td class="align-left">四类机会：Do Now、低风险小测、织入当前主题、作业。用红／黄／绿追踪：<strong>&gt;80% 绿、40%–80% 琥珀、&lt;40% 红</strong>；目标班级平均约 80%；给纠正性反馈（知道对错即可）；先给线索后撤除。页面称“测试格式不重要”，并转引一项元分析平均效应量 <strong>0.499</strong>。Do Now：4 题、约 10 分钟、5 分钟独立作答；目标平均学生答对 3/4。页面举出“busy tricking”、抄答案等课堂观察轶事。</td><td class="align-left">教学设计与课堂观察，不是对照实验；无 Barton 本人班级前后测或成绩；0.499 的元分析与“格式不重要”的依据本步未核；80%、40%、3/4 是实践阈值，不是定律；页面推销书和工作坊。</td><td class="align-left">用来说明题量、目标难度、反馈、跨时间追踪等设计启发；用“假提取／抄答案”说明实施风险；不能当效应量证据或普适标准。</td></tr><tr><td class="align-left"><strong><a href="https://www.retrievalpractice.org/strategies/2019/10/7/retrieval-guides" rel="noopener noreferrer">Patrice Bain 的 Retrieval Guide 页面</a></strong> ✅ 正文</td><td class="align-left">页面以第三人称介绍：学生朗读社会科教材时“所有铅笔放下”；读完几段后暂停，凭记忆填写 Retrieval Guide 的空格；随后短暂停顿或讨论提供反馈，再继续课堂。属“先读后填”的线索回忆。</td><td class="align-left">平台页面，不是 Bain 第一人称实施记录或效果报告；无成绩、样本量、对照、延迟测验；“无需额外备课／批改”是页面主张，未独立测量。</td><td class="align-left">用来说明“阅读 → 提取 → 反馈”的循环：阅读没有取消，提取是带线索填空。</td></tr><tr><td class="align-left"><strong><a href="https://calnewport.com/finals-diaries-travis-prepares-to-battle-calculus/" rel="noopener noreferrer">Cal Newport (2009)：Travis 的微积分备考计划</a></strong> ✅ 正文</td><td class="align-left">建议把“复习”改成具体主动回忆：能不看笔记、口述步骤回答每道题；不会时看正确答案，之后再回来重试；建议同一批材料分 3–5 次复习。文章结尾停在“等待 Travis 提交修改后的计划”。</td><td class="align-left">只是作者给建议，不是实施记录，也没有成绩或结果。</td><td class="align-left">作为数学／程序性知识的提取例：口述步骤、不会→看答案→再试；不得写成成功案例。</td></tr><tr><td class="align-left"><strong><a href="https://www.retrievalpractice.org/strategies/2019/11/18/flashcards" rel="noopener noreferrer">Agarwal：闪卡三建议</a></strong> ✅ 正文</td><td class="align-left">建议：先写出或说出答案再翻卡；每次洗牌；卡片保留到能正确提取 <strong>3 次</strong>。页面称学生常过早翻卡、过早删卡，等于“骗自己”；并称实验室研究发现两天后外显提取优于默想提取。</td><td class="align-left">平台建议；“3 次”不是本步核实的普适标准；所引 Karpicke、Rawson 等原始研究本步未核。</td><td class="align-left">作为闪卡场景的具体防错规则；“3 次”必须写成“该页面建议”，不能写成科学定论。</td></tr><tr><td class="align-left"><strong>非效果证据页</strong>：<a href="https://apps.ankiweb.net/" rel="noopener noreferrer">Anki 官方页</a>、<a href="https://www.learningscientists.org/about" rel="noopener noreferrer">The Learning Scientists About</a>、<a href="https://www.retrievalpractice.org/about" rel="noopener noreferrer">RetrievalPractice About</a>、<a href="https://www.retrievalpractice.org/library" rel="noopener noreferrer">Library</a>、<a href="https://www.coursera.org/learn/learning-how-to-learn" rel="noopener noreferrer">Coursera 课程页</a> ◐</td><td class="align-left">分别为产品功能与用户推荐、机构身份与宗旨、作者身份、资源目录（“100+ resources, all by cognitive scientists, all free”）、课程介绍；未见可核的学习效果数据；Coursera 页本步未逐段核对。</td><td class="align-left">产品页、课程介绍页、身份页不能作为“有效”的证据。</td><td class="align-left">只在说明工具、角色、资源或利益关系时作背景；不要用作效果论据。</td></tr><tr><td class="align-left"><strong>未取得／不可用</strong>：<a href="https://docs.google.com/document/d/1mp8AclCWfGpEdhdEStzulXvbIX_BebNEFMGI6-iMw0k/edit" rel="noopener noreferrer">Retrieval Guide 模板</a> ◐；<a href="https://docs.google.com/spreadsheets/d/1l8dW6GMAIHcbHMEwVP1AOgERVmhhdXHiU9UadiAXprk/edit" rel="noopener noreferrer">50 项研究表格</a>、<a href="https://drive.google.com/drive/folders/15BjRlvi213Eg9ZIioh4PGnQo8_QDy7pU" rel="noopener noreferrer">Practice Guides 文件夹</a> ❌；Alex Young 原链接与替代页 ❌</td><td class="align-left">模板页只见到界面／标题，正文未从文本层取得；表格与文件夹本步未读取（上游也只提取到界面／表头）；Alex Young 原链接报错、替代页不存在。</td><td class="align-left">不能引用模板的具体格式、50 行效应量、文件夹内容或 Alex Young 的观点。</td><td class="align-left">在“证据不足”中一笔带过，或完全不用。</td></tr></tbody></table></div>
+<hr>
+<h2>四、可引用的推论及其边界</h2>
+<h3>1. 三种句子必须分开</h3>
+<ul><li><strong>证据句</strong>：写“谁、在什么材料中、直接报告了什么”。例：“Agarwal 等 2021 年综述摘要报告，57% 的效应量为中到大。”</li><li><strong>推断句</strong>：写“据此可以合理推断什么，以及推断的限制”。例：“据此可以谨慎推断，课堂提取练习总体有积极迹象；但把这一结论移到自主备考者的重读替代上，仍需保留。”</li><li><strong>建议句</strong>：写“对具体备考者，可以怎样试”。例：“如果你已经学过一轮、手头有答案可核对，可以把下一轮复习改成先闭卷提取，再核对补缺。”</li></ul>
+<p>不要写成“研究表明你应该……”，把三层混在一起。</p>
+<h3>2. 可引用推论一览</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">推论</th><th scope="col" class="align-left">依据</th><th scope="col" class="align-left">强度</th><th scope="col" class="align-left">边界与禁写</th></tr></thead><tbody><tr><td class="align-left"><strong>① 总体方向</strong>：课堂中的提取练习总体与学习收益呈积极关联，且在多种学段、学科、延迟和题型中都有报告。</td><td class="align-left">Agarwal 等 2021 综述摘要（50 项课堂实验、49 个效应量、N=5,374、57% 中到大）；RetrievalPractice 数据库页。</td><td class="align-left"><strong>中等</strong></td><td class="align-left">仅摘要核对；不是“主动回忆 vs 重读”的直接对照，也不是自主备考研究；仅 6% 来自非 WEIRD 国家；57% 指<strong>效应量</strong>，不是学生比例；43% 的详情未见。</td></tr><tr><td class="align-left"><strong>② 合理的“替代”落点</strong>：把“反复阅读为主”改为“提取为主、阅读作输入与纠错”；主循环是闭卷提取 → 核对补缺 → 间隔再测。</td><td class="align-left">Bain、Blake、Ali、Cal Newport、Barton、闪卡建议。</td><td class="align-left"><strong>中等（做法共识）</strong></td><td class="align-left">无一项研究直接检验这一整套组合；不能据此给出最优时间配比；“3 次”“80%”“3/4”不是普适标准。</td></tr><tr><td class="align-left"><strong>③ 阅读的位置</strong>：本批来源没有主张完全取消阅读；它们把阅读／讲授放在提取前，或作为提取后的核对工具。</td><td class="align-left">Bain 先朗读后填空；Blake 先教学后提取；Ali 回忆后打开书补缺；Cal 不会时看答案再重试；Barton 先教后测。</td><td class="align-left"><strong>较强（作为对来源内容的描述）</strong>；“完全取消会变差”则为<strong>不足</strong></td><td class="align-left">“没有证据支持完全取消”不等于“已证明完全取消必然有害”。应写“本批材料未检验”，不要写“绝对不能只靠回忆”。</td></tr><tr><td class="align-left"><strong>④ 核对与反馈</strong>：所有具体做法都把某种核对纳入循环——自己查书、教师给答案、同伴讨论、看答案重试、低于阈值重教。</td><td class="align-left">Bain、Blake、Ali、Cal、Barton、闪卡。</td><td class="align-left"><strong>中等（做法共识）</strong>；“反馈是必要／充分条件”为<strong>不足</strong></td><td class="align-left">本批材料没有直接检验“无反馈是否固化错误”“错误自信是否更严重”。Do Now 的“抄答案”轶事只能说明“假提取”风险，不能当作错误固化的实验证据。</td></tr><tr><td class="align-left"><strong>⑤ 多次与间隔</strong>：多个来源不主张“提取一次就结束”，而把复习分布在多个时间点。</td><td class="align-left">Ali 提“间隔重复”；Cal 建议 3–5 次；闪卡页建议保留到 3 次；Barton 跨时间追踪；综述摘要称不同终测延迟中见改善。</td><td class="align-left"><strong>较弱到中等（做法共识）</strong></td><td class="align-left">最优间隔、最佳次数、是否必须“3 次”均<strong>不足</strong>；不能写“间隔 X 天最好”。</td></tr><tr><td class="align-left"><strong>⑥ 题型与任务匹配</strong>：来源按目标任务选择提取形式：AP 选择题、社会科填空、微积分口述步骤、essay 蜘蛛图、数学混合技能题。</td><td class="align-left">Blake、Bain、Cal、Ali、Barton。</td><td class="align-left"><strong>中等（做法归纳）</strong>；迁移效应为<strong>较弱</strong></td><td class="align-left">不能证明一种题型能等量迁移到另一种题型。Barton 页面称“测试格式不重要”，但其依据的元分析本步未核，且其他来源都使用具体题型，因此只能记作“页面主张”，不能写成共识。</td></tr><tr><td class="align-left"><strong>⑦ “从第一次接触就提取”</strong>：Ali 明确主张可以从第一次接触材料开始；其他来源多把提取放在阅读／讲授之后，或用于复习已学内容。</td><td class="align-left">Ali 指南；Bain、Blake、Barton、Cal；01 默认范围。</td><td class="align-left"><strong>不足或矛盾</strong></td><td class="align-left">不要给初学者规定“没学过就先闭卷硬想”。本稿默认“已初步学过”；如提到 Ali 的主张，必须归因并说明本批材料未验证。</td></tr><tr><td class="align-left"><strong>⑧ 防止“假提取”</strong>：过早翻卡、过早删卡、抄答案、只看不写，都可能让“看起来在提取”变成低努力活动。</td><td class="align-left">闪卡页；Barton Do Now 的课堂观察轶事。</td><td class="align-left"><strong>较弱（建议与轶事）</strong></td><td class="align-left">没有校准数据证明“主动回忆能纠正过度自信”；只能作为操作提醒，不能写成已证实的元认知机制。</td></tr><tr><td class="align-left"><strong>⑨ 成本、依从性与情绪</strong>：本批材料没有提供时间成本、坚持率、焦虑、动机或个体差异的可核对数据。</td><td class="align-left">各来源均未报告这些结果。</td><td class="align-left"><strong>不足</strong></td><td class="align-left">不要承诺省时、减焦虑、提升动机，也不要写“越吃力越有效”；Ali 与 Barton 说“更费脑”是理由陈述，不是测量结果。</td></tr><tr><td class="align-left"><strong>⑩ 完全替代</strong>：本批材料没有检验“取消阅读、只靠主动回忆”的方案。</td><td class="align-left">所有来源的具体做法都保留阅读、讲授或核对环节。</td><td class="align-left"><strong>不足</strong></td><td class="align-left">不能写“主动回忆可以完全取代阅读”，也不能写“已被证明不能取代”；准确表述是“本批材料未检验，现有做法均保留阅读或核对”。</td></tr></tbody></table></div>
+<h3>3. 可直接改写的条件化建议（标明为“建议”，不是研究结论）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">场景</th><th scope="col" class="align-left">建议</th></tr></thead><tbody><tr><td class="align-left">已学过一轮，手头有教材、答案或解析可核对</td><td class="align-left">把下一轮复习改为：合上材料 → 用空白纸／题目／闪卡提取 → 核对并只补缺口 → 隔一段时间再提取。阅读用于首次学习和纠错，不把整章重读当主循环。</td></tr><tr><td class="align-left">刚接触新内容、完全看不懂</td><td class="align-left">先听课、阅读或看例题，再进行提取；不要用“闭卷硬想”代替必要输入。</td></tr><tr><td class="align-left">没有答案、没有解析、反馈很弱</td><td class="align-left">先尝试提取，随后尽快查书或找可靠答案核对；不要在无法核对的情况下反复背同一版本。若完全无法核对，不要把自由回忆当成唯一复习方式。</td></tr><tr><td class="align-left">事实记忆、术语、定义</td><td class="align-left">用带提示回忆、自由回忆、问答卡；闪卡要先写／说答案再翻面，并打乱顺序。</td></tr><tr><td class="align-left">计算、解题、程序性技能</td><td class="align-left">合上书独立做题或口述步骤；不会时看解析，之后重新独立做一遍。可参考 Cal Newport 对 Travis 的建议。</td></tr><tr><td class="align-left">论述、综合、开放题</td><td class="align-left">合上书画提纲、蜘蛛图或自拟问题作答，再对照原笔记补缺；参考 Ali 的闭卷蜘蛛图和自拟问题。</td></tr><tr><td class="align-left">目标考试是选择题</td><td class="align-left">可以用选择题练习，但不要把“能再认”当作“能自由回忆或能解论述题”；Blake 的 AP 选择题案例不能直接外推到论述、计算类考试。</td></tr><tr><td class="align-left">时间很紧、负担已很高</td><td class="align-left">本批材料不能回答“最少需要多少时间”或“是否能减压”。成稿应承认不知道；不要给出未经核对的固定时长，也不要在原有全部重读之上再加一整套自测。</td></tr></tbody></table></div>
+<hr>
+<h2>五、逐条写作约束</h2>
+<ol><li><strong>先给回答，再展开。</strong> 开头两到三段直接回答“怎么替代”：替代的是“反复阅读作为主复习方式”，不是“阅读”本身；然后交代完全取消阅读未被检验。不要用长篇背景或文献史开场。</li><li><strong>全篇锁定“代替”的含义。</strong> 明确区分 A 完全取消、B 替换大部分重读时间、C 顺序重排；正文讨论 C 和 B 的变体，A 只能标为未检验。不得在行文中滑向“不再看书”。</li><li><strong>证据、推断、建议三层分开。</strong> 证据句带来源与限制；推断句用“据此可以谨慎推断”；建议句用“对……你可以试”。禁止用“研究表明，你应该……”把三层混写。</li><li><strong>强度只按四档使用，不得升级。</strong> 对“主动回忆比重读更有效”的比较结论，最高只能给<strong>中等</strong>，并说明依据是做法共识和间接证据；完全替代、时间成本、焦虑、最优间隔、反馈必要性、远迁移等均为<strong>不足</strong>。禁用“科学证明”“百分百有效”“彻底替代”“最有效”“所有考试都适用”。</li><li><strong>数字必须精确，不偷换主语。</strong><ul><li>57% 是<strong>效应量</strong>中显示中到大效果的比例，不是 57% 的学生；</li><li>N=5,374，50 项实验，49 个效应量，6% 来自非 WEIRD 国家，且仅核对摘要；</li><li>Blake 是 71 名学生的单班自报，均分“almost 82”对以往 72–74，不是对照实验；</li><li>Barton 的 80%、40%、3/4 是教学设计目标或追踪阈值，不是定律；</li><li>闪卡“3 次”是该页面建议，不是普适标准；</li><li>“测试一次优于重读四遍”是 Ali 文中转引的说法，本步未核原研究，不得当作事实引用，最好不用。</li></ul></li><li><strong>人物与来源身份写准确。</strong><ul><li>RetrievalPractice 的 Retrieval Guide 页面是<strong>平台以第三人称介绍 Bain 课堂</strong>，不是 Bain 第一人称效果报告；</li><li>Blake Harvard 是教师单班自报，不是实验研究；</li><li>Ali Abdaal 是个人回顾性自述，且页面可见课程、书、应用等商业业务；</li><li>Craig Barton 是教师教学设计与工作坊内容，页面推销书和工作坊，无本人班级成绩数据；</li><li>Cal Newport 的文章停在计划阶段，不是实施后的成功记录。</li></ul></li><li><strong>所有“某人说／某研究显示”必须附本上下文列出的链接。</strong> 未核对原文的 Dunlosky 2013、Ali 转引的 2011 年“四遍”研究、Barton 转引的 0.499 元分析、Karpicke／Rawson 原始研究，要么不引，要么明确写“本步未核实”。不得引用 Google Docs 模板、50 项研究表格、云盘文件夹或 Alex Young 的具体内容。</li><li><strong>每次提到“主动回忆”都要具体化。</strong> 至少说明提取形式、线索强弱、输出方式和是否核对；区分自由回忆、带提示回忆、选择题再认、口头解释、解题。不能只举选择题，也不能把“闭眼想一想”写成所有形式的代表。</li><li><strong>操作建议要具体，但保持条件化。</strong> 给出主循环和不同任务的变体；不提供每日时间表、卡片模板或 App 推荐。建议用接近目标考试的任务来提取，同时提醒题型迁移证据不足。</li><li><strong>不要把“第一次接触就提取”写成普遍规则。</strong> 默认读者已初步学过；Ali 的主张需要归因并标注“本批材料未验证”，不能用来要求初学者闭卷硬想。</li><li><strong>不回避成本与不确定性。</strong> 单列“仍不确定或证据不足”部分：完全替代、最佳间隔、反馈是否必要、错误固化、远迁移、时间成本、坚持率、焦虑、非 WEIRD 情境、成人自学情境、长期考试成绩，本批材料都回答不了。不要用常识把这些空白填成结论。</li><li><strong>不贬低阅读，不制造羞耻。</strong> 不说“重读毫无用处”“读就是偷懒”；应说“对已学材料的复习，反复阅读作为主方式可能不够，阅读更适合放在首次输入和纠错位置”。不承诺提分、省时或消除焦虑。</li><li><strong>写清利益关系，但不做人身否定。</strong> 可简短注明 Ali、Barton、Agarwal 平台存在课程、书、工作坊或应用等推广关系；但商业关系本身不自动否定其内容，仍按证据质量判断。</li><li><strong>结构服务于用户任务，不写成文献综述。</strong> 建议骨架：① 开头给结论与“代替”定义；② 一套可执行的主循环；③ 按记忆、计算、论述、选择题给变体；④ 阅读在什么位置保留；⑤ 证据到什么程度、边界与不确定；⑥ 常见误区与短清单收束。全文以“怎么做”为主线，证据放在需要支撑判断的位置。</li><li><strong>交稿前逐项自检。</strong><ul><li>是否直接回答了“怎么用”；</li><li>是否说清“代替”是替代反复阅读为主，而不是取消阅读；</li><li>是否区分了证据、推断、建议；</li><li>每个数字是否与来源一致；</li><li>每个“某人说／研究显示”是否有本上下文列出的链接；</li><li>是否保留了“完全替代未检验、提分幅度未知、成本与情绪无数据”等边界；</li><li>是否删除了下面这些高风险句子。</li></ul></li></ol>
+<p><strong>以下句子不得出现：</strong></p>
+<ul><li>“研究证明，主动回忆比重读有效得多。”</li><li>“只要闭卷回忆，就再也不用看书了。”</li><li>“57% 的学生会因此受益。”</li><li>“测试一次等于重读四遍。”</li><li>“用主动回忆能省一半时间，还能消除考试焦虑。”</li><li>“所有考试、所有年龄段都适用。”</li><li>“重读完全没用，是在浪费时间。”</li><li>“照着这个流程做，一定能提分。”</li></ul>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

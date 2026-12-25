@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么在普通房间里录出干净的人声？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么在普通房间里录出干净的人声？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：普通房间录出干净人声</h1>
+<p>&gt; <strong>文件性质：</strong> 交给成稿步骤的写作上下文，不是成稿本身。
+&gt; <strong>核验声明：</strong> 本步没有重新打开任何外部链接；以下外部来源、数字和归因均来自上游 01、03、04 的记录。因此，所有具名外部来源均按“<strong>未核实（上游记录，待成稿步骤实际打开）</strong>”处理。成稿时若不能打开原文核对，必须保留“未核实”或删除该归因；不得写成“本文实测/试听/已核实”。
+&gt; <strong>编号：</strong> 全文使用 03 的稳定编号 S01–S31。04 正文沿用这套编号，但 <strong>04 附录的来源索引重新编了 S01–S13，且与 04 正文错位</strong>（例如：04 正文的 S14 是 VOE，04 附录的 S05 也是 VOE；04 正文的 S05 是 SOS《Better Vocals》，04 附录的 S06 才是它）。不要使用 04 附录编号。
+&gt; <strong>截断：</strong> 03 可见正文只到 S14 且页末截断；S15–S31 只有链接、没有可核正文；S32–S33 在上游记录中被提及但无链接；04 正文末尾也截断。</p>
+<hr>
+<h2>一、读者画像</h2>
+<h3>1.1 主读者：在家录口播/旁白的非专业录音者</h3>
+<ul><li><strong>典型场景：</strong> 做播客、知识视频、课程、配音投稿或会议录音；单人对着麦克风说话；房间是卧室、书房、客厅、宿舍或办公室；没有声学装修，通常不能打孔、施工或大改房间；预算有限，希望先用现有物品和少量设备改善。</li><li><strong>设备状况：</strong> 手机或电脑加 USB 麦克风，或入门级 XLR 麦克风加音频接口；可能已经买过便携声屏、泡棉、毯子，也可能正在考虑购买。</li><li><strong>典型困扰：</strong> 回声明显、声音“空”、有“盒音”、低频嗡嗡、电脑风扇/空调/交通/室友/狗叫、录音太小或爆音、降噪后发闷或发金属声。需要提醒：本证据包并不能回答所有这些困扰，尤其是设备底噪、电流声、增益与削波问题缺少直接来源。</li><li><strong>认知水平：</strong> 能理解“噪声、回声、混响”的日常含义，但不熟悉 RT60、NRC、梳状滤波、驻波等术语；需要“先做什么、为什么、什么时候没用”的解释，不需要声学公式。</li><li><strong>常见误解：</strong> 以为声屏、蛋托、毯子能“隔音”；以为“吸得越干越好”；以为换更贵的麦克风或 AI 降噪能解决房间问题；把“没有明显回声”直接等同于“干净”。</li><li><strong>阅读目标：</strong> 用最低成本、可逆的步骤，得到对发布“够用”的人声；知道哪些钱不必花、哪些上限要接受；能自己比较前后是否真的改善。</li><li><strong>读完应能：</strong> ① 说出“干净”至少三个维度；② 判断自己主要是外部噪声、房间反射/低频、操作还是后期问题；③ 选出两三个可逆动作先试；④ 说出至少一个“这个办法做不到什么”。</li></ul>
+<h3>1.2 次读者：在普通房间录唱歌的人</h3>
+<p>有相似困惑，但本证据包对唱歌的直接证据主要来自 S01 的女高音可听化和 S04 的个案，<strong>不能把口播结论直接外推到流行唱法、男声或大声演唱</strong>。正文以口播/旁白为主；唱歌单独提醒“证据更少”。</p>
+<h3>1.3 不需要的内容</h3>
+<p>录音棚设计、隔声施工、建筑声学改造、完整混音与母带、发声训练、医疗或听力建议、版权与隐私问题；以及品牌型号导购、价格和购买链接。</p>
+<hr>
+<h2>二、问题界定与成稿主线</h2>
+<h3>2.1 核心问题</h3>
+<p>&gt; 在不做结构性隔声和声学装修、尽量采用可逆和低成本手段的前提下，普通房间里的单人说话或歌唱录音，怎样才能更“干净”；哪些因素决定上限，哪些做法有证据，怎样确认是否真的改善？</p>
+<h3>2.2 关键词的操作定义</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">关键词</th><th scope="col" class="align-left">成稿中的操作定义</th><th scope="col" class="align-left">常见误读或写作提醒</th></tr></thead><tbody><tr><td class="align-left">普通房间</td><td class="align-left">非专业声学设计、无结构性声学装修的居住或办公空间；面积、形状、家具、窗户、噪声源和混响都是变量</td><td class="align-left">不是一种统一的声学条件；S01 的模拟客厅、S06 的卧室都只是特定案例</td></tr><tr><td class="align-left">干净</td><td class="align-left">相对于用途的多维程度：外部噪声、房间反射/混响、低频轰鸣/驻波、失真与电平、染色与自然度、清晰可懂</td><td class="align-left">不是“无噪声”，也不是“越干越好”；没有通用单一阈值</td></tr><tr><td class="align-left">录出</td><td class="align-left">包括拾音，以及以去除噪声、房间声为目标的后期处理；不含完整混音、风格化效果和母带制作</td><td class="align-left">不是“只买设备”；后期修复不是万能</td></tr><tr><td class="align-left">人声</td><td class="align-left">以单人口播/旁白为主；唱歌单列，证据更少</td><td class="align-left">女高音实验不能直接证明流行唱法；说话结论不能直接套用到唱歌</td></tr><tr><td class="align-left">可行做法</td><td class="align-left">可逆、临时、非结构性、常见设备和材料；涉及施工或专业测量的不纳入</td><td class="align-left">不是“零成本”，也不是“达到专业录音棚水平”</td></tr></tbody></table></div>
+<p><strong>术语约定：</strong></p>
+<ul><li>本文件所说的“便携声屏/反射罩”，统称放在麦克风后方或周围的可移动屏障/罩体，<strong>不是隔声间</strong>。</li><li><strong>隔声</strong>是阻挡外部噪声进入；<strong>吸声</strong>是吸收房间反射、降低混响；<strong>近讲控制/声屏</strong>是改变麦克风附近直达声与反射声的比例；<strong>后期修复</strong>是降噪、去混响、均衡等处理。四者不能混写。</li></ul>
+<h3>2.3 “干净”的多维验收</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">维度</th><th scope="col" class="align-left">读者会怎样感知</th><th scope="col" class="align-left">本证据包能支持到哪一步</th></tr></thead><tbody><tr><td class="align-left">外部噪声</td><td class="align-left">车声、人声、狗叫、风扇、空调、电脑声</td><td class="align-left">S01 显示声屏对宽带外部噪声的衰减很小；S06、S07 明确说这些办法不隔声；没有普通房间隔声施工的验证</td></tr><tr><td class="align-left">房间反射/混响</td><td class="align-left">回声、声音“空”、拖尾、像在浴室或大厅</td><td class="align-left">S01 有受控反射测试；S06 有同一房间的配置对照；但没有通用混响阈值</td></tr><tr><td class="align-left">低频/驻波</td><td class="align-left">嗡嗡声、轰鸣、男声发闷、“盒音”</td><td class="align-left">S01 显示部分声屏在 200–400 Hz 可能放大；S03、S06 提到低频需单独处理；没有可直接照搬的参数</td></tr><tr><td class="align-left">染色/自然度</td><td class="align-left">鼻音、金属感、声音发死、像“被罩住”</td><td class="align-left">S01 测得被测声屏均有梳状滤波；S05 称麦克风太靠内会增加染色；S14 的“过干会发死”是商业主张</td></tr><tr><td class="align-left">电平/失真/设备底噪</td><td class="align-left">声音太小、爆音、嘶声、电流声</td><td class="align-left">本批可见证据基本未覆盖；只能作常识性排查，不能伪造研究依据</td></tr><tr><td class="align-left">清晰/可懂/用途</td><td class="align-left">字音不清、听着累、不适合发布</td><td class="align-left">可见证据没有客观指标或阈值；只能原则性讨论，并说明“够不够干净”由用途决定</td></tr></tbody></table></div>
+<h3>2.4 不在范围内</h3>
+<p>录音棚设计、隔声施工、建筑声学改造；现场扩声、多人对谈、乐器同期录音；完整混音与母带；具体品牌、型号、价格、购买链接和促销；发声训练、医疗或听力健康；版权、隐私、平台审核。</p>
+<h3>2.5 建议成稿主线（综合推论，不是来源直接验证的流程）</h3>
+<ol><li><strong>先分诊：</strong> 先判断主要限制是外部噪声、房间反射/混响、低频轰鸣、设备/电平问题，还是后期副作用。不同问题不能都靠“买声屏”或“降噪”解决。</li><li><strong>外部噪声先治源：</strong> 如果主要是交通、室友、狗叫、风扇、空调，优先关窗、换时段、移开噪声源或换安静房间；声屏不是隔声手段。</li><li><strong>再处理房间反射：</strong> 来源中最一致的方向是心形指向麦克风、合理控制近讲距离，并在说话者身后布置尽量大的宽带吸声体（如厚被、厚吸声板）；便携声屏可作为辅助，但不要期待它单独解决问题。</li><li><strong>低频与染色单独看：</strong> 薄声屏、薄泡棉、薄毯主要影响中高频，不能包办低频驻波；低频陷阱、高通滤波、换位置都可能有用，但没有通用参数。</li><li><strong>后期谨慎，验收同条件：</strong> 降噪/AI 去混响只能作为有限辅助；比较方案时固定房间、麦位、增益和文本，尽量做响度匹配和盲听。</li></ol>
+<hr>
+<h2>三、可用证据清单（带链接）</h2>
+<p><strong>使用规则：</strong> 以下所有链接均来自 03 的来源索引，本步未重新打开；条目内容是对 03 可见正文的转述。<strong>成稿步骤必须实际打开核对后，才能写成“据……报道/测试”；否则保留“未核实”或删除归因。</strong></p>
+<p><strong>证据分级：</strong></p>
+<ul><li><strong>A 类｜受控测量：</strong> S01。</li><li><strong>B 类｜场景对照、个案或透明经验：</strong> S03、S04、S05、S06、S07。</li><li><strong>C 类｜商业主张、身份页、视频元数据：</strong> S08–S14。</li><li><strong>D 类｜仅有链接、无正文：</strong> S15–S31，不得引用具体结论。</li></ul>
+<h3>3.1 核心证据：S01–S07、S14</h3>
+<p><strong>S01｜受控测量｜未核实（上游记录）</strong>
+Sam Inglis, *How Effective Are Portable Vocal Booths?*, Sound On Sound, 2014-10.
+链接：<a href="https://www.soundonsound.com/reviews/how-effective-are-portable-vocal-booths" rel="noopener noreferrer">https://www.soundonsound.com/reviews/how-effective-are-portable-vocal-booths</a></p>
+<ul><li><strong>可用内容：</strong> 据 03 记录，这是本批最接近独立受控实验的一项，Salford 大学声学实验室参与，测试 10 款便携声屏。<ul><li><strong>外部噪声：</strong> 100 Hz–10 kHz 宽带插入损失最高约 1.5 dB、最低约 0.6 dB；2 kHz 以上多数产品衰减约 2–5 dB，800 Hz–1 kHz 最高接近 8 dB，但约 200–400 Hz 反而可能放大。</li><li><strong>房间反射：</strong> 在混响时间约 0.3 秒、模拟大客厅的听音室，用心形 Rode NT2A 与距麦克风 22.5 cm 的音箱测脉冲响应；声屏仅约 500 Hz 以上有效，100 Hz–10 kHz 宽带衰减约 2.5 dB 到接近 8 dB。</li><li><strong>副作用：</strong> 所有被测声屏都引入可测的梳状滤波染色；RealTraps 对房间反射衰减最好，但约 150 Hz 有 5 dB 提升、1 kHz 附近有明显衰减。</li><li><strong>作者建议：</strong> 使用心形指向麦克风；在演唱者身后悬挂尽可能大的宽带吸声体，厚被在没有专业材料时常用，离墙悬挂更有效；声屏和身后吸声体可以并用。</li></ul></li><li><strong>边界：</strong> 听音室并非普通未处理卧室；可听化使用女高音，不能直接外推到说话声、男声或流行唱法；RealTraps 未参加外部噪声测试，Auralex Mudguard 未测外部噪声；“把麦克风更深地放入声屏”未测试；2014 年产品与价格已过时；图表和音频未独立复核。<strong>频段数值不等于宽带降噪，不能把 2–8 dB 说成“整体降噪”或“混响降低”。</strong></li></ul>
+<p><strong>S02｜配套音频页｜未核实（上游记录）</strong>
+Sam Inglis, *How Effective Are Portable Vocal Booths? | Media*, Sound On Sound, 2014-10.
+链接：<a href="https://www.soundonsound.com/reviews/how-effective-are-portable-vocal-booths-media" rel="noopener noreferrer">https://www.soundonsound.com/reviews/how-effective-are-portable-vocal-booths-media</a></p>
+<ul><li>为 S01 配套的音频下载页；压缩包未下载、未试听。不增加方法或结论，不能用来证明“听感差异”。</li></ul>
+<p><strong>S03｜经验/技术问答｜未核实（上游记录）</strong>
+Hugh Robjohns, *Q. How do I set up acoustic treatment for recording vocals?*, Sound On Sound, 2005-07.
+链接：<a href="https://www.soundonsound.com/sound-advice/q-how-do-set-acoustic-treatment-recording-vocals" rel="noopener noreferrer">https://www.soundonsound.com/sound-advice/q-how-do-set-acoustic-treatment-recording-vocals</a></p>
+<ul><li><strong>可用内容：</strong> 核心不是把整个房间做成消声室，而是阻止反射进入麦克风正面：用心形指向麦克风，并在演唱者身后、通常围绕墙角布置吸声材料。作者称高保暖值厚被在实务中常优于吸声泡沫，离墙约 1–2 英寸悬挂可改善低频；但此方法不能解决驻波，仍需低频陷阱，并可切除人声通常不需要的低频。</li><li><strong>边界：</strong> 2005 年编辑技术问答，没有测量、盲听或对照音频；“厚被优于泡沫”是经验判断；没有最优厚度、面积或悬挂高度；1–2 英寸不是实测最优值。</li></ul>
+<p><strong>S04｜个案｜未核实（上游记录）</strong>
+Paul White, *Studio SOS: Vocal Recordings*, Sound On Sound, 2005-10.
+链接：<a href="https://www.soundonsound.com/techniques/studio-sos-vocal-recordings" rel="noopener noreferrer">https://www.soundonsound.com/techniques/studio-sos-vocal-recordings</a></p>
+<ul><li><strong>可用内容：</strong> 编辑到悉尼一个家庭录音室，为歌手改善人声。原设置中麦克风朝窗帘，仍受侧墙反射影响；轻便折叠屏风挡不住电脑噪声。做法包括：把大厚被搭在折叠屏风上并靠侧墙形成吸声角，窗帘隔断构成另一侧，让歌手背对角落；在倒挂的 Rode NT1000 支架后绑枕头；之后换用 Rode NT2A，并调整压缩设置。作者称得到“很干的人声”。</li><li><strong>边界：</strong> 没有前后音频、测量或盲听；同时存在麦克风更换、压缩设置和摆位调整，不能把改善单独归因于被子、枕头或墙角；器材与价格已老。</li></ul>
+<p><strong>S05｜编辑综述｜未核实（上游记录）</strong>
+Julian Rodgers, *Better Vocals In The Home Studio*, Sound On Sound, 2026-03.
+链接：<a href="https://www.soundonsound.com/techniques/better-vocals-home-studio" rel="noopener noreferrer">https://www.soundonsound.com/techniques/better-vocals-home-studio</a></p>
+<ul><li><strong>可用内容：</strong> 把问题拆成近讲声学硬件、便携吸声体、DSP 补偿、AI 清理与 AI 重唱。作者认为这些不能替代真正良好的录音环境，但可缓解妥协空间的问题。<ul><li>近讲声屏主要减少人声进入房间，而不是减少被麦克风拾取的房间声；面对近墙时可减少离轴早期反射；麦克风放得太靠声屏内部会增加染色。</li><li>厚被能削弱中高频反射，较重搬运毯通常表现更好；正确制作的临时吸声屏或较厚便携吸声板会比薄材料更有效。</li><li>DSP 补偿（如 UA Sphere/IsoSphere 对 Kaotica Eyeball 等声屏的染色补偿）被作者称为“实际效果出乎意料地好”，但这是个人使用判断。</li><li>对话去混响工具主要针对语音训练，对歌唱效果可能弱于语音；文章列举产品并带明显推广链接。</li></ul></li><li><strong>边界：</strong> 编辑综述，无自有对照测量；GIK PIB 等吸声数据来自厂商；IsoSphere、AI 工具效果均为作者判断，无对照数据或测量。</li></ul>
+<p><strong>S06｜同一房间、同一嗓音的多配置听感对照（非盲）｜未核实（上游记录）</strong>
+Yowei Shaw &amp; Jeff Towne, *Voice Recording in the Home Studio*, Transom, 2013-05-22.
+链接：<a href="https://transom.org/2013/voice-recording-in-the-home-studio/" rel="noopener noreferrer">https://transom.org/2013/voice-recording-in-the-home-studio/</a></p>
+<ul><li><strong>可用内容：</strong> 房间约 14 ft × 11 ft，老排屋二楼，硬木地板，仅有床、小沙发和薄窗帘。<ul><li>无处理：AKG 220 心形电容麦放在梳妆台支架上，作者听感是回声明显、声音撞击墙面和地板，不符合多数旁白标准。</li><li>毯子罩头：Audio-Technica 8035b 枪式麦和 Marantz 录音机，作者认为“完全可用”，但闷热、难读稿、操作不便。</li><li>DIY 便携罩：文章当时约 25 美元；14 英寸 × 14 英寸折叠布 cube，2 英寸金字塔吸声棉，裁成 26 英寸 × 12 英寸后墙加顶部板和两块 12 英寸 × 12 英寸侧板；麦克风放在 cube 内靠近开口处，人对着 cube 说话。结果优于无处理，但仍有一点回声和轰鸣。</li><li>反射罩：测试 MXL RF-100，在顶部加泡沫后改善；作者称自制 cube 与多数商业声屏效果相当，但更难摆到位。</li><li>身后挂毯：Jeff 在作者身后约 1 英尺处举毯子，作者称这是“最令人兴奋的发现”，声音明显更紧、回声更少；cube 加身后毯子组合最好。衣柜内面向房间、背对挂着的衣服，结果与身后挂毯相近。</li><li>最终方案：坐在衣柜地板上，面向房间，把 cube 放在小桌上；仍有低频隆隆声，可用高通滤波缓解。文章明确说这些方法不阻挡大的交通噪声、狗叫、室友活动，也不等同于隔声。</li></ul></li><li><strong>边界：</strong> 单一嗓音、单一房间、非盲听、无测量，所有“更紧、更好”均为作者和编辑的听感判断；网页 MP3 未试听；最终方案实际是“衣柜 + 便携 cube”，不能等同于空房间中央录制或仅靠一块毯子。</li></ul>
+<p><strong>S07｜产品综述/经验｜未核实（上游记录）</strong>
+Jeff Towne, *Mic Baffles*, Transom, 2010-12-03.
+链接：<a href="https://transom.org/2010/mic-baffles/" rel="noopener noreferrer">https://transom.org/2010/mic-baffles/</a></p>
+<ul><li><strong>可用内容：</strong> 反射罩能减少反射、改善有回声的房间，但不能替代真正的隔声间，也不能消除大量背景噪声。文章列举毯子罩头、蹲衣柜、桌上铺毯子、贴蛋托等民间办法，并称蛋托实际作用很小。描述多款产品时侧重尺寸、重量、价格、便携性与作者现场听感；在嘈杂展会现场把头部伸入 Flexibooth 时，称周围喧闹明显降低，但这只是短时现场印象。</li><li><strong>边界：</strong> 产品综述与经验判断，没有受控测量、盲听或对照音频；2010 年价格与产品已过时；与 S06 同属 Transom、同由 Jeff Towne 参与或署名，<strong>不能算两份独立验证</strong>。</li></ul>
+<p><strong>S14｜商业主张/设计者自述｜未核实（上游记录）</strong>
+*The Acoustics of Portable Vocal Booths*, VoiceOver Essentials，页面未标日期。
+链接：<a href="https://voiceoveressentials.com/pages/the-acoustics-of-portable-vocal-booths" rel="noopener noreferrer">https://voiceoveressentials.com/pages/the-acoustics-of-portable-vocal-booths</a></p>
+<ul><li><strong>可用内容：</strong> 文章承认便携声罩的主要目的不是隔绝所有外部噪声，因为真正隔声需要致密材料、较大空间、空气层、结构解耦、浮筑地板等，便携装置做不到；它主要是塑造麦克风附近的声音并减少室内轰鸣。文章还提出：声罩内壁不能“吸得过死”，NRC 接近 1.0 会让声音平淡、发死，需要保留一些环境反射来维持“存在感”；其 Porta-Booth 使用 Auralex StudioFoam，NRC 为 0.7，并把 0.7 解释为吸收 70%、反射 30%，称为“刚好的房间存在感”；并称“在专业录音棚里不会找到一块毯子”。</li><li><strong>边界：</strong> 产品页面，作者是 Porta-Booth 销售者，商业利益直接且强；没有测量、盲听、与普通毯子或棉被的对照；无发布日期；03 可见正文在此页末被截断。<strong>NRC 0.7 是单值解释，不等于整套声罩在具体房间中的系统吸声性能；“专业棚不会用毯子”是商业话术，不是材料比较证据。</strong></li></ul>
+<h3>3.2 仅身份、商业页或视频元数据：S08–S13</h3>
+<p>以下来源只能证明作者身份、商业关联、视频主题或页面存在，<strong>不能作为声学效果证据</strong>；且均未观看视频、未试听音频。</p>
+<ul><li><strong>S08｜BoothJunkie 官网｜未核实（上游记录）</strong></li></ul>
+<p><a href="https://www.boothjunkie.com/" rel="noopener noreferrer">https://www.boothjunkie.com/</a>
+作者自述是配音演员并从事音频工程；日常 booth 为“经过声学处理的 8 × 10 英尺 booth”；提供辅导、课程、YouTube 频道及 Amazon 联盟链接。页面无日期，没有具体声学处理步骤或测量；不能证明普通卧室效果。</p>
+<ul><li><strong>S09｜YouTube｜未核实（上游记录）</strong></li></ul>
+<p><a href="https://www.youtube.com/watch?v=m1A6mxsmRO4" rel="noopener noreferrer">https://www.youtube.com/watch?v=m1A6mxsmRO4</a>
+*Acoustic Treatment of a Whisper Room Vocal Booth for Voiceover*，2015-08-21，11:19。简介称用 Owens Corning 703 玻璃纤维板处理 Whisper Room 人声 booth，以消除盒音和混响；有 2025 年大师课推广链接。简介未给板厚、数量、摆位图、覆盖面积、测量或盲听结果；视频未观看，具体操作与听感结果均未核实。</p>
+<ul><li><strong>S10｜YouTube｜未核实（上游记录）</strong></li></ul>
+<p><a href="https://www.youtube.com/watch?v=z5ApIWbjvcA" rel="noopener noreferrer">https://www.youtube.com/watch?v=z5ApIWbjvcA</a>
+*Quick and Easy super effective DIY acoustic treatment panels for voiceover*，2016-10-21，21:34。简介称制作 3 块吸音板所需的一切在外部 kit.co 清单，并说明可能有联盟佣金；简介本身没有材料清单、尺寸或步骤；视频未观看，清单未打开。</p>
+<ul><li><strong>S11｜YouTube｜未核实（上游记录）</strong></li></ul>
+<p><a href="https://www.youtube.com/watch?v=tFRhQG-I5L0" rel="noopener noreferrer">https://www.youtube.com/watch?v=tFRhQG-I5L0</a>
+*DO PORTABLE ISOLATION BOOTHS / REFLECTION FILTERS WORK?*，2016-05-17，6:52。简介只提出问题并附 Amazon 产品链接，没有结论、测试方法或结果；视频未观看。<strong>不能据此判断声屏有效或无效。</strong></p>
+<ul><li><strong>S12｜YouTube｜未核实（上游记录）</strong></li></ul>
+<p><a href="https://www.youtube.com/watch?v=7Wjc_Hv5xAQ" rel="noopener noreferrer">https://www.youtube.com/watch?v=7Wjc_Hv5xAQ</a>
+*Fixing the worlds worst vocal booth*，2017-01-21，11:25。简介链接到 S10 的 DIY 吸音板视频，并列出 Owens Corning 703、Neumann TLM 103、Bongo Ties 的 Amazon 链接，说明可能含联盟佣金；简介没有描述“最差 booth”的具体问题、安装位置或修复结果；视频未观看。</p>
+<ul><li><strong>S13｜Harlan Hogan 官网｜未核实（上游记录）</strong></li></ul>
+<p><a href="https://harlanhogan.com/" rel="noopener noreferrer">https://harlanhogan.com/</a>
+配音演员个人官网，主要展示广告配音作品、客户、代理机构和联系方式，并链接到 VoiceOverEssentials.com；页面没有声学做法、测试或产品效果数据；不能作为声学效果证据。</p>
+<h3>3.3 仅有链接、无正文：S15–S31</h3>
+<p>以下来源在 03 中只有链接，<strong>本证据包未获得正文，不得引用其中任何具体做法或结论</strong>。它们的存在不代表“没有价值”，只表示本步证据不足。</p>
+<ul><li><strong>S15｜VOE 商业页：</strong> <a href="https://voiceoveressentials.com/pages/why-i-only-use-auralex-studiofoam-in-my-porta-booths" rel="noopener noreferrer">https://voiceoveressentials.com/pages/why-i-only-use-auralex-studiofoam-in-my-porta-booths</a></li><li><strong>S16｜Acoustics Insider 关于页：</strong> <a href="https://www.acousticsinsider.com/about" rel="noopener noreferrer">https://www.acousticsinsider.com/about</a></li><li><strong>S17｜Acoustics Insider 博客：</strong> <a href="https://www.acousticsinsider.com/blog/acoustic-treatment-for-voice-over-work-vocal-booths" rel="noopener noreferrer">https://www.acousticsinsider.com/blog/acoustic-treatment-for-voice-over-work-vocal-booths</a></li><li><strong>S18｜Acoustics Insider 博客：</strong> <a href="https://www.acousticsinsider.com/blog/vocal-booths" rel="noopener noreferrer">https://www.acousticsinsider.com/blog/vocal-booths</a></li><li><strong>S19｜Lenny B 关于页：</strong> <a href="https://www.lennyb.com/about" rel="noopener noreferrer">https://www.lennyb.com/about</a></li><li><strong>S20｜Lenny B 博客：</strong> <a href="https://www.lennyb.com/blog/reducing-room-reflections-on-an-audio-technica-at2040" rel="noopener noreferrer">https://www.lennyb.com/blog/reducing-room-reflections-on-an-audio-technica-at2040</a></li><li><strong>S21｜Lenny B 博客：</strong> <a href="https://www.lennyb.com/blog/opening-up-a-boxy-voice-on-a-rode-nt1-signature" rel="noopener noreferrer">https://www.lennyb.com/blog/opening-up-a-boxy-voice-on-a-rode-nt1-signature</a></li><li><strong>S22｜Lenny B 博客：</strong> <a href="https://www.lennyb.com/blog/why-does-my-voice-recording-sound-boxy-in-a-treated-room" rel="noopener noreferrer">https://www.lennyb.com/blog/why-does-my-voice-recording-sound-boxy-in-a-treated-room</a></li><li><strong>S23｜YouTube：</strong> <a href="https://www.youtube.com/watch?v=CZ7cLoZzVoY" rel="noopener noreferrer">https://www.youtube.com/watch?v=CZ7cLoZzVoY</a></li><li><strong>S24｜YouTube：</strong> <a href="https://www.youtube.com/watch?v=a0SzPynq8aE" rel="noopener noreferrer">https://www.youtube.com/watch?v=a0SzPynq8aE</a></li><li><strong>S25｜YouTube：</strong> <a href="https://www.youtube.com/watch?v=PjvUQ_ly3PM" rel="noopener noreferrer">https://www.youtube.com/watch?v=PjvUQ_ly3PM</a></li><li><strong>S26｜YouTube：</strong> <a href="https://www.youtube.com/watch?v=HTlf90SMSQo" rel="noopener noreferrer">https://www.youtube.com/watch?v=HTlf90SMSQo</a></li><li><strong>S27｜YouTube：</strong> <a href="https://www.youtube.com/watch?v=7h84lrQQTl8" rel="noopener noreferrer">https://www.youtube.com/watch?v=7h84lrQQTl8</a></li><li><strong>S28｜YouTube：</strong> <a href="https://www.youtube.com/watch?v=LwSmw3l8JcQ" rel="noopener noreferrer">https://www.youtube.com/watch?v=LwSmw3l8JcQ</a></li><li><strong>S29｜YouTube：</strong> <a href="https://www.youtube.com/watch?v=czWkMfbwDqg" rel="noopener noreferrer">https://www.youtube.com/watch?v=czWkMfbwDqg</a></li><li><strong>S30｜YouTube：</strong> <a href="https://www.youtube.com/watch?v=gE8MU5arABI" rel="noopener noreferrer">https://www.youtube.com/watch?v=gE8MU5arABI</a></li><li><strong>S31｜YouTube：</strong> <a href="https://www.youtube.com/watch?v=p5kVvELiqvY" rel="noopener noreferrer">https://www.youtube.com/watch?v=p5kVvELiqvY</a></li></ul>
+<p>其中 S24–S31 连上游归属也无法确认，不能擅自归到某位实践者名下。</p>
+<h3>3.4 缺失：S32–S33</h3>
+<p>03 记录称来源索引共 33 条、实际打开 31 条，S32、S33 因上游索引截断而链接文本缺失、无法打开。<strong>没有链接、没有正文，不得引用。</strong></p>
+<hr>
+<h2>四、可引用结论、推论及边界</h2>
+<p>&gt; 本节均为上游记录或基于上游的综合推论，本步未重新打开外链。S 编号对应第三节链接。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">可写入的结论与性质</th><th scope="col" class="align-left">直接依据</th><th scope="col" class="align-left">必须同时写明的边界</th></tr></thead><tbody><tr><td class="align-left">C1</td><td class="align-left"><strong>声屏/反射罩不是隔声，不能靠它消除交通、狗叫、室友、风扇等外部噪声。</strong>（多源一致；证据较充分）</td><td class="align-left">S01 外部噪声宽带插入损失约 0.6–1.5 dB；S06、S07、S04 均称其不隔声；S14 销售方也承认便携装置做不到真正隔声</td><td class="align-left">不等于“完全无用”；S01 仍显示对高频反射有有限作用；S04 同时换麦和调压缩，不能单独归因；S14 有商业利益；0.6–1.5 dB 只限 S01 测试条件</td></tr><tr><td class="align-left">C2</td><td class="align-left"><strong>声屏对房间反射作用有限、频率不均：中高频可能有用，低频可能更差；被测产品都有可测梳状滤波。</strong>（单一受控测量；证据有限）</td><td class="align-left">S01：模拟客厅 RT 约 0.3 秒；仅约 500 Hz 以上有效；宽带衰减约 2.5–接近 8 dB；200–400 Hz 可能放大；所有被测产品均有梳状滤波</td><td class="align-left">非未处理卧室；女高音/音箱脉冲；部分产品未测外部噪声；产品与年代有限；不能外推到说话/男声/流行唱法；不能把“2.5–8 dB”写成“混响降低 8 dB”</td></tr><tr><td class="align-left">C3</td><td class="align-left"><strong>来源中最一致的方向：心形指向麦、合理近讲、身后大面积宽带吸声；声屏可与身后吸声并用。</strong>（方向一致；组合多为经验或单案例）</td><td class="align-left">S01 建议；S03 身后/墙角吸声弧；S06 身后约 1 英尺毯子及“cube+毯子”最好；S04 厚被/屏风/枕头/墙角；S05 吸声体与近讲控制</td><td class="align-left">无最佳面积/厚度/距离；S06 单一房间/嗓音、非盲听、无测量；S06 与 S07 同属 Transom 不算独立验证；S04 混杂；近讲效应/喷麦未在本证据包量化</td></tr><tr><td class="align-left">C4</td><td class="align-left"><strong>低频要单独处理；薄声屏、薄泡棉、薄毯不能包办驻波和隆隆声；低频陷阱/高通可能有帮助，但没有通用参数。</strong>（测量+经验一致；缺数值）</td><td class="align-left">S01 200–400 Hz 可能放大；S03 称吸声布置不能解决驻波、仍需低频陷阱，可切除人声不需要的低频；S06 最终方案仍有隆隆声并用高通</td><td class="align-left">不能给固定截止频率或陷阱数量；低频声也可能是交通/空调等外部噪声；高通过度会削薄人声；未在普通卧室实测</td></tr><tr><td class="align-left">C5</td><td class="align-left"><strong>材料没有冠军：厚被、搬运毯、泡棉、玻璃纤维板、商业声屏之间没有同条件对照；更厚/更大/适当离墙通常被视为有利方向，但不是排名。</strong>（存在争议；证据不足）</td><td class="align-left">S03 称厚被常优于泡沫、离墙 1–2 英寸；S05 称较重搬运毯、较厚吸声板更好；S14 称用 Auralex 泡棉、专业棚不用毯子</td><td class="align-left">三来源分别是经验、综述、商业主张；没有同房间同嗓音盲测；不能排名；安全/防火/舒适/成本未评估；S03 的 1–2 英寸不是实测最优</td></tr><tr><td class="align-left">C6</td><td class="align-left"><strong>组合多种可逆手段通常比押注单一装置更接近目标，但没有验证过的最优组合。</strong>（综合推论；弱直接证据）</td><td class="align-left">S03 说可并用；S04 叠加厚被、屏风、枕头、墙角；S06 cube+毯子优于单用；S05 把多类手段并列，但强调不能替代良好环境</td><td class="align-left">直接对照主要是 S06 单案例非盲；没有析因实验；更多处理可能带来染色、过干或低频问题；不能写成固定配方</td></tr><tr><td class="align-left">C7</td><td class="align-left"><strong>吸得越干不一定越好：麦放得太深或过度吸声可能闷、死、染色；但“保留多少反射才自然”有争议。</strong>（染色有测量；最佳吸声量存在争议）</td><td class="align-left">S01 所有被测声屏有梳状滤波；S05 称麦太靠内增加染色；S14 称 NRC 近 1.0 会发死、NRC 0.7“刚好”；S03、S06 倾向更多吸声且未报告发死</td><td class="align-left">S14 是商业主张且无测量；无阈值；不能反推“少吸更好”；S01 测的是近讲边界滤波，不等于“吸声过量”；“自然度”缺盲听数据</td></tr><tr><td class="align-left">C8</td><td class="align-left"><strong>墙角/衣柜可能更干，也可能更闷、更多低频、通风舒适差；证据不足以证明优于开放房间+身后吸声。</strong>（个案/经验；证据有限）</td><td class="align-left">S04 墙角+厚被+枕头，作者称“很干”，但换麦/压缩混杂；S06 最终衣柜+cube 仍隆隆；S05 麦太深染色；S14 对过度吸声的担忧</td><td class="align-left">S06 最终不是“衣柜单独”；S04 混杂；无测量；通风/安全/舒适未研究；不能写“最佳是衣柜/墙角”</td></tr><tr><td class="align-left">C9</td><td class="align-left"><strong>先分诊：外部噪声、房间反射/低频、设备/电平失真、后期副作用是不同问题；不要用后期掩盖一切。</strong>（综合推论）</td><td class="align-left">S01 把外部噪声与房间反射分开测；S06 区分隔声与吸声；S04 同时有电脑噪声与反射问题；S05 列近讲硬件/吸声/DSP/AI</td><td class="align-left">设备自噪声、电流声、增益/削波、清晰度指标在本批可见证据中基本未覆盖；只能作常识性排查，不能伪造研究依据；具体房间需试录</td></tr><tr><td class="align-left">C10</td><td class="align-left"><strong>后期降噪/AI 去混响不是万灵药，可能有副作用；证据不足以证明能修复严重房间声。</strong>（证据不足/仅经验）</td><td class="align-left">S05 作者对 DSP 补偿评价为个人体验、AI 去混响主要语音训练且对歌唱可能较弱；页面有产品推广链接</td><td class="align-left">无独立盲测；不能说所有软件无效；不能给具体软件/参数；S05 是编辑综述不是实验；成稿若提只作风险提醒并标证据不足</td></tr><tr><td class="align-left">C11</td><td class="align-left"><strong>口播/旁白与唱歌要分开；本证据包对唱歌、男声、流行唱法直接证据少。</strong>（范围限制）</td><td class="align-left">S01 可听化用女高音；S04 个案为女歌手；S05 称 AI 去混响对歌唱可能较弱；主案例 S06 是旁白</td><td class="align-left">女高音实验不能证明流行唱法；不能把口播结论直接外推唱歌；唱歌部分应明确“证据更少”</td></tr><tr><td class="align-left">C12</td><td class="align-left"><strong>没有通用最佳距离/面积/厚度/离墙距离/HPF 频率/混响与底噪阈值；具体房间需同条件试录。</strong>（证据缺口）</td><td class="align-left">S01 环境非卧室；S06 单案例；无材料正面对照；03、04 截断；01 所列 T1、T5 未在可见调研中落实</td><td class="align-left">这不否定方向性原则；不能把“没有阈值”写成“指标无用”；可给比较方法，但必须标为综合推论</td></tr></tbody></table></div>
+<h3>4.1 成稿必须承认的证据缺口</h3>
+<ul><li><strong>没有真正“普通未处理卧室”的受控测量。</strong> S01 是最接近独立实验的一项，但反射测试在混响时间约 0.3 秒、模拟大客厅的听音室完成，使用女高音和距麦克风 22.5 cm 的音箱。</li><li><strong>没有材料或产品的同条件对照。</strong> 厚被、搬运毯、泡棉、玻璃纤维板、商业声屏之间，没有同一房间内的盲听或测量比较；也没有最佳面积、厚度、距离或低频参数。</li><li><strong>DSP 与 AI 清理没有被独立验证。</strong> S05 的相关评价是个人判断，且页面带推广链接。</li><li><strong>听感结论缺少可审计材料。</strong> S01 配套音频未下载，S06 网页播放器未试听，所有视频未观看；“更干”“更紧”“更自然”只能记录为来源方陈述。</li><li><strong>设备底噪、电流声、增益结构、削波、清晰度客观指标未覆盖。</strong> 不要把常识性排查写成“研究证明”。</li><li><strong>上游截断造成来源缺口。</strong> S14 末尾以及 S15–S31 正文不可见；S24–S31 归属不明；S32–S33 无链接；04 末尾截断。且本步未重新打开任何外链。</li></ul>
+<hr>
+<h2>五、逐条写作约束</h2>
+<h3>5.1 必须遵守</h3>
+<ol><li><strong>先定义，后建议。</strong> 开篇先说明“普通房间不是一种房间；干净不是单一指标；隔声、吸声、近讲控制、后期修复不是一回事”。不要把“干净”简化成“没有噪声”或“像录音棚”。</li><li><strong>按问题分诊组织全文，不按产品清单组织。</strong> 结构应围绕“外部噪声—房间反射/低频—设备/操作—后期”展开，而不是“声屏—毯子—软件”逐个推荐。每条建议先回答“它解决什么问题”，再回答“它解决不了什么”。</li><li><strong>结论必须条件化。</strong> 多写“如果主要是……则……”“在……条件下更可能……”“证据只到……”。不写“所有普通房间都适用”“任何人都能听出”“只要……就能……”。</li><li><strong>证据分层，正文用自然语言标明。</strong> 受控测量、单案例、编辑经验、商业主张、视频元数据要使用不同措辞。不要把 S05 的编辑综述、S14 的产品页或 S09–S12 的简介写成“研究证明”。</li><li><strong>具名归因必须实际核对链接。</strong> 成稿中凡出现“Sound On Sound 的测试”“Transom 的案例”“某产品页承认”等，必须给出可点击链接；若写作时不能实际打开，保留“未核实”或删去归因。<strong>不得写“本文实测/试听/已打开核对”，除非成稿步骤真的做了。</strong></li><li><strong>数字必须带条件，不制造精度。</strong> 引用 S01 的 dB 数时，必须说明是 10 款便携声屏、Salford 大学测试、特定听音室、女高音/音箱脉冲等条件；不得把 0.6–1.5 dB 写成“所有声屏只能降 1 dB”，也不得把 2.5–8 dB 写成“房间混响降低 8 dB”。不得编造“混响必须低于某秒数”“底噪必须低于某 dB”“麦克风必须离嘴某厘米”“高通必须切到某 Hz”。</li><li><strong>不做材料/产品排名，不做导购。</strong> 不写“厚被完胜泡棉”“某产品最好”“买某款即可”。正文不列具体品牌、型号、价格、购买链接和促销信息；如必须说明测试对象，用“某次测试的 10 款产品”等概括表述。</li><li><strong>每个方案都写代价、副作用和失效场景。</strong> 至少覆盖：声屏不隔声；薄吸声不治低频；声屏可能引入染色；衣柜/墙角可能闷、低频积聚、通风差；过度吸声可能发死；后期可能伤声音。</li><li><strong>不承诺结果，不做标题党。</strong> 不写“录音棚级”“专业级”“彻底消除”“零成本”“一招解决”。标题和摘要不得暗示普通房间经过简单处理就能达到专业录音棚水平。</li><li><strong>说话与唱歌分开。</strong> 正文主答口播/旁白；提到唱歌时明确“本证据包对唱歌、男声、流行唱法的直接证据更少，以下不直接外推”。不得用 S01 的女高音实验直接证明流行唱法。</li><li><strong>设备与后期要克制。</strong> 本批可见证据不足以支持麦克风自噪声、增益设置、电流声、削波、降噪软件或 AI 去混响的定量结论。可以给检查清单或常识性排查，但必须标注“非本证据包直接结论”或“证据不足”；不要推荐具体软件、插件、参数或宣称“一键修复”。</li><li><strong>验收方法标为综合推论。</strong> 若给“同一房间、同一麦位、同一增益、同一文本和音量，重复录制；比较前匹配响度；随机盲听；不凭记忆和音量大小判断”等步骤，要说明这是方法学建议，不是本批来源验证过的标准；不得给无来源的合格线。</li><li><strong>必须写反证与未知。</strong> 成稿不能只列支持某种做法的材料；要写清 S01 的条件限制、材料无正面对照、“保留多少反射”存在争议、后期/AI 证据不足、设备与电平问题未覆盖。</li><li><strong>语言通俗、不羞辱读者。</strong> 首次出现“混响、梳状滤波、NRC、驻波、宽带吸声”等术语时用一句话解释；不把使用便宜材料或衣柜写成“土办法”“穷人才用”；不制造焦虑式营销。</li><li><strong>守住范围，文末列来源表。</strong> 不扩展到录音棚设计、隔声施工、完整混音/母带、发声训练、医疗、版权隐私。文末列“来源与核验状态”，区分“受控测量/经验或个案/商业主张/仅元数据/未核实/仅有链接”。</li></ol>
+<h3>5.2 成稿前核验清单</h3>
+<ul><li>[ ] 实际打开并核对 S01、S03、S04、S05、S06、S07、S14 的标题、日期、关键段落和数字；核对后才能在正文写“据……测试/报道/称”。</li><li>[ ] 对 S01 的数字确认其测试条件（10 款产品、模拟客厅、RT 约 0.3 秒、女高音、22.5 cm 音箱等），并保留“不能外推”的说明。</li><li>[ ] S08–S13 如只看到页面元数据，只能写“其页面/简介称……”，不能写成效果证据；不得说“视频证明”。</li><li>[ ] S15–S31 若未读到正文，不引用其具体做法或结论；S32–S33 不引用。</li><li>[ ] 检查全文是否出现无来源的阈值、最佳距离、材料排名、品牌型号推荐或购买链接。</li><li>[ ] 检查每个“某人说某做法”是否附实际打开核对过的链接；不能确认的已标“未核实”或删除。</li><li>[ ] 检查文末是否有“证据缺口/未核实项”，以及标题、摘要是否夸大为“录音棚级/彻底消除”。</li></ul>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

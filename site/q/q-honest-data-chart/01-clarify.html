@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>01 澄清 · 怎么把一组公开数据做成一张不误导读者的图表？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么把一组公开数据做成一张不误导读者的图表？ · 六步成稿</p>
+  <h1><span class="step-no">01</span> 澄清</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link is-active" href="01-clarify.html" aria-current="page"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-01">
+<h1>01 澄清：如何把一组公开数据做成一张不误导读者的图表</h1>
+<h2>一、问题到底在问什么</h2>
+<p>这个问题问的是：<strong>当手头已有一组公开数据、目标是用一张图表向读者传递信息时，图表的选择、坐标安排和文字说明应满足什么条件，才能避免让读者对数据的大小、差异、趋势或背景产生系统性错误判断。</strong></p>
+<p>这里的“误导”包括但不限于：把较小差异看成较大差异、把局部变化看成整体趋势、让读者不知道数据指什么、不知道数据来自哪里。它不只是“好不好看”“有没有吸引力”。</p>
+<p>但问题仍有几个关键变量没有给定：</p>
+<ul><li>数据是什么结构、是否已经汇总、要比较什么；</li><li>读者是谁、具备多少背景知识；</li><li>图表出现在哪里：统计发布、研究报告、新闻、汇报或社交媒体；</li><li>是静态图还是交互图；</li><li>只能使用这张来源包中讨论的范围，还是要覆盖所有图表类型。</li></ul>
+<p>本步不替这些问题擅自补答案，只把它们留作后续分析前必须确认的输入。</p>
+<h2>二、明确不覆盖什么</h2>
+<ol><li><strong>不覆盖数据生产与数据质量治理。</strong> 不讨论如何采集、清洗、加权、补缺或判断原始数据是否可靠；本步只讨论已有数据如何被图表表达。</li><li><strong>不覆盖统计因果推断。</strong> 不判断数据能否证明因果关系，也不讨论显著性、回归模型或预测。</li><li><strong>不把结论推广到所有图表。</strong> 本包只直接涉及柱状图的零点问题，以及图表周围的文字与数据源说明。折线图、饼图、散点图、地图、仪表盘等不由现有材料统一规定。</li><li><strong>不覆盖全部文字规范。</strong> 不规定标题字数、术语风格、译名、排版字体或可读性分数；来源包没有给出字数要求，本步也不补造。</li><li><strong>不覆盖无障碍、交互设计、动画和完整发布流程。</strong> 这些可能是相关问题，但不是此次有界来源包能验证的对象。</li><li><strong>不覆盖“读者实际理解效果”的实验证明。</strong> 本步只整理规范与做法主张，不把例子或经验建议说成经过本包验证的传播效果研究。</li><li><strong>不在本步给出最终制图方案。</strong> 本步只界定问题、证据类型、子任务与验收标准。</li></ol>
+<h2>三、来源包能支持什么，不能支持什么</h2>
+<p>本次仅使用管理方提供的两份材料，不引入其他来源，也不把摘要转述当作逐字原文。</p>
+<h3>S01：<a href="https://digitalblog.ons.gov.uk/2016/07/23/does-the-axis-have-to-start-at-zero-part-2-bar-charts/" rel="noopener noreferrer">ONS Digital 数字团队博文</a></h3>
+<p><strong>允许引用的唯一短摘：</strong></p>
+<p>&gt; bar charts should always include zero.</p>
+<p><strong>转述：</strong> 该团队用幸福度数据中 7.1 至 7.8 的例子说明，若把纵轴截成 7 到 8，柱长差异会被夸大；因此柱状图应保留零点。对于数值接近、差异较小的比较，材料提到点图作为可选方式。其边界是柱状图中的柱长编码，不能被扩展为所有折线图都必须从零开始。</p>
+<p><strong>证据类型：</strong> 这是 ONS 数字团队公开发表的方法说明与团队实践建议，带有示例和替代图表的讨论。它使用“should”式建议措辞，不宜直接升格为整个机构所有出版物的强制条文。</p>
+<p><strong>不能从中推出：</strong> 不能推出所有图表都要从零开始；不能推出折线图也受同一规则约束；不能推出这是研究报告的强制规范；也不能证明读者误读程度已经被量化。</p>
+<h3>S02：<a href="https://service-manual.ons.gov.uk/data-visualisation/guidance/chart-text" rel="noopener noreferrer">ONS Service Manual 的图表文字指导</a></h3>
+<p><strong>允许引用的唯一短摘：</strong></p>
+<p>&gt; Each chart must include the source of the data directly after the chart.</p>
+<p><strong>转述：</strong> 该发布规范要求：主标题突出主要趋势；副标题说明统计量、地理范围和时期；轴标题标明单位；图后直接给出具体数据源。材料没有给出字数上限，本步也不添加这类规定。</p>
+<p><strong>证据类型：</strong> 这是 ONS 服务手册中的机构发布规范，使用“must”式强制措辞，适用范围应限定在该手册所指导的图表发布场景。</p>
+<p><strong>不能从中推出：</strong> 不能推出所有组织、所有报告、所有图表都必须逐字采用同一文字格式；不能推出字数限制；不能推出这是学术研究报告的通用要求；也不能把它当作对读者效果的实验证明。</p>
+<h3>关于“研究报告要求”</h3>
+<p>有界来源包<strong>没有提供</strong>研究报告、期刊、资助机构或学术出版方的具体要求。因此本步对这类要求的结论是：<strong>证据不足，暂不作出规范判断，也不把 ONS 的发布规范冒充为研究报告要求。</strong></p>
+<p>两份材料都与英国国家统计局体系有关，不能视为彼此独立的多方验证；它们分别覆盖“柱长与坐标”与“图表文字”两个局部，而不是完整制图标准。</p>
+<h2>四、四类主张必须分开标记</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">主张类型</th><th scope="col" class="align-left">本包中的对应材料</th><th scope="col" class="align-left">后续表述规则</th></tr></thead><tbody><tr><td class="align-left"><strong>机构规范</strong></td><td class="align-left">S02 的机构发布指导，带有强制措辞</td><td class="align-left">必须写明适用机构和场景，不能扩大为普遍法律或所有报告的要求</td></tr><tr><td class="align-left"><strong>个体或团队实践</strong></td><td class="align-left">S01 的数字团队方法说明与示例</td><td class="align-left">写成团队建议或做法，不自动升级为机构强制规范，更不能写成研究结论</td></tr><tr><td class="align-left"><strong>研究报告要求</strong></td><td class="align-left">来源包未提供</td><td class="align-left">标注“证据不足”，不补造，不用其他材料替代</td></tr><tr><td class="align-left"><strong>我的应用建议</strong></td><td class="align-left">我基于来源包作出的判断</td><td class="align-left">必须显式标注“建议，非来源规定”，并说明它依据哪条材料、在哪些条件下可能不适用</td></tr></tbody></table></div>
+<p>后续任何一句话都要能归入上述四类之一；无法归类的判断不进入最终结论。</p>
+<h2>五、拆成可检索、可验证的子任务</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">子任务</th><th scope="col" class="align-left">具体要回答的问题</th><th scope="col" class="align-left">可验证的完成标准</th></tr></thead><tbody><tr><td class="align-left">T1</td><td class="align-left">固定问题场景</td><td class="align-left">数据是什么、比较目标是什么、读者是谁、发布在哪里、是否为静态单图</td><td class="align-left">明确写出已知条件与暂定假设；假设不能冒充题目给定事实</td></tr><tr><td class="align-left">T2</td><td class="align-left">核对柱状图零点主张</td><td class="align-left">S01 到底支持什么、使用什么例子、替代方案是什么、适用边界在哪里</td><td class="align-left">每条结论对应来源；明确区分柱状图与折线图；不把示例写成实验证明</td></tr><tr><td class="align-left">T3</td><td class="align-left">核对图表文字义务</td><td class="align-left">S02 要求哪些文字成分、分别放在什么位置、是否有字数规定</td><td class="align-left">每项都能回溯到来源；本包没有规定的内容标为“未规定”或“证据不足”</td></tr><tr><td class="align-left">T4</td><td class="align-left">核验主张类型</td><td class="align-left">哪些是机构规范、哪些是团队实践、哪些是研究报告要求</td><td class="align-left">四类不得混写；研究报告要求一栏必须如实标缺</td></tr><tr><td class="align-left">T5</td><td class="align-left">形成应用建议并反向审查</td><td class="align-left">对给定数据，我的建议是否超出材料适用范围、是否把建议伪装成规范</td><td class="align-left">每条建议标明依据、适用条件和不确定性；无法由材料支持的部分明确属于判断</td></tr><tr><td class="align-left">T6</td><td class="align-left">交付前检查</td><td class="align-left">是否存在全称化、来源混淆、原文超引或遗漏边界</td><td class="align-left">每个规范性表述都有来源编号或“我的建议”标签；没有捏造要求与效果结论</td></tr></tbody></table></div>
+<p>这些子任务只定义后续查什么、怎样算查清，不在本步提前完成制图答案。</p>
+<h2>六、证据标准与诚实边界</h2>
+<ol><li><strong>来源封闭。</strong> 只依据 S01、S02 及题目给出的转述；不检索其他网页、不引用外部常识来补足规范，也不把未提供的材料算作证据。</li><li><strong>引用受限。</strong> 每个来源最多使用题目允许的那一句短摘，不拼接、不改写后冒充原文；其余内容一律转述。</li><li><strong>归属清楚。</strong> “必须”只能用于有明确机构规范依据的内容；“建议”“做法”不能写成强制要求；研究报告要求缺失时直接承认缺失。</li><li><strong>不作无依据推广。</strong> 不从柱状图的零点建议推出所有图表规则，不从 ONS 的发布规范推出所有组织和研究报告的普遍义务，不从示例推出经验证的读者效果。</li><li><strong>未知即未知。</strong> 来源包没有覆盖的图表类型、字数规则、更新时间、适用例外和效果数据，均标为“证据不足”，不猜测。</li><li><strong>链接可追溯但不冒充独立核验。</strong> 以上归属与链接按来源包记录；本步没有另行打开页面核对，因此不把“已在本包中说明”写成“我已独立验证全文”。</li><li><strong>边界意识。</strong> “不误导”在这里是避免可识别的表达性误导，不是保证任何读者都不会误读；没有读者测试与完整原文，就不能承诺传播效果，也不能声称已经覆盖全部制图规范。</li></ol>
+<p><strong>本步的产出是一套后续判断的边界和验收口径，不是“怎么做图”的答案。</strong></p>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

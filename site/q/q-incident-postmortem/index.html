@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>怎么写一份不追责的故障复盘报告？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="../../index.html">← 返回全部题目</a></p>
+<header class="page-head">
+  <p class="eyebrow">成稿指南 · AI 辅助整理</p>
+  <div class="page-title-row"><h1>怎么写一份不追责的故障复盘报告？</h1><span class="tag tag-done">成稿</span></div>
+  <p class="lead-note">时间线、影响、根因、改进项</p>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link is-active" href="#step-06" aria-current="page"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown guide-body" id="step-06">
+<h1>怎么写一份不追责的故障复盘报告</h1>
+<p>&gt; 写给刚经历线上故障、几天内要交复盘、又不想把报告写成批斗稿的技术团队负责人。</p>
+<p>系统恢复了，报告还得交。你大概正卡在同一个地方：写人名，怕变成甩锅；不写人名，又怕变成和稀泥；写“系统原因”，老板问“那到底谁负责”；写“加强培训”，大家知道下次还会再犯。</p>
+<p>这份指南只解决一件事：<strong>在普通组织内部、以学习改进为主要用途的中文故障复盘里，怎样不把个人当作责难对象，同时保住事实、因果和改进责任。</strong> 它不教你如何免责，也不保证你照做就不会被追责。</p>
+<p>先记住三句话：</p>
+<ol><li>不追责，约束的是不把个人当责难对象，不是删掉人的行为，也不是取消责任。</li><li>报告要同时保住四样东西：事实完整、当时情境、系统条件、整改责任。</li><li>写作只能改变文本；领导行为、人事流程和整改资源，才决定这份报告会不会在会后变成批斗材料。</li></ol>
+<h2>1. 先把“不追责”说清楚</h2>
+<h3>1.1 三个层面，别混在一起</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">层面</th><th scope="col" class="align-left">含义</th><th scope="col" class="align-left">这份指南怎么处理</th></tr></thead><tbody><tr><td class="align-left">文本不归咎</td><td class="align-left">不把个人当作责难对象；写人的行动时，放回他当时掌握的信息、目标、约束；不贴羞辱性标签</td><td class="align-left"><strong>核心</strong>：下面教的就是这一层</td></tr><tr><td class="align-left">制度不惩罚</td><td class="align-left">组织不因诚实失误给个人不利后果；复盘与纪律、绩效等流程有边界</td><td class="align-left"><strong>条件</strong>：必须知道，但写作不能单独保证</td></tr><tr><td class="align-left">不追究任何责任</td><td class="align-left">角色责任、决策责任、整改责任都不设，连故意、重大过失也不处理</td><td class="align-left"><strong>不主张</strong>：可能与治理要求和法律义务冲突</td></tr></tbody></table></div>
+<p>“不追责”也不等于法律上的“免责”。这里谈的是组织内部不因诚实失误责难或惩罚个人，不处理民事、行政、刑事责任，也不承诺报告不会被用于诉讼、监管或纪律程序。需要判断这些问题的，交法务/合规/HR。</p>
+<h3>1.2 工作定义</h3>
+<p>&gt; 在这份指南里，“不追责”指：<strong>不因诚实失误对个人进行责难或惩罚；保留角色责任、决策责任和整改责任；不覆盖故意伤害、鲁莽、重大过失、重复违规、违法指令等情形。</strong></p>
+<p>“诚实失误”是工作定义，不是法律定义：当事人在当时可得信息下、为达成工作目标而采取行动，事后看导致了不良结果；不是故意、明知违规、鲁莽或重大过失。Etsy 的 John Allspaw 把不追责复盘解释为：让涉事工程师可以详细说明自己做了什么、看到了什么、预期和假设是什么，而<strong>不必害怕惩罚或报复</strong>；同时，工程师并没有“被放过”，他们仍要对帮助组织变得更安全负责（<a href="https://www.etsy.com/codeascraft/blameless-postmortems/" rel="noopener noreferrer">Etsy 原文</a>）。Google SRE 也明确说，不追责复盘假定当事人出于善意、依据当时掌握的信息行事，但这不等于不指出服务和流程哪里需要改进（<a href="https://sre.google/sre-book/postmortem-culture/" rel="noopener noreferrer">Google SRE Book 第 15 章</a>）。</p>
+<p>中文语境里还要先拆两个词：</p>
+<ul><li><strong>“定责”不等于“惩罚”。</strong> 美图 SRE 负责人石鹏把“定责”解释为“承担改进的责任”，并明确说它不等于惩罚、扣绩效或扣工资（<a href="https://juejin.cn/post/7154274618226769934" rel="noopener noreferrer">石鹏，掘金</a>）。</li><li><strong>“事故报告不要追究人的责任”</strong>，是李道兵在分享事故处理流程时直接提出的原则（<a href="https://segmentfault.com/a/1190000042252265" rel="noopener noreferrer">李道兵，SegmentFault</a>）。</li></ul>
+<p>但这两句话不能被理解成“没有责任”。它们说的是：把“谁做错了、该罚谁”换成“谁在什么条件下做了什么、谁现在负责改什么”。</p>
+<h3>1.3 六个常见误区</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">常见说法</th><th scope="col" class="align-left">问题在哪</th><th scope="col" class="align-left">更准确的说法</th></tr></thead><tbody><tr><td class="align-left">“不追责就是不能写人名，也不能写个人行为。”</td><td class="align-left">把“不归罪”误当成“去人化”。</td><td class="align-left">可以写人、写行动、写第一手视角，只要不把个人写成责难对象。GitLab 明确允许复盘提及个人或团队，用于提供第一手情境，“绝不是为了归罪”（<a href="https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/incident-review/" rel="noopener noreferrer">GitLab</a>）；Atlassian 则用角色代替姓名（<a href="https://www.atlassian.com/incident-management/handbook/postmortems" rel="noopener noreferrer">Atlassian</a>）。</td></tr><tr><td class="align-left">“不追责就是没人需要负责。”</td><td class="align-left">把“不责难”与“不追究任何责任”混为一谈。</td><td class="align-left">角色责任、决策责任、整改责任仍在。Etsy 说工程师仍要对改进负责（<a href="https://www.etsy.com/codeascraft/blameless-postmortems/" rel="noopener noreferrer">Etsy 原文</a>）；美图把“定责”解释为承担改进责任（<a href="https://juejin.cn/post/7154274618226769934" rel="noopener noreferrer">石鹏，掘金</a>）。</td></tr><tr><td class="align-left">“开头说一句‘本次复盘不追责’就够了。”</td><td class="align-left">声明抵消不了文本里的归罪，也抵消不了会后的惩罚。</td><td class="align-left">需要写法、主持、复核、领导行为和人事边界一起成立。J. Paul Reed 举过一个例子：一位高管每周开会要求下属“承担责任”，团队层面的复盘就变成了互相扔“归罪手雷”（<a href="https://medium.com/@jpaulreed/why-blameless-postmortems-might-feel-wrong-cbeee00d51b2" rel="noopener noreferrer">J. Paul Reed, Medium</a>）。</td></tr><tr><td class="align-left">“系统原因就是谁都没错。”</td><td class="align-left">用“系统”当挡箭牌。</td><td class="align-left">找系统条件是必要的，但行动项要有单一负责人、期限和验收；否则“系统原因”只是“无人负责”的另一种说法（<a href="https://sre.google/workbook/postmortem-culture/" rel="noopener noreferrer">Google SRE Workbook 第 10 章</a>）。</td></tr><tr><td class="align-left">“不追责是研究证明的最佳实践。”</td><td class="align-left">把实践者主张当成因果定论。</td><td class="align-left">公开材料主要是实践者论述、公司手册和案例自述；本文没有找到独立对照证据，不能写“研究证明”。详见第 10 节。</td></tr><tr><td class="align-left">“一套模板适用于所有事故。”</td><td class="align-left">把内部学习报告和对外公告、监管上报、司法/纪律程序混在一起。</td><td class="align-left">目的不同，版本分开；高风险、强制上报、犯罪嫌疑、诉讼或纪律程序先交法务/合规/HR。GitLab 和 Nora Jones 都建议把对外版本与内部学习复盘分开（<a href="https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/incident-review/" rel="noopener noreferrer">GitLab</a>，<a href="https://www.pagerduty.com/blog/incident-management-response/learning-from-major-incidents-the-opportunities-were-missing/" rel="noopener noreferrer">Nora Jones</a>）。</td></tr></tbody></table></div>
+<p>还有一层现实：不要假装人不会归罪。J. Paul Reed 直接说“不存在真正无责难的复盘”，更准确的说法是 <strong>blame-aware（有归罪意识）</strong>：承认人有归罪冲动，再有意识地把它拉回学习（<a href="https://medium.com/@jpaulreed/why-blameless-postmortems-might-feel-wrong-cbeee00d51b2" rel="noopener noreferrer">J. Paul Reed, Medium</a>）。Howie Guide 也采用“blame-aware”这个词，把它定义为：承认人有责怪和点名的倾向，然后越过它去工作（<a href="https://docs.pagerduty.com/ops-guides/howie-guide" rel="noopener noreferrer">Howie Guide 总览</a>）。你可以把“不追责”理解成一种<strong>纪律</strong>，而不是一种“人不会犯错”的假设。</p>
+<h2>2. 动笔前：先判断用途，再决定写法</h2>
+<h3>2.1 适用与不适用</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">默认适用</th><th scope="col" class="align-left">不适用 / 必须先另做处理</th></tr></thead><tbody><tr><td class="align-left">普通组织内部的运营、技术、产品类故障</td><td class="align-left">死亡、重伤、重大财产损失、重大公共利益事件</td></tr><tr><td class="align-left">以内部学习与改进为主要用途</td><td class="align-left">犯罪嫌疑、故意伤害、重大过失、强制监管上报</td></tr><tr><td class="align-left">尚未进入纪律、诉讼、行政或刑事程序</td><td class="align-left">劳动纪律、诉讼、行政或刑事程序中的陈述与举证</td></tr><tr><td class="align-left">组织有基本整改意愿</td><td class="align-left">客户公告、媒体回应、赔偿、投资者沟通</td></tr><tr><td class="align-left">读者主要是团队或跨团队同事</td><td class="align-left">需要判断“是否受法律保护、是否必须上报、能否作为证据”</td></tr></tbody></table></div>
+<p>“不适用”不是“不能写复盘”，而是不能把这份内部学习指南直接套上去。NHS England 的 *Being Fair* 工具把边界说得很清楚：患者安全事件通常是更深层系统问题的信号，单独针对个人的行动很少合适；但学习过程中如果确实出现对个人行为或执业能力的担忧，就要用一套单独的决定工具，并且由患者安全团队和人力团队共同使用，而不能把它当作常规流程（<a href="https://www.england.nhs.uk/wp-content/uploads/2025/05/prn01822-i-being-fair-tool.pdf" rel="noopener noreferrer">NHS England, Being Fair tool</a>）。技术组织可以借用这个思路：<strong>先做系统学习；只有当学习过程中出现对个人行为的严重担忧时，才进入另一条程序。</strong></p>
+<h3>2.2 先定版本和读者</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">版本</th><th scope="col" class="align-left">主要读者</th><th scope="col" class="align-left">目的</th><th scope="col" class="align-left">关键规则</th></tr></thead><tbody><tr><td class="align-left">内部学习复盘</td><td class="align-left">工程团队、跨团队、新人、产品/客服</td><td class="align-left">理解事件、系统为什么脆弱、下一步改什么</td><td class="align-left">这份指南的重点；事实、情境、因果、行动项；按密级脱敏</td></tr><tr><td class="align-left">对外/客户 RCA</td><td class="align-left">客户、支持团队、客户成功/技术客户经理</td><td class="align-left">说明发生了什么、影响、原因、改进</td><td class="align-left">GitLab 说，公开版可以更短、少一些内部细节，但不能更含糊；仍要讲清发生了什么、影响、原因、如何防止再发（<a href="https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/incident-review/" rel="noopener noreferrer">GitLab</a>）</td></tr><tr><td class="align-left">HR/法务/监管/纪律材料</td><td class="align-left">HR、法务、合规、监管或司法机关</td><td class="align-left">判断个人责任、纪律、上报、举证</td><td class="align-left">不在学习报告里下结论；由相应专业流程处理（<a href="https://www.england.nhs.uk/wp-content/uploads/2025/05/prn01822-i-being-fair-tool.pdf" rel="noopener noreferrer">NHS England</a>）</td></tr></tbody></table></div>
+<p>Nora Jones 建议把“面向客户的公开复盘”和“内部学习复盘”分开：公开版本可以表达对客户的说明，但内部学习还在继续，不要在第一天就许下你还没弄清楚的承诺（<a href="https://www.pagerduty.com/blog/incident-management-response/learning-from-major-incidents-the-opportunities-were-missing/" rel="noopener noreferrer">Nora Jones</a>）。GitLab 的做法是：Severity 1 的公开 RCA 在事故解决后 7 天内提供；需要脱敏时，另写公开版本，但不能因为“要脱敏”就迟到或写得含糊；这是 GitLab 的内部规则，不是行业标准（<a href="https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/incident-review/" rel="noopener noreferrer">GitLab</a>）。</p>
+<p><strong>不要在内部学习报告里写“本报告绝不用于其他程序”或“豁免责任”</strong>。能不能公开、是否受保护、是否必须上报，交给法务判断；给参与者的承诺越具体越好，但不要承诺你控制不了的事。</p>
+<h3>2.3 什么时候写，谁来做</h3>
+<p>Google SRE 建议在事故前就定义触发条件：例如超过阈值的用户可见中断、任何数据丢失、需要值班介入回滚、恢复时间超过阈值、监控失效等；任何利益相关者也可以要求做复盘（<a href="https://sre.google/sre-book/postmortem-culture/" rel="noopener noreferrer">Google SRE Book 第 15 章</a>）。Atlassian 对严重级别 1 和 2 的事故强制复盘，其他可选（<a href="https://www.atlassian.com/incident-management/handbook/postmortems" rel="noopener noreferrer">Atlassian</a>）。GitLab 对所有用户可见的高严重级别事故强制 review，任何人也可以给事故打标签要求 review（<a href="https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/incident-review/" rel="noopener noreferrer">GitLab</a>）。你可以选一种，但不要每次临时决定“这次要不要写”。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">角色</th><th scope="col" class="align-left">职责</th><th scope="col" class="align-left">可参考的做法</th></tr></thead><tbody><tr><td class="align-left">报告 owner / DRI（直接负责人）</td><td class="align-left">推进调查、召集人、定稿、跟踪改进项</td><td class="align-left">GitLab 把“服务所属团队”定为 DRI，没有例外；Atlassian 的 postmortem owner 对完成负责（<a href="https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/incident-review/" rel="noopener noreferrer">GitLab</a>，<a href="https://www.atlassian.com/incident-management/handbook/postmortems" rel="noopener noreferrer">Atlassian</a>）</td></tr><tr><td class="align-left">主持人</td><td class="align-left">保持中立、按时间线提问、防止把复盘开成批斗会</td><td class="align-left">Etsy 建议主持人不要直接参与事故，最好有共同主持和专职记录员（<a href="https://www.etsy.com/codeascraft/debriefing-facilitation-guide/" rel="noopener noreferrer">Etsy 主持指南</a>）</td></tr><tr><td class="align-left">记录员</td><td class="align-left">记录时间线、原话、证据链接</td><td class="align-left">Etsy 把“专职记录员”列为筹备要点（<a href="https://raw.githubusercontent.com/etsy/DebriefingFacilitationGuide/master/guide/04-structure-and-preparation.md" rel="noopener noreferrer">Etsy 指南·结构与准备</a>）</td></tr><tr><td class="align-left">复核人 / approver</td><td class="align-left">检查事实完整性、因果深度、改进项质量</td><td class="align-left">GitLab 设 Bar Raiser，复盘关闭前必须由其批准；Google SRE 由资深工程师评审；Atlassian 设 approvers（<a href="https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/incident-review/" rel="noopener noreferrer">GitLab</a>，<a href="https://sre.google/sre-book/postmortem-culture/" rel="noopener noreferrer">Google SRE Book 第 15 章</a>，<a href="https://www.atlassian.com/incident-management/handbook/postmortems" rel="noopener noreferrer">Atlassian</a>）</td></tr><tr><td class="align-left">参与者</td><td class="align-left">时间线中出现的所有人，以及受影响团队的代表</td><td class="align-left">Etsy 明确说，时间线里提到的每个人都应受邀（<a href="https://raw.githubusercontent.com/etsy/DebriefingFacilitationGuide/master/guide/04-structure-and-preparation.md" rel="noopener noreferrer">Etsy 指南·结构与准备</a>）</td></tr></tbody></table></div>
+<p>小团队可以合并岗位，但尽量别让当事人独自完成“调查—定稿—验收”的闭环。至少保留一个不直接参与事故的复核人；人手不够时，可以借跨团队同事或轮值主持，但不要让复盘变成“自己查自己、自己批自己”（<a href="https://www.etsy.com/codeascraft/debriefing-facilitation-guide/" rel="noopener noreferrer">Etsy 主持指南</a>，<a href="https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/incident-review/" rel="noopener noreferrer">GitLab</a>）。Atlassian 也提醒，事故较少或基础设施较简单的团队，复盘审批可能并不必要；能裁剪的是审批层级，不能裁剪的是事实、复核和跟踪（<a href="https://www.atlassian.com/incident-management/handbook/postmortems" rel="noopener noreferrer">Atlassian</a>）。</p>
+<h2>3. 证据和时间线：先把“当时”还原出来</h2>
+<h3>3.1 先收证据，再讨论原因</h3>
+<p>在写原因之前，先把能保存的证据收齐：监控图、日志、告警记录、变更单、发布记录、聊天记录、值班交接、工单、客户反馈。李道兵特别提醒，监控图要尽早截图保存，因为监控系统不会永久保留数据；定位过程中的信息也要随时记下来，否则最后只剩结论，没有过程证据（<a href="https://segmentfault.com/a/1190000042252265" rel="noopener noreferrer">李道兵，SegmentFault</a>）。</p>
+<p>Etsy 把数据分成两类：客观数据是可直接观察、计数、测量的内容，比如聊天记录、仪表盘、日志、带时间戳的操作；主观数据是当事人的判断、假设、预期和感受。好的复盘不是只要客观数据，而是用客观数据做骨架，再用提问把主观情境补上（<a href="https://raw.githubusercontent.com/etsy/DebriefingFacilitationGuide/master/guide/04-structure-and-preparation.md" rel="noopener noreferrer">Etsy 指南·结构与准备</a>）。</p>
+<h3>3.2 时间线只写“发生了什么”，先别写“应该怎么做”</h3>
+<p>一条好时间线至少包含：时间（带时区）、发生了什么、谁看到了什么、谁做了什么决定、证据在哪里。李道兵的要求很具体：时间线从事故的第一次相关上线或变更讲起，只记录每个时间点系统发生了什么变化、对应的人做了什么尝试，<strong>“不要去加逻辑”</strong>（<a href="https://segmentfault.com/a/1190000042252265" rel="noopener noreferrer">李道兵，SegmentFault</a>）。Etsy 也建议，先把时间线走完，再讨论改进项；在 60 分钟的复盘会里，时间线重建可以占 35–40 分钟，期间冒出来的修复点子先记下来，等时间线完整后再谈（<a href="https://raw.githubusercontent.com/etsy/DebriefingFacilitationGuide/master/guide/04-structure-and-preparation.md" rel="noopener noreferrer">Etsy 指南·结构与准备</a>）。</p>
+<p>例如，Etsy 主持指南记载的“8 看成 0”案例，可以这样落在时间线里（<a href="https://www.etsy.com/codeascraft/debriefing-facilitation-guide/" rel="noopener noreferrer">Etsy 主持指南</a>）：</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">时间</th><th scope="col" class="align-left">事实/观察（证据）</th><th scope="col" class="align-left">当时的判断/选择</th><th scope="col" class="align-left">备注</th></tr></thead><tbody><tr><td class="align-left">发布前</td><td class="align-left">测试结果页显示 8 项失败（截图）</td><td class="align-left">现场多人读成 0，认为可以通过（访谈）</td><td class="align-left">页面改版后字体使 8 和 0 难以区分</td></tr></tbody></table></div>
+<p>这张表里的“判断/选择”不是给人定罪，而是解释“为什么这个行动在当时说得通”。Etsy 主持指南反复强调：人之所以那样做，是因为在当时的情境里，那件事对他来说是合理的；如果不把这一层问出来，只写“他没看清”，就会错过真正能改的系统条件。</p>
+<h3>3.3 提问：用“怎么”代替“为什么”</h3>
+<p>Etsy 的提问原则是：<strong>少问“为什么”，多问“怎么”</strong>。问“为什么”容易让当事人给出一个防御性的解释，或者让提问者用自己的故事去套答案；问“怎么”更容易得到描述，保留当时的混乱、不确定和取舍（<a href="https://raw.githubusercontent.com/etsy/DebriefingFacilitationGuide/master/guide/05-the-art-of-asking-questions.md" rel="noopener noreferrer">Etsy 指南·提问</a>）。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">容易把人逼到墙角的问题</th><th scope="col" class="align-left">换成</th></tr></thead><tbody><tr><td class="align-left">“你为什么没看监控？”</td><td class="align-left">“你当时看了哪些监控？屏幕上显示什么？你最先注意到的是什么？”</td></tr><tr><td class="align-left">“你为什么要执行这个命令？”</td><td class="align-left">“当时有哪些信息让你选择这个命令？你还考虑过哪些选项？”</td></tr><tr><td class="align-left">“这么简单怎么会错？”</td><td class="align-left">“当时界面/提示是什么样？你如何判断它是正常的？”</td></tr><tr><td class="align-left">“为什么没有升级？”</td><td class="align-left">“当时什么信号让你决定先自己处理？你对升级有什么顾虑？”</td></tr></tbody></table></div>
+<p>Etsy 还建议围绕这些点追问：当事人看到了哪些线索、如何形成判断、有哪些选项、当时的精神状态和压力、他以为系统“通常”怎么工作、为什么没有更早求助（<a href="https://raw.githubusercontent.com/etsy/DebriefingFacilitationGuide/master/guide/05-the-art-of-asking-questions.md" rel="noopener noreferrer">Etsy 指南·提问</a>）。Howie Guide 则在复盘会前准备“校准文档”（calibration document），先和关键参与者对齐事实，避免会上突然出现当事人没见过的说法或结论（<a href="https://docs.pagerduty.com/ops-guides/howie-guide" rel="noopener noreferrer">Howie Guide 总览</a>）。</p>
+<h2>4. 报告骨架：每一节怎么写</h2>
+<p>下面这张表综合了 Google SRE 示例复盘、Atlassian 的复盘字段、GitLab 的复核问题、Howie 的“我们怎么走到这里”报告，以及中文实践者的经验。<strong>它不是唯一模板</strong>，可以按组织裁剪，但不要省掉“事实、情境、因果、改进责任”这四样。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">板块</th><th scope="col" class="align-left">必须回答</th><th scope="col" class="align-left">写法要点</th></tr></thead><tbody><tr><td class="align-left">头部信息</td><td class="align-left">这是什么事故、谁负责、给谁看、现在什么状态？</td><td class="align-left">标题、严重度、日期、报告 owner、主持人/记录员、复核人、版本、分发范围；状态写“草稿/已复核/改进项进行中/已关闭”</td></tr><tr><td class="align-left">摘要</td><td class="align-left">没参加的人能否在几句话内明白？</td><td class="align-left">什么时间、什么服务、影响了谁、多久、当前状态；原因只写有证据的部分</td></tr><tr><td class="align-left">影响</td><td class="align-left">谁受到了什么影响，有多大？</td><td class="align-left">用户/客户/收入/数据/地区/时长；数字给来源；没有数据写“未知/估算”</td></tr><tr><td class="align-left">背景与术语</td><td class="align-left">外团队或新人能看懂吗？</td><td class="align-left">系统怎么工作、关键术语、相关历史变更/既往事故；不要假设读者知道内部缩写。Google SRE Workbook 就批评过坏复盘把“卫星机架”“diskerase”这类内部词直接丢给读者，而背景和术语表留空（<a href="https://sre.google/workbook/postmortem-culture/" rel="noopener noreferrer">Google SRE Workbook 第 10 章</a>）</td></tr><tr><td class="align-left">时间线</td><td class="align-left">发生了什么，谁在什么信息下做了什么判断？</td><td class="align-left">带时区和来源；事实与判断分开；包含发现、升级、决策、缓解、恢复；不要把“应该怎么做”混进事实</td></tr><tr><td class="align-left">触发条件、直接原因与促成条件</td><td class="align-left">什么触发了它，什么让影响扩大，哪些条件本来可以拦住？</td><td class="align-left">区分直接触发、促成条件、系统缺口；证据不足写“待验证”；不要停在“人为失误”</td></tr><tr><td class="align-left">检测、响应与恢复</td><td class="align-left">我们怎么发现、怎么止损、哪里卡住？</td><td class="align-left">告警/发现时间、响应延迟、升级路径、预案、沟通、决策点；检测和缓解的不足也要有自己的改进项（<a href="https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/incident-review/" rel="noopener noreferrer">GitLab</a>）</td></tr><tr><td class="align-left">做得好 / 出了问题 / 运气好</td><td class="align-left">哪些经验要固化，哪些不能靠运气？</td><td class="align-left">具体到可观察事实；“运气好”写差点造成更大后果的环节（<a href="https://sre.google/sre-book/example-postmortem/" rel="noopener noreferrer">Google SRE 示例复盘</a>）</td></tr><tr><td class="align-left">改进项</td><td class="align-left">谁在什么时候把什么改到什么状态？</td><td class="align-left">单一 owner、类型、优先级、跟踪单、期限、验收标准、状态；每个原因对应行动；不做也要写理由</td></tr><tr><td class="align-left">未解问题与附录</td><td class="align-left">还有什么不知道，证据在哪里？</td><td class="align-left">未定位的问题、下一步诊断、原始日志/截图/图表链接、术语表、复核记录</td></tr></tbody></table></div>
+<p>一个可以直接复制的空骨架：</p>
+<pre><code class="language-markdown"># 事故复盘：&lt;标题&gt;
+
+状态：&lt;草稿 / 已复核 / 改进项进行中 / 已关闭&gt; ｜ 严重度：&lt;...&gt; ｜ 报告 owner：&lt;...&gt; ｜ 复核人：&lt;...&gt; ｜ 分发范围：&lt;...&gt;
+
+## 1. 摘要
+## 2. 影响
+## 3. 背景与术语
+## 4. 时间线
+## 5. 触发条件、直接原因与促成条件
+## 6. 检测、响应与恢复
+## 7. 做得好 / 出了问题 / 运气好
+## 8. 改进项
+## 9. 未解问题与证据缺口
+## 10. 附录</code></pre>
+<p>几个板块的写法，再展开说：</p>
+<ul><li><strong>摘要</strong>：用几句话写清“什么时候、什么服务、影响了谁、多久、现在怎么样”。不要把摘要写成“经过团队努力，问题已解决”的公关稿，也不要在摘要里下超过证据的因果结论。</li><li><strong>影响</strong>：Google SRE Workbook 批评坏复盘只写持续时间、没有影响规模，并强调“如果你不知道怎么衡量它，你就不知道它有没有被修好”（<a href="https://sre.google/workbook/postmortem-culture/" rel="noopener noreferrer">Google SRE Workbook 第 10 章</a>）。有数字就给数字和来源；没有就写“未知”或“估算”，不要用“较大”“严重”代替。</li><li><strong>背景与术语</strong>：报告不只给本团队看。Howie 建议报告交代技术背景、历史情境，以及社会和组织过程，让客服、新人、其他团队也能学到东西（<a href="https://docs.pagerduty.com/ops-guides/howie-guide/report" rel="noopener noreferrer">Howie Guide·报告</a>）。</li><li><strong>检测、响应与恢复</strong>：Atlassian 建议在相关字段里追问：怎么发现的？怎样能把检测时间减半？响应中有哪些延迟或阻碍？怎样能更快缓解？（<a href="https://www.atlassian.com/incident-management/handbook/postmortems" rel="noopener noreferrer">Atlassian</a>）GitLab 进一步指出：如果发现或恢复花了意料之外的时间，这本身就是促成原因，应该有独立的改进项，不要只盯着最初的触发点（<a href="https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/incident-review/" rel="noopener noreferrer">GitLab</a>）。</li><li><strong>未解问题</strong>：李道兵说，定位的结论可以是“无法定位”，但一定要给出事故再发生时如何更快定位的改进意见（<a href="https://segmentfault.com/a/1190000042252265" rel="noopener noreferrer">李道兵，SegmentFault</a>）。把“不知道”写清楚，比编一个根因更专业。</li></ul>
+<h2>5. 五个最容易写砸的地方</h2>
+<p>以下示例中，除标注为 Etsy 真实案例外，时间、数字、团队名都是写法示例，请替换成你的实际证据。</p>
+<h3>5.1 写不写人名？</h3>
+<p>先看组织规则。GitLab 允许在复盘里提及个人或团队，目的是提供第一手情境，而不是归罪；Atlassian 的做法是用角色代替姓名。两种都可以写出不归责的报告。关键不在“名字出不出现”，而在名字旁边写的是<strong>事实和情境</strong>，还是<strong>“责任在谁”</strong>（<a href="https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/incident-review/" rel="noopener noreferrer">GitLab</a>，<a href="https://www.atlassian.com/incident-management/handbook/postmortems" rel="noopener noreferrer">Atlassian</a>）。</p>
+<p>不要写：</p>
+<p>&gt; 张三责任心不强，错误执行了回滚命令。</p>
+<p>可以写：</p>
+<p>&gt; 14:32，值班工程师 A 为回滚 14:25 的配置变更，执行了 X 命令。当时变更单没有标注该命令的作用范围，控制台也没有二次确认；命令执行后，主库连接数在一分钟内超过阈值，随后服务不可用。A 回忆，他当时看到的变更单只写了“回滚到上一版本”，于是按惯例执行了 X。</p>
+<p>如果组织允许实名，并且实名有助于还原第一手视角，可以把 A 写成真实姓名；如果涉及 HR、法务或隐私要求，用角色或匿名编号，并按组织的隐私/法务要求管理对照表，不把对照表随报告公开。<strong>重点不是“隐去名字”，而是“不让名字承担归罪功能”。</strong></p>
+<h3>5.2 评价性语言换成可观察事实</h3>
+<p>Google SRE Workbook 把“careless ignorance”“ridiculous”这类词列为坏复盘的典型：情绪化、戏剧化的语言会让人防御，也会让读者看不见真正的事实（<a href="https://sre.google/workbook/postmortem-culture/" rel="noopener noreferrer">Google SRE Workbook 第 10 章</a>）。替换的方法很简单：把形容词换成时间、数量、界面、日志和当事人的原话。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">不要写</th><th scope="col" class="align-left">可以写</th></tr></thead><tbody><tr><td class="align-left">“操作人员粗心大意，没有看告警。”</td><td class="align-left">“14:30 告警已发出，但路由到无人值守的频道；值班人员当时在处理另一条高优先级告警，14:38 才看到。”</td></tr><tr><td class="align-left">“这种低级错误。”</td><td class="align-left">“该命令没有二次确认；抽查最近 N 次同类操作，其中 X 次没有触发拦截（以实际数据替换）。”</td></tr><tr><td class="align-left">“团队安全意识淡薄。”</td><td class="align-left">“发布前检查清单没有‘确认测试失败数’一项；抽查最近 N 次发布，其中 X 次未记录测试结果（以实际数据替换）。”</td></tr></tbody></table></div>
+<p>更重要的是：不要把推测写成事实。“他当时肯定没注意”不是事实；“他回忆当时看到的是……；日志里没有……；另一位在场同事说……”才是。李道兵也强调，原因分析不能靠揣测，要尽量排除合理怀疑（<a href="https://segmentfault.com/a/1190000042252265" rel="noopener noreferrer">李道兵，SegmentFault</a>）。</p>
+<h3>5.3 根因不要停在“人为失误”</h3>
+<p>Etsy 用“第一故事 / 第二故事”来区分两种写法：第一故事把人的错误当成故障的原因；第二故事把人的错误看成更深层系统脆弱性的结果。第一故事说“他本应该更小心”，第二故事问“为什么在当时，那个行动对他来说是合理的，系统又为什么允许这个判断导致故障”（<a href="https://www.etsy.com/codeascraft/blameless-postmortems/" rel="noopener noreferrer">Etsy 原文</a>）。Google SRE 的说法是：你无法“修”人，但可以修系统和流程，让做出正确选择更容易（意译，原文见<a href="https://sre.google/sre-book/postmortem-culture/" rel="noopener noreferrer">Google SRE Book 第 15 章</a>）。Atlassian 说得更直接：即使某人的行动直接导致了事故，该问的也不是“为什么 X 这样做”，而是“为什么系统允许他这样做，或者让他相信这是对的”（<a href="https://www.atlassian.com/incident-management/handbook/postmortems" rel="noopener noreferrer">Atlassian</a>）。</p>
+<p>Etsy 主持指南里有一个根据真实复盘记录改写的案例：一名工程师在发布前打开测试结果页，把“8 项失败”看成了“0 项失败”。如果主持人停在“我不够专心”，讨论就结束了；但主持人请他回忆当时看到了什么，结果发现页面改版后的字体让房间里大多数人也把 8 看成了 0，团队随后才意识到要改测试结果页的设计（<a href="https://www.etsy.com/codeascraft/debriefing-facilitation-guide/" rel="noopener noreferrer">Etsy 主持指南</a>）。这就是“第二故事”：人的误读是真的，但可改的是页面、流程和发布拦截。</p>
+<p>所以，原因部分至少写三层：</p>
+<ol><li><strong>直接触发</strong>：什么事件、什么变更、什么条件直接引发了故障；</li><li><strong>促成条件</strong>：哪些设计、流程、监控、协作或组织条件让故障更容易发生、影响更大；</li><li><strong>证据状态</strong>：哪些已经证实，哪些仍是假设、还需要什么证据。</li></ol>
+<p>术语上不必站队。Google、Atlassian、GitLab 仍在用“根因”（root cause）；Etsy 则引用 Nancy Leveson 提醒，“根因”这个概念本身可能需要重新考虑，因为单一根因会制造“我们已经彻底理解”的错觉（<a href="https://www.etsy.com/codeascraft/debriefing-facilitation-guide/" rel="noopener noreferrer">Etsy 主持指南</a>）。你可以继续用“根因”这个词，但不要用“人为失误”四个字把它草草结束。</p>
+<h3>5.4 改进项不要写成口号</h3>
+<p>Google SRE Workbook 批评坏复盘的改进项：模糊（“improve”“make better”）、优先级全相同、没有 tracking、多个负责人挂名；好的改进项要有<strong>单一负责人、优先级、跟踪单号、可验证的完成状态、预防/缓解类型</strong>（<a href="https://sre.google/workbook/postmortem-culture/" rel="noopener noreferrer">Google SRE Workbook 第 10 章</a>）。</p>
+<p>Atlassian 把改进项分成两类：<strong>Priority Action</strong>（修根因）和 <strong>Improvement Action</strong>（其他改进）；每项挂到负责团队的 Jira backlog，有 owner、approver，并给 4 或 8 周的 SLO（服务级别目标）（<a href="https://www.atlassian.com/incident-management/handbook/postmortems" rel="noopener noreferrer">Atlassian</a>）。GitLab 要求关闭复盘前，所有行动都已分配到团队；DRI 要确保行动真的能防止再发，Bar Raiser 会审查（<a href="https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/incident-review/" rel="noopener noreferrer">GitLab</a>）。李道兵则要求监控、定位、根因、架构四个部分都检查，没有就写“无”；每项写负责人和预期完成时间，由项目管理团队跟进，放弃也要有充分理由（<a href="https://segmentfault.com/a/1190000042252265" rel="noopener noreferrer">李道兵，SegmentFault</a>）。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">不要写</th><th scope="col" class="align-left">可以写</th></tr></thead><tbody><tr><td class="align-left">“加强培训，提高安全意识。”</td><td class="align-left">“把‘测试失败数 &gt; 0 时禁止发布’做成流水线硬拦截；owner：发布平台团队 A；验收：在预发环境用含 1 个失败用例的发布验证被拦截；跟踪单：REL-xxx；期限：&lt;日期&gt;。”</td></tr><tr><td class="align-left">“完善监控。”</td><td class="align-left">“为 X 服务增加 Y 指标告警：当 Z 在 5 分钟内超过阈值时，路由到值班频道并自动建单；owner：&lt;团队/人&gt;；验收：演练注入故障，5 分钟内收到告警；跟踪单：&lt;单号&gt;；期限：&lt;日期&gt;。”</td></tr><tr><td class="align-left">“优化流程，避免类似问题。”</td><td class="align-left">“在变更单模板增加‘作用范围/回滚命令/二次确认’三项必填；owner：&lt;团队/人&gt;；验收：抽查上线后一个月的 N 份变更单，100% 包含三项；跟踪单：&lt;单号&gt;；期限：&lt;日期&gt;。”</td></tr></tbody></table></div>
+<p>如果一项行动只能写成“让人更小心”，通常说明还没找到可改的系统条件；把它退回分析，而不是硬凑一个行动项。Google SRE Workbook 说得很直接：与其试图改变人的行为，不如改变自动化系统和流程，后者更可靠（<a href="https://sre.google/workbook/postmortem-culture/" rel="noopener noreferrer">Google SRE Workbook 第 10 章</a>）。</p>
+<h3>5.5 用“系统原因”收尾，不等于没人负责</h3>
+<p>“系统原因”不能成为句号。Atlassian 对根因的定义是：在事件链上找到“改变这里就能防止这一类事故”的最佳位置（<a href="https://www.atlassian.com/incident-management/handbook/postmortems" rel="noopener noreferrer">Atlassian</a>）。如果分析到最后，只写“流程不完善”“文化有问题”，却没有一个团队或个人对下一项改动负责，那这份报告只是把责任从个人转移给了一个没有人能负责的“系统”。</p>
+<p>一个可操作的检查：<strong>每一条“促成条件”，至少要能对应到一项改进项，或者明确写出“暂不改进”的理由、决定人和剩余风险。</strong> 不做的项也要有人签字，而不是消失在报告里。</p>
+<h2>6. 开会和定稿：把“不追责”变成流程</h2>
+<h3>6.1 开场可以直接这样说</h3>
+<p>&gt; 今天的目标不是找出谁做错了，而是尽可能还原当时每个人看到了什么、怎么判断、为什么那样做在当时是合理的。我们会先按时间线把“发生了什么、当时怎么想”过一遍；改进项放到最后，不在时间线里急着定方案。请只说你亲历的事实和判断，不确定也没关系。</p>
+<p>这段话借了 Etsy 主持指南的思路：把复盘首先当作学习机会，而不是“找根因、产整改项”的会；先追求描述，而不是解释；先走时间线，再谈改进（<a href="https://www.etsy.com/codeascraft/debriefing-facilitation-guide/" rel="noopener noreferrer">Etsy 主持指南</a>，<a href="https://raw.githubusercontent.com/etsy/DebriefingFacilitationGuide/master/guide/04-structure-and-preparation.md" rel="noopener noreferrer">Etsy 指南·结构与准备</a>）。它不是唯一话术，但比“大家畅所欲言，本次不追责”具体得多。</p>
+<h3>6.2 一个 60 分钟的会议议程</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">时间</th><th scope="col" class="align-left">环节</th><th scope="col" class="align-left">做什么</th></tr></thead><tbody><tr><td class="align-left">0–5 分钟</td><td class="align-left">开场与规则</td><td class="align-left">说明目的、时间线优先、不在此时定责；提醒改进项最后讨论</td></tr><tr><td class="align-left">5–40 分钟</td><td class="align-left">还原时间线</td><td class="align-left">从最早的相关变更开始，逐段问“看到什么、怎么判断、做了什么、还有哪些选项”</td></tr><tr><td class="align-left">40–50 分钟</td><td class="align-left">学习点</td><td class="align-left">做得好/出了问题/运气好；先收集，不急着全部变成工单</td></tr><tr><td class="align-left">50–60 分钟</td><td class="align-left">下一步</td><td class="align-left">明确待验证问题、行动项候选、owner 和跟进时间；复杂行动项可另开会</td></tr></tbody></table></div>
+<p>Etsy 建议把时间线重建占掉 60 分钟里的大部分，期间有人提修复建议，就请对方先记下来，等时间线完整后再谈；因为很多早期的“修复点子”，在完整情境浮现后可能并不成立（<a href="https://raw.githubusercontent.com/etsy/DebriefingFacilitationGuide/master/guide/04-structure-and-preparation.md" rel="noopener noreferrer">Etsy 指南·结构与准备</a>）。他们还建议，对改进项留出“浸泡时间”：会后两天左右再拉小范围的人做可行性检查，而不是在会议最后几分钟匆忙定工单。</p>
+<h3>6.3 会后：从草稿到闭环</h3>
+<ol><li><strong>先给参与者纠错。</strong> 把时间线和关键结论发回给参与者，确认事实、补上遗漏；Howie 的“校准文档”就是为了避免会上出现当事人没见过的说法（<a href="https://docs.pagerduty.com/ops-guides/howie-guide" rel="noopener noreferrer">Howie Guide 总览</a>）。</li><li><strong>再定稿改进项。</strong> 每项有单一 owner、优先级、跟踪单、期限、验收标准；不要只写“团队负责”（<a href="https://sre.google/workbook/postmortem-culture/" rel="noopener noreferrer">Google SRE Workbook 第 10 章</a>）。</li><li><strong>复核。</strong> Google SRE 由资深工程师评审完整性、影响评估、根因深度、行动计划和分享范围；GitLab 由 Bar Raiser 审查；Atlassian 由 approvers 批准（<a href="https://sre.google/sre-book/postmortem-culture/" rel="noopener noreferrer">Google SRE Book 第 15 章</a>，<a href="https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/incident-review/" rel="noopener noreferrer">GitLab</a>，<a href="https://www.atlassian.com/incident-management/handbook/postmortems" rel="noopener noreferrer">Atlassian</a>）。</li><li><strong>发布和跟踪。</strong> 内部尽可能广地共享；对外版本另做；行动项要有人跟踪到关闭。GitLab 要求内部复盘在事故解决后 5 个工作日内关闭、Severity 1 的公开 RCA 在 7 天内提供；Atlassian 的 priority action 有 4 或 8 周 SLO，工程经理定期查看未修复清单。这些是各自公司的内部规则，不是行业标准，但可以作为你设定自己节奏的参考（<a href="https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/incident-review/" rel="noopener noreferrer">GitLab</a>，<a href="https://www.atlassian.com/incident-management/handbook/postmortems" rel="noopener noreferrer">Atlassian</a>）。</li><li><strong>衡量会议本身有没有用。</strong> Etsy 主持指南提出两个很朴素的标准：是否至少有一个人学到会影响未来工作的一件事？是否至少一半参与者愿意参加下一次复盘？他们还建议在会上中途举手问“有多少人学到了新东西”，作为即时反馈（<a href="https://raw.githubusercontent.com/etsy/DebriefingFacilitationGuide/master/guide/05-the-art-of-asking-questions.md" rel="noopener noreferrer">Etsy 指南·提问</a>）。这不是经过验证的评估量表，但比“大家觉得会开得不错”可操作。</li></ol>
+<h3>6.4 当有人说“总得有人负责”时</h3>
+<p>可以这样回答：</p>
+<p>&gt; 这份报告会写清楚谁在什么信息下做了什么，也会写清楚谁负责改什么；角色责任、决策责任、整改责任都在。若涉及故意、重大过失、违纪或法律问题，我们按程序交给 HR/法务/合规，不在学习复盘里下结论。</p>
+<p>这不是和稀泥，而是把不同性质的责任分开。美图把“定责”解释为“承担改进的责任”，并明确说它不等于惩罚、扣绩效或扣工资（<a href="https://juejin.cn/post/7154274618226769934" rel="noopener noreferrer">石鹏，掘金</a>）；NHS 的 *Being Fair* 工具也把“系统学习”和“对个人行为的担忧”分成两条路径（<a href="https://www.england.nhs.uk/wp-content/uploads/2025/05/prn01822-i-being-fair-tool.pdf" rel="noopener noreferrer">NHS England</a>）。</p>
+<p>当有人说“这不就是洗白吗”时，不要用“我们相信心理安全”去回应，用四件事回应：<strong>事实有没有删？人的行动有没有写？系统条件有没有证据？改进项有没有 owner、期限和验收？</strong> 四件事缺一件，就可能不是“不追责”，而是没写完。</p>
+<h2>7. 边界：哪些情况必须停下来，转交</h2>
+<h3>7.1 先看红旗</h3>
+<p>出现以下任一情况，先把“内部学习复盘”和“个人处理/法律/监管程序”分开：</p>
+<ul><li>死亡、重伤、重大财产损失、重大公共利益事件；</li><li>犯罪嫌疑、故意伤害、鲁莽、重大过失、重复违规、违法指令、隐瞒或阻碍调查；</li><li>涉及物质使用（毒品、酒精）或身心健康问题可能影响工作行为；</li><li>已进入或可能进入劳动纪律、诉讼、行政调查、监管调查、强制上报；</li><li>需要向客户、媒体、投资者、监管机构披露，或涉及赔偿；</li><li>需要判断报告是否受法律保护、是否必须提交、能否作为证据。</li></ul>
+<p>这些情况不是“不能写复盘”，而是<strong>不能把这份指南当作处理依据</strong>。NHS 的工具明确说，它只在患者安全学习过程中出现对个人行为或执业能力的担忧时使用，不作为常规流程；而且必须由患者安全团队和人力团队共同使用（<a href="https://www.england.nhs.uk/wp-content/uploads/2025/05/prn01822-i-being-fair-tool.pdf" rel="noopener noreferrer">NHS England</a>）。技术组织可以借用这个“双轨”思路：学习复盘继续做，个人处理另走程序。</p>
+<h3>7.2 一个可借鉴的提问顺序</h3>
+<p>NHS 的 *Being Fair* 工具用一组问题来判断“系统学习是否已经足够，还是需要进入个人处理”。它来自医疗安全场景，不是技术组织的法律标准，也不能直接替代 HR/法务判断；但作为“停下来想一问”的清单很有用（<a href="https://www.england.nhs.uk/wp-content/uploads/2025/05/prn01822-i-being-fair-tool.pdf" rel="noopener noreferrer">NHS England</a>）：</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">问题</th><th scope="col" class="align-left">在问什么</th></tr></thead><tbody><tr><td class="align-left"><strong>替代检验</strong></td><td class="align-left">同一岗位、相近经验和资质的人，在相似情境下是否也会这样做？当事人是否接受了相关培训？经验、背景、文化差异、监督是否符合预期？</td></tr><tr><td class="align-left"><strong>预见性检验</strong></td><td class="align-left">当时是否有适用的协议或公认做法？这些协议是否可操作、是否反映了被接受的做法？</td></tr><tr><td class="align-left"><strong>故意伤害检验</strong></td><td class="align-left">已知信息是否提示存在鲁莽、故意忽视或伤害意图？</td></tr><tr><td class="align-left"><strong>健康检验</strong></td><td class="align-left">是否有物质使用、身体或心理健康问题可能影响当事人的行为？</td></tr><tr><td class="align-left"><strong>减轻因素</strong></td><td class="align-left">是否有显著减轻情节，使得针对个人的行动可能不合适？</td></tr></tbody></table></div>
+<p>按工具的逻辑：替代检验中，如果同岗位、相近经验的人在相似情境下也会这样做，就继续系统学习；只有对鲁莽、故意忽视或恶意仍有持续担忧时，才继续使用个人处理工具。预见性检验中，如果协议存在、可操作且被接受，就进入故意伤害检验；如果协议不存在、不可操作或不被接受，继续系统学习，除非仍有上述持续担忧。故意伤害检验为“是”，按组织指南采取行动，包括联系相关外部机构；健康检验为“是”，按组织关于健康影响工作的指南处理；如果存在显著减轻因素，针对个人的行动可能不合适（<a href="https://www.england.nhs.uk/wp-content/uploads/2025/05/prn01822-i-being-fair-tool.pdf" rel="noopener noreferrer">NHS England</a>）。</p>
+<p><strong>不要把这五问当成技术行业的法律测试。</strong> 它只是提醒你：在把一个人写进报告之前，先问“同样条件下，别人会不会也这样做”“系统有没有给出足够的线索和约束”“有没有健康或减轻因素”。真正要判断故意、重大过失、违纪或违法时，交给 HR/法务/合规；涉及犯罪嫌疑或人身伤害的，按组织制度和法律要求交给相应机构（<a href="https://www.england.nhs.uk/wp-content/uploads/2025/05/prn01822-i-being-fair-tool.pdf" rel="noopener noreferrer">NHS England</a>）。</p>
+<h3>7.3 转交时，学习报告怎么写</h3>
+<p>学习报告不用消失，也不用替 HR/法务下结论。它可以这样写：</p>
+<p>&gt; 本报告记录的是截至 &lt;日期&gt; 的事实、系统条件和改进项。关于 &lt;当事人/事项&gt; 是否涉及故意、重大过失、违纪或法律责任，不属于本学习复盘的判断范围，已按组织程序移交 &lt;HR/法务/合规/其他&gt;。本报告不包含该程序的结论；后续如事实有更新，会在 &lt;机制&gt; 中补充。</p>
+<p>同时保留三样东西：<strong>事实时间线、证据链接、系统改进项</strong>。把“个人处理”的结论留给另一份文件、另一个流程。Nora Jones 建议把公开复盘与内部学习复盘分开，NHS 把系统学习与个人处理分开，GitLab 把内部学习报告与公开 RCA 分开；三者都在说同一件事：<strong>不同目的，不要硬塞进一份文本</strong>（<a href="https://www.pagerduty.com/blog/incident-management-response/learning-from-major-incidents-the-opportunities-were-missing/" rel="noopener noreferrer">Nora Jones</a>，<a href="https://www.england.nhs.uk/wp-content/uploads/2025/05/prn01822-i-being-fair-tool.pdf" rel="noopener noreferrer">NHS England</a>，<a href="https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/incident-review/" rel="noopener noreferrer">GitLab</a>）。</p>
+<h2>8. 报告之外：五个不能省的制度条件</h2>
+<p>写作能改变文本，但不能单独保证“不追责”。下面五件事如果缺位，再好的报告也可能在会后变成追责材料。</p>
+<h3>8.1 领导行为先对齐</h3>
+<p>Google SRE Workbook 说，工程领导要持续示范不归责行为，并在复盘讨论中鼓励不归责（<a href="https://sre.google/workbook/postmortem-culture/" rel="noopener noreferrer">Google SRE Workbook 第 10 章</a>）。Etsy 原文指出，如果工程师担心被惩罚，他们就不愿提供细节；细节缺失，故障机制就无法被理解（<a href="https://www.etsy.com/codeascraft/blameless-postmortems/" rel="noopener noreferrer">Etsy 原文</a>）。J. Paul Reed 举的那个高管例子更直接：一位高管每周要求下属“承担责任”，团队复盘就变成了互相扔“归罪手雷”（<a href="https://medium.com/@jpaulreed/why-blameless-postmortems-might-feel-wrong-cbeee00d51b2" rel="noopener noreferrer">J. Paul Reed, Medium</a>）。如果领导在复盘会上追问“谁干的”，或者把报告直接拿去做绩效证据，写法再正确也救不了。</p>
+<h3>8.2 复盘与人事流程要有边界</h3>
+<p>Etsy 把“Just Culture”描述为在安全和问责之间做平衡：既调查失败的情境和当事人的决策过程，也不把惩罚当作主要补救手段（<a href="https://www.etsy.com/codeascraft/blameless-postmortems/" rel="noopener noreferrer">Etsy 原文</a>）。美图把“定责”解释为改进责任，而不是惩罚（<a href="https://juejin.cn/post/7154274618226769934" rel="noopener noreferrer">石鹏，掘金</a>）；李道兵更直接：“事故报告不要追究人的责任”（<a href="https://segmentfault.com/a/1190000042252265" rel="noopener noreferrer">李道兵，SegmentFault</a>）。</p>
+<p>但组织要提前写清楚：学习报告在什么情况下可以被人事/纪律程序使用，例外由谁判断，当事人有什么权利。NHS 的做法是：系统学习照常做，个人行为担忧走单独的工具和流程（<a href="https://www.england.nhs.uk/wp-content/uploads/2025/05/prn01822-i-being-fair-tool.pdf" rel="noopener noreferrer">NHS England</a>）。李道兵还提醒：不要给低等级事故设处罚性指标，否则大家可能隐瞒低等级事故，反而浪费了通过故障改进系统的机会（<a href="https://segmentfault.com/a/1190000042252265" rel="noopener noreferrer">李道兵，SegmentFault</a>）。</p>
+<p>这里有一个真实的张力：美图的文章一方面说“定责不等于惩罚”，另一方面也写到把故障分与部门 OKR、故障预算、周期性考核结合（<a href="https://juejin.cn/post/7154274618226769934" rel="noopener noreferrer">石鹏，掘金</a>）。这种组合会不会把压力传导到个人，公开材料没有给出执行效果数据，<strong>证据不足，本文不展开</strong>。你至少要在自己组织里问清楚：复盘报告会不会进绩效？谁会看到？看到之后可能发生什么？这些问题不解决，“不追责”就只是报告里的句子。</p>
+<h3>8.3 主持和复核需要独立性</h3>
+<p>Etsy 建议主持人不直接参与事故，最好有共同主持和专职记录员（<a href="https://www.etsy.com/codeascraft/debriefing-facilitation-guide/" rel="noopener noreferrer">Etsy 主持指南</a>）；Nora Jones 建议由没有参与事故的技术人员来做内部调查和访谈，因为亲历者容易有隧道视野（<a href="https://www.pagerduty.com/blog/incident-management-response/learning-from-major-incidents-the-opportunities-were-missing/" rel="noopener noreferrer">Nora Jones</a>）；GitLab 用 Bar Raiser 做独立复核（<a href="https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/incident-review/" rel="noopener noreferrer">GitLab</a>）。小组织未必有专职复盘主持人，但至少要避免“当事人自己调查自己、自己批准自己”。可以轮值、可以借跨团队同事，但复核这一步不能省。</p>
+<h3>8.4 整改要有资源和跟踪</h3>
+<p>Google SRE Workbook 提醒：如果只奖励“写复盘”，不奖励“关闭行动项”，就会制造一种“复盘写完就结束”的循环（<a href="https://sre.google/workbook/postmortem-culture/" rel="noopener noreferrer">Google SRE Workbook 第 10 章</a>）。GitLab 把 DRI、行动分配到团队、Bar Raiser 批准作为关闭条件（<a href="https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/incident-review/" rel="noopener noreferrer">GitLab</a>）；Atlassian 用 owner、approver、Jira 工单和 4/8 周 SLO 跟踪 priority action，工程经理定期查看未修复清单（<a href="https://www.atlassian.com/incident-management/handbook/postmortems" rel="noopener noreferrer">Atlassian</a>）；李道兵由项目管理团队持续跟进，放弃也要有充分理由（<a href="https://segmentfault.com/a/1190000042252265" rel="noopener noreferrer">李道兵，SegmentFault</a>）。</p>
+<p>Atlassian 的“审批 + SLO + 经理查看”可能推动整改，也可能把学习变成新的绩效压力。这是需要留意的张力，不是 Atlassian 的自评，公开材料也没有执行效果数据。<strong>哪种跟踪方式最好，证据不足，本文不展开</strong>；但“有人跟踪、有期限、有验收”是共同点。</p>
+<h3>8.5 学习要扩散，不能停在抽屉里</h3>
+<p>Google SRE 的做法包括：月度分享一篇好复盘、复盘读书会、用“Wheel of Misfortune”让新工程师重演旧事故、公开致谢和同行奖金（<a href="https://sre.google/sre-book/postmortem-culture/" rel="noopener noreferrer">Google SRE Book 第 15 章</a>）。GitLab 每周开事故评审会，让工程经理和工程师在复盘还没完成时就学习、提问（<a href="https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/incident-review/" rel="noopener noreferrer">GitLab</a>）。李道兵把事故报告集中管理，作为新人培训材料，避免新人走弯路（<a href="https://segmentfault.com/a/1190000042252265" rel="noopener noreferrer">李道兵，SegmentFault</a>）。Nora Jones 说，事故后的一个大机会是“培养更多专家”，而不是只依赖少数几个能救火的人（<a href="https://www.pagerduty.com/blog/incident-management-response/learning-from-major-incidents-the-opportunities-were-missing/" rel="noopener noreferrer">Nora Jones</a>）。</p>
+<p>扩散时注意两件事：<strong>默认在公司内部尽可能广地共享，但涉及客户数据、安全细节、个人隐私的内容要脱敏；对外版本另做，不要为了公开而把内部学习报告删成空话</strong>（<a href="https://sre.google/sre-book/postmortem-culture/" rel="noopener noreferrer">Google SRE Book 第 15 章</a>，<a href="https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/incident-review/" rel="noopener noreferrer">GitLab</a>）。</p>
+<h2>9. 发布前检查清单</h2>
+<h3>适用性与版本</h3>
+<ul><li>[ ] 这是一次普通内部运营/技术/产品故障，未涉及死亡、重伤、重大财产损失、重大公共利益、犯罪嫌疑、强制上报、诉讼或纪律程序？</li><li>[ ] 如果涉及上述情形，已先让法务/合规/HR 判断，并另做版本？</li><li>[ ] 报告写明了用途、读者、分发范围；对外版本单独成文？</li><li>[ ] 没有承诺“法律免责”“绝对不会被用于其他程序”或你无法保证的保密？</li></ul>
+<h3>事实与时间线</h3>
+<ul><li>[ ] 关键结论都能追到日志、截图、工单、聊天记录或原始访谈？</li><li>[ ] 时间线带日期、时区和来源；事实与判断分开？</li><li>[ ] 人的行动写清了他当时看到了什么、知道什么、有哪些选项？</li><li>[ ] 没有把推测写成事实；无法定位的地方写明“未定位”和下一步？</li><li>[ ] 监控图、日志、截图已归档或链接，避免数据过期？</li></ul>
+<h3>语言与归因</h3>
+<ul><li>[ ] 没有“粗心、责任心差、低级错误、甩锅、失职”等人格或情绪标签？</li><li>[ ] 提到姓名/角色时，只用于定位第一手视角，不用于归罪？</li><li>[ ] 原因分析没有停在“人为失误”，写到了促成条件和系统缺口？</li><li>[ ] 区分了直接触发、促成条件、待验证假设？</li><li>[ ] 没有用“系统原因”掩盖无人负责？</li></ul>
+<h3>改进项</h3>
+<ul><li>[ ] 每项有单一 owner（可列协作者），不是一串名字或“团队”？</li><li>[ ] 有类型（预防/缓解/检测/响应/流程/可观测性）、优先级、跟踪单、期限、验收标准、状态？</li><li>[ ] 行动指向系统条件，不是“加强意识/更小心”？</li><li>[ ] 监控、定位、根因、架构四类都检查过；没有就写“无”？</li><li>[ ] 不做的项写明了理由、决定人和剩余风险？</li></ul>
+<h3>流程与边界</h3>
+<ul><li>[ ] 主持人、记录员、复核人已安排；当事人没有独自闭环？</li><li>[ ] 复核人检查了事实完整性、因果深度和改进项质量？</li><li>[ ] 会前关键当事人知道流程，校准文档/草稿提前给他们看过，没有“会上偷袭”？</li><li>[ ] 会后先让参与者纠错，再定稿；改进项经过可行性检查？</li><li>[ ] 发布后有人跟踪改进项，不是写完就结束？</li><li>[ ] 高风险、故意、重大过失、违纪线索已移交；学习报告不自行下结论？</li></ul>
+<p><strong>一票否决</strong>：出现以下任一情况，先别发——把某人写成“责任人/罪人”；用“人为失误/粗心”当根因；改进项没有 owner、期限或验收；把未核实推测写成事实；涉及高风险却未移交；承诺法律免责或绝对保密。</p>
+<h2>10. 证据边界：哪些话这份指南不说</h2>
+<p>为了不把“实践者主张”写成“研究定论”，这里明确列出证据不足的地方：</p>
+<ul><li><strong>“不追责复盘能降低事故率”</strong>：Etsy、Google、PagerDuty 等材料从实践者角度主张或自述其价值，但本文核对的公开来源中没有独立对照实验或因果评估；Google SRE Workbook 提到三年后类似事故影响减小，是公司内部回顾，不是独立因果研究（<a href="https://sre.google/workbook/postmortem-culture/" rel="noopener noreferrer">Google SRE Workbook 第 10 章</a>）。<strong>证据不足，本文不展开。</strong></li><li><strong>“把报告写得更好，就能保证心理安全或不被人事追责”</strong>：写作只能改变文本；领导行为、人事流程、整改资源都会影响结果。<strong>证据不足，本文不展开。</strong></li><li><strong>“不追责 = 法律免责 / 受法律保护 / 不必上报”</strong>：这份指南不提供法律意见，也不判断某份报告是否受“避风港”或保密特权保护。<strong>证据不足，本文不展开；请交法务/合规。</strong></li><li><strong>中文组织如何把“定责”、绩效、故障预算和“不追责”结合</strong>：本文核对的两篇中文实践材料（李道兵、美图 SRE）都是实践者分享，不是独立评估；美图把故障分与部门 OKR/预算结合的做法，公开材料没有执行效果数据。<strong>证据不足，本文不展开。</strong></li><li><strong>Atlassian 的“审批 + SLO + 经理查看”与 Etsy 的“主持人 + 学习优先”哪种更好</strong>：两者都能在材料里自洽，但没有公开的对照数据；本文并列介绍，不替读者裁决。<strong>证据不足，本文不展开。</strong></li><li><strong>NHS 的 Being Fair 工具能否直接搬到技术组织或中国劳动法语境</strong>：它来自医疗患者安全场景，且明确只用于少数情形；本文只借用它的问题顺序，不把它当作技术行业或中国法律标准。<strong>证据不足，本文不展开。</strong></li><li><strong>具体的复盘会时长、报告页数、严重度阈值</strong>：Howie 明确说调查流程要按组织需要、时间约束、事故价值灵活裁剪；各公司的 5 天/7 天/4 周/8 周都是内部规则（<a href="https://docs.pagerduty.com/ops-guides/howie-guide" rel="noopener noreferrer">Howie Guide 总览</a>，<a href="https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/incident-review/" rel="noopener noreferrer">GitLab</a>，<a href="https://www.atlassian.com/incident-management/handbook/postmortems" rel="noopener noreferrer">Atlassian</a>）。<strong>不存在通用数字，本文不展开。</strong></li></ul>
+<h2>主要来源</h2>
+<p>以下均为本次写作中打开核对过的公开网页或公开 PDF。公司手册和实践者文章不是独立研究，引用时请保留这个限定。</p>
+<ul><li><a href="https://www.etsy.com/codeascraft/blameless-postmortems/" rel="noopener noreferrer">John Allspaw（Etsy），“Blameless PostMortems and a Just Culture”</a>：不追责的原始定义、第二故事、点名—羞辱循环；实践者文章，无独立评估。</li><li><a href="https://www.etsy.com/codeascraft/debriefing-facilitation-guide/" rel="noopener noreferrer">Etsy，“Etsy’s Debriefing Facilitation Guide for Blameless Postmortems”</a> 及 <a href="https://raw.githubusercontent.com/etsy/DebriefingFacilitationGuide/master/guide/04-structure-and-preparation.md" rel="noopener noreferrer">结构与准备</a>、<a href="https://raw.githubusercontent.com/etsy/DebriefingFacilitationGuide/master/guide/05-the-art-of-asking-questions.md" rel="noopener noreferrer">提问</a>：主持、提问、时间线、会后浸泡；指南发布说明与仓库文本，无培训效果数据。</li><li><a href="https://sre.google/sre-book/postmortem-culture/" rel="noopener noreferrer">Google SRE Book 第 15 章，“Postmortem Culture: Learning from Failure”</a>：不追责定义、触发条件、评审、分享与激励；公司自述。</li><li><a href="https://sre.google/workbook/postmortem-culture/" rel="noopener noreferrer">Google SRE Workbook 第 10 章，“Postmortem Culture: Learning from Failure”</a>：坏/好复盘对照、语言、行动项、组织激励；好版本是实际复盘，三年后对比是内部回顾，不是独立因果研究。</li><li><a href="https://sre.google/sre-book/example-postmortem/" rel="noopener noreferrer">Google SRE Book，“Example Postmortem”</a>：模板骨架；书内演示示例，不是真实事故证据。</li><li><a href="https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/incident-review/" rel="noopener noreferrer">GitLab Handbook，“Incident Review”</a>（页面标注最后修改 2026-11-02）：姓名、DRI/Bar Raiser、完成标准、内部 5 个工作日、Sev1 公开 RCA 7 天、公开版“更短但不能更含糊”；公司手册，非独立评估。</li><li><a href="https://www.atlassian.com/incident-management/handbook/postmortems" rel="noopener noreferrer">Atlassian，“Incident postmortems”</a>：Sev1/2 强制、owner/approver、Priority/Improvement Action、4/8 周 SLO、根因分类、用角色代替姓名；页面未署名，自述为内部文档摘要。</li><li><a href="https://docs.pagerduty.com/ops-guides/howie-guide" rel="noopener noreferrer">Howie Guide 总览</a> 与 <a href="https://docs.pagerduty.com/ops-guides/howie-guide/report" rel="noopener noreferrer">报告</a>：blame-aware、校准文档、how-we-got-here 报告；Jeli/PagerDuty 的实践指南。</li><li><a href="https://medium.com/@jpaulreed/why-blameless-postmortems-might-feel-wrong-cbeee00d51b2" rel="noopener noreferrer">J. Paul Reed，“Why ‘Blameless’ ‘Postmortems’ Can Feel Wrong”</a>（Medium，2016）：blame-aware 与高管“承担责任”会议的例子；评论文章，不是实证研究。</li><li><a href="https://www.pagerduty.com/blog/incident-management-response/learning-from-major-incidents-the-opportunities-were-missing/" rel="noopener noreferrer">Nora Jones，“Learning from Major Incidents: The Opportunities We’re Missing”</a>（PagerDuty，2024）：公开复盘与内部学习复盘分开、未参与事故的技术调查者、培养更多专家；实践者博客。</li><li><a href="https://segmentfault.com/a/1190000042252265" rel="noopener noreferrer">李道兵，“10年稳定性保障经验总结，故障复盘要回答哪三大关键问题？”</a>（SegmentFault，2022）：事故报告不追究个人责任、提升项四类、负责人/时间、集中管理、低等级事故不设指标；实践者分享。</li><li><a href="https://juejin.cn/post/7154274618226769934" rel="noopener noreferrer">石鹏，“故障复盘究竟怎么做？美图SRE结合10年经验做了三大总结（附模板）”</a>（掘金，2022）：No-Blame、“定责≠惩罚”、改进责任、故障分与部门 OKR/预算；实践者分享，公开材料未给出执行效果数据。</li><li><a href="https://www.england.nhs.uk/wp-content/uploads/2025/05/prn01822-i-being-fair-tool.pdf" rel="noopener noreferrer">NHS England，“Being fair tool: Supporting staff following a patient safety incident”</a>（PDF，2025）：系统学习与个人处理的分界、替代/预见性/故意伤害/健康/减轻因素五问；医疗患者安全场景工具，不适用于常规流程，也不是技术行业或中国法律标准。</li></ul>
+<hr>
+<p><strong>一句话收尾：不追责不是把报告写软，而是把事实写硬、把情境写全、把责任写清。</strong></p>
+</article>
+<section class="sources" aria-labelledby="sources-title">
+<h2 id="sources-title">公开来源</h2>
+<p class="notice warn">来源材料不完整：仅有 URL 列表，缺少明确来源 ID，未建立 ID 映射；以下仅按原样列出 URL，未作独立核实。</p>
+<ul class="source-urls">
+<li><a href="https://www.etsy.com/codeascraft/blameless-postmortems/" rel="noopener noreferrer">https://www.etsy.com/codeascraft/blameless-postmortems/</a></li>
+<li><a href="https://www.etsy.com/codeascraft/debriefing-facilitation-guide/" rel="noopener noreferrer">https://www.etsy.com/codeascraft/debriefing-facilitation-guide/</a></li>
+<li><a href="https://extfiles.etsy.com/DebriefingFacilitationGuide.pdf" rel="noopener noreferrer">https://extfiles.etsy.com/DebriefingFacilitationGuide.pdf</a></li>
+<li><a href="https://sre.google/sre-book/postmortem-culture/" rel="noopener noreferrer">https://sre.google/sre-book/postmortem-culture/</a></li>
+<li><a href="https://sre.google/workbook/postmortem-culture/" rel="noopener noreferrer">https://sre.google/workbook/postmortem-culture/</a></li>
+<li><a href="https://sre.google/sre-book/example-postmortem/" rel="noopener noreferrer">https://sre.google/sre-book/example-postmortem/</a></li>
+<li><a href="https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/incident-review/" rel="noopener noreferrer">https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/incident-review/</a></li>
+<li><a href="https://www.atlassian.com/incident-management/handbook/postmortems" rel="noopener noreferrer">https://www.atlassian.com/incident-management/handbook/postmortems</a></li>
+<li><a href="https://docs.pagerduty.com/ops-guides/howie-guide" rel="noopener noreferrer">https://docs.pagerduty.com/ops-guides/howie-guide</a></li>
+<li><a href="https://docs.pagerduty.com/ops-guides/howie-guide/report" rel="noopener noreferrer">https://docs.pagerduty.com/ops-guides/howie-guide/report</a></li>
+<li><a href="https://docs.pagerduty.com/ops-guides/howie-guide/authors" rel="noopener noreferrer">https://docs.pagerduty.com/ops-guides/howie-guide/authors</a></li>
+<li><a href="https://www.pagerduty.com/blog/incident-management-response/learning-from-major-incidents-the-opportunities-were-missing/" rel="noopener noreferrer">https://www.pagerduty.com/blog/incident-management-response/learning-from-major-incidents-the-opportunities-were-missing/</a></li>
+<li><a href="https://medium.com/@jpaulreed/why-blameless-postmortems-might-feel-wrong-cbeee00d51b2" rel="noopener noreferrer">https://medium.com/@jpaulreed/why-blameless-postmortems-might-feel-wrong-cbeee00d51b2</a></li>
+<li><a href="https://segmentfault.com/a/1190000042252265" rel="noopener noreferrer">https://segmentfault.com/a/1190000042252265</a></li>
+<li><a href="https://juejin.cn/post/7154274618226769934" rel="noopener noreferrer">https://juejin.cn/post/7154274618226769934</a></li>
+<li><a href="https://www.england.nhs.uk/publication/being-fair-tool/" rel="noopener noreferrer">https://www.england.nhs.uk/publication/being-fair-tool/</a></li>
+<li><a href="https://www.england.nhs.uk/patient-safety/patient-safety-culture/being-fair-tool/" rel="noopener noreferrer">https://www.england.nhs.uk/patient-safety/patient-safety-culture/being-fair-tool/</a></li>
+<li><a href="https://www.england.nhs.uk/long-read/being-fair-tool/" rel="noopener noreferrer">https://www.england.nhs.uk/long-read/being-fair-tool/</a></li>
+<li><a href="https://github.com/etsy/DebriefingFacilitationGuide" rel="noopener noreferrer">https://github.com/etsy/DebriefingFacilitationGuide</a></li>
+<li><a href="https://github.com/etsy/DebriefingFacilitationGuide/tree/master/guide" rel="noopener noreferrer">https://github.com/etsy/DebriefingFacilitationGuide/tree/master/guide</a></li>
+<li><a href="https://raw.githubusercontent.com/etsy/DebriefingFacilitationGuide/master/guide/02-acknowledgements.md" rel="noopener noreferrer">https://raw.githubusercontent.com/etsy/DebriefingFacilitationGuide/master/guide/02-acknowledgements.md</a></li>
+<li><a href="https://raw.githubusercontent.com/etsy/DebriefingFacilitationGuide/master/guide/03-introduction.md" rel="noopener noreferrer">https://raw.githubusercontent.com/etsy/DebriefingFacilitationGuide/master/guide/03-introduction.md</a></li>
+<li><a href="https://raw.githubusercontent.com/etsy/DebriefingFacilitationGuide/master/guide/04-structure-and-preparation.md" rel="noopener noreferrer">https://raw.githubusercontent.com/etsy/DebriefingFacilitationGuide/master/guide/04-structure-and-preparation.md</a></li>
+<li><a href="https://raw.githubusercontent.com/etsy/DebriefingFacilitationGuide/master/guide/05-the-art-of-asking-questions.md" rel="noopener noreferrer">https://raw.githubusercontent.com/etsy/DebriefingFacilitationGuide/master/guide/05-the-art-of-asking-questions.md</a></li>
+<li><a href="https://www.england.nhs.uk/wp-content/uploads/2025/05/prn01822-i-being-fair-tool.pdf" rel="noopener noreferrer">https://www.england.nhs.uk/wp-content/uploads/2025/05/prn01822-i-being-fair-tool.pdf</a></li>
+</ul>
+</section>
+<p class="back-link bottom"><a href="../../index.html">← 返回全部题目</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么读懂食品营养标签并做出更适合自己的选择？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么读懂食品营养标签并做出更适合自己的选择？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文｜读懂食品营养标签并做同类比较</h1>
+<p>&gt; 交接日期：2026-12-24
+&gt; 取证状态：本步（05）没有重新打开网页；以下来源、页面日期与内容均沿用 03 的核对记录。03 原文在 D2 处被截断，S14 的正文内容不可见；04 末尾短截不影响本上下文采用的结论。成稿引用具体个人做法或身份前，应先重新打开对应链接；打不开或内容不符时，删除引用或标注“未核实”。</p>
+<h2>一、读者画像</h2>
+<p>以下是任务假设，不是调查结论，用于决定写作深度与语气。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">维度</th><th scope="col" class="align-left">读者判断</th><th scope="col" class="align-left">写作含义</th></tr></thead><tbody><tr><td class="align-left">已有知识</td><td class="align-left">能读中文、能做简单算术；多数不知道 GB 28050、NRV、新旧版本和“每份”规则</td><td class="align-left">首次出现 NRV、NRV%、“每份”时用一句话解释，不堆标准号</td></tr><tr><td class="align-left">使用场景</td><td class="align-left">在超市货架前或购物页面比较两款同类食品，需要快速判断“这两个数能不能比”</td><td class="align-left">方法必须能当场执行，如“先看版本和基准，再看数值”</td></tr><tr><td class="align-left">常见误读</td><td class="align-left">把 NRV% 当健康评分或“一天所需”；把“0”当绝对没有；把“无糖”“不添加蔗糖”“配料表干净”当整体健康；只看“每份”而忽略份量</td><td class="align-left">每讲一个读表动作，配一个对应误读的纠正</td></tr><tr><td class="align-left">信息偏好</td><td class="align-left">想要明确步骤和可核对依据，不需要法规史、完整条文或营养学课程</td><td class="align-left">以四步法为主体；规则只解释到“为什么这样判断”为止</td></tr><tr><td class="align-left">决策边界</td><td class="align-left">“更适合自己”可能涉及口味、价格、饮食目标、健康状况和整体膳食</td><td class="align-left">文章只提供客观标签事实和可比性判断；个人取舍交还读者，不代替其决定</td></tr></tbody></table></div>
+<p><strong>核心阅读承诺：</strong> 读者读完后，能拿到一包预包装食品，判断它的标签版本与基准，读出关键数值，并知道哪些同类商品可以直接比较、哪些必须改成同基准再比、哪些信息不足以比较。</p>
+<hr>
+<h2>二、问题界定</h2>
+<h3>2.1 本稿回答的问题</h3>
+<p>&gt; 在中国大陆面向消费者的零售预包装食品范围内，如何依据现行标签规则读懂营养成分表，并在同一品类、同一基准下核对客观差异，避免把不可比的数值和营销声称当成“更适合自己”的结论。</p>
+<p>可用一句话立论：</p>
+<p>&gt; <strong>先认版本和基准，再读含量与 NRV%，最后把声称放回同类、同基准中核对；标签能帮你排除不可比，不能替你判断哪种食品更健康。</strong></p>
+<h3>2.2 范围</h3>
+<ul><li><strong>地区：</strong> 中国大陆。进口食品以目标市场销售包装上的中文标签为准，不用原产国标签补充缺项。</li><li><strong>对象：</strong> 面向消费者的零售预包装食品，核心是营养成分表及同版面上的份量、基准、声称。</li><li><strong>单位：</strong> 具体 SKU；不同口味、规格、配方和标签版本不合并。</li><li><strong>时间：</strong> 以检索当日可见标签及现行规则为准；当前市场新旧标签并存，必须按生产日期和标准实施日期理解。</li><li><strong>核心动作：</strong> 认版本、认基准与份量、读含量与 NRV%、核对声称和同类性。</li></ul>
+<h3>2.3 不回答、不处理</h3>
+<ul><li>不判断哪种食品“更健康”“更有营养”，不做品牌排名或购买推荐。</li><li>不评价配料表、添加剂、过敏原、认证、价格、口味、品牌声誉和食品安全。</li><li>不提供减重、控糖、控盐、疾病管理、儿童喂养等个体饮食或医疗建议。</li><li>不核实标签数值是否真实反映食品实际成分，也不做检测。</li><li>不把餐饮菜单、现制现售、散装食品、保健食品、特殊医学用途配方食品和婴幼儿配方食品纳入核心方法。</li><li>不跨品类或跨地区拼数值；不用旧版规则解释新版标签的缺项。</li></ul>
+<p><strong>对“更适合自己”的处理：</strong> 不把它改写成“哪种更健康”，也不替读者设定目标。文章可以说明：标签负责提供可核对的事实；是否适合某个人，还要由读者结合自身目标、整体膳食和实际条件判断。文章不收集或判断个人健康状况。</p>
+<hr>
+<h2>三、可用证据清单</h2>
+<h3>3.1 证据状态说明</h3>
+<ul><li>下列链接均在 03 中有“已打开、正文可读”的记录；本步没有重新联网核验，不能写成“本步已打开”。</li><li>官方问答能证明“官方如何解释规则”，<strong>不等于标准正文条文</strong>。GB 28050-2025 的表 1、附录 A、附录 C、附录 E 均未打开。</li><li>各来源页面中的配图未读取，图中数值一律不得引用。</li><li>S14 因 03 正文截断，具体内容不可见，<strong>证据不足，不得引用</strong>。</li></ul>
+<h3>3.2 分层清单</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">性质与链接</th><th scope="col" class="align-left">可支撑内容</th><th scope="col" class="align-left">使用边界</th></tr></thead><tbody><tr><td class="align-left">S01</td><td class="align-left">国家卫健委《GB 28050-2011 问答（修订版）》：<a href="https://www.nhc.gov.cn/zwgk/zcjd/201402/6f68ec6692594cf28d190cb47b770c11.shtml" rel="noopener noreferrer">https://www.nhc.gov.cn/zwgk/zcjd/201402/6f68ec6692594cf28d190cb47b770c11.shtml</a></td><td class="align-left">旧版“1+4”；NRV 与 NRV% 定义；按每 100g/100mL 或每份标示；“0”界限值按每 100g/100mL；含量声称不按份；比较声称差异≥25%</td><td class="align-left">只代表 2011 版口径；不能直接解释 2025 版糖和饱和脂肪；不是标准正文</td></tr><tr><td class="align-left">S02</td><td class="align-left">国家卫健委 GB 28050-2025 发布公告：<a href="https://www.nhc.gov.cn/sps/c100088/202503/e8a432507f7d4f08a877e76a9b0578ce.shtml" rel="noopener noreferrer">https://www.nhc.gov.cn/sps/c100088/202503/e8a432507f7d4f08a877e76a9b0578ce.shtml</a></td><td class="align-left">2025 版标准发布事实与官方检索指引</td><td class="align-left">不含具体条文；页面显示发布时间 2025-03-27、公告落款 2025-03-16</td></tr><tr><td class="align-left">S03</td><td class="align-left">国家卫健委 GB 28050-2025 官方问答：<a href="https://www.nhc.gov.cn/sps/c100087/202509/470fa4ff5de14dd38619223cce9da4e7.shtml" rel="noopener noreferrer">https://www.nhc.gov.cn/sps/c100087/202509/470fa4ff5de14dd38619223cce9da4e7.shtml</a></td><td class="align-left">新版“1+6”；糖的五种糖之和定义；糖无 NRV、其 NRV% 可空白；“0”界限值仍按每 100g/100mL；按份须标份量；声称规则；2027-03-16 实施及生产日期过渡；18 类份量参考值可在 50%—150% 内选择，未列名可自主确定；豁免营养标签的食品可同样豁免提示语</td><td class="align-left">2025-09-25 页面；标准正文及附录未核；“糖含量必须标、NRV% 可留空”是 S03 内部两处表述的合读，成稿若展开须注明依据是官方问答；示例图片未读</td></tr><tr><td class="align-left">S04</td><td class="align-left">食品安全国家标准数据检索平台：<a href="https://sppt.cfsa.net.cn:8086/db" rel="noopener noreferrer">https://sppt.cfsa.net.cn:8086/db</a></td><td class="align-left">官方标准检索入口</td><td class="align-left">只进入过列表页，未下载正文；不能当条文证据</td></tr><tr><td class="align-left">S05</td><td class="align-left">中国疾控中心营养与健康所《中国食品标签用营养素参考数值》页面：<a href="https://www.chinanutri.cn/yyjkzxpt/yyjkkpzk/yytsg/yysckz/201505/t20150519_114970.html" rel="noopener noreferrer">https://www.chinanutri.cn/yyjkzxpt/yyjkkpzk/yytsg/yysckz/201505/t20150519_114970.html</a></td><td class="align-left">NRV 背景资料</td><td class="align-left">仅为出版物简介与目录，不是步骤型做法；页面未显示发布日期，不列为实践者来源</td></tr><tr><td class="align-left">S06/S07</td><td class="align-left">韩军花、邓陶陶｜中国营养学会《会烹会选，更要学会看标签》及海南转载：<a href="https://www.cnsoc.org/activitykit6/142620205.html" rel="noopener noreferrer">https://www.cnsoc.org/activitykit6/142620205.html</a>；<a href="https://wst.hainan.gov.cn/sjkzx/info/2049/61243.htm" rel="noopener noreferrer">https://wst.hainan.gov.cn/sjkzx/info/2049/61243.htm</a></td><td class="align-left">新版“1+6”、新旧并存、按份与 NRV%、同类比具体营养素的通俗讲解</td><td class="align-left">署名科普，非规则正文；其具体声称阈值未回查，不得写成官方阈值；“用添加糖解释糖”不精确，应改用 S03 定义；减肥、控糖、儿童建议不采用</td></tr><tr><td class="align-left">S08</td><td class="align-left">中国营养学会韩军花身份页：<a href="https://www.cnsoc.org/lsleadership/9017112016.html" rel="noopener noreferrer">https://www.cnsoc.org/lsleadership/9017112016.html</a></td><td class="align-left">作者身份背景</td><td class="align-left">仅用于署名核实，不用于规则论证</td></tr><tr><td class="align-left">S09</td><td class="align-left">贾雪琦｜上海儿童医学中心营养科《教你科学阅读食品“身份证”，避雷“营养刺客”》：<a href="https://www.scmc.com.cn/list/1360/7288.html" rel="noopener noreferrer">https://www.scmc.com.cn/list/1360/7288.html</a></td><td class="align-left">标签结构、基准与份量、声称需对照条件、营养成分表下方提示语</td><td class="align-left">2025-05-23 署名科普；所举高钙、低糖、低脂等数值未回查，不得引用为规则；“NRV 适用于 36 月龄以上”“三列是唯一版式”“所有预包装食品都标提示语”均未核实；不采用儿童与肥胖建议</td></tr><tr><td class="align-left">S10</td><td class="align-left">马冠生｜科信食品与健康信息交流中心《食品包装上的营养标签，到底怎么看？》：<a href="https://www.kexinzhongxin.com/html/kepu/4765.html" rel="noopener noreferrer">https://www.kexinzhongxin.com/html/kepu/4765.html</a></td><td class="align-left">NRV 定义、常见字段、含量声称/比较声称/功能声称的区分</td><td class="align-left">2022 年文章，只依据 2011 版；不得用于解释 2025 版“1+6”；“NRV% 一律强制”的表述不精确，只取定义与分类</td></tr><tr><td class="align-left">S11</td><td class="align-left">北京大学马冠生师资页：<a href="https://nutrition.pku.edu.cn/info/1010/1050.htm" rel="noopener noreferrer">https://nutrition.pku.edu.cn/info/1010/1050.htm</a></td><td class="align-left">作者身份背景</td><td class="align-left">仅用于署名核实</td></tr><tr><td class="align-left">S12/S13</td><td class="align-left">范志红微博原帖及转发/评论页：<a href="https://weibo.cn/1496878501/R8bEddRxk" rel="noopener noreferrer">https://weibo.cn/1496878501/R8bEddRxk</a>；<a href="https://weibo.cn/1496878501/R8cApBL14" rel="noopener noreferrer">https://weibo.cn/1496878501/R8cApBL14</a></td><td class="align-left">只作“买食品要看营养成分表，不只看配料表或单一声称”的方法线索</td><td class="align-left">只显示“07月11日”，年份未核实；产品匿名、无标签图、未说明基准，所有脂肪百分比不得作商品事实或比较结论；评论区说法不升格为独立来源</td></tr><tr><td class="align-left">S14</td><td class="align-left">中国农业大学新闻网转载专访：<a href="https://news.cau.edu.cn/mtndnew/e8da448f1f714ad1abfebc377ea44933.htm" rel="noopener noreferrer">https://news.cau.edu.cn/mtndnew/e8da448f1f714ad1abfebc377ea44933.htm</a></td><td class="align-left">无</td><td class="align-left">03 正文在该文开头处截断，具体引语不可见；本步无法核对，标“证据不足”，不得引用其内容</td></tr></tbody></table></div>
+<hr>
+<h2>四、可引用的推论及其边界</h2>
+<h3>4.1 证据级结论：可写入正文，但须带来源与限定</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">结论</th><th scope="col" class="align-left">依据</th><th scope="col" class="align-left">写作边界</th></tr></thead><tbody><tr><td class="align-left">旧版强制“1+4”：能量＋蛋白质、脂肪、碳水化合物、钠；2025 版改为“1+6”，增加饱和脂肪（或饱和脂肪酸）和糖</td><td class="align-left">S01；S03；S06/S07；S09</td><td class="align-left">写“1+4/1+6”时要说明新旧版对应关系，不把科普转述冒充标准原文</td></tr><tr><td class="align-left">用于营养标签的“糖”是葡萄糖、果糖、蔗糖、麦芽糖、乳糖之和，不等于“添加糖”</td><td class="align-left">S03；S09 与之一致</td><td class="align-left">写“糖”时不要用“添加糖”替代；若提到“不添加蔗糖不等于无糖”，应说明这是标签用语问题而非本表字段</td></tr><tr><td class="align-left">GB 28050-2025 于 2027-03-16 实施；实施前生产的食品可在保质期内继续销售，因此市场会新旧并存</td><td class="align-left">S03；S06/S07 作通俗提醒</td><td class="align-left">必须用精确日期并说明以生产日期为界；不写“2027年3月全面强制”，不写“旧标签就是违规”</td></tr><tr><td class="align-left">NRV 是食品标签营养素参考值；NRV% 是每 100g/100mL 或每份中营养素含量占相应 NRV 的百分比，用于标签比较</td><td class="align-left">S01；S03；S06；S09；S10</td><td class="align-left">官方定义优先；“满足一天需要量的 X%”只能作帮助理解的通俗类比，不能写成个体推荐摄入量</td></tr><tr><td class="align-left">营养成分可按每 100g、每 100mL 或每份标示；按份标示必须在同一版面注明每份的质量或体积</td><td class="align-left">S01；S03；S06；S09</td><td class="align-left">看到“每份”先找份量；无份量就不能换算或比较</td></tr><tr><td class="align-left">即使按份标示，“0”界限值仍要符合每 100g 或每 100mL 的规定</td><td class="align-left">S01；S03</td><td class="align-left">只写规则方向，不写具体数值，因为界限值附录未核</td></tr><tr><td class="align-left">含量声称不能按“份”声称，须回到每 100g 或每 100mL 核对；比较声称要求与参考食品差异≥25%，参考食品须为同一种类、同一性状、能代表同类基础水平，不得人为增减成分</td><td class="align-left">S01；S03；S06；S09 方向一致</td><td class="align-left">具体“高钙、低脂、低糖、0 糖”等阈值未回查，一律不列数值；“同一种类、同一性状”是 2025 问答对比较声称的要求</td></tr><tr><td class="align-left">糖含量在 2025 版中属于强制标示项；糖没有 NRV，其 NRV% 可空白、斜线或横线</td><td class="align-left">S03 是官方问答中的两处表述合读</td><td class="align-left">标准正文表 1、附录 A 未核，成稿若写此细节，必须写明“据国家卫健委 2025 年官方问答”；不得写成糖必须计算 NRV%</td></tr><tr><td class="align-left">标签除营养成分表外还可能有营养声称；声称有适用条件，应逐项核对</td><td class="align-left">S06；S09；S10</td><td class="align-left">“四部分”“三列”是常见的结构描述，不是唯一合法版式</td></tr><tr><td class="align-left">单看“无糖”“0 糖”或“配料表干净”，不能直接推出整体营养好，仍要查看脂肪、能量等其他项目</td><td class="align-left">S06；S12/S13 的方法提醒</td><td class="align-left">这是方法层面的共同提醒，不是法规结论，不能据此给商品打分</td></tr></tbody></table></div>
+<h3>4.2 综合推论：可写，但必须用“可以这样理解/操作”的措辞</h3>
+<p>以下不是任何单一文件明定的规则或步骤。</p>
+<ol><li><strong>四步读表法是本稿的综合框架：</strong> 认标签版本 → 认基准与份量 → 读含量与 NRV% → 把声称放回每 100g/100mL 条件和同类参考中核对。S06 有“三步”，S09 有相近流程，但四步顺序属于本稿归纳，不称“国家标准规定四步”。</li><li><strong>日常同类比较宜先过“三同”：同一种类、同一性状、同一基准。</strong> 官方只在比较声称中明确“同一种类、同一性状”；把它推广到日常所有比较，是方法延伸，不写成对所有比较的明文要求。</li><li><strong>NRV% 不是综合评分。</strong> 规则只规定逐项营养素的 NRV%，没有跨营养素汇总分；因此不能把不同营养素的 NRV% 相加、平均或用来给食品排“营养总分”。这是解释性推论。</li><li><strong>“0”不等于绝对零。</strong> 由“0 界限值”规则可推出，标 0 表示低于规定界限，不表示绝对不含；由于具体阈值未核，只作定性提醒，不写“≤0.5g 就可标 0”等数字。</li><li><strong>看到只有“1+4”先别断言违规。</strong> 由过渡期可推出，它可能是在 2027-03-16 前生产的旧版标签；是否合规还需生产日期和标准文本，标签本身不足以判断。</li><li><strong>“每份很小”不能直接等于误导。</strong> 官方允许部分类别在参考值 50%—150% 内选择，未列名类别可自主确定；应先认品类、查参考值，再看每份质量。具体参考值表未核，正文不要列数字。</li><li><strong>换算只能作为明确标注的计算演示。</strong> 标签同时给出每份克/毫升时，可以按公式换算成每 100g/100mL 来理解；但修约会造成误差，不能把换算值说成标签原值，也不能仅凭换算值判断某声称是否合规。若份量缺失，直接写“不可换算、不可比较”。</li></ol>
+<h3>4.3 不得写成结论或必须标为缺失的内容</h3>
+<ul><li><strong>具体声称阈值缺失：</strong> 高钙、低糖、低脂、无糖、纯牛奶蛋白等数字均未回查附录 C 或产品标准，禁止写入。</li><li><strong>标准正文细节缺失：</strong> 表 1 精确表述、附录 A 的 NRV 表、附录 C 声称阈值、附录 E 的 18 类份量参考值表均未读，不能编造。</li><li><strong>没有真实商品标签证据：</strong> 本次没有读取任何一份真实在售商品的完整标签；成稿中的商品对照表只能是“假设示例”，不得伪装成真实品牌或实测结果。</li><li><strong>S14 不可用：</strong> 03 在 D2 开头处截断，具体专访内容未见，不能写“范志红在专访中说……”或引用其未核实观点。</li><li><strong>S12/S13 的数字不可用：</strong> 脂肪 36%、无糖酸奶 4.8%、全脂奶 3.1%—3.6% 等均为匿名、无基准、未核年份的场景数字，不能进入商品事实或跨品类比较。</li><li><strong>配图数值不可用：</strong> S03、S09、S10 页面配图中的示例值未读取，不得作为依据。</li><li><strong>个人适用性不可由证据推出：</strong> 现有证据最多支持“在某一品类、某一标签版本、某一基准下，某字段标示值存在差异”，不支持“更有营养”“更适合某人”。</li></ul>
+<hr>
+<h2>五、逐条写作约束</h2>
+<h3>A. 定位与主线</h3>
+<ol><li><strong>开头用购物场景进入，但不得编造调查数据、读者故事或真实商品案例。</strong> 可以用“拿起两盒同类食品”的泛化场景。</li><li><strong>全文主线固定为四步读表法。</strong> 每一节对应一步，不写成法规沿革、营养学通论或配料表科普。</li><li><strong>必须解释“更适合自己”的边界。</strong> 明确标签只能帮助核对客观差异；是否适合，要结合读者自身目标、口味、价格、整体膳食等，文章不替读者设定健康目标。</li><li><strong>结尾用一句话收束到边界。</strong> 标签能告诉你写了什么、按什么基准写、能否比较；不能告诉你食品实际含多少、是否安全优质、是否适合某个人。</li></ol>
+<h3>B. 内容必须写对</h3>
+<ol><li><strong>先写“认版本”。</strong> 说明当前新旧标签并存、“1+4”与“1+6”分别是什么，以及 2027-03-16 的实施时间和生产日期过渡。不得说“现在全是新标签”“旧标签已违法”。</li><li><strong>糖的定义用官方口径。</strong> 写“葡萄糖、果糖、蔗糖、麦芽糖、乳糖之和”，不写成“添加糖”。若提糖的 NRV%，必须说“据 2025 年官方问答，糖无 NRV，NRV% 可留空”，不写“空白就是漏标”。</li><li><strong>NRV% 先给规范定义，再给通俗类比。</strong> 可以说“可粗略理解为占标签参考值的比例”，但必须说明 NRV 是标签专用比较值，不是个体推荐量；不得把不同营养素的 NRV% 相加、平均或做综合评分。</li><li><strong>“每份”必须和份量成对出现。</strong> 先找“每份多少克/毫升”，再看数值；每份与每 100g/100mL 分开列，不混排。份量未标时，写“无法比较或换算”，不自行推定。</li><li><strong>“0”只作定性说明。</strong> 写“标 0 表示低于规定界限值，不等于绝对没有”，并说明界限值按每 100g/100mL 判断；不要写任何未经核实的数字阈值。</li><li><strong>声称放回产品整体看。</strong> 含量声称按每 100g/100mL 判断，不按份；比较声称写“差异≥25%，且参考食品须同一种类、同一性状、代表同类基础水平”。这是官方问答的口径，不扩展成所有日常比较的法规要求。</li><li><strong>不写具体声称阈值。</strong> 高钙、低脂、低糖、无糖、纯牛奶蛋白等一律不列数字；如读者需要，可提示以标准附录或监管部门公布信息为准，不臆造数值。</li><li><strong>同类比较示例只用假设标签。</strong> 若制作对照表，必须标明“假设示例/算术示例，非真实商品”；数字应自洽、单位清楚，且不出现真实品牌、价格、包装图、检测结论。</li><li><strong>纯牛奶与含乳饮料只能作“先认品类”的示例。</strong> 可以说二者不应直接当同类比；不得引用未核实的蛋白含量数字，也不得作跨品类营养优劣结论。</li></ol>
+<h3>C. 证据与引用</h3>
+<ol><li><strong>规则句子优先挂官方链接。</strong> 2011 版口径用 S01，2025 版口径用 S03，发布事实用 S02；不要用科普文章替代官方问答作规则依据。</li><li><strong>科普来源只用于方法解释。</strong> S06/S07、S09、S10 可支撑“逐项看、按份看、声称要对照条件”等通俗表达；S10 只用于 NRV 定义和声称分类，不能用于说明 2025 版新增项目。</li><li><strong>个人做法必须实名、带链接、有限引用。</strong> S06/S09 只能写“署名文章建议”；S12/S13 只能写“有实践者在公开帖中提醒看营养成分表”，不得把匿名数字写成商品事实，不得引用评论区说法。</li><li><strong>S14 不引用。</strong> 03 中该文内容截断，任何具体引语、观点均未核实；如成稿确需使用，须先重新打开原文核对，否则删除。</li><li><strong>区分事实与推论。</strong> 规则句用“根据国家卫健委问答/标准公告”；推论句用“由此可以这样操作”“这是读表方法的归纳”；禁止把四步法、“三同”推广、NRV% 不是综合评分写成官方原句。</li><li><strong>不引用未读图片和未核数值。</strong> S03、S09、S10 配图中的数字，以及 S06/S09 未回查的阈值，均不得进入正文或表格。</li><li><strong>页面时间与访问日期要准确。</strong> S03 页面为 2025-09-25，S02 页面为 2025-03-27、落款 2025-03-16；S06 只显示“2026年核心工具包”，S07 显示 2026-05-19；S12/S13 年份未核实，不得补年份。</li><li><strong>成稿末尾列出实际使用的公开链接，并注明访问或核对日期。</strong> 不必把 14 条全部塞进正文，列出被引用者即可；若写作时未重新打开链接，不写“笔者已实测”。</li></ol>
+<h3>D. 语言与禁区</h3>
+<ol><li><strong>禁止健康效果与购买结论。</strong> 不写“更有营养”“更健康”“更安全”“推荐买”“选低钠更好”“减脂应选……”等；不按品牌、品类作排名或打分。</li><li><strong>禁止个体饮食与医疗建议。</strong> 不提供减重、控糖、控盐、疾病管理、儿童喂养、孕期营养等建议，也不要求读者提供健康状况来判断。</li><li><strong>禁止越界评价。</strong> 不展开配料表优劣、添加剂、过敏原、有机认证、进口产地、价格、口味和品牌声誉；如提及，只作“不纳入本方法”的边界说明。</li><li><strong>避免恐吓式表达。</strong> 不用“商家套路”“避雷”“都是陷阱”“故意骗你”等措辞；份量小、标 0、用声称，都先按规则和品类核对，再判断可比性。</li><li><strong>通俗但不口语化失真。</strong> 首次出现标准号、NRV、NRV%、“每份”“同一种类、同一性状”时给一句解释；少用术语堆叠，不把“参考值”说成“推荐摄入量”。</li><li><strong>建议成稿结构：</strong> 购物场景导入 → 四步读表法（每步配一个误读纠正）→ 一张假设标签的同类对照表及不可比清单 → “标签不能替你决定什么” → 简短来源与核对说明。篇幅以能当场照做为优先，不写成长篇法规解读。</li></ol>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

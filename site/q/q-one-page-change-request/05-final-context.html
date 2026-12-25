@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么用一页变更单记录新增需求、影响与取舍？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么用一页变更单记录新增需求、影响与取舍？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：一页变更单如何记录新增需求、影响与取舍</h1>
+<p>本上下文只依据给定有界来源包中的 S01、S02。来源状态取自管理方可信记录；本步骤未亲自打开原页，也不报告任何访问状态。以下把来源事实、综合推论、设计假设、研究建议和应用建议分开表述。</p>
+<h2>一、读者画像</h2>
+<p><strong>核心读者</strong>是需要就一项新增需求编写变更说明、并推动其进入评审或决策的人，例如产品负责人、业务负责人或项目经理。读者通常只有很短时间，需要在一页内快速回答五个问题：</p>
+<ol><li>新增或改变了什么，为什么现在要做；</li><li>会影响哪些时间、成本、质量、资源或可行性条件；</li><li>考虑过什么替代选择，保留了哪个、放弃了什么、理由和代价是什么；</li><li>谁在什么条件下作出什么决定；</li><li>接下来如何同步计划、验收和关闭。</li></ol>
+<p><strong>次要读者</strong>是评审人、批准人和记录维护者。他们需要看清信息依据、不确定性和待补项，而不是看到长篇论证。</p>
+<p>读者画像属于写作定位，不是来源事实。成稿不应预设读者熟悉变更管理术语，也不应把读者引向法律、审计或合规判断。</p>
+<h2>二、问题界定</h2>
+<p><strong>核心问题：</strong> 当一项新需求冲击既有范围时，能否用受篇幅限制的一页记录，把需求内容、影响、取舍、决定依据和后续衔接讲清楚，并让读者辨认哪些是事实、哪些是估算、哪些仍属假设。</p>
+<p>需要明确三组边界：</p>
+<ul><li><strong>一页：</strong> 可能指一张纸或一屏，也可能指筛选后的最小决策信息集。现有来源不能证明哪种含义已经成立，成稿应把一页视为待验证的设计约束。</li><li><strong>记录：</strong> 可能是提交时的快照，也可能延伸到影响分析、决策、计划同步和验收关闭。现有来源提供流程节点线索，但未证明存在完整的一页式持续记录。</li><li><strong>影响与取舍：</strong> 影响不能只写成主观感受，应尽量对应可说明的维度或估算；取舍不能只写选择了什么，还应说明放弃方案、理由、代价和不确定性。这里关于取舍的要求属于应用建议和设计假设，不是 S01 或 S02 已明确规定的字段。</li></ul>
+<p><strong>范围内：</strong> 新增需求进入既有事项后的记录与决策衔接。</p>
+<p><strong>范围外：</strong> 通用项目管理全文、紧急变更、纯缺陷修复、日常排期、详细测算和完整审批制度；也不提供法律、审计或合规意见。</p>
+<h2>三、可用证据清单</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">固定编号</th><th scope="col" class="align-left">来源身份／文档</th><th scope="col" class="align-left">原页 URL</th><th scope="col" class="align-left">管理方状态</th><th scope="col" class="align-left">实际定位</th><th scope="col" class="align-left">唯一允许的原文短摘</th><th scope="col" class="align-left">原文实际支持范围</th></tr></thead><tbody><tr><td class="align-left">S01</td><td class="align-left">Southampton City Council，Change Request Form</td><td class="align-left">https://www.southampton.gov.uk/moderngov/documents/s39110/Change%20Request%20Form%20TEMPLATE%20ONLY.pdf#page=1</td><td class="align-left">已获取原页正文（verified）</td><td class="align-left">PDF 第 1 页 sections 1–6</td><td class="align-left">Description of change/s: Reason for change:</td><td class="align-left">仅支持该公开实际表单第 1 页第 1–6 节所呈现的栏目类型，以及变更描述、变更原因两个字段的短摘。可转述其含编号、发起人日期、变更原因与优先级、时间成本质量影响、审批条件、变更和决策日志等项目；不支持整份表单只有一页、已实际投入使用、要求记录备选方案或具有普遍规范、法律效力。</td></tr><tr><td class="align-left">S02</td><td class="align-left">Atlassian，Change control process</td><td class="align-left">https://www.atlassian.com/itsm/change-management/change-control-process</td><td class="align-left">已获取原页正文（verified）</td><td class="align-left">Key steps in the change control process 1–5；Change control process example</td><td class="align-left">Once submitted, requests go through impact analysis.</td><td class="align-left">仅支持公开流程步骤说明与示例说明。可转述记录请求、分析成本时间资源与可行性、接受拒绝推迟、获准后同步计划、验收后关闭等流程；不支持其来自 Atlassian 自身团队一手实践、已有真实项目案例、存在一页式模板、构成验证过的最佳实践或具有效果数据。</td></tr></tbody></table></div>
+<p><strong>两段短摘的作用有限：</strong></p>
+<p>&gt; Description of change/s: Reason for change:</p>
+<p>这段只能直接支持该表单设有变更描述和变更原因两个栏目，不能单独证明其他栏目的措辞、填写规则或实际使用情况。</p>
+<p>&gt; Once submitted, requests go through impact analysis.</p>
+<p>这段只能直接支持请求提交后进入影响分析这一流程环节，不能扩展证明后续每一步的执行细节或实际效果。</p>
+<p><strong>身份与状态限制：</strong></p>
+<ol><li><strong>机构规范层面：</strong> S01 是机构公开表单设计材料，只能说明该机构公开表单呈现了相关栏目，不能提升为所有机构必须采用的制度规范。成稿可以借用栏目线索，不可照抄政府审批层级，也不作法律或合规判断。</li><li><strong>个体或团队实践层面：</strong> 来源包没有一手团队实践记录。S02 是厂商公开流程方法说明，不是经证实的一手团队实践；其中的客户门户和分析平台集成是说明性假设，不是真实成果。</li><li><strong>研究报告层面：</strong> 来源包没有研究论文、实证报告或带方法说明的效果评估，研究证据为空缺，按“未获取原页正文／未复核”处理。S01、S02 均为管理方记录的“已获取原页正文（verified）”，不是本步骤独立复核的结论；本包目前没有其他以“未获取原页正文／未复核”状态入表的编号来源。未来成稿若涉及任何此类来源，必须原样保留该限制，不得改写成已复核，不得标为已获取原页正文或直接归因。</li><li><strong>时间限制：</strong> 来源包日期为 2026-12-24（北京时间），但没有各来源各自的发布或更新日期，不能把包日期当作页面发布日期。</li><li><strong>编号限制：</strong> 只能使用 S01、S02；固定编号必须与上表 URL 一致，不得重编号、借号或新增未经来源包支持的编号来源。</li></ol>
+<h2>四、可引用的推论及其边界</h2>
+<h3>1. 可直接表述的证据级内容</h3>
+<ul><li>S01 的公开表单呈现变更描述、变更原因、优先级、时间成本质量影响、审批条件、变更与决策日志等栏目类型【证据级｜S01，栏目部分为转述】。</li><li>S02 的公开流程说明呈现记录请求、影响分析、接受拒绝推迟、计划同步、验收关闭等步骤【证据级｜S02，步骤为转述】。</li></ul>
+<p>可引用的强度只到“某公开表单呈现了某类栏目”和“某公开流程说明描述了某些步骤”，不能上升为普遍要求、真实团队实践或效果保证。</p>
+<h3>2. 可以使用的综合推论</h3>
+<p>可以把 S01 的栏目线索与 S02 的流程节点线索拼接成一份供讨论的一页变更单草案：用 S01 线索安排需求、原因、影响与审批条件，用 S02 线索衔接影响分析、决策、计划同步与验收关闭【综合推论，非任一来源单独给出的完整模板】。</p>
+<p>该推论的边界是：它是本步骤的整合建议，不是 S01 或 S02 已经验证过的同一份表单，也不能证明两源在效果上相互印证。两源只分别说明表单栏目和流程阶段，未共同展示同一份一页模板、同一个项目案例或同一组效果数据。</p>
+<h3>3. 只能作为设计假设的内容</h3>
+<ul><li>把取舍单独设栏，要求写出保留方案、放弃方案、关键理由和代价，是对问题核心的直接回应，但 S01 与 S02 都没有明确提供此类字段，必须标为设计假设。</li><li>S02 的接受、拒绝或推迟属于决策出口线索，不等于已经说明如何比较成本收益或如何记录取舍依据。</li><li>把记录限制在一页以内，并区分主页最小字段与附件补充材料，是应用建议和待验证约束，不是来源证明的一页可行方案。</li></ul>
+<h3>4. 现有证据不能支持的断言</h3>
+<p>不得写成：</p>
+<ul><li>S01 的表单已经实际投入使用，或已被其他机构普遍采用；</li><li>S01 明确要求记录备选方案、放弃理由或取舍依据；</li><li>S01 是完整的一页式表单；</li><li>S02 来自 Atlassian 自身团队的真实实践，或经过验证的最佳实践；</li><li>S02 已提供一页式记录模板或真实客户成功案例；</li><li>采用一页变更单能提高决策质量、加快审批、减少返工或改善协作；</li><li>任何组织都应采用相同字段、审批层级或治理规则。</li></ul>
+<h3>5. 研究要求的表述方式</h3>
+<p>当前没有研究报告要求可引用。如果成稿需要讨论效果或后续研究，只能写成研究设计建议，不能写成已有研究结论。可建议未来研究明确比较对象、样本与场景、填写者、结果指标如字段完整性、取舍记录率、决策周期、变更遗漏和返工、使用者负担，以及数据来源、编码规则和复核方式；这些都属于研究建议，不是 S01、S02 提出的事实，也不能反过来当作效果证据。</p>
+<h2>五、自己的应用建议</h2>
+<p>以下均为应用建议，不是来源事实；成稿应逐项标注依据类型。</p>
+<ol><li><strong>采用六区结构作为草案：</strong> 抬头、新增需求与原因、影响、取舍、决策、衔接与日志。前两区主要借用 S01 的栏目线索，影响区合并 S01 与 S02 的线索，取舍区标为设计假设，决策区参考 S02 的决策出口和 S01 的审批条件，衔接区参考 S02 的流程节点并借用 S01 的日志栏目。合并后的完整结构属于本步骤建议。</li><li><strong>把取舍放在影响旁边。</strong> 建议用简洁格式记录保留方案、放弃方案、关键理由、代价和不确定性；篇幅不足时优先保留放弃理由，详细测算放附件引用。不得声称该栏已有来源明确要求。</li><li><strong>主页只放决策最小信息。</strong> 编号、需求、原因、影响摘要、取舍摘要、决策和下一步可作为主页候选；详细测算、方案文档、会议记录和验收材料以附件或链接引用。哪些算最小字段仍需试填验证。</li><li><strong>用真实新增需求做小范围试填。</strong> 检查一页内是否看得见需求、影响、取舍理由和后续责任；在验证前不承诺一页即可完整记录，也不承诺效果。试填属于应用建议，不是来源包提供的案例。</li><li><strong>保持来源标签可见。</strong> 成稿应使用统一标签区分证据级内容、综合推论、设计假设、研究建议和应用建议，并避免把来源中的政府表单栏目写成组织制度。</li><li><strong>建议成稿按“先给一页草案，再解释证据与取舍”的顺序组织。</strong> 读者先得到可操作的记录结构，再看到哪些栏目来自 S01、哪些来自 S02、哪些只是设计选择，从而不会把草案误读为已验证标准。</li></ol>
+<h2>六、逐条写作约束</h2>
+<ol><li><strong>只用 S01、S02。</strong> 不引入任何其他来源、研究、案例、模板或外部链接；URL 必须与权威来源映射完全一致，固定编号不得重编、替换或借用。</li><li><strong>原文短摘每源最多使用一次且必须精确。</strong> 只可引用 S01 的 <code>Description of change/s: Reason for change:</code> 和 S02 的 <code>Once submitted, requests go through impact analysis.</code>；不增加原文、不拼接、不改写引号内内容，其余内容全部转述。</li><li><strong>不把 S01 写成普遍规范。</strong> S01 只是该机构公开表单设计材料的有限证据；借用栏目可以，照抄审批层级、法律义务或合规结论不可以。</li><li><strong>不把 S02 写成团队实践。</strong> S02 是公开流程方法说明；不得写成 Atlassian 团队已经执行的真实变更、已证实的最佳实践或真实成果。客户门户与分析平台集成只能称为说明性假设。</li><li><strong>研究证据缺失必须明示。</strong> 不写“研究表明”“实践证明”“有效提升”等效果性断言；若提出研究设计，标为研究建议。</li><li><strong>保留状态限制。</strong> 只能写管理方记录为“已获取原页正文（verified）”；不得说成本步骤独立复核。对任何“未获取原页正文／未复核”的来源，必须保留该状态，不得升级为已复核或直接归因。</li><li><strong>不宣称亲自打开网页或报告访问状态。</strong> 来源事实通过固定编号和管理方记录归因，不写个人读取经历，不写任何抓取状态信息。</li><li><strong>严格限定支持范围。</strong> S01 只到第 1 页 sections 1–6；S02 只到所列流程步骤和示例。不得声称整份表单只有一页、页面之外还有哪些内容，或流程说明覆盖了未列出的细节。</li><li><strong>不把新增需求直接等同于 S01 的原词。</strong> 将新增需求记入变更描述是应用映射；S01 支持的是变更描述和变更原因栏目，不是已经研究过新增需求场景。</li><li><strong>取舍必须标明假设。</strong> 不得把保留方案、放弃方案、代价或放弃理由写成 S01、S02 的明确要求；S02 的决策出口不能替代取舍依据。</li><li><strong>一页是待验证约束。</strong> 不写“现有模板证明一页可行”或“所有内容都能压进一页”；应区分为主页最小信息和附件补充信息，并建议试填验证。</li><li><strong>时间与案例不得补写。</strong> 不推断各页发布日期、更新频率或已实施情况；不虚构填写样例为真实案例，不把说明性示例写成成果。</li><li><strong>四类内容分层标注。</strong> 机构公开表单材料、厂商流程方法说明、研究证据缺位、自己的应用建议必须分别陈述，任何综合段落都要让读者看出哪部分是拼接推论、哪部分是设计假设。</li><li><strong>结论与证据强度匹配。</strong> 可使用“公开表单呈现”“流程说明描述”“可据此提出草案”“仍需验证”等表述；避免“必须”“证明”“普遍适用”“最佳”等超出证据的措辞。</li></ol>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

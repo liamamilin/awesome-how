@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么用一台手机拍出可用的访谈视频？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么用一台手机拍出可用的访谈视频？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文｜一台手机拍出可用的访谈视频</h1>
+<h2>一、交接说明</h2>
+<ul><li><strong>本步任务</strong>：为成稿步骤提供读者画像、问题界定、证据清单、可引用推论及其边界、逐条写作约束。本步不直接写成稿。</li><li><strong>核对状态</strong>：本步没有新增公开网页核对。以下“已重开读到正文”等状态均沿用 04 的记录，不表示本步重新打开过页面。成稿不得声称“本步实测”“本步打开核对”；若需更强表述，应在成稿步骤重新打开链接，失败则保留“上游核对／未核实”标注。</li><li><strong>编号警告</strong>：03 与 04 的 <code>S</code> 编号存在冲突，随 04 附的来源索引又与 04 正文实际使用的编号不一致。<strong>成稿禁止使用 <code>S01</code> 这类编号引证</strong>，一律使用下文“短名＋链接”。</li><li><strong>截断警告</strong>：03 截断处之后、04 的 G2 之后未进入本步上下文，均按“证据不足”处理，不根据来源索引反向补写。</li><li><strong>总体证据水平</strong>：只有 Apple 官方文档属于一级设备说明；其余为有明确方法的从业者经验，未见同行评议研究，也没有在目标手机、目标场地上完成的受控测试。所有“可用”结论都依赖具体条件，不是行业统一标准。</li></ul>
+<hr>
+<h2>二、读者画像</h2>
+<p><strong>主要读者</strong>：准备独自完成一场访谈的非影视专业用户，可能是内容创作者、研究者、小团队负责人或需要内部留档的人。预算和人员有限，希望用一台手机同时解决拍摄、收音和监看，通常没有摄影师、录音师或后期团队。</p>
+<p><strong>读者已有认知</strong>：</p>
+<ul><li>会用手机拍照、录像，但不清楚“画面清楚”不等于“访谈可用”。</li><li>容易把分辨率、帧率、手机型号当作首要问题，忽略房间回声、麦克风距离、耳机监听和录制中断。</li><li>默认“手机放中间就能把两个人收进去”，不知道双人单麦位存在未经验证的缺口。</li><li>希望得到一份能照着做的清单，也希望知道什么情况下不该继续用一台手机硬拍。</li></ul>
+<p><strong>读者看完应能</strong>：</p>
+<ol><li>判断自己的场地、时长、人员和交付要求是否落在“单机可行”的默认范围内。</li><li>用六项验收标准检查成片是否真的“可用”。</li><li>完成一次包含试录、回听、正式录制和文件检查的最小流程。</li><li>识别音频、单点故障和交付规格上的停止条件，知道何时加设备、加助手或降低标准。</li></ol>
+<p><strong>次要读者</strong>：需要审核“单机方案是否够用”的项目负责人。正文应同时提供可执行方法和明确的失败边界，避免写成器材导购或拍摄技巧合集。</p>
+<hr>
+<h2>三、问题界定</h2>
+<h3>3.1 主问题与默认场景</h3>
+<p>原问题“怎么用一台手机拍出可用的访谈视频”中，“一台手机”“访谈”“可用”三个词都未定死。成稿必须把它重述为一个<strong>约束条件下的可行性问题</strong>，不能回答成“手机能不能拍视频”或“手机拍摄技巧”。</p>
+<p><strong>默认场景（工作假设，不是对读者真实条件的替代）</strong>：</p>
+<ol><li>一台手机是唯一录制设备；允许使用不参与录制的物理配件，如三脚架／夹具、可接入手机的耳机或领夹麦、充电宝、补光灯；不允许第二台手机或独立录音机作为默认备份。具体配件边界上游未完整钉死，成稿引用配件方案时要同时说明前提。</li><li>室内、双人、面对面访谈，成片约 3—15 分钟，单人操作。</li><li>“可用”暂定为：目标听众不费力听懂两人说话；两位参与者清晰可见；画面稳定，曝光对焦无明显失误；访谈完整无意外中断；文件可正常导出并满足交付规格；已完成录制与发布所需的知情同意。</li><li>不包含远程访谈、多机位、专业布光录音、广播级制作；基本后期只在影响“可用”时纳入。</li></ol>
+<p><strong>必须提醒的分支</strong>：如果“一台手机”指完全裸机、没有耳机监听、没有外接麦、没有三脚架，就不能直接套用默认方案。此时双人单麦位的收音没有来源验证，应明确建议先做真实座位试录；若试录不过关，至少补耳机／外接麦／稳固支撑，或缩小到单人近讲、减少访谈人数和交付要求。</p>
+<h3>3.2 先定义“可用”：六项验收表</h3>
+<p>成稿应在进入具体做法前给出这张表，并声明它是<strong>待与交付方确认的验收口径</strong>，不是行业统一标准。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">验收项</th><th scope="col" class="align-left">默认场景下的最低判定</th><th scope="col" class="align-left">怎么验</th><th scope="col" class="align-left">证据边界</th></tr></thead><tbody><tr><td class="align-left">语音可懂</td><td class="align-left">两位说话人的话都能被目标听众一次听懂，远者不被环境声、回声淹没，无明显削波</td><td class="align-left">两人坐在真实位置试录，戴耳机回听；必要时请目标听众盲听或转写核对</td><td class="align-left">无统一数值阈值，属 01 的验收口径，具体以用途确认</td></tr><tr><td class="align-left">双人可见</td><td class="align-left">两人脸部始终在画面内，不剪头、不明显偏出，脸不黑成剪影</td><td class="align-left">回放试录画面，检查构图、逆光与裁切</td><td class="align-left">来自从业者经验，不是实测阈值</td></tr><tr><td class="align-left">稳定与曝光对焦</td><td class="align-left">无明显抖动；脸部不过曝、不失焦；亮度变化时仍可辨认</td><td class="align-left">回放检查；必要时锁定自动曝光／自动对焦后复测</td><td class="align-left">经验做法＋Apple 官方功能说明；视频中锁定是否生效需实机确认</td></tr><tr><td class="align-left">访谈完整</td><td class="align-left">从开场到结束无意外中断，文件完整可播放</td><td class="align-left">按预计时长做一次整段试录，检查电量、存储、通话中断和发热</td><td class="align-left">单机无备份；长时间录制可靠性缺证</td></tr><tr><td class="align-left">可交付</td><td class="align-left">文件能播放、导出，并符合平台或接收方规格</td><td class="align-left">实际导出一次；核对画幅、分辨率、时长、格式、字幕要求</td><td class="align-left">规格要求待读者向交付方确认；未打开任何平台规格页</td></tr><tr><td class="align-left">同意与隐私</td><td class="align-left">录制前说明用途并取得同意</td><td class="align-left">按当地法规与发布渠道要求执行，必要时咨询专业人士</td><td class="align-left">不提供法律意见；来源仅记录美国公共广播实践</td></tr></tbody></table></div>
+<h3>3.3 范围边界</h3>
+<p><strong>覆盖</strong>：单手机作为唯一录制设备时的音频可懂度、双人取景、曝光对焦、稳定性、完整性、单人操作负担、录制前检查、失败条件与验收方式。</p>
+<p><strong>不覆盖</strong>：手机、麦克风、灯具、三脚架的品牌型号推荐与购买比较；多机位、专业布光录音、电影级制作；远程访谈平台与连线教程；访谈选题、提问技巧、传播运营；完整后期、调色、特效教程。隐私与同意只作为“可用”的前置条件，不构成法律意见。</p>
+<h3>3.4 一句话结论</h3>
+<p>&gt; 在安静、可控的室内，两个人面对面，成片约 3—15 分钟，单人操作，并允许三脚架、耳机、可接入手机的外接麦等基础配件的前提下，一台手机可以作为唯一录制设备达到“基础可用”；但成败主要取决于声音、场景和流程，而不是 4K 或画质。双人共用一个手机内置麦的均衡收音没有来源验证；单机又没有独立备份，因此嘈杂、回声重、户外有风、录制更久或交付标准更高时，必须加设备、加助手或降低验收标准。</p>
+<hr>
+<h2>四、可用证据清单（带链接）</h2>
+<h3>4.1 04 已重开并读到正文（本步未重开）</h3>
+<ul><li><strong>[MOJO]</strong> Corinne Podger，*Mobile Journalism Manual: Filming with a Smartphone*。页面记录发布 2022-07-21、更新 2022-09-26。</li></ul>
+<p>链接：<a href="https://www.mojo-manual.org/storytelling/mobile-journalism-video/filming-with-a-smartphone/" rel="noopener noreferrer">https://www.mojo-manual.org/storytelling/mobile-journalism-video/filming-with-a-smartphone/</a>
+<strong>可支撑</strong>：出发前设备检查与存储清理；关闭风扇、空调、冰箱等噪声电器；手机与受访者手机开飞行模式；主光在拍摄者背后、照到受访者脸部，避免受访者背后有窗或强光；三脚架或稳固表面；镜头与受访者眼睛同高；中景／中近景；领夹麦夹在受访者衣服上；用简单问题试录并戴耳机回看；访谈后录 60 秒现场声；横屏三分法、竖屏主体更靠中心。
+<strong>边界</strong>：从业者操作指南，不是受控测试；装备清单依赖三脚架、外接麦、耳机、充电宝、灯等配件；未给出双人共用一个内置麦的专门方法；未提供长时录制发热、掉电或文件损坏数据；未涉及录制同意与当地法律。</p>
+<ul><li><strong>[DXO]</strong> Angela Nicholson 访谈 Marc Settle，*Smartphone audio for journalists*，DXOMARK。页面记录发布 2019-12-13、更新 2021-04-28。</li></ul>
+<p>链接：<a href="https://www.dxomark.com/smartphone-audio-for-journalists-interview-with-marc-settle-smartphone-reporting-specialist-at-the-bbc-academy/" rel="noopener noreferrer">https://www.dxomark.com/smartphone-audio-for-journalists-interview-with-marc-settle-smartphone-reporting-specialist-at-the-bbc-academy/</a>
+<strong>可支撑</strong>：安静、无回声的房间优先；软装可减回声，窗帘有一点隔音作用；避开浴室和厨房；飞行模式防止打断；手机内置麦录音时不要像打电话那样拿，让麦克风朝向说话者、与嘴同高、距嘴约 4—6 英寸（10—15 厘米），握两侧并让手指避开麦克风，录音中尽量不移动；戴耳机监听；多人围桌时离手机近的人会明显更响，外接麦或分线器可接多支麦克风但成本更高；户外有风时内置麦表现差，可用防风罩、手拢或外接麦。
+<strong>边界</strong>：2019 年访谈、2021 年更新，未列适用机型或系统版本；只谈音频；“安静室内内置麦够用”和 4—6 英寸拿法针对单一近讲说话者或旁白，不能直接当作双人同框方案；没有频率、响度、信噪比或同步误差数据。</p>
+<ul><li><strong>[APPLE-VIDEO]</strong> Apple《iPhone 使用手册》（中文页面）：录制视频。2026-12-23 打开时为 iOS 27 页面。</li></ul>
+<p>链接：<a href="https://support.apple.com/zh-cn/guide/iphone/iph61f49e4bb/ios" rel="noopener noreferrer">https://support.apple.com/zh-cn/guide/iphone/iph61f49e4bb/ios</a>
+英文原路径：<a href="https://support.apple.com/guide/iphone/record-a-video-iph61f49e4bb/ios" rel="noopener noreferrer">https://support.apple.com/guide/iphone/record-a-video-iph61f49e4bb/ios</a>（打开后重定向到中文页）
+<strong>可支撑</strong>：iPhone 在手机通话或 FaceTime 通话期间不能录制视频；视频格式、帧率因机型而异；较高分辨率与帧率生成更大文件；支持的机型可用“运动模式”提高稳定性，明亮环境下效果更好，弱光另有“运动模式弱光”开关，运动模式最大分辨率为 2.8K。
+<strong>边界</strong>：只适用于 iPhone、iOS 27；Android 官方文档未打开；官方只说明设备功能与限制，没有说访谈应选什么格式，也没有承诺弱光防抖效果或长时间录制可靠性。</p>
+<ul><li><strong>[APPLE-CAM]</strong> Apple《iPhone 使用手册》（中文页面）：相机工具。2026-12-23 打开时为 iOS 27 页面。</li></ul>
+<p>链接：<a href="https://support.apple.com/zh-cn/guide/iphone/iph3dc593597/ios" rel="noopener noreferrer">https://support.apple.com/zh-cn/guide/iphone/iph3dc593597/ios</a>
+<strong>可支撑</strong>：轻点选择对焦区域、上下拖动曝光控制；长按对焦区域出现“自动曝光／自动对焦锁定”后可锁定，轻点屏幕解锁；可开启“网格”和“水平”辅助构图与保持平直。
+<strong>边界</strong>：该页以“照片”为标题和行文对象，视频录制中锁定操作是否完全同样生效、哪些机型支持，需在目标手机实机确认；不是访谈拍摄建议。</p>
+<ul><li><strong>[IJNET]</strong> IJNet，*Basic shooting with a smartphone*。</li></ul>
+<p>链接：<a href="https://ijnet.org/en/resource/basic-shooting-smartphone" rel="noopener noreferrer">https://ijnet.org/en/resource/basic-shooting-smartphone</a>
+<strong>可支撑</strong>：避免风口、繁忙街道等音频质量差的位置，称音频是视频中最难补救的部分；光源应在手机后方，否则主体逆光成剪影、脸部难辨；用三分法把主体放在左或右三分之一，并保持全片横屏或竖屏一致。
+<strong>边界</strong>：通用手机拍摄建议，不是访谈专门指南；正文未给作者署名；未提供测试数据。</p>
+<h3>4.2 03 读到全文、04 重开受阻（复核受限）</h3>
+<ul><li><strong>[NPR-SOUND]</strong> Rob Byers，*Get great sound every time with this field recording checklist*，NPR Training。页面日期 2017-06-30；URL 路径日期为 2025-05-28。</li></ul>
+<p>链接：<a href="https://www.npr.org/sections/npr-training/2025/05/28/g-s1-65401/get-great-sound-every-time-with-this-field-recording-checklist" rel="noopener noreferrer">https://www.npr.org/sections/npr-training/2025/05/28/g-s1-65401/get-great-sound-every-time-with-this-field-recording-checklist</a>
+<strong>据 03 记录可支撑</strong>：始终戴耳机监听；靠近声源并保持距离；每录一个场景或采访录 90 秒环境声，麦克风保持在采访位置，不调整录音机或录音电平；高通滤波常能预防问题。
+<strong>限制</strong>：预设录音机与外接麦克风，不是手机教程；90 秒是经验值；不涉及画面、双人同框和手机长时录制。04 重开时 NPR 返回 HTTP 403，本步未重开。</p>
+<ul><li><strong>[NPR-PREP]</strong> Rob Rosenthal，*Before the first question*，NPR Training。页面日期 2015-10-08；URL 路径日期为 2025-05-29；文末注明原载 Transom.org、经许可转载。</li></ul>
+<p>链接：<a href="https://www.npr.org/sections/npr-training/2025/05/29/g-s1-67220/before-the-first-question-how-to-prepare-for-an-audio-interview" rel="noopener noreferrer">https://www.npr.org/sections/npr-training/2025/05/29/g-s1-67220/before-the-first-question-how-to-prepare-for-an-audio-interview</a>
+<strong>据 03 记录可支撑</strong>：提前准备并重读问题清单；检查器材、电池、线材和耳机；选择铺地毯、有软家具和窗帘的房间，避开厨房；关掉电视、收音机、手机等噪声源；坐得靠近受访者；开头录日期、地点、姓名、主题，说明访谈用途并录下对方同意；用“早餐吃了什么”这类问题试电平。
+<strong>限制</strong>：2015 年广播音频流程，假设使用录音机和麦克风；“靠近”针对单一受访者，未解决双人单手机问题；“录下同意”是美国公共广播采访实践，不能当作法律要求。04 重开受阻，本步未重开。</p>
+<h3>4.3 04 未读到正文（不可引用）</h3>
+<ul><li><strong>[BBC]</strong> BBC Academy，*How to interview with a smartphone*。</li></ul>
+<p>链接：<a href="https://www.bbc.co.uk/academy/article/how-to-interview-with-a-smartphone/" rel="noopener noreferrer">https://www.bbc.co.uk/academy/article/how-to-interview-with-a-smartphone/</a>
+04 只看到页面框架，正文是嵌入视频，无文字稿，视频未观看。<strong>不得用该来源支撑任何具体持机、收音或拍摄说法</strong>；如成稿必须提及，只能标“未核实”。</p>
+<ul><li><strong>[GIJN]</strong> GIJN，*Mojo Workin&#x27;: Essential Mobile Journalism Tools*。</li></ul>
+<p>链接：<a href="https://gijn.org/stories/mojo-workin-essential-mobile-journalism-tools/" rel="noopener noreferrer">https://gijn.org/stories/mojo-workin-essential-mobile-journalism-tools/</a>
+04 打开时遇 Cloudflare 验证页，未读到正文。<strong>不可引用</strong>。</p>
+<hr>
+<h2>五、可引用的推论及其边界</h2>
+<p>以下每条都区分“可以怎样写”和“不能跨到哪里”。成稿引用时，应保留“性质”和“边界”，不要只取结论。</p>
+<h3>推论 1：条件性可行，不是无条件可行</h3>
+<ul><li><strong>成稿可写</strong>：在默认场景下，一台手机可以作为唯一录制设备达到“基础可用”；决定成败的是声音可懂、双人可见、画面稳定、录制完整，而不是 4K 或电影感。</li><li><strong>性质</strong>：综合推论，结合 01 的验收口径与 MOJO、DXO、IJNET、Apple 的做法与功能。</li><li><strong>边界</strong>：默认场景是工作假设，不是读者已确认的条件；配件是否允许会改变结论；单机没有独立冗余；嘈杂、长时、高交付要求下不能保证可行。</li></ul>
+<h3>推论 2：环境与监听优先于画质</h3>
+<ul><li><strong>成稿可写</strong>：先把房间变安静、减少回声、关掉噪声源、让手机和受访者手机进入飞行模式、戴耳机试录，再谈分辨率和帧率。声音失败通常比画面不够“高级”更致命。</li><li><strong>性质</strong>：多来源一致的从业者经验，Apple 官方只直接确认通话会中断视频录制。</li><li><strong>边界</strong>：不是受控实验结论；耳机监听取决于手机接口或转接，必须在目标机型上确认；NPR 两条来源复核受限，只作辅助互证；飞行模式不等于所有中断风险消失。</li></ul>
+<h3>推论 3：双人共用一个手机内置麦，是核心未解缺口</h3>
+<ul><li><strong>成稿可写</strong>：在安静、少回声的房间里，好的手机内置麦对“一个靠近手机说话的人”可能够用；但两人面对面分坐时，离手机近的人会更大声。没有任何来源验证：一台手机放在两人之间、只用内置麦，就能把两人都收得均衡、清楚。</li><li><strong>性质</strong>：关键推论。DXO 明确说安静室内内置麦“够用”，同时在同一篇访谈里说多人围桌时近者更响；MOJO 的默认做法是给受访者夹领夹麦；NPR 流程默认录音机与外接麦。三者都未验证“双人同框＋单手机内置麦”。</li><li><strong>边界</strong>：不得写“手机放中间就行”“内置麦完全够用”“一台手机肯定能收好两个人”。外接领夹麦只夹一人也会让另一人偏远；双麦加分线器是方向，但可能超出“一台手机为唯一录制设备”的默认边界；成稿应把“两人在真实座位试录并回听”作为必做步骤，且不保证内置麦一定通过。</li></ul>
+<h3>推论 4：画面只给“最低线”，且眼高与嘴高存在冲突</h3>
+<ul><li><strong>成稿可写</strong>：访谈画面可采用中景或中近景，镜头与受访者眼睛大致同高，手机用三脚架或稳固表面固定，主光从拍摄者一侧照向受访者脸部，避免受访者背后有窗或强光。横屏可把人物放在三分线；竖屏可放得更靠中心，但来源对竖屏构图有分歧。</li><li><strong>性质</strong>：机位高度、中景／中近景和固定方式只见于 MOJO 一个来源；光线方向有 MOJO 与 IJNET 互证；眼高与内置麦嘴高之间的张力见 04 的 C4。</li><li><strong>边界</strong>：MOJO 的三脚架流程默认外接领夹麦；DXO 的“距嘴 10—15 厘米、与嘴同高”是手持自录或旁白拿法。两者不能同时原样照搬到“双人同框＋内置麦”。外接麦可缓解机位与拾音高度的冲突，但无来源做过该组合测试。不得把“眼高”“三分法”写成不可违反的行业规则。</li></ul>
+<h3>推论 5：单人操作要靠减少同时任务来降低失误</h3>
+<ul><li><strong>成稿可写</strong>：单人同时做主持、监看画面、听声音和盯时间，容易顾此失彼；用三脚架固定机位、用耳机监听、用试录和清单逐项确认，可以把注意力负担降到可管理。锁定曝光／对焦、开启网格也能减少反复调整。</li><li><strong>性质</strong>：由多来源做法推出的操作判断，没有失败率或认知负荷测试。</li><li><strong>边界</strong>：不能保证“照做就不漏录”；锁定曝光／对焦在光线变化时可能不合适，需试录确认；没有耳机监听的手机等于缺少最重要的声音检查手段，应明确提示风险。</li></ul>
+<h3>推论 6：单点故障不可消除，必须写停止条件</h3>
+<ul><li><strong>成稿可写</strong>：一台手机同时承担录制、监听、存储和供电，没有独立备份。手机通话会中断视频录制（Apple 官方确认）；高分辨率、高帧率文件更大；存储不足、电量耗尽、过热、误触、文件损坏或通知干扰都可能让整场不可用。录制前要清存储、充满电、带充电宝、开飞行模式，并按预计时长做整段试录。</li><li><strong>性质</strong>：通话中断和文件大小是一级官方事实；其余是可靠性推论。</li><li><strong>边界</strong>：Apple 没有给出长时间录制的发热阈值、存储不足提示或文件损坏数据，成稿不得编造“录多少分钟会过热”“电池能撑几小时”等数字；Android 与长时录制属缺证。若完整试录反复出现中断、掉电、过热或远者听不清，应判定单机方案不成立或降低标准，不靠话术消除风险。</li></ul>
+<h3>推论 7：环境声与采访前沟通是辅助条件，不是法律结论</h3>
+<ul><li><strong>成稿可写</strong>：访谈结束后可录一段无人声现场声，供后期修补环境底噪；录制前说明用途并取得同意，是降低纠纷与发布风险的前置步骤。60 秒与 90 秒是不同来源的经验建议，不是统一标准。</li><li><strong>性质</strong>：环境声来自 MOJO 与 NPR-SOUND（后者复核受限）；“说明用途并录下同意”来自 NPR-PREP（复核受限），属于美国公共广播采访实践。</li><li><strong>边界</strong>：不得写成“法律要求必须录音同意”或“录了同意就万事大吉”；具体同意、隐私和发布要求因地区、平台和用途而异，应查当地规定或咨询专业人士。环境声不是“可用”的绝对必要条件，只有涉及剪辑修补时才必须。</li></ul>
+<h3>推论 8：运动模式与低光不能过度承诺</h3>
+<ul><li><strong>成稿可写</strong>：Apple 官方说明运动模式在支持的 iPhone 上提高稳定性，明亮环境效果更好，弱光另有开关，最大分辨率 2.8K；低光下可考虑补光，但补光、防抖、画质之间的取舍没有测试数据。</li><li><strong>性质</strong>：官方功能事实＋从业者补光建议。</li><li><strong>边界</strong>：仅 iPhone、iOS 27；不能写“打开运动模式就不抖了”“弱光也能拍”，也不能把运动模式当作双人访谈的必需设置；Android 无对应官方依据。</li></ul>
+<hr>
+<h2>六、必须并列的分歧</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">议题</th><th scope="col" class="align-left">一方</th><th scope="col" class="align-left">另一方</th><th scope="col" class="align-left">成稿处理</th></tr></thead><tbody><tr><td class="align-left">竖屏主体位置</td><td class="align-left">MOJO：横屏按三分法放左或右三分之一；竖屏“更靠画面中心”</td><td class="align-left">IJNet：不区分横竖，统一三分法放左或右三分之一，并要求全片取向一致</td><td class="align-left">不合并成“竖屏必须居中”或“永远三分法”；写成来源有差异，按成片画幅和平台确认，双人同框均无示例验证</td></tr><tr><td class="align-left">内置麦够不够</td><td class="align-left">DXO：安静少回声室内，好的手机内置麦对近讲单一说话者可能够用；MOJO 默认给受访者夹领夹麦；NPR 流程默认录音机与外接麦</td><td class="align-left">三方并非互相否定，而是默认方案与适用场景不同</td><td class="align-left">先讲条件，再讲方案；核心缺口是“双人共用一个内置麦”无验证，不能用单人口播结论替代</td></tr><tr><td class="align-left">现场声录多久</td><td class="align-left">MOJO：访谈后录 60 秒无人声现场声</td><td class="align-left">NPR-SOUND：每个场景或采访录 90 秒，麦克风留在采访位置、不调电平</td><td class="align-left">可写“约 60—90 秒均可，来源不同、均非硬标准”，不要包装成精确规范</td></tr><tr><td class="align-left">画面眼高与内置麦嘴高</td><td class="align-left">MOJO：镜头与受访者眼睛同高，三脚架固定</td><td class="align-left">DXO：手机内置麦与嘴同高、距嘴约 10—15 厘米，手持不移动</td><td class="align-left">明确指出这是两个不同场景的拿法；默认方案用三脚架＋外接麦缓解冲突，但该组合未经验证，不写成同时硬性要求</td></tr></tbody></table></div>
+<hr>
+<h2>七、逐条写作约束</h2>
+<ol><li><strong>先限定，再回答。</strong> 开篇不得给“一台手机完全够用”或“一台手机肯定不行”的无条件判断。先交代默认场景与配件边界，再给条件性结论；提醒读者真实条件不同则答案要变。</li></ol>
+<ol><li><strong>先验收，后步骤。</strong> 正文前三分之一应出现“六项验收表”或等价清单，各项可判定。没有权威外部阈值的项目写“待确认”，不冒充行业标准。</li></ol>
+<ol><li><strong>把声音放在画面之前，并正面写出核心缺口。</strong> 至少用一个独立小节解释“双人共用一个手机内置麦”的未验证性；不得暗示手机放中间就能均衡收好两人。给出可执行的验证方法：两人坐在真实位置试录、戴耳机回听、检查远者是否偏小、是否被环境声或回声淹没；不过关就加外接麦、换场地、加助手或降低要求。</li></ol>
+<ol><li><strong>画面只写最低线，不写摄影美学。</strong> 聚焦中景／中近景、眼高、稳定支撑、主光方向、避免逆光。写清眼高与内置麦嘴高的冲突；不要堆砌变焦、镜头语言、电影感、布光风格。</li></ol>
+<ol><li><strong>流程必须包含“试录—回放—检查”。</strong> 建议流程：准备空间与设备 → 调座位与机位 → 两人都在场试录 → 戴耳机回放 → 正式录制 → 结束后检查文件和现场声。必须强调“不要用第一次正式采访当测试”；试录要使用同手机、同座位、同场地、同配件和预计时长。</li></ol>
+<ol><li><strong>官方事实只限 iPhone／iOS 27，不替 Android 下结论。</strong> 通话中断、文件大小、运动模式、对焦曝光锁定按 Apple 页面表述；相机工具页以“照片”为对象，写“视频中是否同样生效需实机确认”。不得编造 Android 设置路径或功能名称。</li></ol>
+<ol><li><strong>数字与阈值从严。</strong> 只使用上下文出现过的数值：约 4—6 英寸（10—15 厘米）、60 秒与 90 秒、运动模式最大 2.8K、iOS 27、默认场景 3—15 分钟。不得给续航小时数、最长录制分钟数、过热温度、噪声分贝、成功率或“录到 XX 分钟没问题”的保证。</li></ol>
+<ol><li><strong>归因与链接从严。</strong> 每处“某指南／某机构建议”都要给短名与链接；使用“从业者指南建议”“官方文档说明”“经验做法”，不用“研究证明”“权威共识”“行业标准”。本步未重开网页，成稿不要写直接引语，采用转述；BBC 与 GIJN 两条不得作为依据。如需在成稿中写“已打开核对”，先重新打开并确认；打不开就标“上游核对，成稿步未重开”或删去具体归因。</li></ol>
+<ol><li><strong>冲突并列，不强行统一。</strong> 竖屏构图、内置麦是否够用、现场声 60 秒与 90 秒、眼高与嘴高，均按“有来源主张 A，也有来源主张 B；在默认场景下可以这样取舍”处理。任何取舍都要写前提，不称普遍规律。</li></ol>
+<ol><li><strong>同意与隐私只作前置条件，不给法律结论。</strong> 可写“录制前说明用途并取得同意；具体法定要求因地区与发布渠道而异，请查当地规定或咨询专业人士”。不得写“录音同意是法律强制要求”或“录了同意就一定合规”。</li></ol>
+<ol><li><strong>必须写出失败与退出条件。</strong> 单列“什么时候一台手机不够用／该停”：场地嘈杂或回声重、户外风大、录制时长明显超出试录范围、交付要求高、无法监听或无法保证供电存储、试录中远者听不清／画面不过关／出现中断。处理方式是加外接麦、加第二录制设备、加助手、换场地或降低验收标准，不硬拍。</li></ol>
+<ol><li><strong>范围与语气。</strong> 不写品牌型号推荐、购买清单、多机位、专业布光录音、完整后期、远程访谈方案、提问技巧或传播运营。语言平实、具体，不写“电影感”“大片”“秒杀单反”。术语首次出现时简短解释，例如“飞行模式”“房间声”“AE／AF 锁定”“中近景”。</li></ol>
+<ol><li><strong>篇幅与优先级。</strong> 建议正文约 2800—4000 字；空间不足时优先保留：验收表、双人单麦位缺口、试录流程、停止条件。可压缩来源介绍和次要技巧，不可压缩边界与限制。</li></ol>
+<hr>
+<h2>八、建议结构</h2>
+<ol><li><strong>开篇结论</strong>：条件性判断＋默认场景＋“可用”不是画质。</li><li><strong>先定义“可用”</strong>：六项验收表，标注待确认项。</li><li><strong>默认场景下的最小流程</strong>：准备、场地、座位、机位、试录、正式录、结束检查。</li><li><strong>声音是核心风险</strong>：安静与回声、飞行模式、耳机监听、双人单麦位缺口、外接麦取舍。</li><li><strong>画面与稳定最低线</strong>：中景／中近景、眼高、稳固支撑、主光、避免逆光，眼高与嘴高冲突。</li><li><strong>可靠性与单点故障</strong>：通话中断、存储、电量、发热、误触、无备份。</li><li><strong>什么时候一台手机不够用</strong>：停止条件与升级方案。</li><li><strong>录制前检查清单</strong>：供读者现场使用，短而可勾选。</li></ol>
+<h3>建议开篇（可直接改写）</h3>
+<p>&gt; 一台手机可以拍出可用的访谈视频，但这里的“可以”有前提：安静、可控的室内，两个人面对面，成片约 3—15 分钟，一个人操作，并允许三脚架、耳机、可接入手机的外接麦等基础配件。此时最该担心的不是能不能拍 4K，而是两件事：两个人的话是否都能被一次听懂，以及录制是否能从头到尾不断。若场地嘈杂、回声重、在户外有风、访谈很长或交付要求高，一台手机的内置麦克风和单点录制就不够稳妥；应加设备、加助手，或降低验收标准。</p>
+<hr>
+<h2>九、禁用表述清单</h2>
+<ul><li>“一台手机就够了。”——必须加条件。</li><li>“手机内置麦完全够用，两个人坐一起就能收好。”——双人单麦位无来源验证。</li><li>“手机放中间就行。”——忽略近远音量差与无验证缺口。</li><li>“4K／60fps 保证可用。”——画质参数不能替代声音、稳定与完整性。</li><li>“打开运动模式就不抖了，弱光也能拍。”——与 Apple 官方限制不符。</li><li>“录 60 秒／90 秒现场声是行业标准。”——只是不同来源的经验值。</li><li>“研究证明”“权威共识”“行业标准认为……”——现有证据是设备文档与从业者经验，不是受控研究。</li><li>“录音前录下同意是法律要求。”——单一美国公共广播实践，不构成法律结论。</li><li>“录到 XX 分钟就会过热／电池能录 X 小时。”——无数据，不得编造。</li><li>“必须买某品牌领夹麦／三脚架。”——超出范围，且未经测试。</li><li>“BBC 建议这样持机。”——BBC 来源正文未读到，不可引用。</li></ul>
+<hr>
+<h2>十、成稿前自检</h2>
+<ul><li>[ ] 开篇是否先给默认条件与验收口径，而不是无条件结论？</li><li>[ ] 是否明确写出“双人共用一个手机内置麦未经验证”？</li><li>[ ] 每个外部归因是否配了链接与“经验／官方”性质？</li><li>[ ] 是否把从业者经验误写成研究证明或行业标准？</li><li>[ ] 是否出现无来源的时长、温度、续航、成功率数字？</li><li>[ ] 是否把 iPhone／iOS 27 的结论错误扩大到 Android？</li><li>[ ] 是否写出了眼高与嘴高、竖屏构图、60／90 秒等来源分歧？</li><li>[ ] 是否包含试录、回听、整段检查与“什么时候该停”？</li><li>[ ] 是否避免品牌推荐、法律结论和超出范围的教程？</li><li>[ ] 是否没有使用 BBC、GIJN 或上游截断部分作为依据？</li></ul>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

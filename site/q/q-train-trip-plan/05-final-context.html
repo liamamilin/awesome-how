@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么规划一次跨城火车旅行的车次与中转？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么规划一次跨城火车旅行的车次与中转？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：跨城火车旅行的车次与中转规划</h1>
+<p>&gt; 用途：本文件交给成稿步骤使用，不直接面向读者。
+&gt;
+&gt; 状态口径：本步未重新打开任何网页。下文所有页面内容、打开状态与查阅时间均沿用上游 03 调研笔记（查阅时间约 2026-12-22 18:00，UTC+8），本步没有重新核验。因此，成稿引用外部内容时应按“上游记录、待复核”处理，不得写成“本次已实时查证”。凡涉及“某人说某做法”的内容，本步均标注为“未核实”；链接只作为复核入口。</p>
+<h2>一、读者画像</h2>
+<p><strong>核心读者</strong>：能独立使用手机或电脑查票、准备进行一次跨城铁路出行的中文读者。多数人熟悉 12306，少数人同时查询欧洲或其他国家的铁路网站；他们可能已经确定大致出发地、目的地和日期，但还没有锁定车次。</p>
+<p><strong>知识起点</strong>：看得懂车次列表和购票页面，但未必清楚以下区别：城市名不等于具体车站；“规划器给出的最短衔接”不等于“自己应该留的缓冲”；一次下单不等于全程联程票；同站换乘与同城异站换乘是两套不同的风险。</p>
+<p><strong>典型处境与痛点</strong>：</p>
+<ul><li>搜到很多候选车次，不知道如何整理和比较；</li><li>同一城市有多个车站，担心买错站或误判站间距离；</li><li>看到很短的换乘间隔，不知道是否来得及；</li><li>不清楚一张订单、联程票、分段票在晚点或误车时有何不同；</li><li>担心前段晚点、后程售罄或错过末班车；</li><li>不知道哪些信息出发前必须再查一遍。</li></ul>
+<p><strong>阅读场景</strong>：多为手机或桌面快速阅读，需要短段落、步骤表、比较表和核对清单，不需要铁路制度史或长篇文献综述。</p>
+<p><strong>读完应能做到</strong>：</p>
+<ol><li>用一张“日期—分段—接续”表整理一次行程，避免只保存一条路线；</li><li>按具体日期到官方渠道查候选，并区分同站与异站；</li><li>单独确认票务关系，不把“一次下单”当成联程保证；</li><li>按后续车次的后果自设缓冲，并做延误与误车情景测试；</li><li>列明出发前复核项和仍未核实项，不把条件性方案当成保证。</li></ol>
+<p><strong>需要正面纠正的四个误解</strong>：</p>
+<ul><li>“搜到最短衔接就能走”；</li><li>“城市名对了，车站就对了”；</li><li>“同一个订单就是联程票”；</li><li>“存在一条不用看权重的唯一最优路线”。</li></ul>
+<h2>二、问题界定</h2>
+<h3>2.1 成稿要回答的核心问题</h3>
+<p>在未给定具体出发地、到达地和日期时，如何用一套可复核的方法，为一次跨城铁路出行整理直达与中转候选，判断每个接续点的站点、票务与风险条件，并明确还需要核对什么？</p>
+<p><strong>中心论点（建议开篇即给出）</strong>：跨城火车规划的对象应当是“日期—分段—接续”表，不能只看某一趟车。先按具体日期在官方渠道查候选，再逐个接续点判断同站或异站、票务关系、缓冲和备选；缺少这些核对，最多只能叫“时刻表上接得上”的候选，不能叫“可执行方案”。</p>
+<p><strong>“可行”分三层</strong>：①时刻接续可行；②换乘与票务规则可行；③风险与余票状态可接受。缺少任何一层，只能称为候选，不能称为可执行方案。</p>
+<p><strong>文体与功能</strong>：独立、可脱离上游材料阅读的方法文章。输出应是步骤、判断框架、比较维度和核对清单，应当只提供具体行程方法，不代为推荐某条线路，也不替代铁路规则或平台条款。</p>
+<h3>2.2 范围</h3>
+<ul><li><strong>纳入</strong>：单程、城市到城市、以铁路为主的一次出行；直达、一次中转、两次中转的候选整理与比较；同站与异站判断；票务关系与缓冲；失败情景和出发前复核。</li><li><strong>证据场景</strong>：中国铁路以 12306 帮助页为官方功能例子；欧洲铁路以 Seat61 页面为单一作者经验对照。两者只能做原则层综合，不能互相外推细则。</li><li><strong>“最多两次中转”的说明</strong>：两次中转及其以上按“拆成多段分别核对”处理；不等于任一平台都能一键查询，也不等于自动联程。</li><li><strong>不纳入</strong>：代订、抢票、支付、实时余票或票价监控、保证准点或换乘成功；签证、出入境、海关、检疫；住宿、景点、租车、保险；以飞机、大巴、自驾作为主方案比较；线路工程、票价政策评价；团队票、包车、货运。</li><li><strong>明确限制</strong>：没有出发地、到达地和日期，不可能给出真实可执行车次。文章给的是“怎么规划”；具体行程需另补参数并按文中的流程查证。</li></ul>
+<h3>2.3 若要落到一次具体行程，至少要补齐</h3>
+<p>铁路系统或国家、地区；出发与到达城市及优先车站；出发日期、时间窗、到达截止时间以及日期能否浮动；单程、往返还是多段，以及最多可接受几次中转；同行人、证件、无障碍需求与行李；席别、是否接受过夜；预算口径是仅票款还是包含站间接驳；风险偏好，即是否接受异站换乘、分段票、过夜中转或较短缓冲。缺少这些，只能给条件性方案或方法模板。</p>
+<h3>2.4 建议成稿主线</h3>
+<ol><li>先破题：为什么不能直接给一条路线，为什么“换乘最少留几分钟”没有统一答案。</li><li>建立“日期—分段—接续”表。</li><li>按日期在官方渠道查候选，并说明查询范围。</li><li>逐个接续点判断同站或异站。</li><li>单独确认票务关系，不根据下单方式推断。</li><li>按后果拆解缓冲，做失败情景测试。</li><li>在明确权重下比较直达、一次中转和两次中转，给条件性建议。</li><li>列出出发前复核清单、尚未核实项和适用边界。</li></ol>
+<h2>三、可用证据清单</h2>
+<p><strong>使用分级</strong>：</p>
+<ul><li><strong>S5</strong>：12306 官方功能帮助页，可作为“中国铁路中转换乘查询功能”的说明。</li><li><strong>S2–S4</strong>：Seat61 的排程、购票和换乘经验，只作为单一作者经验线索。</li><li><strong>S1</strong>：只作为来源身份与利益披露背景。</li><li><strong>S6</strong>：正文截断，证据不足，禁止引用其具体条款。</li><li><strong>DB 两页</strong>：只有链接索引，未形成已读笔记，不可作为证据。</li></ul>
+<hr>
+<p><strong>S1｜Seat61 作者页</strong>
+链接：<a href="https://www.seat61.com/aboutme.htm" rel="noopener noreferrer">https://www.seat61.com/aboutme.htm</a></p>
+<ul><li><strong>上游记录</strong>：HTTP 200，正文可读，无登录、付费墙，未见明确最后更新日期。页面为作者自述铁路任职经历，自 2007 年起全职运营 Seat61，并披露网站通过 affiliate 获得收入。</li><li><strong>可用方式</strong>：仅说明来源身份与利益关系；不建议用作者资历为具体观点作担保。</li><li><strong>边界与状态</strong>：履历为本人自述，未独立核验；不能据此推出其每条建议仍适用于当前规则。本步未重新打开，标为“未核实”。</li></ul>
+<p><strong>S2｜Seat61：用表格规划行程</strong>
+链接：<a href="https://www.seat61.com/spreadsheet.htm" rel="noopener noreferrer">https://www.seat61.com/spreadsheet.htm</a></p>
+<ul><li><strong>上游记录</strong>：HTTP 200，正文可读，无明确最后更新日期。页面介绍用 Excel 或类似表格逐日列出日期、星期、行程、票价及各项费用；借日期和星期核对只在特定星期运行的列车或渡轮；再按每一段订正确日期的票。页面明确声明，所举时刻、票价和费用只是演示，不是真实推荐行程。</li><li><strong>可用方式</strong>：支撑“日期—分段表”和“核对星期、运行日”的做法。</li><li><strong>边界与状态</strong>：属于个人排程方法，不是铁路运营规则；不回答某站最少留几分钟；演示数据不得当作真实车次证据。本步未重新打开，标为“未核实”。</li></ul>
+<p><strong>S3｜Seat61：如何购买欧洲火车票</strong>
+链接：<a href="https://www.seat61.com/european-train-tickets-online.htm" rel="noopener noreferrer">https://www.seat61.com/european-train-tickets-online.htm</a></p>
+<ul><li><strong>上游记录</strong>：HTTP 200，页面曾出现加载超时提示但正文可读，无明确最后更新日期。上游笔记记录：不同国家、运营方和票种往往需用不同购票系统；作者建议等后程开售、确认时刻后再买前段，若必须先买前段可选更早一班；中途停留通常拆成两张票；一次下单不等于全程联程票。页面含 affiliate 链接。</li><li><strong>可用方式</strong>：支撑分段购票、开售时序的取舍，以及“订单不等于联程”的提醒。</li><li><strong>边界与状态</strong>：欧洲场景的单一作者经验；“提前 11 个月”“后程 3–6 个月”等开售窗口未用官方页面核对，不能当作普遍事实或外推到所有线路；不能写成 12306 规则。本步未重新打开，标为“未核实”。</li></ul>
+<p><strong>S4｜Seat61：欧洲铁路总览·换乘章节</strong>
+页面链接：<a href="https://www.seat61.com/european-train-travel.htm" rel="noopener noreferrer">https://www.seat61.com/european-train-travel.htm</a>
+章节链接：<a href="https://www.seat61.com/european-train-travel.htm#how-long-to-allow-for-connections" rel="noopener noreferrer">https://www.seat61.com/european-train-travel.htm#how-long-to-allow-for-connections</a></p>
+<ul><li><strong>上游记录</strong>：HTTP 200，正文可读，无明确最后更新日期。页面把换乘的核心放在风险管理：第一程晚点概率，以及错过第二程的后果；按后程类型给出经验档位，例如高频且不绑定车次的本地或区域车、限定车次的预付票、卧铺、卧铺后接续、跨欧大枢纽；强调联程票与两张独立票的晚点保护不同，一次下单不等于联程；并称 DB 规划器可调大换乘时间。</li><li><strong>可用方式</strong>：支撑“按后果分档设缓冲”“票务关系影响误车后果”，以及“不要把规划器给出的最小衔接直接当成自己的缓冲”。</li><li><strong>边界与状态</strong>：全部为作者经验与举例，不是官方最低换乘标准；文中具体例子与时刻、准点率数字、CIV、AJC、Railteam HOTNAT 的适用条件、DB“最多 45 分钟”的上限，均未用原始文本核验；任何档位都不能写成官方要求或通用安全值。本步未重新打开，标为“未核实”。</li></ul>
+<p><strong>S5｜12306：《如何进行中转换乘》</strong>
+链接：<a href="https://help.12306.cn/cms/answer/h5/001531826591882817363440b580b2e0" rel="noopener noreferrer">https://help.12306.cn/cms/answer/h5/001531826591882817363440b580b2e0</a></p>
+<ul><li><strong>上游记录</strong>：HTTP 200，正文可读，无需登录，未见发布或最后更新日期。页面说明：网页版中转换乘可按出发地、目的地、乘车日期查询“途中换乘一次”的“部分列车”余票；可勾选“指定换乘站”“只显示有坐席车次”；分同站换乘与不同站换乘，后者指第一段到达站与第二段出发站不同，系统提供“同站换乘”筛选；异站时由第三方高德地图展示两站间路线，页面写明“仅供参考”，要求旅客自行合理安排换乘时间；选定车次后进入预订、选席别、填乘车人、提交并支付。</li><li><strong>可用方式</strong>：支撑按日期查询、同站或异站分类、异站接驳需另行核实，以及“查询结果是候选集合而非保证”。</li><li><strong>边界与状态</strong>：页面没有给出任何统一最低换乘分钟数、站内步行或安检耗时、站间交通时间；无更新日期；“换乘一次”和“部分列车”只是该功能的查询范围，不能推断所有官方渠道只能一次中转，也不能说它显示了全部车次；页面未说明联程票定义或晚点保护，不能从功能页推出自动联程或接续保障。本步未重新打开，属未复核的上游记录。</li></ul>
+<p><strong>S6｜12306《中转换乘和选座功能使用说明》</strong>
+链接：<a href="https://kyfw.12306.cn/otn/gonggao/chooseSeat_transferConnection.html" rel="noopener noreferrer">https://kyfw.12306.cn/otn/gonggao/chooseSeat_transferConnection.html</a></p>
+<ul><li><strong>状态</strong>：<strong>证据不足</strong>。上游正文在标题后即被截断，未保留可引用条款。禁止引用其具体规则；如文章必须提及，只能写“有一份相关说明，但本批材料无法核对正文”。</li></ul>
+<p><strong>仅索引、未核验的页面</strong></p>
+<ul><li>DB 乘客权利页：<a href="https://int.bahn.de/en/booking-information/passenger-rights" rel="noopener noreferrer">https://int.bahn.de/en/booking-information/passenger-rights</a></li><li>DB Navigator 页：<a href="https://int.bahn.de/en/booking-information/db-navigator" rel="noopener noreferrer">https://int.bahn.de/en/booking-information/db-navigator</a></li><li><strong>状态</strong>：<strong>未核实</strong>。上游只有链接，没有已读调研笔记；不得用来支撑 CIV、AJC、Railteam HOTNAT、晚点保护或 DB 换乘时间设置等结论。</li></ul>
+<p><strong>仍需补证的重点</strong>：</p>
+<ul><li>S6 被截断的正文；</li><li>12306 对误车、接续与联程的具体规则；</li><li>欧洲 CIV、AJC、Railteam HOTNAT 及开售期的官方原文；</li><li>各站最低换乘时间、站内走行与站间接驳耗时；</li><li>独立准点率与临时改点统计。</li></ul>
+<h2>四、可引用的推论及其边界</h2>
+<p>以下均为上游 04 的综合推论，或本步为写稿组织的判断，不是任何来源原话。正文应用“综合来看”“可以这样安排”“更稳妥的写法是”等表述，不能写成“官方规定”。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">可写入正文的推论</th><th scope="col" class="align-left">依据</th><th scope="col" class="align-left">必须保留的边界与禁用说法</th></tr></thead><tbody><tr><td class="align-left">I1</td><td class="align-left">先把一次行程拆成“日期 × 分段 × 接续”表，再填候选。表中至少列日期、星期、区段、候选车次、到发时刻、到达站→出发站、同站或异站、票务关系、自设缓冲、备选车次。</td><td class="align-left">S2 的日期与星期排程；S5 的按日期查询；扩展字段为综合设计。</td><td class="align-left">不是官方规定；S2 是个人方法，S5 只描述换乘一次查询。不要写“12306 要求用表”，也不要把表头说成来源原文。</td></tr><tr><td class="align-left">I2</td><td class="align-left">先用官方渠道按具体日期查候选，再按同站、指定换乘站或有坐席等条件筛选。规划器给出的最短衔接只是查询起点，不等于个人应留的缓冲。</td><td class="align-left">S5 的查询功能；S4 对规划器最小衔接的提醒。</td><td class="align-left">S5 描述的是 12306 网页版“途中换乘一次”的“部分列车”查询，不能扩大为所有渠道、全部车次或任意中转次数；两次及以上要拆段另查，不能假称一键联程。其他国家的官方渠道本批没有已读笔记。不能把 S4 的提醒写成 DB 或 12306 官方规则。</td></tr><tr><td class="align-left">I3</td><td class="align-left">城市级检索后必须做站点级验证。同站或异站按“第一段到达站是否等于第二段出发站”判断；异站应当作城市内接驳，另查两站间交通、首末班和替代方式，不能套用同站换乘的缓冲思路。</td><td class="align-left">S5 的定义与“高德地图路线仅供参考”的提示。</td><td class="align-left">S5 未给任何站间耗时或车站平面，不能写“异站至少留 X 分钟”；地图路线不能证明赶得上。该分类是 12306 页面说明，不证明其他铁路系统采用同样分类。</td></tr><tr><td class="align-left">I4</td><td class="align-left">票务关系要单独确认：是否一张联程票、后程是否限定车次、误车后能否改签或受接续保护。不能从“一次下单”推断联程；未确认时，按更不利的分段票情形做预案。</td><td class="align-left">S3、S4 的同源提醒。</td><td class="align-left">S3 与 S4 同一作者，不是独立互证；本批没有官方票务条款原文，S5 未涉及联程定义或晚点保护。不能写“12306 一次下单不算联程”或“分段票一定没有保护”；CIV、AJC、Railteam HOTNAT 只能标“待查官方原文”，不能直接套到中国铁路。</td></tr><tr><td class="align-left">I5</td><td class="align-left">缓冲按四类因素拆：①站内走行、检票、安检、找站台或站间接驳；②吸收第一程晚点的空间；③后程票的后果，包括是否联程保护、是否限定车次、是否当天末班；④个人余量，包括陌生站、语言、大件行李、同行者和无障碍需求。后程越不可替换、误车后果越大，缓冲应越宽。</td><td class="align-left">S4 的风险管理原则；S5 要求旅客自行合理安排换乘时间；四类拆法为综合设计。</td><td class="align-left">两来源只是原则同向，不能互证具体数值；S5 没给分钟数；S4 的档位是单一作者经验、欧洲例子、未核实。不得写成“官方最低换乘时间”“30 分钟或 1 小时一定够”。正文主文建议只做定性分档，不写具体分钟。</td></tr><tr><td class="align-left">I6</td><td class="align-left">后程未开售时，买前段是条件性取舍：等后程开售确认时刻再买；或先买更早的前段，为后程改点留空间；或另行核实可退改选项。中途停留或多列车行程常需分段出票。</td><td class="align-left">S3。</td><td class="align-left">这是欧洲多运营方场景的单一作者经验，不是通用规则；不要写“所有票提前 11 个月或 3–6 个月开售”，不要写“必须先买早班”。12306 场景没有对应已读证据，不套用。可作为“欧洲或多运营方场景的可选段落”。</td></tr><tr><td class="align-left">I7</td><td class="align-left">定稿前做失败情景测试：假设前段晚 30、60 或 120 分钟，会错过什么？异站接驳失败怎么办？错过当天最后一班后有无替代车次或住宿？承受不了时，改选更早前段、增加缓冲、换枢纽或换日期。最终给条件性方案和复核清单，不给唯一最优。</td><td class="align-left">综合 S3、S4、S5；权重与“最优”界定来自上游 01。</td><td class="align-left">30、60、120 分钟是自设测试情景，不是来源数据；住宿或改签只是备选思路，是否可行需按当地票务与实际条件查证；没有权重就不定义唯一最优，不做“保证赶得上”的承诺。</td></tr></tbody></table></div>
+<h2>五、逐条写作约束</h2>
+<ol><li><strong>只写方法文章，开篇给答案。</strong> 标题和导语直接回应“怎么规划”；前三段内出现中心论点：规划单位是“日期—分段—接续”表，关键是逐接续点核对站点、票务、缓冲与备选。不要先写长篇铁路史或资料来源综述。</li></ol>
+<ol><li><strong>不输出具体行程结论。</strong> 全文不得把真实车次号、到发时刻、票价、余票、站台或开售日期写成当前事实；不得出现“从 A 到 B 这样走最合适”。没有具体日期和起终点时，只能给方法、表模板和假设示例；示例必须显著标注“虚构演示”，不得借用 S2 或 S4 的旧时刻。</li></ol>
+<ol><li><strong>不写“统一最低换乘时间”。</strong> 必须说明本批可读材料中没有官方统一分钟数；缓冲用四类因素和后果分档讨论。主文建议不出现具体缓冲分钟档位；如保留 S4 的经验档位，只能放在独立提示框，并标明“单一作者经验、欧洲示例、未核实、非官方最低值、不可直接照搬”，不得用“应该留 X 分钟”“至少留 X 分钟”的祈使表述。</li></ol>
+<ol><li><strong>票务关系单独讲，禁用绝对句。</strong> 可以写“不要从一次下单推断联程”“未确认前按更不利的分段票情形准备”；不得写“所有平台一次下单都不是联程”“分段票一定无保护”“联程票一定赔偿或一定免费改签”。提到 CIV、AJC、Railteam HOTNAT 时，只能标为“待查官方原文的规则名称”，不能写成已核实结论，更不能套到 12306。</li></ol>
+<ol><li><strong>同站与异站先定义再使用。</strong> 第一次出现时用一句话说明：第一段到达站与第二段出发站相同为同站，不同为异站。城市名不能替代具体站名；异站必须另查接驳、首末班和替代方式。第三方地图信息只作参考，不能由地图路线直接推出“来得及”。</li></ol>
+<ol><li><strong>标明 12306“一次中转”的功能边界。</strong> 12306 帮助页描述的是按日期查询“途中换乘一次”的“部分列车”余票；不能写成“12306 只能一次中转”或“12306 支持任意多次一键联程”。两次及以上写“拆成多段分别核对”，并说明本批材料未证明官方自动联程。</li></ol>
+<ol><li><strong>来源标注不夸大。</strong> S1–S4 同属 Seat61、同一作者，不能写成“多个独立来源证实”“研究证明”“业内公认”；Seat61 是独立旅行网站，不是欧洲铁路运营方或监管机构。S5 是 12306 功能帮助页，不能扩写成全路规章。不得以 S1 的作者资历为观点担保；affiliate 披露只说明利益关系，不能直接证明内容对错。</li></ol>
+<ol><li><strong>谨慎处理“某人说”。</strong> 优先不写“某专家建议”“某博主实测”，也不直接引用原文。确需提及来源观点时，必须附上链接，并标明“据上游调研记录，本步未复核”或实际复核后的时间；不得把作者经验写成规则，不得写“Seat61 建议所有人都……”。</li></ol>
+<ol><li><strong>只用已列链接，不引用证据不足页面。</strong> 只能使用第三节列出的 URL；S6 正文缺失，不得引用任何条款；DB 两页只有索引，不得用于支撑晚点保护、CIV、AJC、HOTNAT 或 DB 设置；不得新造链接、页码、发布日期或“官方数据”。S3、S4、S5 均未见明确最后更新日期，标题中的年份不能当作更新日期。若成稿步骤实际打开页面并引用原话，应记录打开时间；打不开则删去或标“未核实”。</li></ol>
+<ol><li><strong>开售窗口与准点率不写成事实。</strong> “提前 11 个月”“后程 3–6 个月”“九成在 15 分钟内到达”“70%–90%”等均未在本批材料中独立核实，最稳妥是全部不写。如确需说明“开售时间因线路、运营方和票种而异”，只作定性提醒，把 S3 作为经验线索，不给数字，不外推到所有线路。</li></ol>
+<ol><li><strong>区分事实、推论与建议。</strong> 描述页面功能时用“12306 帮助页介绍……”；写流程时用“综合来看”“可以这样安排”；写风险时用“可能”“需核实”“取决于”。不要用“官方规定必须”“科学证明”“保证”“绝对不会”等说法。</li></ol>
+<ol><li><strong>比较但不硬排名。</strong> 直达、一次中转、两次中转没有天然优劣：直达少一次接续风险，但可能没有合适时刻或费用更高；中转增加选择，也增加误车与票务复杂度。比较维度至少包括总历时、接续次数、自设缓冲、同站或异站、票务关系、费用口径、备选与失败后果；没有权重时不给唯一最优，最多给两到三个条件性方案。</li></ol>
+<ol><li><strong>限定“一次”的含义。</strong> 本文把“一次”界定为一次单程跨城出行，可包含 0–2 次中转；往返、多城市连续行程和跨境多国行程应拆成多个路段或另行处理。跨境只提醒签证、边境、时区、多运营方规则需另核，不展开具体规定。</li></ol>
+<ol><li><strong>动态信息只作提醒。</strong> 时刻表、余票、票价、临时停运都是动态快照，本文不给实时结论。出发前复核清单至少包含：日期与星期、车次与上下车站、站台或检票口、票务关系与退改规则、异站接驳首末班、证件与行李限制。清单应标为常规建议，不标为已核验事实。</li></ol>
+<ol><li><strong>不虚构经历或案例。</strong> 不使用“我上次”“有旅客”“某网友实测”等口吻；如需演示失败测试，用“假设前段晚 30 分钟”并清楚标注为假设，不用真实车次和站名制造亲身案例。</li></ol>
+<ol><li><strong>语言与版式服务操作。</strong> 使用中文、短句、短段；首次出现“联程票、分段票、同站换乘、异站换乘、缓冲”等词时用一句白话解释；多用编号步骤、表格和清单，少堆术语。避免“绝对、一定、保证、最稳、唯一、必须”等绝对化措辞；确需规则性表述时加“以官方页面为准”。</li></ol>
+<ol><li><strong>成稿必须自足。</strong> 正文不出现“01”“03”“04”“上游笔记”“本步”等内部编号；关键定义、状态和限制应在文中自足。读者即便只读成稿，也要能分辨哪些是页面功能、哪些是综合建议、哪些尚未核实。</li></ol>
+<ol><li><strong>结尾落到行动与边界。</strong> 结尾给一张可照做的流程表或核对清单，并重申三句话：没有具体日期与起终点，给不出可执行车次；没有统一换乘分钟数，缓冲取决于后果；票务保护与跨境规则以官方原文为准。不要用“赶紧下单”“买到就是赚到”等购买催促。</li></ol>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

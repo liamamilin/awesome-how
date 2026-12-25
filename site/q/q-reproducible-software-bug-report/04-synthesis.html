@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>04 综合 · 怎么写一份可复现的普通非安全软件缺陷报告？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么写一份可复现的普通非安全软件缺陷报告？ · 六步成稿</p>
+  <h1><span class="step-no">04</span> 综合</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link is-active" href="04-synthesis.html" aria-current="page"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-04">
+<h1>可复现的普通非安全软件缺陷报告：跨来源综合</h1>
+<h2>一、综合口径</h2>
+<p>本步只整合固定来源映射中的 S01 与 S02，围绕“如何写一份可复现的普通非安全软件缺陷报告”并列整理两项记录的相同点、差异、互证关系、缺口与适用边界。</p>
+<p>下面把结论分成两类：</p>
+<ul><li><strong>证据级结论</strong>：只复述记录直接支持的内容，逐条注明固定出处ID和适用限制。</li><li><strong>综合推论</strong>：对两项记录进行跨来源整合后形成的写作建议或判断，不等于任一来源的直接断言，也不能当作已获验证的事实。</li></ul>
+<p>两项记录在写法要素上互有侧重，映射中未见两者就同一要素作出相反规定，因此以下按差异并列呈现，不评分、不排序、不加权。</p>
+<h2>二、各来源的相同点</h2>
+<ol><li><strong>都把具体、可执行的复现步骤作为报告核心。</strong> S01 要求用列表写出具体、正常的交互过程，并分列实际结果与预期结果；S02 要求写出明确而可执行的步骤与预期结果【综合推导｜S01】【综合推导｜S02】。</li><li><strong>都要求写明预期结果。</strong> S01 把预期结果与实际结果分列；S02 把预期结果列为报告组织的组成部分【综合推导｜S01】【综合推导｜S02】。</li><li><strong>都强调聚焦问题、减少无关信息。</strong> S01 要求一个问题配一个清楚的标题；S02 要求在能做时把问题缩成普通最小示例。两者方向呼应，但“一个问题一个标题”与“最小示例”不是同一要求【综合推导｜S01】【综合推导｜S02】。</li><li><strong>都允许在核心步骤之外补记条件或辅助材料。</strong> S01 要求必要时注明版本、平台与条件；S02 提到条件允许时的跨浏览器观察、可选的无个人隐私信息截图【综合推导｜S01】【综合推导｜S02】。</li><li><strong>都定位为报告写作层面的机构实践指引，而非缺陷验证或修复流程。</strong> 两项记录均围绕“把报告写清楚”展开，映射未记录二者提供复现率阈值、样本量、第三方验证或修复根因方法【综合推导｜S01】【综合推导｜S02】。</li></ol>
+<h2>三、各来源的差异（并列呈现，不评分、不加权）</h2>
+<ul><li><strong>标题规则。</strong> S01 明确记录“一个问题配一个清楚的标题”，标题属于摘要写作要求【直接归因｜S01】。S02 的映射记录未列出标题规则，是否在其他章节涉及标题写法，证据不足。</li><li><strong>复现步骤的展开方式。</strong> S01 记录用列表写具体、正常的交互过程【直接归因｜S01】；S02 记录“描述、明确可执行的步骤、预期结果”的报告组织方式【直接归因｜S02】。两者都指向可执行步骤，但 S01 更强调逐步列出正常交互，S02 更强调报告整体组织。</li><li><strong>实际结果是否单列。</strong> S01 明确要求分别写明实际结果与预期结果【直接归因｜S01】；S02 记录明确列出的是描述、步骤与预期结果，是否单列实际结果，映射未明确，证据不足。</li><li><strong>复现频率。</strong> S01 明确记录复现频率【直接归因｜S01】；S02 的映射记录未记录复现频率或尝试次数，证据不足。不能把 S01 的频率要求写成两项记录的共同要求。</li><li><strong>环境与条件记录。</strong> S01 记录必要时注明版本、平台与条件【直接归因｜S01】；S02 记录条件允许时的跨浏览器观察【直接归因｜S02】。两者都涉及条件差异，但 S02 的“跨浏览器”是 Web 产品语境下的术语，不能直接替代 S01 的版本、平台与条件记录。</li><li><strong>事实与推测的分界。</strong> S01 明确记录“Clearly separate facts (observations) from speculations.”，定位在 Writing a clear summary / Writing precise steps to reproduce【直接归因｜S01】。S02 的映射记录未明确记录事实与推测分界要求，证据不足。</li><li><strong>偶发问题的处理。</strong> S01 记录偶发问题可以报告已知事实【直接归因｜S01】；S02 的映射记录未记录偶发问题、概率性缺陷或复现频率的处理方式，证据不足。</li><li><strong>最小示例。</strong> S02 记录“能做则把问题缩成普通最小示例”【直接归因｜S02】；S01 的映射记录未记最小示例要求，证据不足。S01 的“一个问题一个标题”只能说明聚焦问题的方向，不能等同于最小示例方法。</li><li><strong>截图与隐私。</strong> S02 记录可选附上不含隐私信息的截图【直接归因｜S02】；S01 的映射记录未记录截图、附件或证据留存要求，证据不足。</li><li><strong>场景侧重。</strong> S01 的记录位于缺陷跟踪系统语境下的摘要与复现步骤两节；S02 的记录面向 Chromium 项目与浏览器场景的 reporting guidelines。两者场景不同，因此各自记录中的具体术语和补充项不能直接互换【综合推导｜S01】【综合推导｜S02】。</li></ul>
+<p>以上差异来自两项记录覆盖的要素不同和适用场景不同，映射中未见直接冲突。因此，本步把二者并列保留，不用一方覆盖另一方。</p>
+<h2>四、可互证与不可互证之处</h2>
+<h3>可互证</h3>
+<p>两项记录能够在<strong>一般写作要素</strong>层面互证的内容是：报告需要写清问题，写出明确、可执行的复现步骤，并写明预期结果。S01 的步骤写作与预期结果记录、S02 的可执行步骤与预期结果记录，可以在“报告结构应便于读者照做”这一点上相互呼应【综合推导｜S01】【综合推导｜S02】。</p>
+<p>这种互证只说明两项记录都提到了相近的写作方向；它不等于对具体措辞、完整字段、复现率或实际效果的交叉验证。</p>
+<h3>不可互证</h3>
+<ul><li>S01 单独记录的复现频率、版本/平台/条件、偶发问题只报已知事实、事实与推测分开，不能由 S02 的记录互证为两项共同要求【综合推导｜S01】。</li><li>S02 单独记录的普通最小示例、跨浏览器观察、可选的无个人隐私信息截图，不能由 S01 的记录互证为两项共同要求【综合推导｜S02】。</li><li>概率性缺陷的尝试次数与样本量、陌生人或第三方测试者复现、失败归因、完整脱敏方法、证据留存程序、复现率阈值、具体缺陷报告案例及公开效果数据，两项映射均未记录，证据不足，不能相互补足。</li><li>即使两项记录都提到复现步骤，也不能互证“按某种固定格式书写即可提高复现率”，因为映射未记录任何效果验证数据。</li></ul>
+<h2>五、证据级结论及适用限制</h2>
+<ol><li><strong>标题应聚焦单一问题。</strong> 一个问题配一个清楚的标题【直接归因｜S01】。限制：该结论限于 S01 在 Writing a clear summary / Writing precise steps to reproduce 定位下的摘要写作要求；映射未记录标题长度、格式或字段规范，也不能据此推出安全类报告的标题写法。</li><li><strong>复现步骤要具体、以列表展开正常交互。</strong> 用列表写出具体、正常的交互过程，分别写明实际结果与预期结果，记录复现频率，必要时注明版本、平台与条件【直接归因｜S01】。限制：该结论是缺陷报告写作要求，不提供尝试次数、样本量或概率性缺陷的复现率计算方法；也不表示列出了步骤就能保证任何人复现。</li><li><strong>偶发问题只报告已知事实。</strong> 对偶发问题，记录已知事实，而不是把不确定推断写成确定结论【直接归因｜S01】。限制：该结论不提供偶发问题的统计方法、失败归因方法或第三方验证方法。</li><li><strong>事实与推测应明确分开。</strong> S01 的短摘录为“Clearly separate facts (observations) from speculations.”【直接归因｜S01】。限制：这是一条写作原则，不提供判断推测真伪、复现验证或证据留存的操作程序。</li><li><strong>报告应包含描述、执行步骤与预期结果。</strong> S02 的短摘录是“Mention detailed steps to replicate the issue.”，在 reporting guidelines 定位下记录描述、明确而可执行的步骤、预期结果【直接归因｜S02】。限制：该结论限于通用报告组织，不覆盖安全漏洞、漏洞复现、技术设计、个人数据或对外发送环节。</li><li><strong>条件允许时补充跨浏览器观察。</strong> 跨浏览器观察在 S02 的记录中属于可选的环境差异比对做法【直接归因｜S02】。限制：该术语适用于 Web 或浏览器场景；对桌面、嵌入式或非浏览器软件，只能借鉴“补记环境差异观察”的思路，不能照搬“跨浏览器”术语。</li><li><strong>可选留下无个人隐私信息的截图。</strong> S02 记录在条件允许时可选附上不含隐私信息的截图【直接归因｜S02】。限制：截图是可选辅助材料，不是必要条件；该记录也没有记录完整的脱敏方法或证据留存流程。</li><li><strong>条件允许时把问题缩成普通最小示例。</strong> S02 记录“能做则”缩小为普通最小示例的写作方向【直接归因｜S02】。限制：该方向不是强制步骤，映射未记录最小化的具体操作程序，也不能外推到安全漏洞最小化。</li></ol>
+<p>以上八条属于证据级结论。映射未记录的要素，不得写成 S01 或 S02 已直接支持的事实。</p>
+<h2>六、综合推论（非证据级事实）</h2>
+<ol><li><strong>可复现报告的共同写作骨架可以整合为：</strong> 一个聚焦单一问题的清楚标题；问题描述；明确、可执行的复现步骤；实际结果与预期结果分列；复现频率以及必要的版本、平台、条件；条件允许时补充普通最小示例、无个人隐私信息截图或环境差异观察；事实与推测分开；偶发问题只报已知事实【综合推导｜S01】【综合推导｜S02】。这是跨来源整合后的建议顺序，不是任一来源规定的固定模板。</li><li><strong>复现性的写作关键组合是“可执行步骤＋明确预期＋实际观察＋条件与频率记录”。</strong> 这一组合由两项记录互补形成：步骤、预期、条件、频率主要来自 S01，步骤组织、最小示例与环境差异观察主要来自 S02【综合推导｜S01】【综合推导｜S02】。该推论只针对报告写法，不是对实际复现效果的验证。</li><li><strong>单源要素应保持单源标注。</strong> 复现频率、版本/平台/条件、偶发问题处理和事实/推测分开，只能作为 S01 记录中的要素；普通最小示例、跨浏览器观察、无个人隐私信息截图，只能作为 S02 记录中的要素。把单源要素说成两项记录的共识，会扩大支持范围【综合推导｜S01】【综合推导｜S02】。</li><li><strong>概率性缺陷目前只有“如实报告已知事实”这一有限写作指引。</strong> S01 记录偶发问题可报告已知事实；两项映射均未记录尝试次数与样本量。因此可以写清已知观察，但不能推导出“至少尝试多少次”“需要多少样本”或固定复现率门槛；这些均证据不足【综合推导｜S01】【综合推导｜S02】。</li><li><strong>写作规范不等于复现保证。</strong> 两项记录能够支持“如何把报告写清楚”，不能推出“按此书写即可必然复现”“复现失败即可归因于报告缺陷”或“报告一定获得第三方验证”。这些问题在映射中均无依据，证据不足【综合推导｜S01】【综合推导｜S02】。</li></ol>
+<h2>七、缺口清单（统一标注为证据不足）</h2>
+<ul><li><strong>概率性缺陷的量化方法：</strong> 复现率阈值、尝试次数、样本量、统计口径，两项映射均未记录，证据不足。</li><li><strong>第三方或陌生测试者复现：</strong> 如何交由陌生人测试、如何记录结果、复现失败如何归因，两项映射均未记录，证据不足。</li><li><strong>证据留存：</strong> 截图之外的日志、附件、保存期限或证据链管理方式，两项映射均未记录，证据不足。</li><li><strong>完整脱敏方法：</strong> S02 只记录可选的无个人隐私信息截图；S01 记录取材限于虚构本地数据、不收集个人隐私。两项记录均未提供完整的脱敏操作程序，证据不足。</li><li><strong>最小化操作程序：</strong> S02 只记录“能做则缩成普通最小示例”的方向，具体如何删减、如何确认最小性，映射未记录，证据不足。</li><li><strong>报告模板与字段规范：</strong> 标题格式、步骤条数、字段顺序、提交工具流程，映射未记录；S01 明确不把 Bugzilla 特定字段、工作流与分派规则纳入本问题，证据不足。</li><li><strong>具体案例与效果数据：</strong> 两项映射均未记录具体缺陷报告案例，也未记录采用某种写法前后的复现率或验证结果，证据不足。</li><li><strong>未定位章节：</strong> S01 其他章节是否涉及复现率、最小化复现、证据留存或第三方验证，证据不足；S02 其他章节是否涉及频率、脱敏或验证，证据不足。</li><li><strong>文档版本信息：</strong> 发布版本、更新日期及是否存在个人署名作者，映射均未提供，证据不足。</li></ul>
+<h2>八、适用限制与不能外推的边界</h2>
+<ol><li><strong>适用对象限制。</strong> 上述内容只适用于普通非安全软件缺陷报告的写作方法。S01 的记录限定于普通非安全软件问题，取材使用虚构本地数据，不收集个人隐私，不提交；“不提交”属于提交环节，不作为本问题写作方法的依据【直接归因｜S01】。</li><li><strong>S01 的场景边界。</strong> S01 的定位限于摘要与复现步骤两节；Bugzilla 的特定字段、工作流与分派规则属于缺陷管理流程，不纳入本问题。不得据此推出第三方陌生测试、概率性缺陷样本量、证据链最小化或完整脱敏方法【综合推导｜S01】。</li><li><strong>S02 的场景边界。</strong> S02 面向 Chromium 项目与浏览器场景；跨浏览器观察属于 Web 产品用语。对桌面、嵌入式或非浏览器软件，只能借鉴“补记环境差异观察”的思路，不能照搬跨浏览器术语。S02 仅涉及通用报告组织，不涉及安全漏洞、漏洞复现、技术设计、个人数据或对外发送【综合推导｜S02】。</li><li><strong>共同排除范围。</strong> 安全漏洞及相关流程、缺陷管理流程与工具选型、技术设计与修复根因、具体产品模板与浏览器专属流程，均不属于两项记录在本问题下的支持范围【综合推导｜S01】【综合推导｜S02】。</li><li><strong>不能外推的结论。</strong> 不能从“应写明步骤与预期”外推出“任何人照做必现”；不能从“偶发问题报告已知事实”外推出概率性缺陷的样本量要求；不能从“可选截图”外推出完整脱敏方法；不能从“普通最小示例”外推出安全漏洞最小化或自动二分定位。</li><li><strong>冲突处理规则。</strong> 本步两项记录未发现直接冲突。若后续出现来源差异或冲突，应继续并列陈述各方记录、保留各自适用条件，不评分、不加权，也不以一方的未记录内容否定另一方的记录。</li></ol>
+<h2>九、可操作的写作清单</h2>
+<ol><li><strong>标题：</strong> 一个问题配一个清楚的标题【直接归因｜S01】。</li><li><strong>描述与步骤：</strong> 报告写明描述、明确而可执行的步骤与预期结果【直接归因｜S02】；步骤用列表具体写出正常的交互过程【直接归因｜S01】。</li><li><strong>结果分列：</strong> 分别写明实际结果与预期结果【直接归因｜S01】；预期结果同时符合 S02 的报告组织要求【直接归因｜S02】。</li><li><strong>频率与条件：</strong> 记录复现频率；必要时注明版本、平台与条件【直接归因｜S01】。</li><li><strong>事实与推测：</strong> 把观察事实与推测明确分开【直接归因｜S01】。</li><li><strong>偶发问题：</strong> 只报告已知事实，不补写没有依据的尝试次数或概率结论【直接归因｜S01】。</li><li><strong>条件允许时补充：</strong> 能做则把问题缩成普通最小示例【直接归因｜S02】；Web 场景可补充跨浏览器观察【直接归因｜S02】；可选附上不含隐私信息的截图【直接归因｜S02】。</li><li><strong>缺口标注：</strong> 对映射未记录的概率性缺陷样本量、陌生人测试、失败归因、证据留存、完整脱敏与第三方验证，明确写“证据不足”，不以外推补齐【综合推导｜S01】【综合推导｜S02】。</li></ol>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

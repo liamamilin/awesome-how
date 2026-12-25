@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>02 从业者 · 怎么主持一次不甩锅的迭代复盘？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么主持一次不甩锅的迭代复盘？ · 六步成稿</p>
+  <h1><span class="step-no">02</span> 从业者</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link is-active" href="02-practitioners.html" aria-current="page"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-02">
+<h1>02 实践者筛选：怎么主持一次不甩锅的迭代复盘？</h1>
+<h2>筛选口径</h2>
+<ul><li>本步不评选“最佳主持人”，只寻找对“如何主持不甩锅、同时保持责任清晰的团队复盘”有一手材料、公开具体做法、且原文可免费只读访问的人或机构。</li><li>“一手”指本人或本机构以自己的实践写出操作指南、第一人称反思，或署名实践者在讨论中直接说明做法；它不等同于实证研究，也不自动证明有效。</li><li>纳入三类来源：直接迭代复盘、与核心问题高度相关的事故复盘（只作为迁移假设）、对“无责话术”提出边界的实践者讨论。以下按来源类型分组，不代表优劣顺序，不评分、不排名。</li></ul>
+<h2>入选来源</h2>
+<h3>直接迭代复盘</h3>
+<h4>1. Atlassian Team Playbook — Sprint Retrospectives</h4>
+<ul><li><strong>场域</strong>：团队级 sprint 复盘。页面给出 60 分钟、4–8 人的五步流程：设定基调、收集反馈、提炼洞见、形成行动项、收尾。</li><li><strong>入选理由</strong>：Atlassian 以第一方机构身份公开了具体操作文本，并把“对事不对人”写进开场任务：要求参与者尊重地、开放诚实地分享，“focusing on improvement instead of blame”，并称这是建立心理安全与无责文化的关键。页面还给出可操作条件：澄清讨论信息如何流转、可考虑 Chatham House Rule；用 4Ls 或 Sad/Mad/Glad 收集反馈；有人主导谈话时点名邀请其他人；把反馈看成模式而非一次失误；行动项必须有负责人和截止时间并进入任务系统。它同时覆盖了会中引导和会后承接。</li><li><strong>待核实项</strong>：页面没有说明这套 play 在 Atlassian 内部的实际使用规模或效果，不能把它当作已验证的组织实施记录；没有定义“blameless culture”和“psychological safety”的边界；未处理主持人本人是绩效评估者时的权力不对称；页面嵌入 Jira、Trello、Rovo 等产品内容，工具使用与无责实践不能混为一谈；行动项是否真正完成没有报告。</li></ul>
+<h4>2. Martin Fowler — Priming Prime Directive</h4>
+<ul><li><strong>场域</strong>：团队迭代回顾的开场规则。</li><li><strong>入选理由</strong>：Fowler 是长期敏捷实践者，页面以第一人称讨论“不甩锅”开场仪式及其争议。他转述 Pat Kua 的具体建议：每次回顾会开始时原样朗读 Prime Directive，尽可能有热情，最好把它留在现场作为可见提醒。Fowler 起初强烈反感这种仪式，后来基于对“priming”的理解认为它可能帮助参与者进入更开放、理解的框架。这一材料直接涉及迭代回顾，并保留了“仪式是否只是空话”的反面视角。</li><li><strong>待核实项</strong>：具体操作建议出自 Pat Kua 的 Handbook，本轮只在 Fowler 页面读到转引，未打开 Pat Kua 原文，转引是否完整待核实；Fowler 在 2017-02-15 更新中明确提醒 priming 实验的可复制性存在严重问题，因此不能把 priming 当作效果证明；页面没有团队前后对比、行为变化或行动闭环数据；在团队反复低绩效、管理者在场或权力差较大时，这一开场是否足够，页面没有回答。</li></ul>
+<h3>邻近场景：事故与故障复盘（只作为迁移假设）</h3>
+<h4>3. Google SRE — John Lunney 与 Sue Lueder，Postmortem Culture: Learning from Failure</h4>
+<ul><li><strong>场域</strong>：Google SRE 的重大事故与故障复盘，不是 sprint 迭代复盘。</li><li><strong>入选理由</strong>：作者依据 Google SRE 的实践，较完整地描述了“无责但不放弃改进责任”的机制：无责复盘聚焦促成原因，不指控个人或团队；假定当事人出于善意、依据当时掌握的信息做了正确的事；用模板和实时协作文档收集事实；由资深工程师按清单评审数据、影响、根因深度、行动项优先级和沟通；强调“没有经过评审的复盘几乎等于不存在”，评审会要收束未决讨论并定稿；复盘进入团队知识库；高级管理者参与评审和示范；定期调查团队对复盘过程的反馈。页面还有“指责式”和“无责式”的措辞对照。</li><li><strong>待核实项</strong>：事故语境与 sprint 回顾在失败严重度、触发条件、参与者和制度边界上不同，不能直接证明迭代回顾中的效果；文章结尾“Google weathers fewer outages”的说法没有在章内给出对照数据，只能视为机构自述；没有说明谁担任主持人、主持人是否有人事权，也没有报告行动项完成率；事故复盘可能牵涉法律、安全或人事程序，本来源只用于团队学习流程的机制参考。</li></ul>
+<h4>4. Etsy / John Allspaw — Blameless PostMortems and a Just Culture</h4>
+<ul><li><strong>场域</strong>：Etsy 的故障与事故复盘，不是 sprint 迭代复盘。</li><li><strong>入选理由</strong>：这是本轮对“不甩锅不等于不问责”表述最直接的实践文章。Allspaw 把“Just Culture”定义为在安全与问责之间取得平衡，并具体说明无责复盘允许涉事工程师在不惧惩罚或报复的情况下讲清：何时做了什么、观察到什么结果、当时有什么预期和假设、如何理解事件时间线。他反对把人的失误当作分析终点，主张寻找“Second Story”，把人的失误看作系统脆弱性的结果，收集多视角信息，并让最了解失误的人参与补救。文章明确写道，工程师并非“off the hook”，而是“on the hook for helping Etsy become safer and more resilient”。</li><li><strong>待核实项</strong>：文章没有给出具体复盘会议的主持脚本、议程、行动项跟踪数据或效果评估；“工程师在感到安全时更愿意担责”是实践者观察，不是实验证据；“不惩罚”的适用范围、与绩效或纪律程序的边界、主持人角色都未展开；全文没有完整案例，只以一般性实践和概念论证为主。</li></ul>
+<h3>边界与反证来源</h3>
+<h4>5. Linda Rising（组织与编辑）等 — Questioning the Retrospective Prime Directive（InfoQ，2008）</h4>
+<ul><li><strong>场域</strong>：迭代回顾中的 Prime Directive。页面是 Linda Rising 组织并署名的多人讨论，参与者包括 Norm Kerth、Esther Derby、Diana Larsen、Mary Poppendieck 等实践者。</li><li><strong>入选理由</strong>：它直接呈现“不甩锅”话术最容易被质疑的地方：如果明知有人没有尽力，还能说“we understand and truly believe that everyone did the best job they could”吗？Rising 的回答是，Prime Directive 不是对现实的事实判断，而是为了让团队在回顾期间暂时放下评判的“let&#x27;s pretend”；Esther Derby 把它表述为邀请成员在本次回顾的时间里暂时站在这个空间；Norm Kerth 说明从“assume”改为“understand and truly believe”是措辞选择，主持人应理解文字背后的概念；Owen 指出只朗读而不解释会变成“incantation”；Mary Poppendieck 则明确说不假定人人都在尽力，但若没有尽力，原因更可能在系统或管理，同时强调“underperformance needs to be addressed, no matter what the cause”。这为“无责复盘不能替代绩效管理，也不能用‘不甩锅’掩盖低绩效”提供了直接边界。</li><li><strong>待核实项</strong>：这是经编辑的署名讨论，不是逐字会议记录，也不是实证研究；“80–85% 是系统问题”等说法在页面内没有给出可核对的一手统计来源；没有回答在强层级、跨团队或管理者主持时如何具体执行；“暂时假装”的框架是否会被团队成员体验为虚伪，页面只有经验判断，缺独立证据。</li></ul>
+<h2>跨来源待核实项</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">待核实问题</th><th scope="col" class="align-left">本轮状态</th></tr></thead><tbody><tr><td class="align-left">这些做法是否真的让团队更敢说真话、学习更深入、行动更闭环？</td><td class="align-left">缺独立效果证据；五个页面均为实践指南、第一人称经验或署名讨论，未见对照研究、前后测或行动完成率数据。</td></tr><tr><td class="align-left">“不甩锅”与“责任清晰”的边界在哪？</td><td class="align-left">Etsy 明确把“blameless”与“on the hook for remediation”并列；InfoQ 区分回顾学习与绩效评估；但没有来源给出可操作的“决策责任/角色责任/承诺责任/系统责任”分配规则。</td></tr><tr><td class="align-left">主持人有人事权或管理者在场时怎么办？</td><td class="align-left">缺证待补；Atlassian 只列参与者，Google 和 Etsy 谈的是事故复盘，InfoQ 只说明回顾不是绩效评估，均未给强权力情境下的主持方案。</td></tr><tr><td class="align-left">行动项如何避免留在纸面？</td><td class="align-left">有“负责人加截止时间”“评审会收束未决讨论”“进入任务系统或知识库”等做法，但无来源报告实际完成率、复核节奏或失败处理。</td></tr><tr><td class="align-left">事故复盘经验能否迁移到普通迭代复盘？</td><td class="align-left">缺证待补；Google 和 Etsy 提供机制假设，但失败严重度、情绪强度、参与范围和制度边界不同，迁移需另行验证。</td></tr><tr><td class="align-left">中文语境下“甩锅”的感受与这些英文概念是否同义？</td><td class="align-left">未核实；本轮未打开中文一手实践来源，不能把英文“blame/blameless”直接当作中文团队的本土事实。</td></tr></tbody></table></div>
+<h2>明确排除项</h2>
+<ul><li><strong>Norm Kerth 的著作原文作为独立全文来源</strong>：其 2001 年著作不是本轮可免费访问的全文；本轮只通过 InfoQ 的署名讨论与 Fowler 的转引读到其话语，故不列为“已核对全文”的独立来源。</li><li><strong>Mountain Goat Software 的旧文路径</strong>：本次尝试的 <code>https://www.mountaingoatsoftware.com/blog/the-retrospective-prime-directive</code> 返回 404，未读到正文，排除；其站点其他页面仅在搜索结果中出现摘要，未作为本主题来源打开。</li><li><strong>TeamRetro、EasyRetro、Parabol、FunRetrospectives、Ministry of Testing 等回顾工具或模板站的解释页</strong>：本轮仅见搜索摘要，未逐页打开核对；它们多为二次解释或产品内容，缺少可确认的一手实践证据，排除，不引用。</li><li><strong>同行评议的效果研究、量表与系统综述</strong>：不属于“实践者筛选”的证据类型，本步未评效，留待后续证据评估；本段不声称任何做法已被证明有效。</li><li><strong>纪律处分、法律调查、人事仲裁、心理治疗等非团队流程场景</strong>：不在本问题范围；入选的事故复盘文本只用于团队学习流程的机制参考，不当作这些场景的操作依据。</li></ul>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

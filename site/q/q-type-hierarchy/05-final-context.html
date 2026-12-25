@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么用字号、字重和行距建立页面信息层级？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么用字号、字重和行距建立页面信息层级？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文｜用字号、字重和行距建立页面信息层级</h1>
+<p>&gt; <strong>用途</strong>：本文件是交给成稿步骤的事实与论证底稿，不是最终文章。成稿可以重组叙述、压缩语言，但不得超出这里列出的证据、推论和边界。
+&gt;
+&gt; <strong>上下文边界</strong>：只使用 <code>01-clarify.md</code> 全文、<code>03-research.md</code> 可见的 8000 字符和 <code>04-synthesis.md</code> 可见的 8000 字符。<code>02</code> 未提供；<code>03</code> 尚余 4746 字符、<code>04</code> 尚余 5429 字符在本步不可见，其内容一律视为“未提供”，不引用、不推测。调研日期为 2026-12-22。
+&gt;
+&gt; <strong>链接口径</strong>：以下链接均为上游调研步骤实际打开并记录的公开页面；本步没有重新访问它们，状态沿用上游记录。成稿可直接用这些链接作来源注，但不要写成“第五步重新核对”或“刚刚验证”。若要逐字引用原文，成稿前应再次打开链接复核。
+&gt;
+&gt; <strong>编号说明</strong>：本文件统一使用 <code>E01–E17</code>。上游 <code>03</code> 与 <code>04</code> 各自使用的 <code>S</code> 编号互相冲突，成稿不要沿用，直接使用本文件的 <code>E</code> 编号和链接。
+&gt;
+&gt; <strong>行距口径</strong>：讨论网页实现时，“行距”暂指 CSS <code>line-height</code> 所控制的行盒高度；它与传统排版中的 leading、中文编辑设计中的“占行”不是同一测量口径。引用任何具体数值时，必须同时说明来源采用的口径。</p>
+<hr>
+<h2>一、读者画像</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">维度</th><th scope="col" class="align-left">画像与含义</th><th scope="col" class="align-left">对成稿的直接影响</th></tr></thead><tbody><tr><td class="align-left">主要读者</td><td class="align-left">中文网页的内容设计师、编辑设计人员、前端工程师、内容运营。正在处理文章页、知识库、帮助中心、服务说明页或类似阅读型页面，需要在桌面端和移动端安排标题、正文、辅助说明的主次。</td><td class="align-left">他们不需要排版史综述，需要“先做什么、为什么、什么时候不适用”的判断顺序。</td></tr><tr><td class="align-left">次要读者</td><td class="align-left">设计系统维护者、设计评审、产品经理、无障碍检查者。需要用同一套语言判断层级是否成立，或审查别人给出的字号表、字重表和行高表。</td><td class="align-left">需要可核查的标准、明确的证据标签，以及能直接拿去评审的检查清单。</td></tr><tr><td class="align-left">非主要读者</td><td class="align-left">只做印刷海报或幻灯片的人、排版学研究者、寻找现成 CSS 代码或完整设计令牌的人。</td><td class="align-left">可以阅读，但本文默认载体是网页内容页，不提供代码、字体选型或完整改版方案。</td></tr><tr><td class="align-left">典型处境</td><td class="align-left">页面里标题、正文、注释看起来差不多；或者反过来，所有东西都在加粗、放大；也可能直接搬用了某个设计系统的数值，却不知道是否适合自己的中文页面。</td><td class="align-left">开头应先给可执行的方向，不要先铺陈排版史，也不要把答案写成若干品牌的参数汇总。</td></tr><tr><td class="align-left">已有知识</td><td class="align-left">大致知道字号、字重、行距是什么；容易把行距理解成段间距，把“字重 600”当成跨字体的绝对粗细，也容易认为存在一套通用最佳数值。</td><td class="align-left">关键术语首次出现时要解释；要主动纠正“行距等于段间距”“1.5 倍行距是 WCAG 默认要求”“一页最多只能有几级”等误解。</td></tr><tr><td class="align-left">阅读方式</td><td class="align-left">先快速扫读，判断是否值得继续；再按步骤操作；最后查清单和来源。</td><td class="align-left">结论前置，段落短，标题层级本身要清楚；来源可以放在文中括注或文末，但不要堆成文献综述。</td></tr><tr><td class="align-left">期待收获</td><td class="align-left">获得做取舍的信心：知道三变量各自能承担什么、怎样组合、何时失效，以及哪些问题现有证据回答不了。</td><td class="align-left">必须给条件化建议和验证方法，不能给“万能字号表”；必须明确承认证据不足，而不是用模糊语气掩盖。</td></tr></tbody></table></div>
+<p><strong>成稿后的可检验结果</strong>：读者读完后应能完成四件事：</p>
+<ol><li>为正文确定一组“字号＋行高”基准，再为标题、注释等角色扩展有限档位。</li><li>判断某一页属于持续阅读、任务界面还是展示场景，并据此调整策略。</li><li>用一套检查清单核对层级、可读性和可访问性。</li><li>说清楚“哪些结论有来源支持、哪些只是综合推论、哪些尚无直接证据”。</li></ol>
+<p><strong>语气要求</strong>：直接、克制、条件化、面向决策。不卖弄术语，不制造“黄金比例”“行业标准”“研究证明”的虚假确定性。</p>
+<hr>
+<h2>二、问题界定</h2>
+<h3>2.1 一句话问题</h3>
+<p><strong>在中文为主、面向桌面端与移动端的网页内容页中，如何只用字号、字重、行距，让读者稳定感知文字的主次、阅读顺序和角色归属，同时不损害连续阅读与可访问性？</strong></p>
+<h3>2.2 核心概念口径</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">概念</th><th scope="col" class="align-left">本任务中的含义</th><th scope="col" class="align-left">必须说清的边界</th></tr></thead><tbody><tr><td class="align-left">页面</td><td class="align-left">响应式网页内容页，正文以中文为主，可能混排拉丁字母和数字；核心是阅读型文字。</td><td class="align-left">默认不讨论印刷品、幻灯片、移动原生应用；产品控件、表格只作为相邻场景和约束。</td></tr><tr><td class="align-left">信息层级</td><td class="align-left">读者感知到的视觉重要性、阅读顺序，以及标题、正文、注释之间的归属关系。</td><td class="align-left">不等同于 HTML 标题标签、站点信息架构、内容分类或 SEO 结构。</td></tr><tr><td class="align-left">字号</td><td class="align-left">文字字面大小，对应 <code>font-size</code>。</td><td class="align-left">同一数值在不同字体中的视觉大小可能不同；不能只凭数字判断实际大小。</td></tr><tr><td class="align-left">字重</td><td class="align-left">笔画的粗细程度。</td><td class="align-left">400、500、600、700 等数值只在具体字族中有意义；不同字体、不同文字系统之间不可直接等同。</td></tr><tr><td class="align-left">行距</td><td class="align-left">网页实现中的行高，操作上对应 CSS <code>line-height</code>。</td><td class="align-left">不等于段间距；也不完全等同于传统 leading 或中文“占行”。引用来源数值时必须保留其原始口径。</td></tr><tr><td class="align-left">成功标准</td><td class="align-left">读者能迅速区分标题、正文、辅助说明，阅读顺序符合意图；正文可连续阅读；页面在放大或用户调整间距后不丢失内容与功能。</td><td class="align-left">不以“看起来高级”“有品牌感”代替层级和可读性判断。</td></tr></tbody></table></div>
+<h3>2.3 覆盖与不覆盖</h3>
+<p><strong>必须覆盖：</strong></p>
+<ul><li>字号、字重、行距各自能表达什么、不能独自承担什么。</li><li>三者如何配对、互相增强或补偿，以及何时会失效。</li><li>中文与中拉混排、不同字体、不同视口下的适用条件。</li><li>用户放大、调整行距和字距等可访问性约束。</li><li>如何检查层级是否成立，以及现有证据的缺口。</li></ul>
+<p><strong>明确不覆盖：</strong></p>
+<ul><li>具体字体选型、字体搭配、配色与对比度设计、留白、栅格、图标、图片、动效。</li><li>CSS 代码、组件代码、设计令牌语法、前端框架实现。</li><li>信息架构、导航设计、文案写作、HTML 语义标签、SEO。</li><li>对真实产品做完整改版，或声称做过用户测试、合规认证。</li><li>把个别设计系统的数值包装成普适规律。</li></ul>
+<p>颜色对比度只作为可访问性约束核验，不展开配色做法。留白、段间距等其他层级手段只作为“三变量的限制条件”出现，不展开操作教程。</p>
+<h3>2.4 最终稿要回答的三层问题</h3>
+<ol><li><strong>分工</strong>：字号、字重、行距各自最适合承担什么层级任务？</li><li><strong>组合</strong>：三者如何配对？字号和字重如何互相补偿？层级数量和页面类型如何影响选择？</li><li><strong>验证与边界</strong>：怎样判断层级确实成立、正文仍可读、页面仍可访问？哪些结论没有直接证据？</li></ol>
+<h3>2.5 建议的中心论点</h3>
+<p>以下为<strong>综合推论</strong>，不是任何单一来源的原话：</p>
+<p>&gt; <strong>用字号标记结构级别，用字重做同字号下的角色区分和短文本强调，用行距与字号配对来保证连续阅读和纵向节奏；先确定正文的“字号＋行高”基准对，再扩展出少数角色档位，按页面任务决定步长，最后用实际字体、视口和无障碍检查验证。行距不宜被当作独立的层级阶梯，三者也不能替代留白、颜色、布局等完整页面层级手段。</strong></p>
+<hr>
+<h2>三、可用证据清单</h2>
+<h3>3.1 证据分级与使用说明</h3>
+<ul><li><strong>A：原始规范或官方解释文档</strong>。本文件中对应 WCAG 2.2 的 WAI Understanding 解释页，用于说明规范要求与适用边界；不是实验研究，也不能自动证明某个页面的视觉层级优秀。</li><li><strong>B：权威实践文档</strong>。包括排版专业书籍、设计系统文档、设计系统团队的迭代说明。它们是“有理由说明的实践”或机构选择，不是普适定律。</li><li><strong>本步可见来源中没有同行评议的对照实验</strong>。因此成稿不得写“研究表明”“实验证明”“保证提升阅读速度”。</li></ul>
+<h3>3.2 排版实践与研究性文章</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">来源与链接</th><th scope="col" class="align-left">级别／读取状态</th><th scope="col" class="align-left">可支持的内容</th><th scope="col" class="align-left">不能越过的边界</th></tr></thead><tbody><tr><td class="align-left">E01</td><td class="align-left">Matthew Butterick《Point size》 <a href="https://practicaltypography.com/point-size.html" rel="noopener noreferrer">https://practicaltypography.com/point-size.html</a></td><td class="align-left">B；HTTP 200，完整读取；页面未见更新日期</td><td class="align-left">网页正文 15–25px、印刷正文 10–12 磅；同一磅值的不同字体视觉大小不同，可按换行位置配对字号；把网页标题的“巨大字号”视为需要避免的习惯，主张更细微的调整。</td><td class="align-left">英文通用文字排版的个人专业实践，无实验数据；px 范围不是中文网页标准；“字号数字相同”不等于“看起来一样大”。</td></tr><tr><td class="align-left">E02</td><td class="align-left">Matthew Butterick《Headings》 <a href="https://practicaltypography.com/headings.html" rel="noopener noreferrer">https://practicaltypography.com/headings.html</a></td><td class="align-left">B；完整读取</td><td class="align-left">标题层级限制在三级以内，“两级更好”；层级越多越容易陷入粗体、斜体、下划线、字号、全大写、缩进叠加的“军备竞赛”；标题最有效的强调是上下留白，其次才是粗体、很小的字号增量；粗体应慎用；过重的 black／ultra 通常只适合大字号标题；标题用较重粗体时可略微减小字号以抵消视觉重量；反对用模块化比例自动生成所有标题字号。</td><td class="align-left">属于作者经验，不是实验；包含印刷示例；“上下留白”超出本题三变量范围，只能作为限制条件说明；小幅增量没有给出可感知阈值。</td></tr><tr><td class="align-left">E03</td><td class="align-left">Matthew Butterick《Bold or italic》 <a href="https://practicaltypography.com/bold-or-italic.html" rel="noopener noreferrer">https://practicaltypography.com/bold-or-italic.html</a></td><td class="align-left">B；完整读取</td><td class="align-left">粗体和斜体为制造对比而存在，应尽量少用，适合短文本，不宜长段使用；过重的字重通常只适合大字号标题，不适合正文。</td><td class="align-left">英文、通用排版经验；没有中文或屏幕阅读绩效数据。</td></tr><tr><td class="align-left">E04</td><td class="align-left">Matthew Butterick《Line spacing》 <a href="https://practicaltypography.com/line-spacing.html" rel="noopener noreferrer">https://practicaltypography.com/line-spacing.html</a></td><td class="align-left">B；完整读取</td><td class="align-left">多数文本的最佳行距为字号的 120%–145%；字体的视觉大小会影响合适行距；CSS 应使用无单位 <code>line-height</code>。</td><td class="align-left">作者谈的是 leading 占字号的百分比，与 CSS 行盒高度不是同一口径；范围是条件化经验，不是中文网页标准；无实验数据。</td></tr><tr><td class="align-left">E05</td><td class="align-left">Eric Q. LIU／The Type《中文排版网格系统的五大迷思》 <a href="https://www.thetype.com/2020/01/16565/" rel="noopener noreferrer">https://www.thetype.com/2020/01/16565/</a></td><td class="align-left">B；2020 年发表；文章完整读取，图片未逐张分析；所引旧教材与历史材料未另行核对</td><td class="align-left">研究对象明确为编辑设计，包括书刊杂志和长文阅读网页；中文排版先定“基本正文字号”“基本正文行距”形成基础网格；标题按正文行的整数倍“占行”，历史举例为一级约四五行、二级二三行、三级一二行，以帮助正文“对行”；<code>em</code> 与全角字格、<code>rem</code> 与根元素字号可建立联系；指出 CSS 纵向韵律实现困难，<code>line-grid</code> 等方案长期未定；网格是参考工具，不应为对齐牺牲可读性；中拉混排、标点和数字需细调，不能强行全角化。</td><td class="align-left">专业排版实践者的研究性文章，不是同行评议；传统“占行”是历史编辑经验，不是网页实验结论；没有给出经测试的中文网页固定行高方案，也没有阅读绩效数据；“一级占四五行”等不能写成普遍规则。</td></tr></tbody></table></div>
+<h3>3.3 设计系统与机构迭代记录</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">来源与链接</th><th scope="col" class="align-left">级别／读取状态</th><th scope="col" class="align-left">可支持的内容</th><th scope="col" class="align-left">不能越过的边界</th></tr></thead><tbody><tr><td class="align-left">E06</td><td class="align-left">GOV.UK Design System《Type scale》 <a href="https://design-system.service.gov.uk/styles/type-scale/" rel="noopener noreferrer">https://design-system.service.gov.uk/styles/type-scale/</a></td><td class="align-left">B；HTTP 200，完整读取；现行页面</td><td class="align-left">把 type scale 定义为支撑全部字体样式的一组“字号＋行高”；页面自述该字阶经过测试并按不同设备调整以提升可读性；行高取 5px 的倍数以形成纵向节奏；CSS 实际输出 <code>em</code>／<code>rem</code> 等相对单位；要求新组件优先复用已有样式，确需新增时对齐已有字阶点。</td><td class="align-left">英语政府服务界面，字体为 GDS Transport；“经测试”是机构自述，未给样本、指标或数据；不能把其像素值迁移为中文长文标准。</td></tr><tr><td class="align-left">E07</td><td class="align-left">GOV.UK Design System《Using the updated type scale》 <a href="https://design-system.service.gov.uk/get-started/new-type-scale/" rel="noopener noreferrer">https://design-system.service.gov.uk/get-started/new-type-scale/</a></td><td class="align-left">B；HTTP 200，完整读取</td><td class="align-left">字阶更新后的使用说明，可与 E06、E10 配合说明调整背景；具体现行数值以 E06 为准。</td><td class="align-left">不是独立实验数据；2022 年博文与当前页面细节可能不完全同步，不能把博文当作唯一数值来源。</td></tr><tr><td class="align-left">E08</td><td class="align-left">GOV.UK Design System《Font override classes》 <a href="https://design-system.service.gov.uk/styles/font-override-classes/" rel="noopener noreferrer">https://design-system.service.gov.uk/styles/font-override-classes/</a></td><td class="align-left">B；HTTP 200，完整读取</td><td class="align-left">要求少用粗体；过多粗体会让用户难以辨认最需要关注的内容；粗体只用于突出关键信息或交易场景中的个别词。</td><td class="align-left">政府服务网页经验，未给可量化阈值；不等于“字重只能用于行内关键词”。</td></tr><tr><td class="align-left">E09</td><td class="align-left">GOV.UK Design System《Typeface》 <a href="https://design-system.service.gov.uk/styles/typeface/" rel="noopener noreferrer">https://design-system.service.gov.uk/styles/typeface/</a></td><td class="align-left">B；HTTP 200，完整读取</td><td class="align-left"><code>service.gov.uk</code> 服务必须使用 GDS Transport；说明其字阶首先服务于特定字体和英文内容。</td><td class="align-left">不能把 GOV.UK 的字阶数值直接外推到中文或其他字体；不能忽略字体绑定关系。</td></tr><tr><td class="align-left">E10</td><td class="align-left">Design in government 博文《Making the GOV.UK Frontend typography scale more accessible》 <a href="https://designnotes.blog.gov.uk/2022/12/12/making-the-gov-uk-frontend-typography-scale-more-accessible/" rel="noopener noreferrer">https://designnotes.blog.gov.uk/2022/12/12/making-the-gov-uk-frontend-typography-scale-more-accessible/</a></td><td class="align-left">B；2022-12-12；完整读取；第一手迭代记录</td><td class="align-left">社区反馈指出小屏使用比桌面更小的字号会影响视障用户，14px 及以下作为字阶选项不利无障碍；调整包括取消 14 档、16 与 19 在小屏不再缩小、重新审查全部行高、要求新组件优先用已有样式；文章提到 WCAG 没有规定最低字号，但 1.4.4 与 1.4.12 要求文本可调整；文章援引英国阅读障碍协会（BDA）关于不低于 12pt（约 16px／1rem）的建议。</td><td class="align-left">是机构反馈和调整记录，不是对照研究；没有给出反馈样本或绩效指标；BDA 原文本轮未打开，只能写“GOV.UK 博文援引”，不能写“已核实 BDA 建议”；不能据此宣布“14px 违反 WCAG”。</td></tr><tr><td class="align-left">E11</td><td class="align-left">IBM Carbon Design System《Typography—Overview》 <a href="https://www.carbondesignsystem.com/building-blocks/foundations/typography/overview" rel="noopener noreferrer">https://www.carbondesignsystem.com/building-blocks/foundations/typography/overview</a></td><td class="align-left">B；页面标注更新于 2026-09-29；完整读取；动态滑块数值未逐项分析</td><td class="align-left">区分 productive（产品内任务、空间效率优先、标题固定）与 expressive（编辑、学习、扫读、长文阅读、标题可随断点变化）；expressive 较大字号适合长文和扫读，但在产品中可能造成干扰；同字号下粗体比细体更受强调，但字重更轻的文字若字号显著更大，层级也可高于粗体；建议数字体验使用 Light 300、Regular 400、SemiBold 600，SemiBold 适合章节标题但不应用于长段。</td><td class="align-left">面向 IBM Plex（拉丁字体）和 IBM 产品／网站，无中文证据；“显著更大”没有数值阈值，不能推导具体比例；属于设计原则陈述，不是实验结论。</td></tr><tr><td class="align-left">E12</td><td class="align-left">IBM Carbon Design System《Typography—Type sets》 <a href="https://www.carbondesignsystem.com/building-blocks/foundations/typography/type-sets" rel="noopener noreferrer">https://www.carbondesignsystem.com/building-blocks/foundations/typography/type-sets</a></td><td class="align-left">B；完整读取</td><td class="align-left">提供字号、字重、行高配对的类型集合，例如 <code>body-01</code> 为 14/20/400，<code>heading-01</code> 为 14/20/600；说明正文与标题样式需按既定配对使用，以保持行高一致。</td><td class="align-left">仅针对 IBM Plex 和 IBM 语境；不是中文长文网页数据；具体 token 不能直接搬运。</td></tr><tr><td class="align-left">E13</td><td class="align-left">IBM Carbon Design System《Typography—Style strategies》 <a href="https://www.carbondesignsystem.com/building-blocks/foundations/typography/style-strategies" rel="noopener noreferrer">https://www.carbondesignsystem.com/building-blocks/foundations/typography/style-strategies</a></td><td class="align-left">B；完整读取</td><td class="align-left">人们会无意识地用字号作为层级信号；同一组件内混用不同字体样式会打乱层级；同一页面中可按“任务时刻”混用 productive 和 expressive，例如筛选面板用 productive、结果列表用 expressive；在 expressive 页面里用 productive 样式形成后退或层级。</td><td class="align-left">是 IBM 的机构实践，不是普适规则；没有用户绩效数据；混用模式需要具体页面验证，不能写成所有页面都适用。</td></tr><tr><td class="align-left">E14</td><td class="align-left">Ant Design《字体》 <a href="https://ant.design/docs/spec/font-cn" rel="noopener noreferrer">https://ant.design/docs/spec/font-cn</a></td><td class="align-left">B；HTTP 200；中文正文完整读取；页面显示版本 6.7.4；10 级字阶的完整数值表未以正文文本取得</td><td class="align-left">定义 10 个字号及相应行高；正文基准 14px、行高 22px；展示型页面之外，建议一个系统中的字阶控制在 3–5 种；字重多数情况只用 Regular 400 与 Medium 500，英文需加粗时用 SemiBold 600；主张秩序、稳定、克制；避免无意义堆叠字阶、颜色、字重；需要拉开差距时可跨级选择字号。</td><td class="align-left">中后台产品界面，不是中文长文阅读页；“大量中后台产品验证”是页面自述，没有样本、测试方式或结果；完整 10 级数值缺失，不能补造；不能把 14/22 当作中文长文标准。</td></tr></tbody></table></div>
+<h3>3.4 无障碍官方解释页</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">来源与链接</th><th scope="col" class="align-left">级别／读取状态</th><th scope="col" class="align-left">可支持的内容</th><th scope="col" class="align-left">不能越过的边界</th></tr></thead><tbody><tr><td class="align-left">E15</td><td class="align-left">W3C WAI《Understanding WCAG 2.2—1.4.4 Resize Text》 <a href="https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html" rel="noopener noreferrer">https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html</a></td><td class="align-left">A；HTTP 200；核心段落已核对，页面尾部技术清单未逐条读完</td><td class="align-left">成功准则 1.4.4，Level AA：除字幕和图片中的文字外，文本可由用户代理放大至 200% 而不丢失内容或功能，且不需要辅助技术；适用于响应式页面的各变体，不要求页面放大后仍停留在某一断点内。</td><td class="align-left">是官方解释文档，不是实验研究；不能推出默认字号下限；1.4.4 是 AA，不是所有等级通用的全部要求。</td></tr><tr><td class="align-left">E16</td><td class="align-left">W3C WAI《Understanding WCAG 2.2—1.4.12 Text Spacing》 <a href="https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html" rel="noopener noreferrer">https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html</a></td><td class="align-left">A；HTTP 200；核心段落已核对，页面尾部技术清单未逐条读完</td><td class="align-left">成功准则 1.4.12，Level AA：当用户把行高设为字号的至少 1.5 倍、段后距设为至少 2 倍、字距设为至少 0.12 倍、词距设为至少 0.16 倍时，不得丢失内容或功能；原文 Note 1 明确不要求内容本身采用这些值；不适用某文字系统的属性有例外。</td><td class="align-left">这些数值是用户覆盖后的测试基线，不是作者默认样式规范；不能写成“正文必须默认 1.5 倍行距”；技术例外未逐条读完。</td></tr><tr><td class="align-left">E17</td><td class="align-left">W3C WAI《Understanding WCAG 2.2—1.4.8 Visual Presentation》 <a href="https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation.html" rel="noopener noreferrer">https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation.html</a></td><td class="align-left">A；HTTP 200；核心段落已核对，页面尾部技术清单未逐条读完</td><td class="align-left">成功准则 1.4.8，Level AAA：对文本块提供机制，使用户能实现：宽度不超过 80 字符（CJK 为 40）、不对齐两端、段内行距至少为单倍半、段间距至少为行距的 1.5 倍、放大至 200% 而不产生横向滚动。</td><td class="align-left">AAA 是更高等级，不等于 AA 的普遍要求；要求的是提供可实现的机制，不自动等于默认排版；不能据此证明视觉层级优秀；技术附录未逐条读完。</td></tr></tbody></table></div>
+<h3>3.5 数值引用备忘</h3>
+<p>以下数值只能作为<strong>带出处的例子</strong>，不是本文件推荐表，也不是成稿可以直接套用的通用参数。</p>
+<ul><li><strong>E01／E02／E04 Butterick</strong>：网页正文建议 15–25px；多数文本行距为字号的 120%–145%（leading 口径）；标题层级最多三级，“两级更好”；若标题使用较重粗体，可减小半磅或一磅以抵消视觉重量（属于该作者的印刷／通用排版语境）。</li><li><strong>E06 GOV.UK 现行 Type scale</strong>（单位 px，页面的大屏指宽于 640px；CSS 实际输出相对单位）：</li></ul>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">档位</th><th scope="col" class="align-left">大屏</th><th scope="col" class="align-left">小屏</th><th scope="col" class="align-left">页面列出的用途</th></tr></thead><tbody><tr><td class="align-left">48</td><td class="align-left">48/50</td><td class="align-left">32/35</td><td class="align-left"><code>govuk-heading-xl</code></td></tr><tr><td class="align-left">36</td><td class="align-left">36/40</td><td class="align-left">27/30</td><td class="align-left"><code>govuk-heading-l</code></td></tr><tr><td class="align-left">24</td><td class="align-left">24/30</td><td class="align-left">21/25</td><td class="align-left"><code>govuk-heading-m</code>、<code>govuk-body-l</code></td></tr><tr><td class="align-left">19</td><td class="align-left">19/25</td><td class="align-left">19/25</td><td class="align-left"><code>govuk-heading-s</code>、<code>govuk-body</code></td></tr><tr><td class="align-left">16</td><td class="align-left">16/20</td><td class="align-left">16/20</td><td class="align-left"><code>govuk-body-s</code></td></tr></tbody></table></div>
+<p>另有仅例外使用的 80（大屏 80/80，小屏 53/55）和 27（大屏 27/30，小屏 21/25）。这些是政府服务网页的英文界面值，不能直接迁移到中文长文。</p>
+<ul><li><strong>E12 Carbon</strong>（字号／行高／字重；IBM Plex 语境）：<code>body-01</code>＝14/20/400（productive，长于四行的段落）；<code>body-02</code>＝16/24/400（expressive，长于四行的段落）；<code>heading-01</code>＝14/20/600（productive 小标题）；<code>heading-02</code>＝16/24/600（expressive 小标题）；<code>heading-03</code>＝20/28/400；<code>heading-04</code>＝28/36/400；<code>heading-06</code>＝42/50/300。上表只是示例，不是全部 token。</li><li><strong>E14 Ant Design</strong>：正文基准 14/22；展示型页面之外的系统字阶控制在 3–5 种；常规字重 400 与 500，英文加粗时 600；版本 6.7.4，中后台界面语境。</li><li><strong>E05 The Type</strong>：一级标题约占四五行、二级二三行、三级一二行，是传统中文排印的历史举例，不是网页规范。</li><li><strong>E15–E17 WCAG</strong>：1.4.4 与 1.4.12 为 AA；1.4.8 为 AAA；1.4.12 的 1.5／2／0.12／0.16 是用户覆盖测试基线；1.4.8 的 80 字符／CJK 40、单倍半行距、段间距为行距 1.5 倍，属于 AAA 条款中的用户机制要求。</li></ul>
+<hr>
+<h2>四、可引用的推论及其边界</h2>
+<p>以下均为<strong>综合推论</strong>。证据编号表示来源支持，不表示来源原话，更不表示已经过实验验证。</p>
+<h3>推论 1｜先确定正文的“字号＋行高”基准对，再扩展角色档位</h3>
+<p><strong>证据</strong>：E05 先定基本正文字号与基本正文行距形成基础网格；E06 把字阶定义为字号与行高的集合；E11／E12 把字号、字重、行高作为类型 token 配置并强调成对使用；E14 为字号定义相应行高。</p>
+<p><strong>可以写成</strong>：多个来源共同支持“字号和行高应成对设计、按角色形成有限档位”，这是本问题中交叉支持最强的原则。</p>
+<p><strong>不能写成</strong>：这些来源支持某个统一比例、同一组像素值，或已经证明某套中文长文网页组合最佳。它们只支持“成对设计”的做法，不支持具体答案。</p>
+<p><strong>建议句式</strong>：*“先为正文选定一组字号与行高，再为标题、注释等角色成对扩展；具体数值会随字体、语言和页面任务变化。”*</p>
+<h3>推论 2｜字号负责结构信号，字重可在同字号下区分角色，行距首先服务于连续阅读与纵向节奏</h3>
+<p><strong>证据</strong>：E13 指出人们会无意识地用字号作为层级信号；E12 的 <code>heading-01</code> 与 <code>body-01</code> 同为 14/20，仅以 600 与 400 的字重区分小标题和正文；E02、E03、E08、E11 都主张粗体少用、短用；E06、E05、E04 把行高／行距作为字阶配对、基础网格和连续阅读条件。</p>
+<p><strong>可以写成</strong>：字号是读者会自然依赖的结构线索；字重不仅用于行内加粗，也可以在字号相同时承担小标题与正文的区分；行距主要让成段文字可连续阅读，并与字号共同维持纵向节奏。</p>
+<p><strong>不能写成</strong>：“字重只能用于局部关键词，绝不能表示层级”；也不能反过来说“行距越大层级越高”。后一种说法没有直接证据，且行距与段间距、留白难以分离。更准确的说法是：<strong>把多档行距当作独立、稳定的等级阶梯，证据不足</strong>。</p>
+<p><strong>建议句式</strong>：*“把字号当作主要的结构刻度，把字重当作同字号下区分角色和点出重点的工具，把行距当作与字号配对、保证成段文字可读的节奏变量。”*</p>
+<h3>推论 3｜字号与字重可以互相补偿，但没有通用换算比例</h3>
+<p><strong>证据</strong>：E11 直接指出，同字号下粗体比细体更受强调，但字重更轻的文字如果字号显著更大，层级也可以高于粗体；E12 用相同字号、不同字重区分角色；E02 建议粗体标题可略微减小字号以抵消重量；E14 建议需要拉开差距时跨级选择字号。</p>
+<p><strong>可以写成</strong>：字号和字重不是彼此独立的“大小”和“粗细”清单，而是可以互相补偿的变量；是否抵消、抵消多少，必须在具体字体和字号上观察。</p>
+<p><strong>不能写成</strong>：“大 2px 等于粗一档”“大 1.5 倍就不用粗体”“400 到 600 的跨度等于固定层级差”。E11 只写了“显著更大”，没有给阈值；不同字族的 500、600、700 也不是同一个视觉黑度。</p>
+<h3>推论 4｜层级与样式要克制、复用；但“最多几级”没有统一数字</h3>
+<p><strong>证据</strong>：E02 主张标题最多三级、“两级更好”；E14 建议非展示型系统字阶控制在 3–5 种；E06 要求新组件优先复用已有样式；E13 要求在同一组件或区域内保持样式一致。E12 和 E06 同时说明，设计系统可以拥有多于单页所需的 token。</p>
+<p><strong>可以写成</strong>：先列页面真正需要的角色，只保留能稳定区分的档位；在明确任务、组件或区域内保持样式一致；不要因为设计系统有 7 个或 10 个字号，就在同一页全部使用。</p>
+<p><strong>不能写成</strong>：“一页最多只能有 3 级”或“一个页面最多 5 种字号”。Butterick 谈的是标题层级，Ant Design 谈的是系统字阶数量，GOV.UK 和 Carbon 谈的是设计系统中的 token 总数；这些单位不同，不能直接换算成“单页最佳层级数”。本步来源没有确定这个数字。</p>
+<p><strong>建议句式</strong>：*“先问需要哪些角色，再问需要几档；层级数量应受页面任务约束，而不是由 token 总数决定。”*</p>
+<h3>推论 5｜相邻层级的差异必须能在真实字体和视口上被感知；小步与大跳取决于角色，不取决于一条普遍规则</h3>
+<p><strong>证据</strong>：E02 针对正文旁的标题建议很小的字号增量，并反对网页标题惯用巨大字号；E01 强调同一数值在不同字体里视觉大小不同，应按换行位置配对；E06 按屏幕调整字阶，且 2022 年后 16 与 19 不再在小屏缩小；E11 说明 expressive 的大字号适合长文和扫读，但在产品中可能造成干扰；E14 建议需要明显拉开差距时跨级选字号。</p>
+<p><strong>可以写成</strong>：贴近正文的小标题可以小幅调整，页面级或展示级标题往往使用更大的跨档；判断依据是标题角色、阅读距离和实际可感知性。</p>
+<p><strong>不能写成</strong>：“标题只应比正文大一点”或“标题越大越有层级”。来源看似冲突，实际上至少分属两种任务：</p>
+<ul><li>Butterick 批评的是正文旁标题被做成巨大字号；</li><li>GOV.UK、Carbon 的字阶同时服务于页面标题、区块标题和展示标题，包含 48px、42/50 等级的大档位。</li></ul>
+<p>但来源没有给出“何时算正文旁标题、何时算展示标题”的量化边界。成稿应并列说明任务差异，不要把两边数值平均成一条规则。</p>
+<h3>推论 6｜行高应随字号和角色调整，但“大标题更紧、正文更松”不是数学定律；1.5 倍不是默认要求</h3>
+<p><strong>证据</strong>：E06 的 GOV.UK 字阶显示大标题的行高倍数通常低于正文；E12 的 Carbon 也呈现类似现象；E14 正文为 14/22；E04 给出 120%–145% 的经验范围；E16 明确 1.5 倍是用户覆盖后的测试基线。</p>
+<p><strong>可以写成</strong>：多个设计系统常给大型标题配较低的行高倍数，给多行正文配更宽松的空间；这与标题行数少、正文需要连续阅读的任务差异有关，但仍是条件化实践。</p>
+<p><strong>不能写成</strong>：存在一条单调规律，字号越大行高倍数必须越小；或“正文必须 1.5 倍行距才无障碍”。至少有三个问题：</p>
+<ol><li><strong>口径不同</strong>：E04 的 120%–145% 是 leading 占字号的比例；网页的 <code>line-height</code> 是行盒高度；E05 的“占行”是网格安排。三者不能直接比较。</li><li><strong>来源内部并不单调</strong>：例如 GOV.UK 的 19/25 比 16/20 更松，Carbon 的 16/24 比 14/20 更松；正文与标题承担的任务也不同。</li><li><strong>字体与文字系统不同</strong>：GDS Transport、IBM Plex 和中文网页之间没有可直接迁移的固定比值。</li></ol>
+<p><strong>建议句式</strong>：*“把行高与字号作为一对来调，大标题和正文分别检查；WCAG 1.4.12 的 1.5 倍是用户覆盖后的基线，不是页面默认值。”*</p>
+<h3>推论 7｜中文可借助“基本正文网格／占行”组织纵向节奏，但这是编辑设计经验，不是经测试的中文网页规范</h3>
+<p><strong>证据</strong>：E05 明确以长文阅读网页为讨论对象之一，提出先定基本正文字号和行距、再让标题按正文行整数倍占行；同时承认 CSS 纵向韵律实现困难、网格不应损害可读性，中拉混排需要细调。</p>
+<p><strong>可以写成</strong>：中文页面可以先确定正文的字号与行高，作为整页纵向节奏的参照；多行标题可以尽量与正文行对齐，作为检查层级整齐度的方法。</p>
+<p><strong>不能写成</strong>：“中文网页 H1 必须占四到五行”“标题必须严格与正文基线对齐”。这些是传统中文排印的历史举例，且现代网页受字体度量、浏览器实现、标点和西文混排影响，无法保证像素级对齐。</p>
+<p><strong>可用表述</strong>：*“占行是一种值得参考的纵向节奏思路，不是必须遵守的网页公式；如果对齐与可读性冲突，E05 也主张不应为对齐牺牲可读性。”*</p>
+<h3>推论 8｜无障碍约束规定的是可调整性的底线，不是层级设计标准或默认字号表</h3>
+<p><strong>证据</strong>：E15 的 1.4.4（AA）要求文本可放大至 200% 而不丢失内容与功能；E16 的 1.4.12（AA）要求用户在覆盖行高、段距、字距、词距后不丢失内容与功能，并明确不要求内容默认采用这些值；E17 的 1.4.8（AAA）要求提供机制，让用户实现较窄行宽、非两端对齐、单倍半行距、段间距和 200% 放大无横向滚动；E06 与 E10 说明 GOV.UK 使用相对单位、取消 14 档并停止在小屏缩小 16／19。</p>
+<p><strong>可以写成</strong>：</p>
+<ul><li>字号、字重、行距的选择必须经得起用户放大和覆盖间距的检查；这是可访问性要求，不是可选的风格偏好。</li><li>WCAG 2.2 没有规定默认最低字号；GOV.UK 取消 14 档是其设计系统的无障碍迭代决策，不等于“14px 已被 WCAG 禁止”。</li><li>GOV.UK 用相对单位是其实现选择；不能写成“WCAG 规定所有字号必须用 rem／em”。</li><li>E10 援引的 BDA“不低于 12pt”只是二手转述，BDA 原文未核实，不能当作规范要求引用。</li></ul>
+<p><strong>不能写成</strong>：“正文默认行高 1.5 倍才符合 AA”；“1.4.8 是所有网页都必须满足的要求”；“采用 1.5 倍行距就通过无障碍检查”。1.4.8 为 AAA，且成功准则核验需要实际检查页面，不是凭默认值宣布合规。</p>
+<h3>推论 9｜页面任务决定策略：长文阅读、任务界面和展示场景不能用同一套档位逻辑</h3>
+<p><strong>证据</strong>：E11／E13 区分 productive 与 expressive，并说明 expressive 大字号适合长文和扫读，但在产品任务中会干扰；E14 是中文中后台界面；E06 是英文政府服务；E05 是编辑设计与长文阅读网页；E01／E04 是通用网页排版。</p>
+<p><strong>可以写成</strong>：</p>
+<ul><li><strong>长文阅读</strong>：优先保证正文连续阅读、角色稳定、标题不压过正文；字号步长是否需要更大取决于内容和阅读距离。</li><li><strong>任务界面</strong>：空间效率更高，常见做法是在同一字号下用字重区分小标题和正文，例如 E12 的 <code>heading-01</code> 与 <code>body-01</code>。</li><li><strong>展示／首屏</strong>：可以使用更大的字号跨档，但应意识到它与正文旁小标题是不同任务，不应把展示档位搬进正文。</li></ul>
+<p><strong>不能写成</strong>：把 GOV.UK 的 19/25、Ant Design 的 14/22 或 Carbon 的 expressive 字号直接当成中文长文网页的“推荐值”。来源没有在同一中文长文页上做过跨场景比较。</p>
+<h3>推论 10｜三变量可以建立可辨认的文本层级，但不足以保证完整页面层级</h3>
+<p><strong>证据</strong>：E02 明确认为标题最有效的强调是上下留白；E01 指出同一字号在不同字体中视觉大小不同；E06、E11 的数值都与特定字体绑定；<code>01</code> 的范围界定也明确指出颜色、对比度、字距、栏宽、屏幕密度和视力都会干扰效果。</p>
+<p><strong>可以写成</strong>：在控制其他变量的前提下，字号、字重、行距能够建立可辨认的文本主次和阅读顺序；但它们不是完整页面层级系统的全部。真实页面还受留白、段间距、颜色对比、布局、字体骨架、栏宽、屏幕密度和用户视力影响。</p>
+<p><strong>不能写成</strong>：“只要调好字号、字重和行距，页面层级就一定清楚。”成稿要明确这是限定条件下的回答，不展开其他手段的做法，也不承诺完整设计质量。</p>
+<h3>推论 11｜现有证据以实践文档为主，不能承诺阅读绩效提升</h3>
+<p><strong>证据</strong>：E01–E14 属于专业书籍、设计系统文档和机构说明，没有可见的同行评议对照实验；E06 的“经测试”没有附样本、指标或数据；E10 是反馈驱动的机构调整记录；E14 的“大量产品验证”是自述。E05 引用的旧教材和历史材料，本轮也未打开原书。</p>
+<p><strong>可以写成</strong>：*“多个来源共同支持……”“GOV.UK 的设计系统选择是……”“综合来看，较稳妥的做法是……”“这一点缺少直接证据。”*</p>
+<p><strong>不能写成</strong>：*“研究证明这样能让读者读得更快”“实验表明层级更清晰”“保证提升理解率”“行业标准要求……”*</p>
+<p>本步没有找到、也不能声称存在：在同一中文长文网页上比较不同字号、字重、行距组合的阅读速度、理解正确率、找信息时间或主观清晰度的直接研究。<strong>“没有找到可见证据”不等于“已经证明无效”。</strong></p>
+<hr>
+<h2>五、成稿操作骨架</h2>
+<h3>5.1 推荐叙述顺序</h3>
+<ol><li><strong>开头直接给结论</strong>：三变量如何分工，为什么要先定正文基准对，以及三条限制：行距不是独立等级阶梯；三变量不能替代留白等其他手段；不存在万能数值。</li><li><strong>限定问题</strong>：中文为主、桌面与移动网页内容页；区分信息层级与 HTML 标题；界定行距口径。</li><li><strong>说明分工与局限</strong>：字号、字重、行距各自的作用、证据和边界。</li><li><strong>给出操作顺序</strong>：从判断页面任务到正文基准对，再到角色档位、字号字重分配、行高配对和验证。</li><li><strong>补充中文与无障碍检查</strong>：明确传统“占行”只是参考；准确说明 1.4.4、1.4.12、1.4.8 的区别；说明 GOV.UK 调档是设计系统选择，不是 WCAG 最低字号规定。</li><li><strong>给出可执行检查清单</strong>，并用简短段落说明证据缺口。</li><li><strong>结尾收束</strong>：重申条件化答案，不做“万能公式”式承诺。</li></ol>
+<h3>5.2 成稿可采用的六步操作法</h3>
+<p>以下为综合建议，不是任何单一来源的规定：</p>
+<ol><li><strong>先判页型</strong>：持续阅读的长文、任务型产品界面，还是展示／首屏？同一页有多个任务时刻时，可以按区域区分，但要保持角色一致。</li><li><strong>确定正文基准对</strong>：同时选定正文字号和行高，用真实中文多行文本检查阅读密度；不要把行高留成未定义的附带项。</li><li><strong>先列角色，不先列字号</strong>：例如正文、辅助说明、小标题、区块标题、页面标题。不要假设每个 HTML 标题级别都必须对应一套独立视觉样式；先看读者感知上真正需要几种角色。</li><li><strong>分配字号与字重</strong>：页面级标题可使用明显跨档；贴近正文的小标题可小幅调整，也可在字号相同时用字重区分。粗体只用于短标题或关键词，不用于长段。每次只用必要的差异，不无意识地叠加粗体、放大、全大写等。</li><li><strong>为每个角色配对行高</strong>：大标题、多行标题、正文、注释分别检查；不要直接把正文倍率套到所有标题；不要把行高变化当成段落间距。</li><li><strong>验证并记录</strong>：在目标字体、桌面和手机视口检查相邻角色的可辨识性；做 200% 放大和文本间距覆盖检查；把最终采用的角色、字号、字重、行高和适用条件写成可复用的样式约定，并优先复用已有档位。</li></ol>
+<h3>5.3 成稿应提供的验收清单</h3>
+<p>这份清单用于文档检查与专家审查，不衡量审美偏好，也不能代替真实用户测试。</p>
+<ul><li>[ ] 在不依赖颜色、图片和额外装饰的文本条件下，是否仍能区分标题、正文、辅助说明，并知道先读什么？</li><li>[ ] 每个字号和字重档位是否都对应明确角色？是否存在可以合并的重复档位或几乎无法区分的相邻档位？</li><li>[ ] 相邻层级在目标字体、桌面视口和手机视口上是否都能被稳定感知？是否只按设计稿上的数值判断？</li><li>[ ] 粗体是否只出现在短标题或关键词上？是否存在整段粗体或过多字重变化？</li><li>[ ] 正文的字号与行高是否成对确定？行距是否被误当成段间距？</li><li>[ ] 大标题和多行标题的行高是否单独检查，而不是机械套用正文倍率？</li><li>[ ] 文本放大至 200% 后，内容与功能是否仍可用？用户覆盖行高、段距、字距、词距后，内容是否不丢失、不重叠？</li><li>[ ] 如果成稿声称符合或推荐 AAA 级做法，是否明确 1.4.8 需要提供用户可实现的机制，而不是只靠默认样式？</li><li>[ ] 每个具体数值是否都带有来源、字体或语言语境、页面类型、口径和版本／日期？</li><li>[ ] 是否明确说明：中文长文网页缺少直接绩效证据；传统“占行”不是网页规范；GOV.UK 的 14px 调整不是 WCAG 禁令；BDA 建议未经原文核实？</li></ul>
+<hr>
+<h2>六、逐条写作约束</h2>
+<h3>A. 证据与语气</h3>
+<ol><li><strong>必须结论前置</strong>。开头直接回答“三者各自做什么、怎样组合、哪些情况不适用”，不要先写排版史或文献综述。开头不出现“首先让我们回顾……”式铺陈。</li><li><strong>必须让文章脱离当前对话也能独立理解</strong>。首次出现字号、字重、行距、信息层级、token、AA／AAA、CJK 等术语时给出简短定义；不写“如前所述”“结合上文”。</li><li><strong>所有“某人说某做法”必须带来源链接</strong>。使用本文件的 E 编号与链接；不得编造来源、作者、日期或引文。</li><li><strong>所有具体数值必须带四类语境</strong>：来源与出处、字体或文字系统、页面类型或角色、测量口径；必要时补充版本或日期。脱离语境的数字不得出现。</li><li><strong>必须区分四类陈述</strong>：<ul><li>规范要求：如 WCAG 1.4.4／1.4.12／1.4.8 的等级与范围；</li><li>来源建议或机构实践：如 Butterick、GOV.UK、Carbon、Ant Design 的做法；</li><li>综合推论：如“先定正文基准对，再扩展角色”；</li><li>证据不足：如中文长文最佳行高、行距能否独立表达等级、字重差异的感知阈值。</li></ul></li><li><strong>不得使用虚假的证据强度</strong>。不写“研究表明”“实验证明”“数据表明”“行业标准规定”“保证提升阅读效率”，除非有对应原始研究或标准原文；本步可见来源中没有这类中文阅读绩效实验。</li><li><strong>来源冲突必须并列呈现</strong>，不取平均值假装已有共识，也不选择性只保留支持自己论点的来源。至少并列：Butterick 的小幅标题调整与 GOV.UK／Carbon 的大字号页面档位；Butterick 的 120%–145% 与各设计系统的不同行高配比；各系统不同的字重档位与层级数量。</li><li><strong>不得把机构自述写成独立验证</strong>。GOV.UK 的“经测试”、Ant Design 的“大量产品验证”都必须保留“其页面自述”“未给样本与指标”的限制。</li><li><strong>不得声称做过用户测试、法律审查或无障碍认证</strong>。可以说“检查”“对照条款核验”“若需声称符合，则应实际测试／审计”。</li></ol>
+<h3>B. 数值、概念与无障碍</h3>
+<ol><li><strong>不得制作无条件通用表</strong>。可以举例，但表格必须标明“来源示例”“适用语境”“限制”；不能把某一系统的 px、字重或行高倍数包装成“推荐表”“最佳比例”“中国网页标准”。</li><li><strong>不得混淆行距口径</strong>。必须区分：CSS <code>line-height</code> 行盒高度、Butterick 的 leading 百分比、The Type 的网格占行，以及段间距。引用 E04 的 120%–145% 时，不得改写成“CSS line-height 应为 1.2–1.45”。</li><li><strong>不得编造感知阈值或换算公式</strong>。以下说法一律禁止，除非有新的直接来源：“差 2px 就一定能看出”“字号每大 1.25 倍升一级”“大 1.5 倍可以替代粗体”“600 比 500 高一级”“中文正文必须 1.5 倍或 1.8 倍行距”“一页最多只能有 3 级或 5 种字号”。</li><li><strong>WCAG 表述必须精确</strong>：<ul><li>1.4.4 与 1.4.12 是 AA；1.4.8 是 AAA；</li><li>1.4.12 的 1.5／2／0.12／0.16 是用户覆盖后的测试基线，不要求内容默认采用；</li><li>不要声称 WCAG 规定了默认最低字号；</li><li>GOV.UK 取消 14px 是其设计系统的无障碍迭代决策，不等于“14px 违反 WCAG”；</li><li>BDA 的 12pt／16px 建议只是 GOV.UK 博文转引，必须标“未核实原文”；</li><li>GOV.UK 使用相对单位是其实现选择，不要写成“WCAG 规定所有字号必须用 rem／em”。</li></ul></li><li><strong>字重数值必须绑定字族</strong>。写“400／500／600”时说明属于哪个来源、哪个字体或设计系统；不得说“500 在任何字体里都是中等粗细”“600 和 700 只是叫法不同”。本步可见证据没有给出中文字体不同字重的对照实验，应标明缺口。</li><li><strong>中文部分必须明确证据缺口</strong>。不得写成“中文网页已经证明……”。The Type 的传统占行是编辑设计经验；Ant Design 是中后台界面；其他系统多为拉丁字体和英文语境。可写“可借鉴的纵向节奏思路”，不可写“中文长文网页规范”。</li><li><strong>不得混淆标题层级、字阶数量与 token 总数</strong>。Butterick 的三级是标题层级建议；Ant Design 的 3–5 种是系统字阶；GOV.UK 的 7 个点与 Carbon 的多组 token 属于设计系统资产，不等于单页同时出现的层级数。</li></ol>
+<h3>C. 范围、结构与文风</h3>
+<ol><li><strong>严格守住三变量边界</strong>。留白、颜色、字体选型、字距、段距、布局、栏宽、图标、动效只能作为“约束或干扰因素”提及，不能展开做法教程。Butterick 的“上下留白最强”只用来说明三变量不足，不能顺势写成留白设计指南。</li><li><strong>不写 CSS／组件教程</strong>。可以出现 <code>font-size</code>、<code>line-height</code>、相对单位等概念以澄清口径，但不写代码、不写设计令牌语法、不写框架实现、不给完整改版方案。</li><li><strong>不覆盖无关主题</strong>。不写字体搭配、配色方案、对比度设计、信息架构、文案写作、HTML 语义、SEO、品牌风格。颜色对比度只在无障碍限制处一笔带过。</li><li><strong>建议必须条件化</strong>。每条操作建议至少说明：适用什么页面／角色、为什么、何时失效或不适用。禁止只写“适当加大”“合理平衡”“注意克制”而不给可观察的判断方法。</li><li><strong>不要写成文献综述</strong>。来源服务于判断，不要逐篇复述；可采用“正文中括注 E 编号＋文末统一来源表”的方式。文末来源表只能列本文件中的公开链接，不引用已失效的旧 GOV.UK 地址，不添加未核实的链接。</li><li><strong>文章自身的排版要示范克制</strong>。标题层级清楚但不过多，正文段落不宜过长，粗体只点关键句；不要用大量全大写、斜体、彩色字或连续多级标题制造“层级展示”，否则会与内容自相矛盾。</li><li><strong>结尾给出有边界的总结</strong>。用一两句话重申“三变量能做什么、不能保证什么”，并明确指出至少三项尚不能回答的问题：中文长文网页的最佳组合、不同字重的感知阈值、行距独立表达层级的程度。不要用“所以只要掌握这三招就足够了”收尾。</li></ol>
+<hr>
+<h2>七、交付前最后检查</h2>
+<ul><li>[ ] 文中每一个数字都能在 <code>E01–E17</code> 中找到出处、语境和口径。</li><li>[ ] 每一处“某人说／某系统要求”都带有本文件中的来源链接。</li><li>[ ] 每一处“研究表明／证明／保证”已删除，或替换为准确的证据等级表述。</li><li>[ ] 中文网页、拉丁字体、中文中后台界面三种语境没有混为一谈。</li><li>[ ] “行距”“leading”“占行”“段间距”没有混用。</li><li>[ ] WCAG 1.4.4、1.4.12、1.4.8 的等级、适用对象和“默认值／用户覆盖值／AAA 机制”区别写对。</li><li>[ ] 没有把 <code>03</code>、<code>04</code> 的截断部分或 <code>02</code> 中可能存在的内容当作已知事实。</li><li>[ ] 读者读完后能说出一套操作顺序，并能用清单检查一个真实页面。</li><li>[ ] 没有越界写成配色、字体选型、布局、CSS 实现或真实产品改版教程。</li></ul>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

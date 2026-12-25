@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么为一个陌生普通行业画出初版参与者关系图？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么为一个陌生普通行业画出初版参与者关系图？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：陌生普通行业初版参与者关系图</h1>
+<h2>一、读者画像与写作定位</h2>
+<ul><li><strong>主要读者</strong>：需要快速进入一个此前不熟悉行业的研究者、分析师、咨询顾问、创业者或业务负责人；他们通常没有该行业的先验知识，也没有指定具体行业。</li><li><strong>阅读动机</strong>：想知道第一步该画什么、画谁、画哪些关系、怎样判断一条关系能不能画，以及画完后如何识别缺口。</li><li><strong>阅读预期</strong>：获得一套可操作的起图流程、明确的判断标准和诚实的适用边界；不期待现成的行业参与者名单，也不期待市场测算、投资判断、尽调结论、法律意见、绘图软件教程或视觉设计方案。</li><li><strong>正文语气</strong>：面向业务读者，简洁、克制、步骤清楚；先给答案，再展开依据；多用“可、建议、待查、证据不足”，少用绝对化断言。</li></ul>
+<h2>二、问题界定与交付定位</h2>
+<ul><li><strong>核心问题</strong>：在不具备某行业先验知识、且未指定具体行业的情况下，如何启动对该行业参与者及其关系的结构化梳理，产出一张足以支持后续研究的“初版图”，并说明哪些部分有依据、哪些仍是假设或待查。</li><li><strong>初版图的定义</strong>：用于建立整体认知、提出待验证问题的临时地图；它不承诺穷尽所有参与者，也不承诺关系判断已经定论。</li><li><strong>覆盖范围</strong>：行业范围界定、参与者类别、关系类型、初版图结构、证据标注、缺口识别与后续补证方向。</li><li><strong>不覆盖</strong>：针对某个具体行业给出参与者名单或现成关系图；市场测算、企业尽调、投资判断、竞争战略、法律合规意见；绘图软件、版式、配色；批量采集、自动抓取、数据库建设；对非正式关系或未公开关联的穷尽识别。</li><li><strong>总答案</strong>：S01 提供 actor map 的定义与初版结构维度，即可先问“边界在哪里、参与者与受影响者是谁、各自角色是什么、彼此有哪些关系、信息如何流动、还缺什么”【直接归因｜S01】；S02 提供过程与标注要求，即关系可视化、考虑不同立场、记录遗漏和主观性、随调研迭代，并用有证据支持的箭头、待查项以及证实与假设的区分来呈现【直接归因｜S02】。把两者组合成一条起图路径，属于综合推导：先确认适用域与边界，再分层列节点、从严画连线、加注记、保留待查与修订空间，最后把具体节点和关系的确认留给目标行业资料补证【综合推导｜S01】【综合推导｜S02】。</li></ul>
+<h2>三、正文提纲</h2>
+<h3>第1节 开篇：先说“怎么画”，再限定“不是终稿”</h3>
+<p><strong>段落顺序与要点：</strong></p>
+<ol><li>用一句话回答原问题：先定适用域和边界，再搭“边界—参与者与受影响者—角色—关系—信息流—缺口”的骨架；有直接依据的才画线，推断、待查和遗漏显式保留，整张图按可修订初版交付【综合推导｜S01】【综合推导｜S02】。</li><li>说明初版图不是简单名单。S01 把 actor map 定义为对构成系统的关键组织和/或个人所作的可视化呈现，并要求呈现关系与信息流，而非只列角色名称【直接归因｜S01】；S02 也以可视化方式呈现利益相关者之间的关系，并要求考虑不同立场【直接归因｜S02】。</li><li>说明交付定位。S02 明确利益相关者关系映射是迭代过程【直接归因｜S02】；S01 的迁移并非充分验证，只能支撑初版结构与提问方式【直接归因｜S01】。因此正文始终称“初版图”或“初版参与者关系图”，不称终稿、穷尽图或验证完成的结果。</li><li>前置适用前提。S02 明确不用于个人资料、政治网络或敏感行业，也不用于联络对象或臆断影响力【直接归因｜S02】。把这一禁用清单作为起图前的准入检查，属于综合推导；若目标是否属于普通行业无法确认，应暂停并重新界定范围，S01 也不构成这些领域的替代路径【综合推导｜S01】【综合推导｜S02】。</li><li>简要交代不覆盖范围，避免读者把方法说明误读为行业结论或尽调意见。</li></ol>
+<h3>第2节 第一步：确认适用域，划清边界</h3>
+<p><strong>段落顺序与要点：</strong></p>
+<ol><li>界定本任务口径下的“普通行业”：至少不触及 S02 所列的个人资料、政治网络或敏感行业；具体行业是否属于普通行业，须在项目开始时确认【直接归因｜S02】【综合推导｜S01】【综合推导｜S02】。</li><li>把边界拆成五个可操作问题：行业边界、主体边界、关系边界、时空边界、证据边界【综合推导｜S01】【综合推导｜S02】。S01 明确把“边界”列为起图结构的第一步【直接归因｜S01】；五问拆分是本步的工作建议，不是任一来源明文规定的完整清单。</li><li>在图上标出未纳入部分。边界只是本次初版范围，不代表系统全貌，也不代表最终边界【综合推导｜S01】【综合推导｜S02】。</li><li>区分“参与者”与“受影响者”。S01 将二者并列，提醒不要把受影响者自动视为具有直接交易、股权或监管关系的参与者【直接归因｜S01】。</li></ol>
+<h3>第3节 第二步：分层列节点，角色先于名称</h3>
+<p><strong>段落顺序与要点：</strong></p>
+<ol><li>至少分三层：参与者、受影响者、角色待定/待查【综合推导｜S01】【综合推导｜S02】。S01 支持参与者与受影响者的并列区分【直接归因｜S01】；S02 以角色清单为起图构件【直接归因｜S02】；把两者组合为分层节点，是综合建议。</li><li>每个节点只写三项：有依据的名称或占位、角色、纳入理由【综合推导｜S01】【综合推导｜S02】。没有行业证据时保留抽象占位，不编造具体组织、个人或角色归属。</li><li>角色不确定的放入“角色待定/待查”，不要为了图面完整强行归类。这里的字段设置属于工作建议；S02 未给出角色清单的具体记录格式【综合推导｜S01】【综合推导｜S02】。</li><li>再次提醒：受影响者可以出现在图上，但不得仅因其受影响就画成交易、股权、监管或资金关系；具体关系必须另有依据【直接归因｜S01】【综合推导｜S01】【综合推导｜S02】。</li></ol>
+<h3>第4节 第三步：再定义连线，只画有依据的关系</h3>
+<p><strong>段落顺序与要点：</strong></p>
+<ol><li>初版连线先限定为资源、信息、服务流中的一种【直接归因｜S02】。S02 将这些列为“有证据支持的箭头”的构件【直接归因｜S02】；S01 把关系与信息流列为骨架内容【直接归因｜S01】。两者结合后的“先限定三类流”属于起图建议【综合推导｜S01】【综合推导｜S02】。</li><li>每条线写明依据说明：依据来自哪里、支持哪一种关系、是否支持方向。只有找到直接依据才画为“有依据的连线”；方向有依据才标方向，方向不明不推定【综合推导｜S01】【综合推导｜S02】。</li><li>将连线分成三类并分开展示：有依据的连线、假设性连线、待查项【综合推导｜S01】【综合推导｜S02】。S02 要求把有来源直接支持的箭头与推断性连线分开标注、区分证实与假设，并设置待查项【直接归因｜S02】；S01 未给出关系类型体系、箭头方向、关系强弱、时间状态或证据分级的具体规则，证据不足【直接归因｜S01】。</li><li>明确“有依据”只是工作标记，不等于正式证据等级。S02 未展开“证据支持”的具体门槛，证据不足【直接归因｜S02】；因此正文不得写“已满足某级证据标准”或“已通过证据分级”。</li><li>不同资料对同一关系说法不一致时，并列呈现各自说法和依据，不评分、不加权、不强行合成单一结论【综合推导｜S01】【综合推导｜S02】。</li></ol>
+<h3>第5节 第四步：加注记，保留立场、遗漏与主观性</h3>
+<p><strong>段落顺序与要点：</strong></p>
+<ol><li>对节点和连线记录可能的不同立场、已知遗漏、判断者的主观假设与未知处【综合推导｜S01】【综合推导｜S02】。S02 要求考虑不同立场，记录遗漏和主观性【直接归因｜S02】；S01 把“缺口”列为结构维度【直接归因｜S01】。将这些内容做成注记字段是组合建议，S02 未给出具体记录格式，证据不足【综合推导｜S01】【综合推导｜S02】。</li><li>未知处直接写“待查/证据不足”，不要留白，也不要用模糊措辞掩盖。</li><li>不得把立场差异写成影响力，不得借图生成联络名单或推断谁影响谁。S02 明确不用于联络对象或臆断影响力【直接归因｜S02】。</li><li>若目标触及个人资料、政治网络或敏感行业，应停止默认沿用本方法并重新界定范围；不得把 S01 当作替代路径【直接归因｜S02】【综合推导｜S01】【综合推导｜S02】。</li></ol>
+<h3>第6节 第五步：把图定位为可修订初版</h3>
+<p><strong>段落顺序与要点：</strong></p>
+<ol><li>在图上标明“初版/可修订”，保留待查清单与版本变更记录【综合推导｜S01】【综合推导｜S02】。</li><li>说明迭代属性只归于 S02：S02 明确映射是迭代过程【直接归因｜S02】；S01 未给出迭代步骤或迭代规则，证据不足【直接归因｜S01】。不得写成“两项来源都要求迭代”。</li><li>后续有新行业证据再修订，不把当前空缺填成猜测；初版图不承诺一次成图，也不得写成穷尽、定稿或验证完成【直接归因｜S02】【直接归因｜S01】【综合推导｜S01】【综合推导｜S02】。</li></ol>
+<h3>第7节 第六步：列具体缺口，给出补证方向</h3>
+<p><strong>段落顺序与要点：</strong></p>
+<ol><li>缺口要具体到“缺谁、缺哪条关系、缺哪类证据”，不能停留在“资料不足”【综合推导｜S01】【综合推导｜S02】。</li><li>将缺口分成三类列出：节点缺口、关系缺口、证据缺口；每条缺口写明当前状态为“待查”或“证据不足”【综合推导｜S01】【综合推导｜S02】。</li><li>补证方向：下一步应使用目标行业的一手公开资料核对具体节点与关系，例如官方登记、监管文件、协会名录、企业公告等【综合推导｜S01】【综合推导｜S02】。这是本步的工作建议，不是 S01 或 S02 已提供的行业证据，也不是两项来源给出的正式证据分级规则。</li><li>明确本步没有执行补证：在补证前，任何具体参与者与关系均证据不足，不能写成事实认定，也不能据此作出尽调结论【综合推导｜S01】【综合推导｜S02】。</li></ol>
+<h3>第8节 收尾：给出验收清单</h3>
+<p><strong>段落顺序与要点：</strong></p>
+<ol><li>用五问收束：边界是否写明？参与者、受影响者、角色待定是否分开？每条连线是否有依据说明，假设与待查是否分开？立场、遗漏、主观性和缺口是否标明？是否明确标注为可修订初版？【综合推导｜S01】【综合推导｜S02】</li><li>用一句话收尾：初版图的价值不在于一次画全，而在于把已知、未知与下一步查证方向放在同一张图上。</li></ol>
+<h2>四、证据原则与引用口径</h2>
+<h3>（一）直接归因的可用边界</h3>
+<p>“直接归因”只用于固定映射明确列出的方法陈述，不得跨越来源转述边界，也不得把一源独有的内容写到另一源名下。</p>
+<ul><li><strong>可标【直接归因｜S01】的内容</strong>：actor map 作为对构成系统的关键组织和/或个人所作的可视化呈现；边界、参与者与受影响者、角色、关系、信息流、缺口这一结构维度；与单纯角色清单的区别；参与者与受影响者的并列区分；该迁移属于系统参与式方法向个人初图的迁移而非充分验证。</li><li><strong>可标【直接归因｜S02】的内容</strong>：利益相关者关系映射是迭代过程；以可视化方式呈现关系并考虑不同立场；记录遗漏和主观性并随调研迭代；边界、角色清单、有证据支持的资源/信息/服务箭头、待查项等构件；证实与假设分开标注；普通图书出版只是示例；不用于个人资料、政治网络或敏感行业，不用于联络对象或臆断影响力。</li><li><strong>不得跨源归属</strong>：S02 的“迭代过程”“证实与假设分离”“证据支持的箭头”“待查项”“禁用领域”只能写在 S02 名下，不得写成 S01 也同意的规则；S01 的“参与者与受影响者并列区分”只能写在 S01 名下，不得写成 S02 的明确要求。</li><li><strong>不得把方法层互证写成行业事实互证</strong>：两项来源在“关系图不是名单、边界与角色是起图构件、关系与信息流不可省略、未知要保留”这些方法取向上可以并列使用，但只能标注为综合推导；它们都不能互证任何具体行业的参与者、角色、关系或影响力【综合推导｜S01】【综合推导｜S02】。</li></ul>
+<h3>（二）综合推导的可用边界</h3>
+<p>“综合推导”用于组合、排序、补充字段和提出工作建议，必须让读者看出这是本步推论，而不是来源原文规定。</p>
+<ul><li><strong>可用范围</strong>：把两项来源组合成起图顺序；把边界拆成行业、主体、关系、时空、证据五问；把节点分成参与者、受影响者、角色待定三层；把资源、信息、服务流限定为初版连线类型；把立场、遗漏、主观性、缺口做成注记字段；设置验收清单与补证方向。</li><li><strong>推荐句式</strong>：“把 S01 的骨架与 S02 的标注要求组合为以下顺序，属于本步的工作推论，不是任一来源明文规定的完整步骤【综合推导｜S01】【综合推导｜S02】。”</li><li><strong>禁止写法</strong>：不得写“两项来源共同规定”“两项来源一致要求”“根据统一证据标准”，因为统一证据门槛、冲突裁决规则、遗漏与主观性记录格式等并未在固定记录中展开，证据不足【综合推导｜S01】【综合推导｜S02】。</li></ul>
+<h3>（三）证据不足处的统一标注</h3>
+<p>以下内容必须明写“证据不足”或“待查”，不得用推测性语言补成结论：</p>
+<ul><li><strong>目标行业层面</strong>：目标行业尚未指定，两项来源均未包含具体目标行业的一手参与者证据；具体参与者与关系不能仅凭方法来源确定，证据不足【直接归因｜S01】【直接归因｜S02】【综合推导｜S01】【综合推导｜S02】。</li><li><strong>S01 层面</strong>：完整步骤与操作细则未展开；关系类型体系、箭头方向、关系强弱、时间状态、证据与缺口的判定标准未展开；没有具体行业案例或参与者名单；个人作者、版本更新信息未提供，证据不足【直接归因｜S01】。</li><li><strong>S02 层面</strong>：“证据支持”的具体门槛未展开；立场冲突处理规则未展开；遗漏与主观性的记录格式未展开；个人作者、版本与更新信息未提供；没有目标行业的一手登记、监管文件、协会名录或企业公告，证据不足【直接归因｜S02】。</li><li><strong>共同层面</strong>：统一的关系强弱、时间状态、证据分级与冲突裁决规则均未给出；S02 的图书出版示例不能充当其他行业的证据；两来源的方法层互证不等于行业事实互证，证据不足【综合推导｜S01】【综合推导｜S02】。</li></ul>
+<h3>（四）未核实不升级</h3>
+<ul><li>固定映射之外的信息，或没有实读定位、短摘录支持的内容，一律按未核实处理，不得标“直接归因”，不得写成已获取原页正文或已复核。</li><li>对映射中标记为“未获取原页正文／未复核”的来源，必须保留该限制，不得改写为已复核，不得升级为直接归因。</li><li>不得把方法建议升级为行业事实，不得把图书出版示例升级为目标行业证据，不得把“有依据/证实”升级为正式证据等级，不得把初版升级为终稿、穷尽图、验证完成、尽调结论或事实认定。</li><li>来源未述及某事项，不等于该来源同意、反对或与其他来源形成共识。</li><li>正文默认不写任何获取状态、核验状态或状态归属，由程序按可信记录追加。如确需写明状态归属，只能写“管理方可信记录”，且仅限固定映射中真实登记为已核实的来源。</li></ul>
+<h2>五、已知固定ID与可用边界</h2>
+<p>以下信息仅用于 06 成稿时核对引用边界，不得在正文中另造来源清单、来源表或带状态字段的伪表。</p>
+<ul><li><strong>S01</strong><ul><li>作者/标题：FSG，Systems Thinking Toolkit – Actor Mapping，2017</li><li>实读定位：Overview of Actor Mapping</li><li>短摘录：“An actor map is a visual depiction of the key organizations and/or individuals that make up a system”</li><li>转述边界：定边界、列参与者与受影响者、角色、关系、信息流、缺口。区别角色列表；系统参与式方法迁移到个人初图而非充分验证。</li><li>可直接归因：actor map 的定义与可视化方法定位；初版结构维度；与角色清单的区别；参与者与受影响者并列；方法迁移并非充分验证。</li><li>不可扩写：完整步骤与操作细则；关系类型体系、箭头方向、关系强弱、时间状态或证据分级规则；具体行业事实、案例或参与者名单；个人作者、版本更新信息。</li></ul></li></ul>
+<ul><li><strong>S02</strong><ul><li>作者/标题：State Government of Victoria Human-centred Design Playbook，Stakeholder relationship mapping</li><li>实读定位：Method / Purpose / Weaknesses / Tips</li><li>短摘录：“Stakeholder relationship mapping is also an iterative process”</li><li>转述边界：关系可视化，考虑不同立场，记录遗漏和主观性，随调研迭代。例用普通图书出版，交边界、角色清单、证据支持的资源/信息/服务箭头及待查项；区分证实和假设，不用个人资料、政治网络或敏感行业，不联络、不臆断影响力。</li><li>可直接归因：映射的迭代属性；关系可视化与不同立场；遗漏和主观性记录；边界、角色清单、有证据支持的资源/信息/服务箭头与待查项；证实与假设分离；图书出版示例；禁用领域与不联络、不臆断影响力要求。</li><li>不可扩写：任何具体目标行业的参与者或关系事实；图书出版示例作为其他行业模板；“证据支持”的具体门槛；立场冲突处理规则；遗漏与主观性的记录格式；一次成图即定稿；个人作者、版本与更新信息。</li></ul></li></ul>
+<h2>六、逐条写作约束</h2>
+<ol><li><strong>只写业务正文</strong>：06 只输出面向业务读者的 Markdown 正文，不写“本步”“05/06”“提纲”“读者画像”“写作说明”等元话语，不写内部流程编号。</li><li><strong>开篇先给答案</strong>：先用简短段落回答“怎么画”，再说明“初版不是终稿”，然后展开步骤；不要先堆理论或来源介绍。</li><li><strong>只使用固定引用格式</strong>：需要出处时，只写【直接归因｜S01】、【直接归因｜S02】、【综合推导｜S01】或【综合推导｜S02】；不得重编号、新增、删除、改写或借用固定 ID。</li><li><strong>归因纪律</strong>：只有来源直接陈述才用“直接归因”；组合、排序、补充字段、设置步骤与清单一律用“综合推导”；不得把综合推论写成来源明文规定，不得把一源独有内容写成两源共识。</li><li><strong>禁止任何链接</strong>：正文不得出现 URL、裸链接、Markdown 链接或图片、HTML 链接、自动链接，也不得写“点击这里”“原文见”等引导。</li><li><strong>禁止自建来源表</strong>：不得自建来源表、来源清单、参考文献表，或含固定 ID 与链接、状态对应关系的伪表；与来源注册无关的普通业务 Markdown 表格可正常使用，但不得用来变相列来源、链接或核实状态。</li><li><strong>禁止状态声明</strong>：正文不写获取状态、核验状态、访问状态、状态码、访问日期或抓取方式，不写任何个人取证或联网核验自述；这些内容由程序按可信记录追加。如确需写状态归属，只能写“管理方可信记录”，且仅限固定映射中真实登记为已核实的来源；对未获取原页正文或未复核的来源，必须保留原限制，不得改写为已复核。</li><li><strong>不造具体行业事实</strong>：不得输出任何具体行业的组织名、个人名、交易、股权、监管、资金、人员或影响力事实；确需示例时，只用明确标注为示意的抽象占位，如“参与者甲”“角色A”，不得让读者误以为真实案例。</li><li><strong>示例不可移植</strong>：S02 的普通图书出版只是展示边界、角色清单、有依据箭头与待查项的示例，不是各行业通用模板；不得把其中角色和关系直接搬到其他行业，也不得用示例替代目标行业证据。</li><li><strong>严守禁用域</strong>：目标若触及个人资料、政治网络或敏感行业，不默认沿用 S02；S01 也不能作为这些领域的替代路径，应暂停并重新界定范围。</li><li><strong>连线从严</strong>：初版连线先限定为资源、信息、服务流；区分“有依据的连线”“假设性连线”“待查项”；有依据才画线，方向有依据才标方向；不得推断关系强弱、时间状态或正式证据等级。</li><li><strong>参与者与受影响者不混层</strong>：不得把受影响者自动写成具有直接交易、股权或监管关系的参与者；不得把不同立场写成影响力或联络关系。</li><li><strong>缺口具体化</strong>：缺口写到“缺谁、缺哪条关系、缺哪类证据”；未知处写“证据不足”或“待查”，不得用模糊措辞带过，也不得把未知写成不存在。</li><li><strong>控制结论强度</strong>：不得写终稿、穷尽图、验证完成、尽调结论或事实认定；不得把“可作初版骨架”扩写为“可直接套用于任何行业的确定关系图”；必须保留可修订属性。</li><li><strong>来源沉默不等于共识</strong>：S01 未述及的事项不等于其赞同或反对，S02 未述及的事项同样如此；不得对两项来源评分、加权、排优劣或强行合成统一规则。</li><li><strong>术语统一</strong>：统一使用“初版图/初版参与者关系图”“参与者”“受影响者”“角色待定”“有依据的连线”“假设性连线”“待查项”；英文术语首次出现可括注原文；少用形容词，多写动作、判据和限制条件。</li><li><strong>结尾干净</strong>：以验收清单或一句话收束，不加来源表、状态块、脚注式来源汇总或附录式来源列表。</li></ol>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

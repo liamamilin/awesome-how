@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么通过给别人讲解来加深自己的理解？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么通过给别人讲解来加深自己的理解？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：交给成稿步骤</h1>
+<p>&gt; <strong>本步核验声明</strong> 本步未能打开任何公开网页（非交互执行，网络读取请求被拒绝），因此<strong>没有新增原文核对</strong>。下文所有外部来源的事实、数字和链接均转引 03 的检索记录与 04 的综合记录，<strong>统一按“未核实（04、05 均未独立复核）”处理</strong>。03 记录：S1 仅摘要（全文订阅）、S2 全文可读、S3 全文可读、S4 全文可读、S5 全文可读；这些访问状态本身也来自 03，本步未复验。成稿不得写成“本文已核对全文/原文”。</p>
+<hr>
+<h2>一、读者画像</h2>
+<h3>1.1 主读者</h3>
+<ul><li><strong>是谁</strong>：以中文阅读的成人自学者、学生、知识工作者。正在学一门有概念难度的内容（如数学、物理、编程、理论性课程或需要理解概念的工作知识），想知道“讲给别人听”能不能帮自己学得更好、该怎么用。</li><li><strong>认知起点</strong>：多半听过“费曼技巧”或“教别人是最好的学”，但把它当成一种模糊的“讲一遍就懂了”的窍门；不知道要区分真实听众、假想听众、写作、录视频和面对面互动，也不知道“教学预期”可能比事后讲一遍更关键。</li><li><strong>典型疑问（成稿需要逐一触及）</strong>：<ol><li>讲解真能加深理解吗，还是只是自我感觉良好？</li><li>它为什么可能有效？是记住了、组织清楚了，还是发现了自己哪里不会？</li><li>一定要有真人听众吗？没别人可讲时怎么办？</li><li>我该在什么时候讲、怎么讲、讲完做什么？</li><li>哪些说法其实证据不足、不能当定论？</li></ol></li><li><strong>阅读场景</strong>：手机或网页单篇文章，可能先扫读开头和小标题；需要结论前置、段落短、少堆术语。</li><li><strong>知识默认值</strong>：不假设有研究方法训练，不默认知道元分析、效应量 g、95% 置信区间、调节效应、直接教学/间接教学、社会在场、提取练习、生成性加工等词。术语首次出现必须用白话解释并尽量配例子。默认读者<strong>没有看过</strong> 01–04 任何一步，成稿必须自足。</li><li><strong>潜在误解（成稿要主动预防）</strong>：<ul><li>“讲解一定比普通学习好”；</li><li>“讲得顺、有信心 = 真正理解”；</li><li>“费曼本人提出了四步法”；</li><li>“向真人讲一定比写下来或对假想听众讲更好，而且越真实越好”；</li><li>“写解释、录音、对假想听众讲、面对面教是一回事”；</li><li>“学完临时讲一遍就够了”；</li><li>“有研究效应量，所以日常照做必然有效”。</li></ul></li></ul>
+<h3>1.2 次要读者</h3>
+<p>正在组织同伴学习、课堂或学习社群的读者，想知道“真实同伴互教”怎么被组织过、哪些只是实践主张。但产品/工具设计、课程设计、教师培训、演讲训练不在本文服务范围（见第二节）。</p>
+<h3>1.3 读完应能带走的收获</h3>
+<ol><li>说出“讲解”不是一个单一动作，而是按听众、互动、评价、时机区分的一族做法；</li><li>说出“加深理解”至少包括保持、迁移、结构化、缺口识别、元认知校准等不同指标，表达流畅不等于理解；</li><li>准确复述本组证据的三个核心信号（教学预期、非互动教学可行但有边界、真人互动的方向性信号与压力风险并列）；</li><li>举出至少三条“证据不足、尚无定论”；</li><li>设计一次自己的尝试：学前设讲解任务 → 带预期学 → 脱稿讲 → 卡住回补 → 再讲 → 练习检验；</li><li>不把实践记录当效果证据，不把综合推论当研究结论。</li></ol>
+<hr>
+<h2>二、问题界定</h2>
+<h3>2.1 核心问题（必须围绕它回答）</h3>
+<p>&gt; <strong>把“向别人讲解”作为手段、把“加深自己的理解”作为目的，两者之间是什么关系，在什么条件下成立、如何操作、边界在哪里？</strong></p>
+<p>成稿必须回答三层：</p>
+<ol><li><strong>事实层</strong>：讲解相对于单纯学习（重读、独自总结等）是否与更好的学习结果相关/因果相关？在哪些指标上成立？</li><li><strong>机制层</strong>：可能经由什么过程起作用（提取练习、生成性加工、社会在场等）？哪些有直接证据，哪些只是理论推测？</li><li><strong>边界层</strong>：对谁、对什么材料、在什么听众与反馈条件下更可能有效、何时失效或反而有害？哪些问题现有证据回答不了？</li></ol>
+<h3>2.2 在范围内</h3>
+<ul><li>“解释行为对解释者自身认知”的影响与机制；</li><li>真实听众、假想听众、录像/录音、书面解释、面对面同伴教学这些形式之间的异同与证据分别；</li><li>学前教学预期与学后实际讲解的作用差异；</li><li>互动、反馈、社会在场/压力的作用与未定之处；</li><li>基于证据可试行的流程（必须标为综合推论），以及用练习检验的必要性；</li><li>对流行说法（“费曼技巧”）的溯源提醒与证据澄清。</li></ul>
+<h3>2.3 明确不覆盖（成稿不要展开）</h3>
+<ul><li>课程设计、教师培训、课堂提问技巧、教学评估；</li><li>演讲与表达能力（克服紧张、语言组织、让听众满意），除非直接关系讲解者自己的理解；</li><li>说服、科普传播、写爆款文章；</li><li>一般学习法综述（间隔重复、睡眠、笔记工具等），除非作为讲解的对照条件出现；</li><li>产品与工具设计（AI 陪练、学习 App、社群共学产品）；</li><li>对单个人做心理/焦虑干预建议（“若紧张可降级”只能作为条件性选项，不展开为治疗方案）。</li></ul>
+<h3>2.4 核心概念与区分（成稿须准确且白话化）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">概念</th><th scope="col" class="align-left">工作定义</th><th scope="col" class="align-left">为什么不能混用</th></tr></thead><tbody><tr><td class="align-left">向真实听众讲解（直接教学）</td><td class="align-left">面对面或同步向真实对象讲，对方可提问、反馈、补充解释</td><td class="align-left">互动性最高的一类；与小类证据强弱不同</td></tr><tr><td class="align-left">间接教学 / 非互动教学</td><td class="align-left">录视频、写解释、讲给假想或匿名/远程只听对象</td><td class="align-left">可无真实听众；不是“面对面”的同义词</td></tr><tr><td class="align-left">带着教学预期学习（准备教）</td><td class="align-left">学习时就预期之后要教别人</td><td class="align-left">与“学完才去讲”是不同变量；S1 显示两者结果不同</td></tr><tr><td class="align-left">自我解释</td><td class="align-left">对自己解释材料</td><td class="align-left">邻近但不同构念，证据不能直接挪用</td></tr><tr><td class="align-left">提取练习</td><td class="align-left">从记忆中取出知识</td><td class="align-left">S3 列出的可能机制之一，也常作为对照条件；本组来源无“讲解 vs 提取练习”头对头结论</td></tr><tr><td class="align-left">书面解释 / 写作整理</td><td class="align-left">写下解释给他人或假想他人看</td><td class="align-left">与口头讲、真实互动不同操作；结果混合</td></tr><tr><td class="align-left">教学式课堂（LdL）</td><td class="align-left">教师设计的角色分工、学生互教、教师兜底</td><td class="align-left">是教学组织方法，不是个人自学技巧，缺讲解者学习结果</td></tr></tbody></table></div>
+<p><strong>“加深理解”的指标分层</strong>：保持、迁移、结构化、缺口识别、元认知校准、表达质量。本组研究多用即时或延迟的保持、理解、问题解决测验；迁移、长期保持、元认知校准、真实复杂任务证据较少。<strong>成稿必须显式保留“讲得清楚/讲得顺 ≠ 理解加深”这个缺口</strong>，并将其作为提醒而非已被某研究证实的结论。</p>
+<h3>2.5 成稿要回答的检索子问题（对应 01 的六个子任务，检查覆盖用）</h3>
+<ol><li>构念与操作化是否讲清；2. 效果证据及其对照、指标；3. 机制证据强度；4. 听众与互动条件；5. 失效条件与副作用；6. 外推限制。成稿不必按此顺序排版，但上述内容不能整体缺失。</li></ol>
+<hr>
+<h2>三、可用证据清单（带链接）</h2>
+<p>&gt; 全部链接在下方统一列出；<strong>本步未打开任何一条</strong>。状态栏中“03 记录”是 03 声称的打开结果，“04/05 核对”均为未核实。事实部分仅列 03 记录、04 已转引的内容，未新增任何未见于上游的数字或断言。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">来源</th><th scope="col" class="align-left">类型与设计</th><th scope="col" class="align-left">关键记录内容（转引）</th><th scope="col" class="align-left">链接</th><th scope="col" class="align-left">03 记录状态</th><th scope="col" class="align-left">04/05 核对</th></tr></thead><tbody><tr><td class="align-left">S1</td><td class="align-left">Kobayashi（2024），*Educational Psychology Review* 36, 26，2024-02-28 在线</td><td class="align-left"><strong>元分析</strong>（摘要称 39 项研究；另 14 项比较），非新实验</td><td class="align-left">教学 vs 无教学预期的单纯学习：总效应 g=0.27，95% CI [0.15, 0.39]。调节：学习时有教学预期、之后实际教学 g=0.48 [0.34, 0.63]；学习时无教学预期、之后才教学 g=-0.02 [-0.14, 0.11]，与零差异不显著。另有 14 项比较“有预期学习并实际教学” vs “有预期学习但不教学”：g=0.38 [0.17, 0.60]。摘要称该调节作用不受比较组学习策略以及书面/非书面教学模式影响</td><td class="align-left">https://link.springer.com/article/10.1007/s10648-024-09871-4</td><td class="align-left">仅摘要；全文订阅</td><td class="align-left">未核实</td></tr><tr><td class="align-left">S2</td><td class="align-left">Kobayashi（2019），*Frontiers in Psychology*，2019-01-11 在线</td><td class="align-left"><strong>视角/再分析文章</strong>，不是新的对照实验；对既有元分析数据再分析并补入两项研究</td><td class="align-left">带直接教学预期去学习 g=0.50；带间接教学预期去学习 g=0.27；带直接预期后实际直接教学 g=0.84；带间接预期后实际间接教学 g=0.48；没有教学预期却做间接教学 g=0.23。作者强调直接教学比较组很少（表中 k=4），直接与间接教学的实验研究更少，现有证据“仍然不足，且存在例外”；机制无单一满意解释（提问与回答/从学生获得信息/动机增强都可能）</td><td class="align-left">https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2018.02755/full</td><td class="align-left">全文可读，开放获取</td><td class="align-left">未核实</td></tr><tr><td class="align-left">S3</td><td class="align-left">Lachner, Hoogerheide, van Gog, Renkl（2022），*Educational Psychology Review* 34, 575–607，2021-11-03 在线</td><td class="align-left"><strong>理论性文献综述</strong>，不是元分析；纳入研究含大量未正式发表灰色文献</td><td class="align-left">非互动教学也可产生收益，但近年有重复失败、零效应甚至负效应。归纳三条可能机制：提取练习、生成性加工、社会在场（非互斥）。综述转述：通过摄像头教一个真实但只听不言的远程对象，对即时和延迟问题解决测验有损害，对迁移尤其不利；教假想对象既未损害也未改善。口头与书面比较不完全一致：部分研究口头优于重读，书面未必优于重读，复杂材料下口头优于书面。非互动教学更适合复杂概念性知识，对基础概念或程序性知识收益不明显。基于有限证据建议：先带“之后要教”的预期学习、口头脱稿讲、讲后回读。作者称边界条件研究还很初步</td><td class="align-left">https://link.springer.com/article/10.1007/s10648-021-09643-4</td><td class="align-left">全文可读，开放获取</td><td class="align-left">未核实</td></tr><tr><td class="align-left">S4</td><td class="align-left">Scott Young（2024-03-26），个人博客</td><td class="align-left"><strong>实践者自述</strong>，不是实验报告；无对照、无测量、无延迟后测</td><td class="align-left">作者称“费曼技巧”这一学习建议由他推广，只是“松散地基于”费曼的实践。做法：选理解不好的概念；在白纸上写解释，“仿佛正在讲给别人听”；卡住时回教材或笔记补缺；只在暴露概念性误解、自己觉得不通且概念居课程中心时用；针对具体卡点；用类比、图示、例子；不拿自解释替代练习题；仍不通则找另一种解释或另一位讲解者。称在 MIT Challenge 中反复使用并保留几十页手写解释；实际结果未独立核实。其操作更接近<strong>非互动、书面、假想教学</strong></td><td class="align-left">https://www.scotthyoung.com/blog/2024/03/26/5-keys-feynman-technique/</td><td class="align-left">全文可读，无付费墙</td><td class="align-left">未核实</td></tr><tr><td class="align-left">S5</td><td class="align-left">Jean-Pol Martin / LdL（1987 年教学报告及主页）</td><td class="align-left"><strong>教师实践报告</strong>，不是对照实验；无讲解者学习结果的量化报告</td><td class="align-left">LdL 是教师设计的课堂互动方法，不是个人自学技巧。1987 年做法：三人小组把课文切成短段（第 11 课切成六段，每段约 40 词），课内准备约 20 分钟；组内角色轮换生词讲解、朗读、准备检查理解的问题；生词讲解者自己组织释义，每讲一处用问题确认理解；朗读者要求同学合书、看眼神、必要时重复难点；提问者准备检查难点的问题；教师可随时插入练习、语法说明或总结，最后澄清、结构化、总结；语法等超出学生能力的主题仍由教师主讲；文化报告限 10 个要点、10 分钟内，不能照读，要记住后用自己话讲，并请同学摘要或复述。主页中“学生发言比例上升、主题更清楚、教师更容易发现理解缺口”等是项目主张，非测量。主页自述 1998—2020 为主要信息源、现作档案保留不再更新；1987 年信要求小组不超过 20 人、学生自律合作，后来补记称 30 人以上也成功且更早移交教学职能</td><td class="align-left">https://www.ldl.de/ ；<a href="https://www.ldl.de/text-und-grammatikpraesentationen-landeskundliche-referate-d.html" rel="noopener noreferrer">https://www.ldl.de/text-und-grammatikpraesentationen-landeskundliche-referate-d.html</a></td><td class="align-left">两页全文可读；1987 年信为德文，03 要点摘译</td><td class="align-left">未核实</td></tr><tr><td class="align-left">（排除）</td><td class="align-left">Mazur Group, *Peer Instruction Users&#x27; Manual* 书目页</td><td class="align-left">仅用于 02 排除项核验，<strong>不计入研究证据</strong></td><td class="align-left">—</td><td class="align-left">https://mazur.harvard.edu/publications/peer-instruction-users-manual</td><td class="align-left">书目页可读</td><td class="align-left">未核实；成稿不要把它当证据引用</td></tr></tbody></table></div>
+<p><strong>证据分级口径（成稿须沿用）</strong>：</p>
+<ul><li><strong>研究证据</strong>：S1 元分析（摘要）、S2 再分析/视角文章、S3 叙述性综述。可回答“与学习结果的关系”及机制讨论，但各有获取与设计限制。</li><li><strong>实践记录</strong>：S4、S5。只能回答“有人这样做过、步骤可以这样操作”，<strong>不能回答“照做是否提高理解”</strong>。</li><li><strong>综合推论</strong>：04 的闭环流程及本步的解释性判断。不是任何单一来源已整体验证的方案。</li><li>不按来源数量投票、不把 S1 与 S2 当两项独立重复验证（同一作者、主题相邻）、不把 S3 转述的原始实验当作已核对原文。</li></ul>
+<hr>
+<h2>四、可引用的推论及其边界</h2>
+<p>每条给出：<strong>可用表述</strong>（成稿语言）、<strong>依据</strong>、<strong>必须保留的限定</strong>、<strong>不得写成</strong>。</p>
+<h3>A. 证据级可陈述（仍受“未核实/仅摘要”限制）</h3>
+<p><strong>A1. 讲解的收益可能取决于学习时是否先有“要教别人”的预期，而不只是事后讲一遍。</strong></p>
+<ul><li>依据：S1 摘要：有预期后教学 g=0.48 [0.34, 0.63]；无预期后教学 g=-0.02 [-0.14, 0.11]；总效应 g=0.27 [0.15, 0.39]；有预期且实际教学 vs 有预期不教学 g=0.38 [0.17, 0.60]。</li><li>限定：仅见摘要；人群、纳入研究质量、发表偏倚、具体测量指标未核实；效应量为合并结果，不能直接外推到中文日常自学、长期保持或复杂工作任务。</li><li>不得写成：“学完再讲一定没用”（S1 的 -0.02 与 S2 的无预期间接教学 g=0.23 比较对象/模型不同，并列呈现，不可互相抵消或外推）；“只有这一种方法有效”。</li></ul>
+<p><strong>A2. 没有真实听众，讲解仍可能帮助学习；但这不等于它与真人互动等效。</strong></p>
+<ul><li>依据：S2 间接教学 g=0.48（带间接预期后实际间接教学）、无预期间接教学 g=0.23；S3 确认非互动教学可有效；S4 是书面假想教学实践。</li><li>限定：S2 是再分析、组数少；S3 是叙述综述且含灰色文献；S4 无对照；“写、录视频、对假想听众讲”不是同一种操作。</li><li>不得写成：“不用找真人，效果一样”。</li></ul>
+<p><strong>A3. 面对面、可互动的直接教学在有限研究里显示出更大的点估计，但证据不足且有例外。</strong></p>
+<ul><li>依据：S2 直接预期学习 g=0.50 vs 间接预期学习 g=0.27；直接预期后实际直接教学 g=0.84 vs 间接预期后实际间接教学 g=0.48；直接教学比较 k=4；作者自述“仍然不足，且存在例外”。</li><li>限定：0.84 与 0.48 是两个独立效应量，<strong>不等于</strong>直接教学与间接教学的差异已经统计显著；作者未宣称优越性定论；实验多为人工情境，真实课堂的责任感、了解学生、反复教学机会可能不同；机制未定。</li><li>不得写成：“真人互动一定更好”“越真实越好”。</li></ul>
+<p><strong>A4. 社会在场/被真实对象注视的压力可能过高，从而削弱甚至损害学习表现；“真实但只听不言”的远程对象实验尤其如此。</strong></p>
+<ul><li>依据：S3 转述两项实验：摄像头教真实但只听不言的远程对象，对即时和延迟问题解决测验有损害，对迁移尤其不利；教假想对象既未损害也未改善。</li><li>限定：<strong>这是综述转述的原始实验，本组未核对原文</strong>，成稿必须写成“据该综述转述”或类似归属；S3 作者同时指出边界条件研究初步。</li><li>不得写成：“面对真人学习更差”或“实验证明摄像头教学有害”。必须与 A3 <strong>并列呈现</strong>，不裁决哪一方成立。</li></ul>
+<p><strong>A5. 口头 vs 书面、以及材料类型，存在混合结果。</strong></p>
+<ul><li>依据：S3：部分研究显示口头解释优于重读，书面解释未必优于重读；复杂材料下口头优于书面；比较整体不完全一致，属初步结论；非互动教学更适合复杂概念性知识，对基础概念或程序性知识收益不明显。S4 的核心实践是书面写解释，不是口头。</li><li>限定：综述的初期判断；S4 是个人实践，不能作为“书面优于口头”的证据，也不能据此说“书面无效”。成稿不得宣称口头在所有材料/人群都更优，也不得贬低书写形式。</li><li>不得写成：“写下来没用”“必须开口讲才有效”。</li></ul>
+<p><strong>A6. 三条可能机制并列，均未被单独证实为主导。</strong></p>
+<ul><li>依据：S3：提取练习、生成性加工、社会在场，三者不互斥；S2 作者称机制无满意解释，提问回答、获得学生信息、动机增强都可能。</li><li>限定：机制是理论解释与间接推论，不能把其中任一条写成“已证明的原因”。</li><li>不得写成：“讲解有效的唯一原因就是提取练习”。</li></ul>
+<p><strong>A7. 教学预期的调节作用摘要称不受比较组策略与书面/非书面模式影响，但这不回答“互动性是否重要”。</strong></p>
+<ul><li>依据：S1 摘要；S2 讨论互动性。两者问题不同。</li><li>限定：<strong>仅摘要陈述，方法未核实</strong>；不能据此否定 S2，也不能用 S2 否定 S1。</li></ul>
+<h3>B. 实践记录可支持的范围</h3>
+<p><strong>B1. “有人这样实践过，步骤可以这样组织”，仅此而已。</strong></p>
+<ul><li>依据：S4 描述书面假想教学、卡住回补、不替代练习；S5 描述课堂真实互教流程。</li><li>限定：两者都无对照、无量化学习结果；S4 的 MIT Challenge 结果未独立核实；S5 主页项目主张不是测量；LdL 做法随年代变化（1987 年小组≤20 人，后来 30 人以上也报告成功），不能把 1987 年细节当唯一标准。</li><li>不得写成：“照这套步骤做就能提高理解”“LdL 已被证明有效”。</li></ul>
+<p><strong>B2. “费曼四步法”归属费曼本人——未核实。</strong></p>
+<ul><li>依据：S4 明说该建议由他推广，“松散地基于”费曼实践。</li><li>限定：成稿应写成“常见的‘费曼技巧’版本常被追溯到……推广者自己表示……；费曼本人是否提出该步骤，未核实”。不要编造费曼原话或出处。</li></ul>
+<h3>C. 综合推论（必须显式标为推论/建议，不是已验证结论）</h3>
+<p><strong>C1. 更稳妥的用法是把“讲解”嵌成闭环，而不是学完附加一个动作。</strong></p>
+<ul><li>表述示例：“一个与现有证据方向一致、但未被整体检验的做法是：学前先设真实讲解任务，带着它学，学后先脱稿讲，卡住回材料补漏，补完再讲，最后回读并做练习检验。”</li><li>依据：S1 预期调节；S2 预期与互动方向；S3 建议（预期—口头脱稿—讲后回读）；S4 的卡住回补与“不替代练习”。</li><li>边界：<strong>“预期—学习—讲解—卡住—回补—再讲—练习”整条链没有直接实验检验</strong>；S3 与 S4 不是同一操作（口头 vs 书面）。</li><li>不得写成：“研究证明这套七步法最有效”“标准方案/最佳实践”。</li></ul>
+<p><strong>C2. 分步依据强度（若成稿给出步骤，建议逐条标注强弱，可用脚注或括注）</strong></p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">步骤（04 流程）</th><th scope="col" class="align-left">依据</th><th scope="col" class="align-left">强弱/限定</th></tr></thead><tbody><tr><td class="align-left">只挑概念卡点，不替代练习</td><td class="align-left">S4 实践建议 + S3 “复杂概念材料更可能受益”综述判断</td><td class="align-left">方向一致；何时用、用多少、是否优于练习无直接对照</td></tr><tr><td class="align-left">学前设定讲给谁、讲什么、何时讲的讲解任务（能约真人就约，约不到也保留预期）</td><td class="align-left">S1 预期调节；S2 预期分组；S3 建议；S5 课堂任务结构</td><td class="align-left">研究侧证据较强但 S1 仅摘要；S5 无效果对照</td></tr><tr><td class="align-left">带着“要讲”去学，边学边重组、准备例子/图示、预想提问</td><td class="align-left">S3 生成性加工机制；S5 角色准备</td><td class="align-left">具体做法属综合推论</td></tr><tr><td class="align-left">学后先脱稿讲（真人优先；没有时录音/视频/假想听众；书面可作为低门槛形式）</td><td class="align-left">S3 有限建议；S2 间接教学；S4 书面实践</td><td class="align-left">口头 vs 书面混合；不能宣称等效</td></tr><tr><td class="align-left">卡住就停、回材料补、只重讲卡住处；仍不通换解释或找人</td><td class="align-left">S4 实践 + S3 “讲后回读”建议</td><td class="align-left">完整循环缺直接实验</td></tr><tr><td class="align-left">有真人时请对方复述/提问/指出听不懂，课堂可角色轮换、听者摘要复述、教师兜底</td><td class="align-left">S2 互动方向；S5 LdL 流程；S3 社会在场风险</td><td class="align-left">课堂流程仅实践记录；互动收益与压力风险并列</td></tr><tr><td class="align-left">若真实注视带来明显紧张，可先用小范围、录音或假想听众，再逐步增加互动</td><td class="align-left">S3 高社会在场风险 + 综合推论</td><td class="align-left"><strong>纯推论</strong>，无直接实验支持“降低压力能提升学习”</td></tr><tr><td class="align-left">讲完回读并做练习，不把“讲得顺”当“已经理解”</td><td class="align-left">S3 回读建议；S4 “不替代练习”</td><td class="align-left">用练习作检验属综合推论；“流畅≠理解”是提醒而非某个实验结论</td></tr></tbody></table></div>
+<p><strong>C3. “说明性解释”与“整合”</strong>：成稿可以把 S1–S3 的机制叙述整合为“预期—生成—提取/暴露卡点—回补—练习”的通俗解释，但必须写成“可能经由”“一种合理理解是”，不得写成机制已被证实。</p>
+<h3>D. 不得写入 / 必须标注“证据不足”的内容</h3>
+<ol><li>完整闭环（预期待讲—学习—脱稿讲—卡住回补—再讲—练习）整体优于常规学习的直接证据；</li><li>讲解相对于提取练习、自我解释、独自总结、“重读”的<strong>头对头净效应排序</strong>（S1 只称比较组策略在摘要层面不影响调节，不能替代直接比较结论）；</li><li>口头 vs 书面孰优的定论；</li><li>最优剂量、频次、单次时长、最佳时机；</li><li>长期保持、远迁移、元认知校准是否受益；</li><li>中文日常自学、成人职业学习、长期项目中的效应；</li><li>失败/负效应的普遍性与发生比例（S3 只说有重复失败、零效应、负效应，具体比例未提供）；</li><li>听众专业程度、反馈类型、评价压力的边界规律；</li><li>讲解者焦虑、先验知识等个体差异的调节；</li><li>“费曼四步法”归属费曼本人；</li><li>“越真实越有效”或“真人无用”任一边的单边结论；</li><li>任何未出现在 03/04 记录中的具体研究、作者、数字、比例、原话；需要补充时只能写“证据不足/未核实”，<strong>不得编造</strong>。</li></ol>
+<hr>
+<h2>五、必须并列保留的三组张力（不得单边化）</h2>
+<ol><li><strong>真实听众</strong>：S2 点估计提示直接教学更大（0.84 vs 0.48，k=4） <strong>vs</strong> S3 转述高社会在场可能损害（摄像头/只听远程对象，迁移尤其不利；假想对象无损害无改善）。成稿必须两边并写，说“不能据此说越真实越好，也不能说真人无用”；0.84 与 0.48 不是两者差异显著性的证据。</li><li><strong>口头 vs 书面</strong>：S3 部分研究口头优、书面未必优、复杂材料口头优 <strong>vs</strong> S4 的实际做法是在纸上写假想解释。不能把 S4 当“书面更优”证据，也不能把 S3 读成“书面无效”。</li><li><strong>事后讲一遍</strong>：S1 无预期后教学 g=-0.02 [-0.14, 0.11] <strong>vs</strong> S2 无预期间接教学 g=0.23。比较对象与模型不同，并列不裁决；共同提示是“不能假定学完随便讲一遍稳定有效”，但不能把 -0.02 外推为所有无预期讲解都无效。</li></ol>
+<p><strong>易误读点</strong>：S1 的“调节作用不受书面/非书面教学形式影响”与 S2 的“互动性可能是决定因素”不是同一问题，不能互相推翻，也不能合并为一个结论。</p>
+<hr>
+<h2>六、逐条写作约束（成稿必须遵守）</h2>
+<ul><li><strong>W1 来源与核验表述</strong>：涉及外部研究或实践者时，写明来源类型（元分析/再分析/叙述综述/个人实践/教学报告）与访问状态（S1 仅见摘要；S4、S5 为实践记录；S2、S3 为综述性研究文本）。<strong>不得声称本步或 04 打开过网页、读过全文</strong>。建议文末写：“来源链接来自上游检索记录（03）；04、05 未能独立复核，全部来源标注未核实。”</li><li><strong>W2 本步核验声明</strong>：可以（建议）在文末或文首用一句话说明“本文的外部来源为二次转引，未在本轮逐一复核原文；仅见摘要或实践记录之处已标注”。不要把“未核实”藏起来。</li><li><strong>W3 链接规范</strong>：每个外部来源首次出现给可点击原链接；只用第三节列出的链接，不新增未在 03/04 出现的 URL 或文献。</li><li><strong>W4 四层分离</strong>：全文清楚区分“研究观察到什么（事实）”“作者如何解释（机制/主张）”“本步综合推论（建议、流程）”“实践记录（有人这样做过）”。禁止用同一种语气混写。</li><li><strong>W5 数字纪律</strong>：只使用第三节的数字（g=0.27 [0.15, 0.39]、g=0.48 [0.34, 0.63]、g=-0.02 [-0.14, 0.11]、g=0.38 [0.17, 0.60]、g=0.50、g=0.27、g=0.84、g=0.48、g=0.23、k=4、39 项、14 项）。不新造样本量、比例、时长、百分比、效应量。若需说明“效应量 g 是两组平均差异的标准化指标”，可作为通识解释，但不给“小/中/大”评级，也不跨来源比较 0.84 与 0.48 的大小。</li><li><strong>W6 统计表述</strong>：不说“显著优于”除非写的是“与零差异不显著”这类原文含义；对 S1 的 -0.02 写成“与零差异不显著”；不把置信区间不含 0 说成“证明”；不把点估计差说成“显著差异”。</li><li><strong>W7 禁止效果外推</strong>：任何研究结果必须同时带条件（人群、材料、对照、指标），并明确不可直接外推到中文日常自学/成人职业学习/长期项目。至少写一次人群、场景、时长外推限制。</li><li><strong>W8 实践记录定性</strong>：S4、S5 只能写成“有人这样实践/这样组织过”“步骤可操作”，不得进入“有效/证明/研究表明”句式；不把 S5 主页项目主张当测量结果。</li><li><strong>W9 费曼归属</strong>：如提“费曼技巧”，必须说明是常见叫法，S4 作者自称由他推广、只是松散基于费曼实践，费曼本人原始归属未核实；不编造费曼原话或故事细节。</li><li><strong>W10 避免单边结论</strong>：关于真人互动、口头 vs 书面、事后讲解，必须按第五节并列呈现；“越真实越好”“真人无用”“写没用”“学完再讲一定没用”“必须找真人”均不得出现。</li><li><strong>W11 允许且必须承认不确定</strong>：至少有独立一段写“哪些还不知道/证据不足”，覆盖：完整闭环、口头 vs 书面、剂量与时机、长期保持与迁移、元认知校准、中文/成人/职场外推、个体差异、负效应普遍性、机制主导权、以及“讲解 vs 提取练习/自我解释的头对头证据”缺口。</li><li><strong>W12 不回答越界问题</strong>：不写课程设计、教师培训、演讲技巧、说服传播、学习方法大全、App/产品建议；S5 的 LdL 只作为“实践样例”呈现，不展开成教学方案。</li><li><strong>W13 流程标注</strong>：可给闭环流程（04 第三节七步），但必须：①开篇或段首声明是“综合推论/可试行的做法，不是已被整体验证的标准方案”；②每步轻轻带一句依据类型，或至少整体列出依据来源与最强缺口；③结尾要求“记录讲前后能否独立解题/用练习检验”，不把讲得顺当理解。</li><li><strong>W14 读者自足</strong>：首次出现的术语（元分析、效应量 g、95% 置信区间、调节、直接教学/间接教学、非互动教学、社会在场、提取练习、生成性加工、元认知校准）必须白话解释；不假设读者看过前置文档或懂统计。</li><li><strong>W15 结论前置</strong>：开头 3–5 句给出“最短回答”，并立即附一句边界（这是综合推论/证据多为未核实/核心机制未定）；不把最重要的限定埋在文末。</li><li><strong>W16 语气与表达</strong>：不对读者说教、不夸大、不使用“科学证明”“彻底解决”“唯一正确的方法”“只要……就一定……”等绝对化说法；多用“可能”“在有限研究中”“现有记录提示”“尚未定论”。</li><li><strong>W17 身份与伦理</strong>：不编造个人轶事或“我亲测有效”；不冒充实测数据；不把未核实来源包装成已核实。</li><li><strong>W18 指标区分</strong>：凡提“加深理解”，至少说明研究常用即时/延迟的保持与问题解决测验，迁移、长期保持、元认知校准证据较少；明确“表达流畅/自信心上升 ≠ 理解加深”，并说明这是需要警惕的缺口而非已定结论。</li><li><strong>W19 标题与结构</strong>：标题直指问题（如“怎么通过给别人讲解来加深自己的理解”），不用标题党、不写“彻底改变学习”的夸张表达。</li><li><strong>W20 篇幅建议（非硬性）</strong>：面向手机/网页单篇，建议约 2500–4000 中文字；数字与细节留给表格或文末来源表，可读性优先。</li><li><strong>W21 禁用清单</strong>：不出现未在 03/04 中出现的具体研究/作者/年份/数据/引文；不出现来源清单之外的链接；不引用 Mazur 书目页作为研究证据。</li><li><strong>W22 一致性</strong>：S1 与 S2 同一作者、主题相邻，不得称为“两项独立重复验证”；S3 中“研究观察到”与“综述作者转述的原始实验”要区分；S3 转述的摄像头实验必须标明“据该综述转述”。</li><li><strong>W23 可行动但有限</strong>：给读者的建议用条件句（“如果你能约到真人……”“如果没有真人……”），并附“先用练习检验是否真的会用”，不承诺效果。</li><li><strong>W24 写作边界</strong>：只交付成稿正文；本步不替成稿做新调研、不新增外部来源、不改写上游数字。</li></ul>
+<hr>
+<h2>七、建议骨架（供成稿参考，非硬性）</h2>
+<ol><li><strong>开头最短回答</strong>（3–5 句）：教学预期 + 脱稿讲 + 卡点回补 + 练习检验的闭环；真人互动可能有增益但压力风险并存；整体为综合推论且来源未核实。</li><li><strong>先分清“讲解”和“理解”</strong>：四种形式谱系；六类指标；“讲得顺 ≠ 懂”。</li><li><strong>证据现状</strong>：A1–A7 附来源；三组张力并列；实践记录能证明什么、不能证明什么。</li><li><strong>可试行的闭环</strong>（标明综合推论，附每步依据/缺口表简版）。</li><li><strong>哪些还不知道</strong>（W11 清单，简洁列出）。</li><li><strong>来源与核验状态</strong>：S1–S5 链接表、访问状态、未核实声明、Mazur 页排除说明。</li></ol>
+<hr>
+<h2>八、交给成稿的一句话摘要</h2>
+<p><strong>请写一篇面向中文成人自学者的单篇科普：结论前置、术语白话、主体回答“讲解如何以及在什么条件下帮助讲解者自己理解”，以“先有教学预期再实际讲解”为最像证据的锚点，以“非互动教学可行但不等效、真人互动增益与压力风险并列、口头书面混合、机制未定”为边界，以一个明确标注为“综合推论、未被整体检验”的预期—学习—脱稿讲—卡住回补—再讲—练习闭环为可行动落点，并诚实披露 S1 仅见摘要、S2 是再分析、S3 是叙述综述、S4/S5 只是实践记录、全部来源在 04/05 未核实，以及完整闭环、剂量时机、长期保持与迁移、中文成人场景等证据不足。</strong></p>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

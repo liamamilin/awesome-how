@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>04 综合 · 怎么写一份让团队达成共识的技术方案文档？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么写一份让团队达成共识的技术方案文档？ · 六步成稿</p>
+  <h1><span class="step-no">04</span> 综合</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link is-active" href="04-synthesis.html" aria-current="page"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-04">
+<h1>04 综合：怎么写一份让团队达成共识的技术方案文档</h1>
+<p>&gt; <strong>本步核对状态（先读）</strong>：03 记录称，2026-12-23 已实际打开 S1–S4b 并抓取笔记；本步（04）尝试用只读请求再次打开 S1、S2、RFC 7282、Rust RFC README 与模板，均被当前运行环境以权限原因拒绝。因此，<strong>本步没有新打开或逐字复核任何网页</strong>。下文凡写“S1 写到”“作者认为”之处，均应理解为“据 03 调研笔记，S1 写到”；链接沿用 03 清单，本步未独立核对的部分按“未核实”对待。若 03 存在截断或转述偏差，本步无法独自发现。
+&gt;
+&gt; <strong>口径</strong>：以下把“共识”分为三个层面：文档是否写清、评审是否处理异议、决定是否可追溯。<strong>[证据级]</strong> 指来源直接陈述的做法或规则，不代表效果已被验证；<strong>[综合推论]</strong> 指本步跨来源拼合出的做法，原文没有直接说，也不是实证结论。“互证”仅指多个独立来源指向兼容做法，不等于实验数据的三角验证。A/B 仅表示文本类型，不用于给来源评分或加权。</p>
+<h2>1. 来源角色</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">来源与链接</th><th scope="col" class="align-left">语境与文本性质</th><th scope="col" class="align-left">在本题中能支持什么</th><th scope="col" class="align-left">不能支持什么</th></tr></thead><tbody><tr><td class="align-left">S1</td><td class="align-left">Malte Ubl，<a href="https://www.industrialempathy.com/posts/design-docs-at-google/" rel="noopener noreferrer">Design Docs at Google</a></td><td class="align-left">B 级实践者文章；Google 设计文档文化；首发 2020-07-06，更新 2022-05-27；不是 Google 官方流程文件</td><td class="align-left">设计文档的结构、取舍写法、评审形态与生命周期</td><td class="align-left">共识的操作化定义、因果效果；“Google 的做法”不能自动推广</td></tr><tr><td class="align-left">S2</td><td class="align-left">Michael Nygard，<a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions" rel="noopener noreferrer">Documenting Architecture Decisions</a></td><td class="align-left">B 级实践者文章兼早期经验报告；ADR；2011</td><td class="align-left">决策记录的字段、状态、后果，以及保留被替代记录</td><td class="align-left"><code>proposed → accepted</code> 之间的讨论与收敛过程；“达成共识”的机制</td></tr><tr><td class="align-left">S3</td><td class="align-left">Pete Resnick，<a href="https://www.rfc-editor.org/rfc/rfc7282.txt" rel="noopener noreferrer">RFC 7282</a></td><td class="align-left">A 级标准组织公开文本；Informational，不是 BCP；2014-06</td><td class="align-left">rough consensus 的原则：什么算共识、怎样处理异议、为什么不能唱票</td><td class="align-left">公司内部拍板机制、文档格式、团队实证效果</td></tr><tr><td class="align-left">S4a / S4b</td><td class="align-left">Rust RFCs 的 <a href="https://raw.githubusercontent.com/rust-lang/rfcs/master/README.md" rel="noopener noreferrer">流程 README</a> 与 <a href="https://raw.githubusercontent.com/rust-lang/rfcs/master/0000-template.md" rel="noopener noreferrer">提案模板</a></td><td class="align-left">A 级开源项目流程文本与模板；读取 <code>master</code>，未固定 commit</td><td class="align-left">RFC 提案内容、公开讨论、总结、sign off、FCP、处置与理由留痕</td><td class="align-left">Rust 之外的适用性、效果数据、当前实际流程是否仍与文本一致</td></tr></tbody></table></div>
+<p>注：S1a 作者简介与 S4 仓库首页仅用于核验作者身份与入口，不单独作为做法证据。</p>
+<h2>2. 证据级发现</h2>
+<h3>2.1 跨来源同向的命题</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">命题</th><th scope="col" class="align-left">来源</th><th scope="col" class="align-left">互证形态</th><th scope="col" class="align-left">不能从互证推出</th></tr></thead><tbody><tr><td class="align-left">先写清问题、背景和动机，再展开方案</td><td class="align-left">S1 的“背景与范围”“目标与非目标”；S2 的 Context；S4b 的 Motivation</td><td class="align-left">三个来源同向要求先交代问题或上下文</td><td class="align-left">这一顺序一定会提高共识率；S3 是原则讨论，不规定文档结构</td></tr><tr><td class="align-left">正文必须交代替代方案与取舍、代价</td><td class="align-left">S1 的备选方案；S4b 的 Drawbacks、Rationale and alternatives；S2 的 Consequences（正/负/中性）；S3 对未采纳异议要求给出理由</td><td class="align-left">两个来源直接规定格式，两个来源提供同向论证要求</td><td class="align-left">S2 未要求列出备选方案；S1 与 S4b 也未给“列几个、写多细”的标准</td></tr><tr><td class="align-left">决定和理由要可追溯</td><td class="align-left">S1 的组织记忆与修订链接；S2 的 ADR；S4a 的总结评论、会议回写、决策理由评论</td><td class="align-left">三个来源同向，但载体不同</td><td class="align-left">哪种载体更能促成共识；载体差异本身不能互证效果</td></tr><tr><td class="align-left">共识不是数票、不是全体一致，也不是沉默</td><td class="align-left">S3 明确展开；S4a 的 FCP 不要求所有参与者同意，由 sub-team 作出处置；S1 把共识列为文档功能但未定义；S2 有 proposed/accepted 状态但未写判定过程</td><td class="align-left">两个来源明确，另两个来源未操作化</td><td class="align-left">公司团队应如何指定判定者、如何设置申诉；S3 明言依赖 IETF 机制</td></tr><tr><td class="align-left">按歧义程度和决策重要性决定写不写、写多长</td><td class="align-left">S1 的不该写情形、mini doc、评审“overhead trap”；S2 仅针对架构上重要的决策、1–2 页；S4 针对重大变更走 RFC</td><td class="align-left">三个来源都给“值得写”设了门槛，但门槛标准不同</td><td class="align-left">统一的“重要性”判据；页数或期限可以直接移植</td></tr><tr><td class="align-left">决定后要更新、保留旧记录并接到执行</td><td class="align-left">S1 上线前更新与修订链接；S2 的 superseded 保留；S4a 的实质性修改另开新 RFC、在原 RFC 加注、实现 issue 跟踪</td><td class="align-left">三个来源同向，具体做法不同</td><td class="align-left">文档能否真正约束执行；更新是否提高共识</td></tr></tbody></table></div>
+<h3>2.2 仅由单一来源明确写到的内容</h3>
+<ul><li><strong>S1</strong>：大型项目约 10–20 页，mini design doc 约 1–3 页；先与熟悉问题的人快速迭代，再向更广受众评审；轻量做法是邮件加文档评论线程，较重做法是正式评审会；不必让所有进度都卡在广泛评审上；方案不模糊、没有真正取舍，或文档只是“实现手册”时，作者认为不必写；评审可能成为“overhead trap”。</li><li><strong>S2</strong>：一条 ADR 只记一个架构上重要的决策，1–2 页；存放在项目仓库，顺序编号且不重复使用；Context 使用价值中立的事实语言；Decision 用完整句和主动语态写“We will…”；Status 包括 proposed、accepted、deprecated、superseded；Consequences 必须列正面、负面和中性后果；被替代的旧记录不删除；应像“和未来开发者对话”一样写完整段落，而非只列要点。作者报告该格式自 2011 年 8 月起在若干项目使用，期间有 6–10 位开发者轮换参与并给出正面反馈，这是小样本自述。</li><li><strong>S3</strong>：不要只问“是否同意 A”，而要问“谁无法接受 A，具体理由是什么”；区分“单纯不喜欢”与“真正的工程问题”；所有问题都要处理，但不一定都满足；对未采纳的异议要给出有理由的解释；不能用人数直接判定，唱票、举手、humming 只能帮助找到讨论起点；即使多数人支持，也要主动询问是否还有人担忧或反对；冷漠、沉默、既无反对也无真实支持不构成有效共识；判定者需作技术判断并保留申诉空间。</li><li><strong>S4a / S4b</strong>：先通过讨论列表、论坛或 pre-RFC 征求意见；以 PR 提交，sub-team 指派负责人，讨论尽量在 PR 评论区进行，线下会议要点回写，修改用新提交保留痕迹；讨论较长时先写总结评论；进入 FCP 前 sub-team 成员全部 sign off，FCP 提案包含 merge、close 或 postpone；FCP 持续 10 个日历日、至少覆盖 5 个工作日并广泛通知；出现实质性新论点时 FCP 可取消并回到开发阶段；merge 或 close 后若线程未说清理由，sub-team 补充说明；接受不代表自动排期或必然实现，实现由 issue 跟踪；实质性修改通常另开 RFC 并在原 RFC 加注。模板要求摘要、动机、面向使用者的说明、面向实现者的技术说明、缺点、理由与备选方案、先例、未决问题、未来可能性。</li></ul>
+<h3>2.3 证据边界</h3>
+<p>四个来源都没有提供对照实验，也没有给出“采用某种文档结构后共识率提高多少”或“决策质量提高多少”的数据。S1 是实践者文章；S2 是小样本自述；S3 是原则性规范文本，且自述不改变 IETF 流程；S4 是绑定 Rust 治理的项目流程。它们能证明“这些文本公开这样写”，不能证明“照做就有效”。</p>
+<h2>3. 来源冲突与未决分歧</h2>
+<p>以下把可观察到的冲突、张力和未接合处并列呈现，不评分、不加权，也不替来源裁决。部分差异可能来自文档类型或治理语境不同，并不必然是逻辑矛盾。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">议题</th><th scope="col" class="align-left">一方</th><th scope="col" class="align-left">另一方</th><th scope="col" class="align-left">并列结论</th></tr></thead><tbody><tr><td class="align-left">“达成共识”的判定标准</td><td class="align-left">S3：rough consensus 是充分讨论后没有未处理的实质异议，不是全体一致或多数；冷漠不算共识；判定者需技术判断并留申诉空间。S4a：FCP 向所有利益相关方开放，但不要求全体同意；sub-team sign off 后作出处置；新实质论点可取消 FCP。</td><td class="align-left">S1：把“在组织内达成共识”列为设计文档功能，但没有定义由谁、按什么标准判定。S2：只规定 proposed 是利益相关方尚未同意、accepted 是已同意，未写明中间过程。</td><td class="align-left">S3 与 S4a 有明确的判定主体和程序；S1 与 S2 只使用“共识”或状态词，没有操作化。来源并不共享一个可直接照搬的定义，公司团队仍需自行写明判定规则。</td></tr><tr><td class="align-left">评审节奏：先找关键人，还是先广泛征询</td><td class="align-left">S1：等待正式评审可能拖慢进度，可以先找最关键的人获取反馈；也不必让所有进度都卡在广泛评审上。</td><td class="align-left">S3：即使多数人支持，也要主动问还有谁担忧或反对；沉默不等于共识。S4a：pre-RFC 公开征求意见，FCP 广泛通知并保留完整评论期。</td><td class="align-left">张力在于“早期集中反馈”与“广泛收集异议”如何分配。S1 也保留后续更广评审；S4 也先 pre-RFC。但各来源没有比较“先小范围后大范围”和“一开始就广泛”哪种更能达成共识。</td></tr><tr><td class="align-left">文档长度与模块粒度</td><td class="align-left">S1：大型项目经验区间约 10–20 页；mini doc 约 1–3 页。</td><td class="align-left">S2：大型文档很少被维护或完整阅读，一条 ADR 控制在 1–2 页。S4b：模板包含九个栏目，没有给页数建议。</td><td class="align-left">部分差异来自单位不同：S1 是项目设计文档，S2 是单条决策记录，S4 是重大变更提案。但“一个提案加若干 ADR”与“一份大设计文档”的取舍，来源没有给统一答案。</td></tr><tr><td class="align-left">变更时更新原文，还是另起新记录</td><td class="align-left">S1：系统未上线时设计变更“当然要”更新文档；若拆成新文档，至少从原文链接过去。</td><td class="align-left">S2：ADR 被替代后旧记录保留不删，用 superseded 指向替代记录。S4a：实质性修改通常另开新 RFC，并在原 RFC 中加注说明。</td><td class="align-left">S1 强调维护当前文档，S2 与 S4 强调保留历史并让新记录接续。两者可能分别适用于“提案正文”和“决策日志”两个层次，但来源没有说明如何在同一团队中并存。</td></tr><tr><td class="align-left">异步文档评论，还是同步评审会</td><td class="align-left">S1：轻量做法是邮件加文档评论线程；较重做法是作者向资深受众讲解的正式评审会；没有判断哪种更能达成共识。S4a：讨论主要在 PR 评论区，线下会议要点必须回写。</td><td class="align-left">S3：沉默不是共识，不能因为没人回复就认为异议已处理；必须主动追问。</td><td class="align-left">异步渠道便于留痕和并行参与，但存在把“没回复”误当“无异议”的风险；同步会议便于追问，但证据未显示其共识效果更好。来源没有提供异步与同步效果的比较数据。</td></tr><tr><td class="align-left">是否值得写长文档</td><td class="align-left">S1：方案不模糊、没有真正取舍，或文档只是“实现手册”时，不该写；评审本身可能成为 overhead trap。</td><td class="align-left">S2：架构上重要的决策应留 ADR，哪怕决策过程本身不复杂。S4：重大变更应走 RFC，并写缺点、备选方案和未决问题。</td><td class="align-left">三者的门槛不同：S1 看歧义与取舍，S2 看架构重要性，S4 看变更是否重大。它们可以并存，但没有共同测试来判定“重要”与“值得写”；也不能用 S2 或 S4 去证明所有决策都该写长文档。</td></tr><tr><td class="align-left">谁有权作出最终决定</td><td class="align-left">S3：由理解工作组宗旨、架构与技术要求的判定者作技术判断，必须有实际理由，并保留申诉空间。S4a：sub-team 成员全部 sign off，由 sub-team 作出 merge、close 或 postpone 处置。</td><td class="align-left">S1：可以先找最关键的人反馈，较重做法是向资深受众正式评审，但没有规定谁拍板。S2：只记录 proposed 与 accepted，没有决策主体。</td><td class="align-left">S3 与 S4 都反对用简单票数代替异议审查，但把权威分别放在主持人或工作组与 sub-team。公司团队由谁决定、如何申诉，来源没有直接答案。</td></tr></tbody></table></div>
+<h2>4. 综合推论：可操作答案</h2>
+<p>&gt; 以下全部是 <strong>[综合推论]</strong>：由本步从四个来源拼合或移植，不是任一来源的原文结论，也未经实证检验。适用于 5–20 人跨职能团队的安排，尤其属于待验证推论。</p>
+<h3>4.1 总推论：文档、规则、记录三件事</h3>
+<p><strong>单靠一份文档的格式不会产生共识。</strong> 更完整的推论性答案是：</p>
+<p>&gt; 一份用于讨论的<strong>提案文档</strong>，加上一条评审前写明的<strong>收敛规则</strong>，再加上一份决定后可追溯的<strong>决策记录</strong>。</p>
+<ul><li>提案文档负责让讨论有共同对象：事实、问题、目标与非目标、方案、备选、代价和未决问题。</li><li>收敛规则负责让异议有可结束的处理方式：什么算阻塞性异议、谁判定、到什么时候、依据什么理由、如何复核。</li><li>决策记录负责让决定在人和时间变化后仍可追溯：决定了什么、为什么、状态如何、被什么替代、在哪里执行。</li></ul>
+<p>这个三段式拼合自 S1 的文档功能、S2 的记录格式、S3 的异议审查和 S4 的公开流程；来源没有把它作为一个整体提出。缺少其中任何一段，都可能出现：有文档但没有真正的异议处理、有评审却没有理由、有决定却没有背景。</p>
+<h3>4.2 提案文档骨架</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">模块</th><th scope="col" class="align-left">写什么</th><th scope="col" class="align-left">依据与性质</th></tr></thead><tbody><tr><td class="align-left">背景与已知事实</td><td class="align-left">现状、约束、受影响的人或系统、已有决策；尽量只写事实，不夹带方案偏好</td><td class="align-left">S1 背景与范围、S2 Context、S4b Motivation，属证据级结构</td></tr><tr><td class="align-left">问题、目标与非目标</td><td class="align-left">要解决什么、成功标准是什么、哪些本来可以算目标但本次明确不做</td><td class="align-left">S1 的目标与非目标，属证据级</td></tr><tr><td class="align-left">建议方案</td><td class="align-left">高层实现策略、关键设计决定与边界；不写成逐步实现手册</td><td class="align-left">S1 实际设计、S4b 技术说明，属证据级；S2 的“We will…”适用于决定后的表述</td></tr><tr><td class="align-left">备选方案与不选理由</td><td class="align-left">至少写真正考虑过的其他方案和维持现状；按既定目标解释为何不选</td><td class="align-left">S1 备选方案、S4b Rationale and alternatives，属证据级；数量与详细程度未规定</td></tr><tr><td class="align-left">代价、后果与未决问题</td><td class="align-left">负面影响、中性后果、对其它团队或职能的影响、尚未解决的问题</td><td class="align-left">S4b Drawbacks 与 Unresolved questions、S2 Consequences、S1 跨职能关注点，属证据级</td></tr><tr><td class="align-left">共识状态与收敛规则</td><td class="align-left">当前状态、尚未解决的异议、判定者、截止时间、处置选项（接受/关闭/暂缓）、新论点如何处理</td><td class="align-left">S2 提供状态字段；其余是把 S3/S4a 的原则移植到团队文档，属<strong>综合推论</strong></td></tr><tr><td class="align-left">决定记录与执行链接</td><td class="align-left">决定句、日期、判定者、理由、后果、被何者替代、实现任务链接、下次复盘时间</td><td class="align-left">拼合 S2 字段、S4a 实现跟踪、S1 更新与复盘，属<strong>综合推论</strong></td></tr></tbody></table></div>
+<p>S1 的 mini doc 提示可以按规模压缩到 1–3 页；这说明骨架不应被理解为“每份方案都必须写满七段”。但具体压缩到什么程度仍无证据。</p>
+<h3>4.3 收敛规则</h3>
+<ol><li><strong>先定义“阻塞性异议”</strong>：把“我更喜欢 B”与“因具体成本、风险或约束而无法接受”分开。前者进入讨论但不自动阻塞；后者必须被逐条回应。这是把 S3 的区分移植为团队规则。</li><li><strong>指定判定者或小组，并要求逐条回应</strong>：判定者在开始前就明确；对每条阻塞性异议记录处理结果，未采纳也要写出理由，不能只报结论。这是把 S3 的判定者职责与 S4a 的理由评论移植到团队。</li><li><strong>写明评审窗口、通知范围和处置选项</strong>：事先约定谁需要被通知、截止时间，以及最终是接受、关闭还是暂缓；出现实质性新论点时延长或重新开启，而不是强行表决。这是把 S4a 的 FCP 结构缩小化；<strong>10 天 FCP 是 Rust 的特定规则，不应直接当作团队标准</strong>。</li><li><strong>不把沉默当同意</strong>：不能只发一句“有异议吗”然后到期视为通过；要主动问“谁无法接受、具体理由是什么”，并记录真实支持或接受意愿。S3 明确警告沉默与冷漠不构成有效共识。</li><li><strong>保留复核或申诉入口</strong>：对判定程序或理由有异议的人，可以向上级指定角色申请复核。这是 S3 申诉思路的团队化移植；公司里由谁复核、如何避免流于形式，来源没有证据。</li><li><strong>决定后写记录并接执行</strong>：用 S2 式短记录保存决定、状态、后果和被替代关系；把提案文档状态更新，并链接实现任务。实质性变化另起新记录并在旧记录加注，而不是悄悄改写历史。</li></ol>
+<h3>4.4 5–20 人跨职能团队的最小流程</h3>
+<ol><li><strong>作者写出短提案</strong>：用 4.2 的前五模块，控制在能读完的篇幅；同时写明判定者、评审窗口和处置规则。</li><li><strong>先做小范围预审</strong>：邀请最受影响的职能或人员提前看，修改后把未决问题留在文档中。对应 S1 的早期迭代；不要只找同级工程师。</li><li><strong>公开评审，围绕异议而非偏好</strong>：按“谁无法接受、具体理由是什么”收集意见，用一张表记录：异议、类型、回应、采纳或未采纳的理由、负责人。对应 S3 的提问方式与 S4a 的总结评论。</li><li><strong>进入结案窗口</strong>：通知所有受影响的人；没有新的实质性论点才按事先规则作决定；若出现新论点，暂停并补讨论。对应 S4a 的 FCP 结构。</li><li><strong>决定与留痕</strong>：判定者按接受、关闭或暂缓作出处置；说明每条阻塞性异议的处理结果；重大或长期有效的决定另写 1–2 页 ADR 式记录；旧记录不删除，用状态和链接标明替代关系。</li><li><strong>更新与复盘</strong>：提案文档标记最终状态；链接实现任务；假设变化时更新或另开新提案；值得复盘的方案在运行后回看哪些代价判断错了。对应 S1 的更新与复盘、S2 的 superseded、S4a 的实现 issue。</li></ol>
+<p><strong>跨职能部分的额外推论</strong>：在预审和公开评审阶段就纳入受影响的非研发职能，用他们能读懂的摘要说明影响，并把文档放在他们能访问的位置。S1 要求考虑跨职能关注点，S2 承认私有仓库中的 ADR 对非研发干系人可能不便，但没有验证替代做法。</p>
+<h3>4.5 什么时候不必写长文档</h3>
+<p>若问题本身清楚、没有真正取舍，写出来只是实现步骤清单，按 S1 的判断不应强行套用长设计文档流程。此时可以只留一份简短决定记录或任务说明。但这与 S2 为“架构上重要”的决策保留 ADR 可以并存：S2 要求保留背景与后果，不等于要求写成长提案。二者的交界仍需团队自行界定。</p>
+<h2>5. 证据缺口</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">缺口</th><th scope="col" class="align-left">为什么是缺口</th><th scope="col" class="align-left">现在能说什么、不能说什么</th></tr></thead><tbody><tr><td class="align-left">结果与因果证据</td><td class="align-left">四个来源都没有对照实验或量化结果</td><td class="align-left">可以说“这些文本规定或推荐了这些做法”；不能说“这种做法必然提高共识率或决策质量”</td></tr><tr><td class="align-left">5–20 人跨职能企业团队</td><td class="align-left">语境分别是大公司设计文档文化、IETF 式治理、Rust 开源项目和小范围 ADR 自述</td><td class="align-left">团队规则只能标为移植推论，不能标为已验证做法</td></tr><tr><td class="align-left">“共识”的定义与测量</td><td class="align-left">S1 未操作化，S2 跳过 proposed 到 accepted 的过程，S3 与 S4 依赖特定治理</td><td class="align-left">可以说“各来源对共识的处理方式不同”；不能说“团队怎样算达成共识已有公认答案”</td></tr><tr><td class="align-left">企业内的决策权与申诉</td><td class="align-left">S3 依赖主持人、工作组与申诉机制，S4 依赖 sub-team；S1、S2 未展开</td><td class="align-left">可以借鉴“明确判定者并让理由可被复核”的思路；不能判断在 5–20 人团队中由谁判定最合适</td></tr><tr><td class="align-left">跨职能参与方法</td><td class="align-left">S1 把跨职能关注点列为设计文档目的，但没有具体参与方法；S2 承认非研发访问私有仓库可能不便且未验证；S4 提到所有利益相关方，未给出参与效果数据</td><td class="align-left">可以设计早期参与流程；不能声称某种方式已证明能带来更高质量的共识</td></tr><tr><td class="align-left">经验参数与工具选择</td><td class="align-left">10–20 页、1–2 页、1–3 页、10 天 FCP，以及异步评论与正式评审的取舍，均无比较证据</td><td class="align-left">这些都是特定场景的经验或规则，不是通用标准；不能直接复制为团队制度</td></tr><tr><td class="align-left">文档对执行的约束</td><td class="align-left">S1、S4 写了更新和跟踪机制，S2 写了后果，但都没有执行结果数据</td><td class="align-left">可以说“来源建议接入执行跟踪”；不能说“写了文档就会按文档执行”</td></tr><tr><td class="align-left">来源时效与版本</td><td class="align-left">S2 发表于 2011 年，S1 更新于 2022 年，Rust 读取的是当前 <code>master</code> 且未固定 commit</td><td class="align-left">不能保证这些组织今天的实际流程仍与文本一致；需要另行核对最新官方版本</td></tr><tr><td class="align-left">来源基础与二次核对</td><td class="align-left">本综合只覆盖这四个来源，没有系统性检索、反面案例或失败案例；本步也未能重新打开网页</td><td class="align-left">结论是有限来源的拼合，不是全景综述；不能排除 03 笔记截断或转述偏差</td></tr></tbody></table></div>
+<h2>6. 结论</h2>
+<p><strong>证据级能支持的</strong>：写清问题、目标和“不做什么”；正文交代备选方案、代价与后果；重要决定保留背景、决定、状态和后果；评审围绕未处理的实质异议展开，而不是数票；决定理由、变更历史和执行链接留下来。</p>
+<p><strong>综合推论给出的答案</strong>：把技术方案文档做成“<strong>可评审的提案 + 事前写明的收敛规则 + 可追溯的决策记录</strong>”三件套。提案让团队讨论同一个对象，规则让异议有处理终点，记录让决定在换人后仍能解释。</p>
+<p><strong>证据不能支持的</strong>：不能保证任何模板必然带来共识；不能把 IETF 的 rough consensus、Rust 的 10 天 FCP、Google 的 10–20 页，或 ADR 的 1–2 页直接当成企业团队标准。谁判定、如何申诉、窗口多长、用一份长提案还是多份短记录，仍是待团队自己验证的选择。</p>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么定期清理手机相册和截图释放空间？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么定期清理手机相册和截图释放空间？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：定期清理手机相册和截图，释放本机空间</h1>
+<p>&gt; <strong>交付说明</strong>：本文件是成稿步骤的最终上下文，不直接面向读者。来源核查日为 <strong>2026-12-23</strong>，核查记录来自上游 <code>03-research.md</code>；本步没有重新抓取网页，也没有读取任何本地文件。<code>03-research.md</code> 原文 8615 字符，可见正文保留 8000 字符，<strong>末尾 615 字符缺失，不推测其内容</strong>；本文件只使用可见正文和附带的稳定来源索引。<code>[S08]</code> 已被上游列为排除样本，不作为效果或安全证据。
+&gt;
+&gt; <strong>证据标签</strong>：<code>【证据级】</code>＝公开来源直接说明；<code>【单一来源经验】</code>＝只有一位作者或一个特定场景的自述；<code>【综合推论】</code>＝根据来源提出的做法，并非已证事实；<code>【未核实/证据不足】</code>＝现有材料不能确认。</p>
+<h2>一、读者画像</h2>
+<p>以下是根据题目和证据范围形成的<strong>编辑定位，不是调查研究结论</strong>。</p>
+<h3>主要读者</h3>
+<ul><li><strong>普通个人智能手机用户</strong>：使用 iPhone 或 Android 手机，相册里积累了大量照片、截图、屏幕录制、保存的图片和少量视频；可能正遇到“存储空间不足”，也可能只是想让相册不再混乱。</li><li><strong>非技术型、低风险偏好</strong>：能看懂系统设置和相册分类，但不熟悉 iCloud 照片、Google 账号存储、设备副本、回收站之间的区别；最担心的是误删证件、票据、家人照片、工作资料或旅行记录。</li><li><strong>有重复操作需求</strong>：不想看一次性的“删除技巧”，而想要一套以后能照着重复的节奏和检查方法。</li><li><strong>可能已经遇到挫折</strong>：删了照片却发现空间没有明显增加；不确定“上传云端”是否等于“有备份”；害怕自动清理误删重要截图。</li><li><strong>对费用敏感</strong>：希望先用手上已有的系统功能，不优先购买清理 App、云存储套餐或换手机。</li></ul>
+<h3>读者最想知道的五件事</h3>
+<ol><li>到底先删什么，哪些东西不应该混进批量删除？</li><li>删掉之后为什么空间没有马上回来，接下来还要做什么？</li><li>开了云同步以后，删除会不会影响其他设备，云端照片算不算备份？</li><li>多久清一次比较现实，必须固定每月一次吗？</li><li>怎样知道清理真的有效，而不是只看到相册项目变少？</li></ol>
+<h3>次要读者</h3>
+<ul><li>帮父母、伴侣或朋友处理手机空间的人。他们需要能解释“为什么不能直接全选删除”的简短依据，以及按 iPhone、Google 安卓、Samsung 分开的操作提示。</li></ul>
+<h3>不适合作为主要读者</h3>
+<p>专业摄影与素材工作流用户、NAS 用户、企业或学校合规归档人员、需要数据恢复或法律取证服务的人。这些场景超出本次问题范围。</p>
+<h3>对写作的直接要求</h3>
+<p>用日常中文解释专业区别；先给判断，再给做法；让读者能分清平台和入口；不要用恐吓式表达推动购买清理服务；不要让读者在没有备份和复查的情况下进行大范围永久删除。</p>
+<h2>二、问题界定</h2>
+<h3>一句话问题</h3>
+<p><strong>对个人日常使用的手机，如何用一套可重复、风险可控的做法处理相册里的照片和截图，在保住重要内容并保留可恢复余地的同时，降低它们占用的本机存储空间。</strong></p>
+<h3>三个关键词必须拆开</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">关键词</th><th scope="col" class="align-left">成稿中应如何界定</th><th scope="col" class="align-left">不能默认成什么</th></tr></thead><tbody><tr><td class="align-left">定期</td><td class="align-left">可以是固定周期、事件触发，或两者结合；现有证据不足以认定存在普遍最优频率</td><td class="align-left">“必须每月一次”或“越频繁越好”</td></tr><tr><td class="align-left">清理</td><td class="align-left">包括删除、移入回收站/最近删除、删除设备副本、转存、合并重复项、压缩等不同动作</td><td class="align-left">把所有动作都写成“删除”</td></tr><tr><td class="align-left">释放空间</td><td class="align-left">以手机系统显示的本机可用空间，或相册占用的本机空间为主要验收口径</td><td class="align-left">云端空间变化、相册项目变少，必然等于本机空间等量增加</td></tr></tbody></table></div>
+<h3>核心任务</h3>
+<p>成稿要帮助读者分清四层东西：</p>
+<ol><li><strong>本机设备副本</strong>：当前手机存储里的照片或视频文件；</li><li><strong>云端照片库</strong>：与账号关联、可跨设备访问的照片内容；</li><li><strong>账号存储空间</strong>：Google 账号等云端配额，不等于手机本机空间；</li><li><strong>备份副本</strong>：独立于同步链、在误删或设备遗失后仍可用于恢复的一份内容。</li></ol>
+<p>回收站或“最近删除”是删除与最终移除之间的缓冲层，也必须单独说明。</p>
+<h3>成功标准</h3>
+<ul><li>读者能选对删除入口，知道自己在删设备副本、云端内容，还是账号存储里的内容；</li><li>读者知道删除、移入回收站、清空回收站和实际空间增加不是同一时刻发生的事；</li><li>读者能保护证件、票据、医疗、财务、工作资料等例外内容；</li><li>读者能记录清理前后读数，并理解“界面预计释放量”不等于系统最终可用空间增量；</li><li>读者知道单份同步内容不能自动当作唯一备份，重要内容应尽量有可验证的恢复途径。</li></ul>
+<h3>明确不覆盖</h3>
+<p>除非用户另行确认，成稿不展开：</p>
+<ul><li>换机迁移、出售或报废手机前的整机擦除；</li><li>电脑端照片库、专业摄影工作流、NAS 搭建；</li><li>微信等聊天软件缓存、应用缓存、系统垃圾、恶意软件清理；</li><li>数据恢复服务、已永久删除内容的找回；</li><li>企业、学校、税务、诉讼、医疗等专业留存或合规归档；</li><li>具体收费清理 App、云存储套餐购买推荐；</li><li>隐私泄露后的补救、账号被盗处理；</li><li>以审美整理或提高拍摄质量为目的的相册美化。</li></ul>
+<h2>三、可用证据清单</h2>
+<p>以下链接均由上游 <code>03-research.md</code> 记录为实际打开、HTTP 200、正文可读；日期、版本和限制以核查记录为准。<strong>本步没有再次访问或独立验证这些页面。</strong></p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">来源与链接</th><th scope="col" class="align-left">类型与核查信息</th><th scope="col" class="align-left">可以用来支持</th><th scope="col" class="align-left">不能用来支持或仍缺什么</th></tr></thead><tbody><tr><td class="align-left">[S01]</td><td class="align-left"><a href="https://support.apple.com/en-us/105061" rel="noopener noreferrer">Apple Support：Manage your photo and video storage</a></td><td class="align-left">Apple 官方支持页；英文 en-us；页面可见“iOS 27 or later”；未显示发布日期或更新日期</td><td class="align-left">照片存储与 iCloud 照片的基础规则；开启 iCloud 照片后删除会同步到其他设备和 iCloud；iOS/iPadOS 17 及以上的推荐、重复项、大文件等能力；可转移到电脑</td><td class="align-left">不能证明实际释放多少空间；未说明重复项对“近似重复”的覆盖程度；未显示发布日期</td></tr><tr><td class="align-left">[S02]</td><td class="align-left"><a href="https://support.apple.com/en-us/108782" rel="noopener noreferrer">Apple Support：Set up and use iCloud Photos</a></td><td class="align-left">Apple 官方支持页；英文；未显示发布日期</td><td class="align-left">删除会传播到所有使用 iCloud 照片的设备和 iCloud；误删可进入“最近删除”，30 天后永久删除；开启 iCloud 照片后不会在 iCloud 备份中重复保存；官方建议另留照片库备份；优化储存空间的基本机制</td><td class="align-left">未给出优化触发阈值、“最不常访问”的判定方式、恢复演练结果或实际释放量；页面未显示发布日期</td></tr><tr><td class="align-left">[S03]</td><td class="align-left"><a href="https://support.google.com/photos/answer/6128843?hl=en&amp;co=GENIE.Platform%3DAndroid" rel="noopener noreferrer">Google Photos Help（Android）：Free up space on your device</a></td><td class="align-left">Google 官方帮助页；Android phone &amp; tablet；英文；未显示发布日期；提示步骤可能因设备而异</td><td class="align-left">使用前必须先确认已备份；该入口删除设备副本、保留 Google 照片库；“不足 30 天”的内容可能仍留在设备上；移除后离线、未登录或使用手机自带图库时可能看不到；回收站超过 30 天、清空或永久删除后无法恢复；系统可能提示截图等类别</td><td class="align-left">未解释“不足 30 天”的具体判定；未对照界面预计释放量与实际可用空间增量；不作为 iPhone 或所有安卓厂商的通用说明</td></tr><tr><td class="align-left">[S04]</td><td class="align-left"><a href="https://support.google.com/photos/answer/9284827?hl=en&amp;co=GENIE.Platform%3DAndroid" rel="noopener noreferrer">Google Photos Help（Android）：Manage your storage</a></td><td class="align-left">Google 官方帮助页；Android；英文；未显示发布日期</td><td class="align-left">“管理存储”管理的是 Google 账号存储，不是设备空间；永久删除后不能用 Google Takeout 找回；部分账号、学校或受监管账户存在功能限制</td><td class="align-left">不能证明截图的实际占用规模或推荐识别的准确率；不能替代设备空间说明</td></tr><tr><td class="align-left">[S05]</td><td class="align-left"><a href="https://www.samsung.com/us/support/answer/ANS10002029/" rel="noopener noreferrer">Samsung Support：Free up storage space on your Samsung phone or tablet</a></td><td class="align-left">Samsung 官方美国站英文支持页；未显示发布日期和适用 One UI 版本；正文很长，只有相册相关小节纳入</td><td class="align-left">有独立 Screenshots 相册；可多选或全选删除；删除后文件进入 Gallery 的 Trash，需要在 Trash 中执行 Empty/Delete 才从设备完全移除；也可按文件类别处理，或转移到 SD 卡</td><td class="align-left">未说明开启 OneDrive 同步时删除是否影响云端或其他设备；页面中的缓存、内存、旧短信、卸载 App 等小节不用于相册结论；未标注版本和地区差异</td></tr><tr><td class="align-left">[S06]</td><td class="align-left"><a href="https://www.howtogeek.com/the-hidden-samsung-galaxy-setting-that-deletes-my-screenshots-and-frees-up-space/" rel="noopener noreferrer">How-To Geek，Cory Gunther：The hidden Samsung Galaxy setting that deletes my screenshots and frees up space</a></td><td class="align-left">个人实践文章；页面显示发布时间 2026-12-17；自述使用 Galaxy S25+；未给系统版本；有广告和联盟营销披露</td><td class="align-left">作者找到并描述“设置 &gt; Advanced features &gt; Screenshots and screen recordings &gt; Delete after sharing”：通过截图工具栏分享后自动删除该截图；未分享或打算保留的截图不会因此删除</td><td class="align-left">不是 Samsung 官方说明，官方 [S05] 未提及该设置；没有清理前后空间读数；未说明回收站、云同步参与方式、版本覆盖和实际释放效果；只能当线索，不能保证适用于其他机型</td></tr><tr><td class="align-left">[S07]</td><td class="align-left"><a href="https://www.makeuseof.com/phone-photo-decluttering-tips/" rel="noopener noreferrer">MakeUseOf，Danny Maiorca：I Stopped Letting Photos Pile Up on My Phone: This Routine Keeps Me Clutter-Free</a></td><td class="align-left">个人经验文章；页面显示发布时间 2025-04-29；使用 iPhone；有广告和联盟营销披露</td><td class="align-left">一套按周期加事件触发的个人惯例：每月审查收藏，截图每 1–2 个月清理并叠加旅行后清理，清理重复文件，旅行后先保留再删除，约每半年大盘点，确认后主动清空“最近删除”；把截图单独按较短周期处理</td><td class="align-left">单人经验，不是对照实验；没有任何清理前后可用空间测量；不能证明该频率最优；关于不删重复项会否更早升级 iCloud 属于作者判断；未报告恢复测试</td></tr><tr><td class="align-left">[S08]</td><td class="align-left"><a href="https://www.kraftyplanner.com/blog/monthly-routine-cleaning-up-iphone-photos" rel="noopener noreferrer">Krafty Planner，Maria Bonacci：Monthly Routine: Cleaning Up iPhone Photos</a></td><td class="align-left">个人博客；2025-08-07；含联盟推广并推荐特定清理 App；上游已列为排除样本</td><td class="align-left">仅用于说明为何不纳入：核心步骤依赖第三方 App，效果与隐私说法缺少独立可复核依据</td><td class="align-left"><strong>不得用于支持任何清理效果、安全性、空间释放量或 App 推荐结论</strong></td></tr></tbody></table></div>
+<h3>证据完整性与日期说明</h3>
+<ul><li><code>[S01]</code>–<code>[S05]</code> 是官方功能说明，适合证明功能存在、入口差异和规则边界，不等于实际效果测试。</li><li><code>[S06]</code>、<code>[S07]</code> 是单一作者经验，不能包装成官方建议或普遍规律。</li><li><code>[S01]</code>–<code>[S05]</code> 在抓取正文中均未显示发布日期或更新日期；<code>[S05]</code> 还未标注 One UI 版本。成稿只能表述为“截至 2026-12-23 的公开页面状态”，不能推断历史版本是否相同。</li><li><code>03-research.md</code> 末尾 615 字符缺失，不能声称已阅读完整原文；本上下文不依据缺失部分作任何判断。</li></ul>
+<h2>四、可引用的结论、推论及边界</h2>
+<h3>A. 证据级结论</h3>
+<h4>1. 删除入口决定删除对象，不能混用不同平台或入口的规则</h4>
+<ul><li><strong>【证据级】</strong> Apple 说明：启用 iCloud 照片后，在一台设备上删除照片，会同步删除所有使用 iCloud 照片的设备上的对应照片以及 iCloud 中的副本。[S01][S02]</li><li><strong>【证据级】</strong> Google 的 “Free up space on this device” 删除的是设备副本，Google 照片库中的内容仍保留，之后仍可在 Google Photos App 或网页查看、编辑、分享、删除和管理。[S03]</li><li><strong>【证据级】</strong> Google 的 “Manage storage” 管理的是与 Google 账号关联的存储，不是手机设备空间；永久删除后不能用 Google Takeout 找回。[S04]</li><li><strong>【证据级】</strong> Samsung 官方路径显示，删除截图或照片后先进入 Gallery 的 Trash，还要执行 Empty/Delete 才会从设备完全移除。[S05]</li></ul>
+<p><strong>适用边界</strong>：以上规则分属不同平台和不同入口，不存在“哪个平台正确”的冲突。不能把 Apple 的跨设备删除规则套到 Google 的“释放设备空间”上，也不能把“设备副本可删、云端保留”套到开启 iCloud 照片的 iPhone 上。界面名称、菜单路径和版本行为可能随设备与地区变化。</p>
+<h4>2. “删掉”不等于“空间立刻回来”</h4>
+<ul><li><strong>【证据级】</strong> Apple 的误删项目会进入“最近删除”，保留 30 天后永久删除且无法找回。[S02]</li><li><strong>【证据级】</strong> Google 说明设备图库回收站中的内容可在一定条件下恢复；超过 30 天、清空回收站或永久删除后无法恢复；不足 30 天的内容可能仍留在设备上。[S03]</li><li><strong>【证据级】</strong> Samsung 官方明确要求删除后再到 Gallery 的 Trash 中清空，文件才从设备完全移除。[S05]</li></ul>
+<p><strong>适用边界</strong>：这些来源能支持“删除后有回收站缓冲，删除与最终移除不是同一步”，但<strong>没有任何来源实测</strong>回收站中的文件是否在到期前持续计入本机占用，也没有实测清空后可用空间增加的时点和数量。应避免使用“所有删除都会占用 30 天”或“清空回收站后必定立刻多出等量空间”这类绝对说法。另需提醒：提前清空回收站会让误删内容更早失去恢复机会。</p>
+<h4>3. 同步不等于独立备份</h4>
+<ul><li><strong>【证据级】</strong> Apple 说明，开启 iCloud 照片后，照片不会在 iCloud 备份中重复保存，并建议另行保留照片库的备份副本。[S02]</li><li><strong>【证据级】</strong> Google 要求在使用“Free up space”前先确认照片已备份；移除设备副本后，离线、未登录 Google Photos 或使用手机自带图库时可能看不到这些内容。[S03]</li></ul>
+<p><strong>适用边界</strong>：这支持“同步、备份、设备副本是三件不同的事”，但不表示 iCloud 完全没有备份能力，也不表示任何云盘、电脑副本都天然可靠。恢复是否成功仍需实际抽查；多设备、共享相册、家庭共享、OneDrive 等具体传播规则未获充分核实，不能给出确定性结论。</p>
+<h4>4. 截图确实是独立清理对象，但不存在公认清理频率</h4>
+<ul><li><strong>【证据级】</strong> Samsung 官方提供独立 Screenshots 相册和多选删除路径。[S05]</li><li><strong>【证据级】</strong> Google 的存储管理工具会提示模糊照片、截图、大视频等可删除项。[S03]</li><li><strong>【单一来源经验】</strong> 一位 iPhone 作者把截图文件夹单独按 1–2 个月清理，并在旅行后加清；他称除少数截图外很少保留超过约三个月。[S07]</li><li><strong>【单一来源经验】</strong> 一位 Samsung 作者描述了仅在“通过截图工具栏分享”后触发的自动删除设置。[S06]</li></ul>
+<p><strong>适用边界</strong>：这些来源共同支持“截图可以单独成类处理”，<strong>不共同支持某个固定周期，也不共同支持自动清理</strong>。前一个周期来自单人经验，后一个自动删除设置仅来自单个机型体验，官方 [S05] 没有互证。系统推荐项不等于准确识别，敏感截图仍可能混在其中。</p>
+<h4>5. 自动清理只是线索，不能写成成熟结论</h4>
+<p><strong>【未核实/证据不足】</strong> “Delete after sharing” 的存在、入口和触发条件，仅由 [S06] 的作者自述支持。现有材料不能确认：</p>
+<ul><li>Samsung 官方是否推荐或文档化；</li><li>覆盖哪些系统版本和机型；</li><li>是否立即从设备释放空间；</li><li>是否经过“最近删除”或回收站；</li><li>是否与 OneDrive、其他设备同步发生交互；</li><li>实际释放量是多少。</li></ul>
+<p>成稿只能把它写成“有作者报告过这样一个可选设置，使用前应自行小范围验证”，不能作为定期清理的核心方法，也不能写成官方结论。</p>
+<h3>B. 综合推论及其边界</h3>
+<p>以下均为 <strong>【综合推论】</strong>，用于把来源规则落成可执行建议，<strong>不是来源已经证明的最优方案</strong>。</p>
+<h4>推论 1：核心判断应是“先分清删的是哪一层，再决定怎么删，最后用本机空间和可恢复性验收”</h4>
+<p>这是整篇文章的主线。清理动作是否有效，不取决于“删得多不多”，而取决于是否选对入口、是否保留重要例外、是否处理完回收站缓冲，以及是否实际测量了本机空间。</p>
+<p><strong>边界</strong>：这是一个组织答案的判断框架，不是效果比较结论。不同平台的操作清单必须分别标注。</p>
+<h4>推论 2：可以从“截图 1–2 个月清一次，旅行后加清；收藏每月短查；相册每半年大盘点”作为起步节奏</h4>
+<ul><li>依据是 [S07] 的个人惯例，加上官方确实提供独立截图分类、相册筛选和重复项处理能力；</li><li>这一节奏适合作为“不知道从哪开始”的默认起点，不代表已被证明优于“存储告急时再清”或“只按事件触发”；</li><li>截图增长快的人可缩短周期或改成事件触发；积累很慢的人可以拉长。成稿应鼓励读者按自己的增长速度和空间压力调整，而不是把数字写成硬性标准。</li></ul>
+<p><strong>边界</strong>：没有独立研究或对照实验支持任何固定频率普遍更优。不能使用“最佳频率”“科学周期”“必须每月”等措辞。</p>
+<h4>推论 3：每次清理可采用“确认备份→保护例外→删除低价值项→复查→处理回收站→复测空间”的顺序</h4>
+<p>具体而言：</p>
+<ol><li>条件允许时，确认有一份不依赖同一条同步链的备份，并随机抽查能否恢复几张；至少不要仅凭“已同步”就认为一定安全。</li><li>把证件、票据、医疗、财务、工作资料、行程确认单、家人重要照片等设为保留例外。</li><li>先处理截图、模糊照片、重复项、大视频、已完成分享目的的内容。</li><li>删除后先进入回收站/最近删除，留出复查窗口；确认误删风险后再按对应平台规则清空。</li><li>清理前后使用同一设备、同一系统版本、同一观察口径记录本机可用空间和相册占用，避免把“界面预计释放”当成实际结果。</li></ol>
+<p><strong>边界</strong>：这是风险控制顺序，不是实验证明的最优流程。“独立备份”可能需要额外设备或云盘成本；如果读者暂时做不到，应明确说明风险，而不是假装同步已经足够。执行清空操作意味着放弃该回收站窗口内的恢复机会。涉及法定留存、医疗、税务或诉讼材料时，只能提示读者核对权威要求，不提供法律意见。</p>
+<h4>推论 4：把“预计释放量”和“实际可用空间增量”分开记录</h4>
+<p>系统界面显示的预计释放量，可以作为操作前参考，但不能替代清理后的系统可用空间读数。比较时应记录设备、系统版本、操作时间、清理前后读数及是否已清空回收站。</p>
+<p><strong>边界</strong>：现有来源没有做过同口径实测，也没有证明两者是否一致或相差多少。成稿应把它写成验收方法，而不是效果结论。</p>
+<h2>五、逐条写作约束</h2>
+<ol><li><strong>只使用 [S01]–[S07] 作为事实或经验依据</strong>。<code>[S08]</code> 只能作为“为何排除”的内部说明，不得用于支持清理效果、安全性、空间释放量，也不得据此推荐任何清理 App。所有来源链接按本文索引保留。</li></ol>
+<ol><li><strong>严格区分来源性质与证据等级</strong>。官方文档写“官方说明”；[S06]、[S07] 写“一位作者的经验/报告”；流程建议写“可以这样做”“建议作为起点”，不能写成“研究表明”“专家一致认为”“官方推荐”。</li></ol>
+<ol><li><strong>所有“某人说某做法”的内容，必须给出来源名称、作者或机构、链接，并说明其局限</strong>。不得把 [S07] 的月度、1–2 个月、半年节奏写成普遍规律；不得把 [S06] 的单一机型体验写成 Samsung 官方功能结论。</li></ol>
+<ol><li><strong>不得编造或补写缺失信息</strong>。来源没有给出的日期、版本、地区、金额、空间读数、准确率、测试结果，统一不写；确有必要提及时标注“未核实”或“证据不足”。<code>03-research.md</code> 缺失的 615 字符不得推测。</li></ol>
+<ol><li><strong>不得承诺任何具体释放量或恢复保证</strong>。不要写“能释放数 GB”“一定能找回”“清空后立即可用空间等量增加”“按此做绝不会误删”。如果引用界面预计值，必须同时说明它不是实测后的系统可用空间增量。</li></ol>
+<ol><li><strong>不得给出没有比较依据的频率优劣结论</strong>。不使用“每月一次最有效”“旅行后清理比固定周期更好”“云同步用户不需要定期清理”等措辞。频率只能写成可调整的起步建议或个人经验，并说明依据不足。</li></ol>
+<ol><li><strong>开头先界定核心区分</strong>：本机设备副本、云端照片库、账号存储空间、备份副本，以及回收站/最近删除缓冲。不要等读者看到平台步骤后才解释这些词。</li></ol>
+<ol><li><strong>按平台和入口分别写操作提示</strong>。iPhone/iCloud 照片、Google Photos 的“Free up space”和“Manage storage”、Samsung Gallery 的 Trash 不能混写成通用步骤。界面名称、翻译和路径可能随版本和地区变化，必要时提醒读者以本机实际界面为准。</li></ol>
+<ol><li><strong>Apple 部分必须体现条件性</strong>：删除会跨设备传播，前提是相关设备使用 iCloud 照片；关闭 iCloud 照片但开启 iCloud 备份时，照片进入备份而非跨设备同步。不要写成“iPhone 删除照片一定会删除所有设备内容”或“iCloud 就是备份”。</li></ol>
+<ol><li><strong>Google 部分必须区分两套入口</strong>：删除设备副本用 “Free up space”，管理账号存储用 “Manage storage”；使用前者前先确认备份；说明不足 30 天可能仍在设备上，以及离线、未登录或手机自带图库看不到被移除内容的边界。不能把账号存储空间减少写成手机空间释放。</li></ol>
+<ol><li><strong>Samsung 部分必须写全回收站步骤</strong>：删除后进入 Gallery 的 Trash，清空后才从设备完全移除。不得只写“删除截图即可释放空间”。涉及 OneDrive 同步时，现有来源未说明影响，应标注未核实，不给确定性承诺。</li></ol>
+<ol><li><strong>优化储存空间只能按来源说明机制</strong>。可以说 iCloud 按需保留节省空间的版本、原件在 iCloud，不能承诺开启后一定释放多少空间，也不能编造“最不常访问”的具体判定算法或优化触发阈值。</li></ol>
+<ol><li><strong>截图建议必须包含人工复查和敏感内容例外</strong>。可以说截图适合单独处理，但不能把它写成“截图都可以批量删除”；证件、票据、健康、财务、工作、行程信息等即使以截图形式存在，也应先挑出或另行保管。</li></ol>
+<ol><li><strong>自动删除只能作为附带提示</strong>。[S06] 的设置必须标注为未获官方互证的单一体验，不作为主要方案；使用前先在小范围确认实际行为，尤其要检查是否经过回收站、是否影响云同步。不要声称“Samsung 官方建议开启 Delete after sharing”。</li></ol>
+<ol><li><strong>回收站处理要兼顾安全和不可逆性</strong>。建议读者先复查再决定是否清空；明确提前清空会放弃误删恢复机会，而等待自动到期也意味着暂时不能假设空间已经释放。不要写“放心全选后马上清空”。</li></ol>
+<ol><li><strong>清理效果必须用可重复的测量方法说明</strong>。要求读者尽量在清理前后记录同一设备、同一系统版本下的本机可用空间、相册本机占用、操作时间及回收站状态；不要把相册项目数量减少、云端占用下降当作本机空间等量释放。</li></ol>
+<ol><li><strong>敏感内容只作一般保留建议，不作法律、医疗或税务意见</strong>。如涉及必须留存的内容，提醒读者依据自身适用规则或咨询权威渠道，成稿不判断其是否具有法律效力或应保存多久。</li></ol>
+<ol><li><strong>不建议具体第三方清理 App、付费套餐或换机方案</strong>。若提及系统自带推荐项，说明它只是辅助发现候选对象，仍需人工判断；不要用联盟营销式措辞或“空间焦虑”推动消费。</li></ol>
+<ol><li><strong>多设备、共享相册、家庭共享和第三方同步必须谨慎</strong>。现有来源只明确了 [S01][S02] 中 iCloud 照片的跨设备删除传播，以及 [S03] 中 Google 设备副本的部分边界；共享成员是否受影响、家庭共享如何处理、OneDrive 等第三方同步如何响应，均属未核实，不得补写为确定事实。</li></ol>
+<ol><li><strong>排除范围不要悄悄纳入正文</strong>。聊天软件缓存、应用缓存、系统垃圾、整机擦除、专业摄影工作流、NAS、数据恢复等内容，不应混入主答案；如确需说明边界，只用一句话带过。</li></ol>
+<ol><li><strong>文风要直接、克制、可执行</strong>。建议结构为：核心结论 → 为什么删了不一定腾出空间及入口区别 → 可调整的周期与每次顺序 → iPhone、Google 安卓、Samsung 的分平台提示 → 例外内容和复测方法 → 未核实事项。少用技术术语，首次出现时解释；保留必要提醒，但不堆砌免责声明。</li></ol>
+<ol><li><strong>最终验收问题</strong>：读者读完后，能否回答“我现在删的是哪一层”“删之前先确认什么”“为什么空间可能还没回来”“多久清一次只是起点而非铁律”“哪些内容不能混进批量删除”“怎样检查是否真的释放了本机空间”。如果任何一项答案依赖未核实功能或绝对承诺，应删除或改为有边界的表述。</li></ol>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

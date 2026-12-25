@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>02 从业者 · 怎么给出具体、可执行的设计评审意见？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么给出具体、可执行的设计评审意见？ · 六步成稿</p>
+  <h1><span class="step-no">02</span> 从业者</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link is-active" href="02-practitioners.html" aria-current="page"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-02">
+<h1>02 实践者筛选：具体、可执行的设计评审意见</h1>
+<p>&gt; <strong>依据边界</strong>：本步只使用管理方提供的有界来源包（S01、S02 的短摘与转述）。文末链接照录自来源包，供后续复核，不表示本步另行打开；本步也不判断页面现状或全文完整性。下文凡称“来源称”“文章写到”，均指来源包内的记录。
+&gt;
+&gt; <strong>筛选口径</strong>：要列为“一手实践来源”，需同时满足：有作者或团队在自身评审中实践、主持或直接观察的迹象；公开文本写出可辨认的具体做法；来源包显示其为公开网页文章；内容与意见的具体性、可执行性有关，或至少说明其形成条件。“一手”按自述实践认定，不等同于独立核实，也不自动构成效果证据。以下按来源编号排列，不表示优劣或推荐顺序。</p>
+<h2>1. 筛选结果概览</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">对象</th><th scope="col" class="align-left">来源包中的文本性质</th><th scope="col" class="align-left">可提供什么</th><th scope="col" class="align-left">本步处理</th></tr></thead><tbody><tr><td class="align-left"><a href="https://www.figma.com/blog/design-critiques-at-figma/" rel="noopener noreferrer">Figma 设计团队（S02，署名 Noah Levin）</a></td><td class="align-left">团队博客、实践自述</td><td class="align-left">团队如何设置设计批评（critique）、如何提出和接收反馈，以及哪些边界</td><td class="align-left">入选为<strong>团队实践来源</strong></td></tr><tr><td class="align-left"><a href="https://www.nngroup.com/articles/design-critiques/" rel="noopener noreferrer">Sarah Gibbons／Nielsen Norman Group（S01）</a></td><td class="align-left">机构指导文章</td><td class="align-left">评审目标、展示者准备、意见依据、行动项等规范性建议</td><td class="align-left">保留为<strong>机构规范对照</strong>，不列入一手实践</td></tr><tr><td class="align-left">Noah Levin 个人</td><td class="align-left">团队文章署名作者</td><td class="align-left">个人角色、是否主持或仅总结，来源包未说明</td><td class="align-left">不单独列入</td></tr></tbody></table></div>
+<h2>2. 入选：Figma 设计团队（S02，署名 Noah Levin）</h2>
+<h3>入选理由</h3>
+<ol><li><strong>有团队自述场景</strong>：来源包将文章标为 Figma 设计团队署名的博客文章，主题是 Figma 的设计批评实践，而非泛泛的行业评论。</li><li><strong>写出了具体做法</strong>：文章介绍背景与目标，要求说明想要和不想要的反馈，先澄清再反馈；另外，轮流发言有助于多方参与，自由讨论需防止少数人垄断时间。</li><li><strong>提供了重要边界</strong>：文章把这类批评会与路线决策会区分开，并说明团队的时间安排不是普遍模板。这有助于判断意见何时可执行，避免把评审意见直接等同于决策指令。</li><li><strong>与问题相关</strong>：它主要说明反馈发生的条件和反馈请求如何表达，可作为“可执行意见需要什么语境”的实践线索；但它不是关于单条意见句式或文本质量的直接教材。</li><li><strong>公开形态符合来源包条件</strong>：来源包将其列为公开网页文章，未见付费或登录提示；持续可访问性仍需后续复核。</li></ol>
+<p>来源包所给 S02 短摘为：</p>
+<p>&gt; Sharing context &amp; internalizing feedback</p>
+<h3>适用边界</h3>
+<ul><li>这是团队自述，不是外部观察或对照研究；没有样本、方法、结果数据或失败案例。</li><li>文章发表于 2019 年，不能自动代表 Figma 当前做法，也不能代表其他规模、行业或远程异步团队。</li><li>来源包只有短摘和转述，不能据此推断文章还包含哪些具体句式、模板或效果数据。</li><li>文章对“批评会”的限定，意味着其建议不可直接迁移到路线决策会、批准会或用户测试。</li></ul>
+<h3>待核实项</h3>
+<ul><li>Noah Levin 在 Figma 的具体角色，以及他是主持、参与者还是团队实践整理者。</li><li>文章所述做法是成文团队规范、个人观察，还是经编辑的品牌传播内容。</li><li>常规批评会是否有固定参会角色、频率、记录行动项、处理分歧和排定优先级的机制。</li><li>原文是否给出具体意见样例、强弱反馈对照，或展示者如何提出反馈请求的示例；来源包未见，不能假定存在。</li><li>是否有跟踪数据、成员评价、后续修改结果或失败情形。</li><li>2019 年后的做法是否变化，以及是否适用于远程、异步或非产品设计场景。</li><li>当前是否仍可免费公开访问，全文是否完整。</li></ul>
+<h2>3. 有条件保留：Sarah Gibbons／Nielsen Norman Group（S01）</h2>
+<h3>保留理由</h3>
+<p>这是一篇机构发布的指导性文章，来源包概括了定义、主持和展示三个环节。它提出的做法较具体：明确工作目标与会议范围，提前分享设计，邀请跨职能人员，以目标和用户任务代替个人好恶，记录行动项；展示者要说明问题、已作出的决策和所需反馈。文章还强调，改进作品的批评不等于批准或用户测试。</p>
+<p>来源包所给 S01 短摘为：</p>
+<p>&gt; Agreed-upon design objectives for the work.</p>
+<p>这些内容可作为后续分析“意见应指向什么、依据是什么、需要什么后续行动”的<strong>规范对照</strong>。</p>
+<h3>不列入一手实践的理由</h3>
+<p>来源包没有说明这些建议来自 Sarah Gibbons 亲自主持的具体项目、客户案例、访谈还是系统观察。它更像机构发布的指导文章，而不是有实践场景、过程和结果记录的一手个案报告。因此，本步将其保留为<strong>机构指导性规范</strong>，不把它当作一手实践证据；这也不等于否定其参考价值。</p>
+<h3>待核实项</h3>
+<ul><li>Sarah Gibbons 在 Nielsen Norman Group 的角色，以及文章的事实依据和写作背景。</li><li>文章是否包含真实评审案例、意见正反例、研究引用或效果讨论。</li><li>这些建议在机构内部属于正式规范、培训材料，还是作者的一般性建议；目前不能称为正式行业标准。</li><li>原文中关于主持、展示和行动项的具体措辞与完整上下文。</li><li>文章发表于 2016 年，其适用范围和当前相关性尚待复核。</li><li>当前是否仍可免费公开访问。</li></ul>
+<h2>4. 明确排除项</h2>
+<p>以下对象或用途不进入本步的一手实践名单：</p>
+<ol><li><strong>把 Sarah Gibbons／Nielsen Norman Group 当作一手实践者或实践机构</strong>：来源包未显示其自身项目的一手记录；仅保留为机构规范对照。</li><li><strong>把 Noah Levin 作为独立个人实践者单列</strong>：S02 是团队署名文章，个人角色和贡献范围未核实；不把团队做法自动归为他的个人方法。</li><li><strong>把 Figma 公司或 Nielsen Norman Group 品牌整体当作实践主体</strong>：只依据各自在本来源包中的具体文章，不扩展到其他团队、其他作者或其他页面。</li><li><strong>把两篇文章当作研究报告或效果证明</strong>：两者都没有呈现研究样本、方法、对照、结果和局限，不能支撑“这样做会提升评审质量或设计结果”的结论。</li><li><strong>把路线决策、方案批准、用户测试当作本题的直接证据</strong>：它们与设计批评相邻但不同；两篇来源都对其作了边界区分，不能混同。</li><li><strong>来源包外的其他实践者、社区经验帖、工具评测或培训课程</strong>：本步没有相应来源记录，无法核实；不纳入不代表其不存在或没有价值。</li></ol>
+<h2>5. 机构规范、实践与研究要求要分开</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">类别</th><th scope="col" class="align-left">本包中的对应内容</th><th scope="col" class="align-left">可以支持</th><th scope="col" class="align-left">不能支持</th></tr></thead><tbody><tr><td class="align-left">机构指导性规范</td><td class="align-left">S01：机构文章中提出的评审组织与展示建议</td><td class="align-left">说明有机构建议这样组织评审、这样界定意见依据</td><td class="align-left">不能证明该建议已被普遍采用或确实有效</td></tr><tr><td class="align-left">个体或团队实践</td><td class="align-left">S02：Figma 设计团队自述的批评会做法、反馈条件与边界</td><td class="align-left">说明该团队称自己如何做、在哪些条件下做</td><td class="align-left">不能证明其他团队照做也会得到同样结果</td></tr><tr><td class="align-left">个体一手实践</td><td class="align-left">本包中暂无可独立核实的来源</td><td class="align-left">—</td><td class="align-left">S02 的团队实践不能直接等同于某一个人的方法</td></tr><tr><td class="align-left">研究报告与效果证据要求</td><td class="align-left">不属于 S01、S02 的内容，而是 01 提出的证据门槛</td><td class="align-left">提醒后续必须另找样本、方法、结果与局限齐全的研究，才能谈效果</td><td class="align-left">不能因为两篇文章“都这样说”就当作研究证明</td></tr></tbody></table></div>
+<h2>6. 自己的应用建议</h2>
+<p>以下是把筛选结果用于后续工作的建议，不是 S01 或 S02 的结论：</p>
+<ol><li><strong>按身份分工使用材料</strong>：S02 只作“团队实践假设”，S01 只作“机构规范对照”。后续写作中分别标明“有机构建议”“有团队自述”“尚无效果证据”，不把三者合并成“研究证明”。</li><li><strong>先补关键缺口</strong>：优先核对 S02 的全文、作者角色、实际评审记录和意见样例；再核对 S01 的依据与案例。若原文仍无具体意见样例，就不把它当作“如何写具体意见”的直接证据。</li><li><strong>用小范围试用检验，而非直接推广</strong>：可在低风险评审前明确反馈请求和讨论目的，同步讨论中尝试轮流发言，会后检查是否有可追踪行动项；同时让未参会者复述意见指向的对象、依据和下一步，以检验意见是否可被共同理解。这只是本地检验建议，不保证提升效果。</li><li><strong>把效果问题留作空缺</strong>：轮流发言、提前分享、记录行动项是否提升评审质量，本来源包不能回答；需要另行查找实证研究或积累本地数据，不能用实践描述替代因果结论。</li></ol>
+<p><strong>本步结论</strong>：在给出的有限来源包内，Figma 设计团队（S02）是唯一同时具备团队自述场景、具体做法和公开文章形态的来源，故入选为团队实践来源；Sarah Gibbons／Nielsen Norman Group（S01）仅保留为机构规范对照，不作为一手实践证据；Noah Levin 个人不单列；两篇均不承担研究报告或效果证明角色。</p>
+<h2>来源索引</h2>
+<ul><li><strong>S01</strong>：Sarah Gibbons，Nielsen Norman Group，2016-10-23，<a href="https://www.nngroup.com/articles/design-critiques/" rel="noopener noreferrer">https://www.nngroup.com/articles/design-critiques/</a>。本步仅依据来源包提供的短摘与转述。</li><li><strong>S02</strong>：Noah Levin，Figma 设计团队，2019-09-04，<a href="https://www.figma.com/blog/design-critiques-at-figma/" rel="noopener noreferrer">https://www.figma.com/blog/design-critiques-at-figma/</a>。本步仅依据来源包提供的短摘与转述。</li></ul>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

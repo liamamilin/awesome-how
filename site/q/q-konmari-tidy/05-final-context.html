@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么用一个周末整理一个总是复乱的房间？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么用一个周末整理一个总是复乱的房间？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：怎么用一个周末整理一个总是复乱的房间</h1>
+<h2>0. 交付说明：写作者先读这一节</h2>
+<p>本文件是交给定稿步骤的“最终上下文”，不是文章成稿，也不是操作方法教程。它只回答四件事：写给谁看、问题到底在问什么、有哪些可用证据、成稿必须遵守什么。</p>
+<p><strong>证据状态（重要）：</strong></p>
+<ul><li><code>03-research.md</code> 在 <strong>S19 处截断</strong>：S01–S18 的来源笔记仍在，S19–S21 仅有标题和链接，正文缺失。</li><li><code>04-synthesis.md</code> 只保留了原文前 8000 字符，另有 9692 字符未进入本步上下文；本文件只使用可见部分。</li><li><strong>本步没有重新打开任何公开网页</strong>。因此本文件不能把任何来源写成“本步已核实”。以下所有来源均标注为 <strong>“转引，本步未核实”</strong>：其中 S01–S18 是上游 03 称已打开核对并返回 HTTP 200 的页面，但本步没有独立复核；S19–S21 连正文都没有取得。</li><li>保留的来源中没有 A/B 级对照研究或系统综述；没有专门检验“一次性周末整理后是否复乱”的追踪研究；也没有本批可用的公共卫生、安全、医疗或法律权威资料。</li><li>证据等级沿用 01：<strong>A</strong> 多项独立研究或系统综述；<strong>B</strong> 单项原始研究或权威指南；<strong>C</strong> 从业者共识、专业科普或框架；<strong>D</strong> 个人经验、自述或案例；<strong>U</strong> 未核实。本批来源只涉及 <strong>C/D</strong>，另有部分身份自述、营销页与未读正文。</li></ul>
+<p><strong>编号警告：</strong> <code>04-synthesis.md</code> 末尾的 S01–S21 是重新编号，与 03 不同。例如 04 的 S01 实际对应 03 的 S09。本文件统一使用 <strong>03 的稳定编号</strong>，并逐条附原始 URL；成稿不得按 04 附录编号引用。</p>
+<hr>
+<h2>1. 读者画像</h2>
+<h3>1.1 核心读者</h3>
+<ul><li>住在一间会周期性复乱的卧室、书房、储物间或多功能房里的成年人；房间仍可进入和操作，<strong>不按临床囤积障碍对待</strong>——这是本回答的暂定前提，不是诊断。</li><li>希望用一个周末自己动手，对房内物品有主要处置权；预算低，允许丢弃和捐赠，不打算装修、定制柜体或进行水电改造；一般为健康成年人，可完成普通搬运和清洁——均为暂定前提。</li><li>已经经历过多次“收拾—变乱—再收拾”，可能感到疲惫、羞耻、拖延、内疚，或觉得“别人的整理方法对我没用”。</li><li>想知道：<strong>一个周末到底能改变什么、为什么总是复乱、怎样让收拾后的状态维持得久一点</strong>；也需要知道哪些承诺不可信、哪些情况不适用。</li><li>阅读期待：现实、具体、不评判、不卖货、不承诺“一次整理终身不乱”；给条件、给选择、给判断标准，而不是给万能公式。</li></ul>
+<h3>1.2 读者读完应能回答</h3>
+<ol><li>一个周末值得投入吗？目标应该设成什么？</li><li>房间总是复乱，可能的原因有哪些？哪些说法有来源，哪些只是推断？</li><li>周末当天和周末之后，分别应改变什么条件？</li><li>怎样判断有没有效，而不是只看“看起来整齐”？</li><li>什么情况下不应继续自己硬撑，而应协商或寻求专业帮助？</li></ol>
+<h3>1.3 不适用或需转介的读者</h3>
+<ul><li>房间无法安全进入，或存在严重卫生、虫害、结构安全隐患；</li><li>涉及临床囤积、强迫、重度抑郁、ADHD 等诊断或治疗需求；</li><li>需要对重物、高处或化学品进行操作，但没有相应安全把握；</li><li>对物品没有处置权，或涉及合住、租约、消防、继承、共有财产纠纷；</li><li>期待“永久不复乱”“保证效果”或“专业医学结论”的读者。</li></ul>
+<p>上述情况应明确提示：本回答只提供一般信息和边界提示，不替代专业意见。</p>
+<hr>
+<h2>2. 问题界定</h2>
+<h3>2.1 准确问题</h3>
+<p>&gt; 在约 <strong>8–14 小时有效工时</strong>、低预算、对房内物品有主要处置权、非临床囤积、房间可进入操作、一般为健康成年人的前提下，居住者能否用一个周末改变房间的<strong>物品容量、归位路径和后续维护条件</strong>，使房间功能改善，并在之后 <strong>1–4 周</strong>内不回到干预前状态、降低复乱频率或严重程度？</p>
+<p>其中“8–14 小时”来自 01 的策划假设，<strong>不是研究得出的工时基准</strong>。</p>
+<h3>2.2 暂定前提：都是假设，不是事实</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">维度</th><th scope="col" class="align-left">本回答的暂定前提</th><th scope="col" class="align-left">前提不成立时</th></tr></thead><tbody><tr><td class="align-left">房间</td><td class="align-left">通用私人居住空间，不特指某一类</td><td class="align-left">儿童房、多人共用房、宿舍、商用空间、整屋搬家等需另设边界</td></tr><tr><td class="align-left">居住者</td><td class="align-left">对房内物品有主要处置权</td><td class="align-left">无处置权时先协商，不能擅自处理他人物品</td></tr><tr><td class="align-left">混乱程度</td><td class="align-left">房间仍可进入和操作，非临床囤积</td><td class="align-left">无法安全操作或涉及临床问题时，转介专业帮助</td></tr><tr><td class="align-left">“整理好”的标准</td><td class="align-left">居住者主观满意，关键物品能快速取放、归位，房间功能可用</td><td class="align-left">不采用“像样板间”或“通过他人检查”作为唯一标准</td></tr><tr><td class="align-left">“复乱”的判定</td><td class="align-left">整理后 1–4 周内回到或接近干预前状态</td><td class="align-left">这是工作观察窗，不是临床或研究定论</td></tr><tr><td class="align-left">时间与人力</td><td class="align-left">约 8–14 小时有效工时，单人为主</td><td class="align-left">只有几小时、多人协作或有硬性截止期限时，结论需调整</td></tr><tr><td class="align-left">预算与处置</td><td class="align-left">低预算，允许丢弃和捐赠，不依赖定制改装</td><td class="align-left">不能丢弃、必须保留大量物品或预算充足时，条件不同</td></tr><tr><td class="align-left">身体条件</td><td class="align-left">一般健康成年人，无特殊限制</td><td class="align-left">有伤病、残障、孕期等情况时，先评估安全并寻求适当帮助</td></tr></tbody></table></div>
+<h3>2.3 “复乱”与成功的工作定义</h3>
+<p>“总是复乱”不可直接测量。成稿可采用以下<strong>工作定义</strong>，但必须说明它未经验证：</p>
+<ul><li><strong>观察窗：</strong> 整理后 1–4 周内。</li><li><strong>观察指标（可选，不设无来源的百分比）：</strong><ol><li>原本清出的地面、桌面或床面是否再次被占用，导致正常功能受阻；</li><li>物品溢出点（台面、椅子、床、地面等）的数量是否回到或接近整理前；</li><li>日常物品归位是否再次变慢、变费力，或“先放着”的临时堆是否重新出现；</li><li>居住者对“房间是否好用、是否可接受”的自评是否回到整理前。</li></ol></li><li><strong>工作阈值：</strong> 上述指标中至少两项回到或接近整理前，或关键功能再次受阻，可视为“复乱”。这是可讨论的操作标准，不是临床量表。</li></ul>
+<p>成稿不能只用“看起来整齐”判断成功，也不能承诺“周末整齐 = 以后不复乱”。</p>
+<h3>2.4 给成稿的中心判断（综合判断，不是来源原话）</h3>
+<p>一个周末更现实的价值，是<strong>把房间从持续恶化的状态拉回可用，并改变几个让物品容易堆积的条件</strong>；它不能单独保证长期不复乱。更可能维持的组合是：</p>
+<p>&gt; <strong>周末做减法与定位 + 周末后低门槛的日常复位 + 新物品进入的容量规则。</strong></p>
+<p>这是跨来源的<strong>综合建议</strong>，不是任何单一来源证明的处方。直接证明“一次周末干预可降低复乱率”的研究，在本批材料中<strong>证据不足</strong>。</p>
+<hr>
+<h2>3. 可用证据清单（均带链接）</h2>
+<p>&gt; 以下每条均为 <strong>“转引，本步未核实”</strong>：内容据上游 03 的打开笔记，链接照录；本步没有重新打开网页。S19–S21 正文缺失，标为“证据不足”，不得用来概括观点。</p>
+<h3>3.1 Dana K. White / A Slob Comes Clean（S01–S07）</h3>
+<p><strong>同一位作者的公开内容，不构成彼此独立的外部验证。</strong></p>
+<ul><li><strong>S01｜关于页</strong> — <a href="https://www.aslobcomesclean.com/about/" rel="noopener noreferrer">https://www.aslobcomesclean.com/about/</a>。<code>D｜转引，本步未核实</code>。自述 2009 年以匿名“Nony”开始记录把混乱的家拉回正轨；称家曾“disastrous”，创造 No Mess Decluttering Process，著《Decluttering at the Speed of Life》，并培训整理教练。<strong>可用：</strong> 作者背景；<strong>不可用：</strong> 证明方法效果、销量或认证规模。</li><li><strong>S02｜两个去留问题</strong> — <a href="https://www.aslobcomesclean.com/2010/02/my-two-decluttering-questions/" rel="noopener noreferrer">https://www.aslobcomesclean.com/2010/02/my-two-decluttering-questions/</a>。<code>D｜转引，本步未核实</code>。两个问题：“如果我要用它，我会去哪找？”——然后直接拿过去；“我会不会想到自己已经有一个？”——如果不会，就处理掉，因为以后会重新买。她称这些是维护问题，适合房间很满、容易分心时快速决定。<strong>边界：</strong> 只公开了两个问题，不等于完整五步；无对照、无追踪。</li><li><strong>S03｜如何不制造更大混乱地整理</strong> — <a href="https://www.aslobcomesclean.com/2014/04/how-to-declutter-without-making-a-bigger-mess/" rel="noopener noreferrer">https://www.aslobcomesclean.com/2014/04/how-to-declutter-without-making-a-bigger-mess/</a>。<code>D｜转引，本步未核实</code>。反对“把每件东西拉出来堆满地板”；只设可捐赠的 Donate Box 和垃圾桶，不设 Keep Box、不允许 Keep Pile；决定留下的东西立即送到位置；必须中断时，倒掉垃圾并把捐赠箱放到捐赠点。她以游戏室角落为例，工作一小时后是“较小的乱”。<strong>边界：</strong> 单一自述案例，无独立观察。</li><li><strong>S04｜FAQ：如何不弄得更乱地整理</strong> — <a href="https://www.aslobcomesclean.com/2024/12/faq-how-do-i-declutter-without-making-a-mess/" rel="noopener noreferrer">https://www.aslobcomesclean.com/2024/12/faq-how-do-i-declutter-without-making-a-mess/</a>。<code>U（保证性主张）｜转引，本步未核实</code>。页面称五步 No Mess Decluttering Process“保证进展、绝不会更乱”；完整步骤指向她的书，页内汇总博客、播客、视频、付费课程和书。<strong>边界：</strong> 页面未逐条列出五步，也没有提供数据；“guarantee”是未核实自我主张，不能当事实或完整教程。</li><li><strong>S05｜维持整理进展的关键</strong> — <a href="https://www.aslobcomesclean.com/2017/09/key-maintaining-decluttering-progress/" rel="noopener noreferrer">https://www.aslobcomesclean.com/2017/09/key-maintaining-decluttering-progress/</a>。<code>D｜转引，本步未核实</code>。新凉鞋进门后旧凉鞋没有自动离开，鞋架变成“鞋区”；她说“一进一出”是维持“Stuff Equilibrium”的关键，不一定解决已有堆积，但能防止继续变糟。<strong>边界：</strong> 个人轶事，无数量或时长测量。</li><li><strong>S06｜Space for Space</strong> — <a href="https://www.aslobcomesclean.com/2020/12/space-for-space-the-key-to-maintaining-decluttering-success/" rel="noopener noreferrer">https://www.aslobcomesclean.com/2020/12/space-for-space-the-key-to-maintaining-decluttering-success/</a>。<code>D｜转引，本步未核实</code>。苹果切片器进家后没处放，过去会落到台面形成 Clutter Pile；这次她做了一进一出，称两分钟内从抽屉清出几件无用物，让切片器有位置。“space for space”即新东西进来前先腾出足够空间。<strong>边界：</strong> 自述案例，“两分钟”是个人估计；只涉及一个抽屉，无长期追踪。</li><li><strong>S07｜搞定并维持家的两项任务</strong> — <a href="https://www.aslobcomesclean.com/2020/04/the-two-tasks-that-will-get-and-keep-your-home-under-control/" rel="noopener noreferrer">https://www.aslobcomesclean.com/2020/04/the-two-tasks-that-will-get-and-keep-your-home-under-control/</a>。<code>D｜转引，本步未核实</code>。每天洗碗；每天做一次 5 分钟归位。要真的把东西拿起来放回位置，不能塞进空洗衣篮后说以后再说；从最显眼处开始，5 分钟到就停，不必内疚；第一天是在“补课”；每天或几乎每天做会带来改善。<strong>边界：</strong> 5 分钟和“每天”是经验处方，不是已验证剂量；改善承诺无对照数据。</li></ul>
+<h3>3.2 Cas Aarssen / Clutterbug（S08–S12）</h3>
+<p><strong>同一位作者的公开内容，不构成独立验证。</strong></p>
+<ul><li><strong>S08｜About Cas</strong> — <a href="https://clutterbug.me/cas-aarssen" rel="noopener noreferrer">https://clutterbug.me/cas-aarssen</a>。<code>D｜转引，本步未核实</code>。自述曾有 30 年认为自己“天生乱”，复制别人的整理方式都不持久；做日托时被玩具淹没，才按自己的实际生活习惯建系统；提出 Clutterbug 四风格 Butterfly、Bee、Ladybug、Cricket；自述是 HGTV《Hot Mess House》主持人、四本书作者，40 岁确诊 ADHD，自认 Ladybug。<strong>边界：</strong> 自述材料；ADHD 为本人公开，不作临床记录；四风格在本批材料中未经验证；没有客户数量或结果数据。</li><li><strong>S09｜快速整理衣物和卧室</strong> — <a href="https://clutterbug.me/2021/01/declutter-and-organize-clothes-and-your-bedroom-fast.html" rel="noopener noreferrer">https://clutterbug.me/2021/01/declutter-and-organize-clothes-and-your-bedroom-fast.html</a>。<code>D｜转引，本步未核实</code>。开头说整理卧室和衣物“不必占掉整个周末”；她与丈夫共用很小的衣柜，自己约有“两英尺”挂衣空间，称自己的衣物重置可在 30 分钟内完成。做法包括：把挂着的衣服取出，像在自己家购物一样先挂回真心喜欢、每周会穿的；对犹豫的单件问三问：过去一年穿过吗？现在喜欢上身的样子吗？今天在店里还会再买吗？三问皆否就放手；暂时不合身但想保留的，放进床下一个单一容器，容器满了必须再筛。文中明确引用 Dana 的 container concept：容器决定能留多少，满了就是满了，想进新的就得出一件。<strong>边界：</strong> 个人衣物案例；有体重变化背景；偏好“隐藏＋粗分类”；文中品牌不采纳为产品推荐；无整理后追踪；container concept 来自 Dana，不算独立验证。</li><li><strong>S10｜三天整理家与生活</strong> — <a href="https://clutterbug.me/2026/06/how-to-declutter-your-home-fix-your-life-in-3-days.html" rel="noopener noreferrer">https://clutterbug.me/2026/06/how-to-declutter-your-home-fix-your-life-in-3-days.html</a>。<code>D｜转引，本步未核实</code>。三天、每天只花“a couple of hours”：第一天清实物，先从“stink room”扔掉明显垃圾，再给房间命名真正用途，清理隐藏热点和十多台吸尘器；因压力大、睡眠差，晚饭前就停止；第二天清未完成项目，如花园、车库入口、送捐；第三天处理“mental clutter”，打三个拖延已久的电话。她最后说，并没有在 72 小时内修好整个人生，但三天的小聚焦把她从拖延瘫痪中拉出来。<strong>边界：</strong> 是三天，并非一个周末；同时处理实物、未完成项目和待办电话，并非单一房间；有丈夫参与；无后续复乱数据；“a couple of hours”不能换算为精确工时。</li><li><strong>S11｜为什么有些人的家总是乱</strong> — <a href="https://clutterbug.me/2026/09/why-some-people-always-have-a-messy-house.html" rel="noopener noreferrer">https://clutterbug.me/2026/09/why-some-people-always-have-a-messy-house.html</a>。<code>D｜转引，本步未核实</code>。三个“刺耳真相”：东西远超所需，整理时间被“翻拣杂物”吃掉；日常物品没有省力、显眼、容易到达的固定位置，于是堆到台面、餐桌或最近平面，成为“以后再收”；“cleaning is not a weekend marathon”，如果平时不做、只等周六六小时大扫除，一次生病、孩子比赛或烧烤就可能打断，三周不碰后杂物雪球式变大。她主张每天 5–10 分钟不完美整理，并给出 30 天四个动作：每天清出 21 件、完成一轮洗烘收衣服、清空厨房水槽并让碗碟不带到第二天、每天 10 分钟改善一个小区域。<strong>边界：</strong> 无引用、无数据；21 件、5–10 分钟、30 天都是经验处方；30 天超出“一个周末”，但可作为“周末之后”的维持层来源。</li><li><strong>S12｜一个周末让 2000 件东西离开家</strong> — <a href="https://clutterbug.me/2023/06/i-decluttered-2000-things-in-1-weekend.html" rel="noopener noreferrer">https://clutterbug.me/2023/06/i-decluttered-2000-things-in-1-weekend.html</a>。<code>D｜转引，本步未核实</code>。背景是买新房、需尽快卖旧房，有极强截止期限；自述 48 小时内让 2,000 多件东西离开家，包括女儿衣柜、过期内衣、单只袜、30 分钟清掉的浴室柜、住了 12 年从未停车的车库、洗衣房、楼梯下储物间和后院棚屋；提到 50 多罐干油漆送危废回收点；与丈夫清理棚屋时两人先分开判断，再快速复核；运输包括两趟卡车和多趟面包车。使用“Imagination Station”：如果明天搬家，愿不愿意花钱打包、搬运、拆箱？结尾说整理“不是一劳永逸”，建议读者这个周末只挑一个麻烦点试手。<strong>边界：</strong> 件数为自述，未逐件清点；48 小时有卖房截止、配偶协作、车辆和多个空间，属全屋极端案例，<strong>不能作为普通单人单间的工时基准</strong>；无后续复乱追踪。</li></ul>
+<h3>3.3 KC Davis / Struggle Care（S13–S18）</h3>
+<ul><li><strong>S13｜About KC Davis</strong> — <a href="https://www.strugglecare.com/about" rel="noopener noreferrer">https://www.strugglecare.com/about</a>。<code>D/身份自述｜转引，本步未核实</code>。页面称她是持照专业咨询师，由德州执照局发照，列执照号 #74710；16 岁因药物成瘾和心理健康问题进入治疗，戒瘾后成为心理健康与康复领域演讲者、倡导者；职业生涯多在成瘾领域；住休斯敦，有两个女儿。<strong>边界：</strong> 资质为页面自述，本步未向执照系统核验；该页没有把 ADHD 说成她本人的诊断。<strong>不可用：</strong> 以“持照咨询师”身份为方法效果背书。</li><li><strong>S14｜Books</strong> — <a href="https://www.strugglecare.com/books" rel="noopener noreferrer">https://www.strugglecare.com/books</a>。<code>D/出版营销｜转引，本步未核实</code>。在《How to Keep House While Drowning》的介绍中，她写第二个孩子出生时刚搬到新城市、正值疫情封锁、数月没有支持网络，使用受训工具应对压力、抑郁和越堆越高的衣物，逐渐形成以自我同情为核心的方法；页面把书概括为把 care tasks 从道德评判转向功能与自我同情，停止家务羞耻与自责。<strong>边界：</strong> 出版营销文本，不是书摘；未读书中内容；无周末方案或后续追踪。</li><li><strong>S15｜What is Struggle Care?</strong> — <a href="https://www.strugglecare.com/struggle-care" rel="noopener noreferrer">https://www.strugglecare.com/struggle-care</a>。<code>C（概念框架）｜转引，本步未核实</code>。care tasks 是反复发生、不会真正“做完”的照护任务；清洁由数百项小技能构成，需要执行功能来排序、决定频率、记住间隔、购买和辨认用品，还需要体力、时间以及处理脏乱带来的感官不适。“Just clean as you go”听起来好，但忽略了这些技能和障碍。重大疾病、残障、执行功能困难，以及育儿、丧偶、生病、多打一份工等生活变化，都可能让原本自动完成的任务变成需要 purposeful thought 的事。<strong>边界：</strong> 概念性专业科普，无参考文献；不是具体步骤，也没有效果数据；涉及临床词汇，但页面本身不是诊断或治疗建议。</li><li><strong>S16｜Resources（Home Care）</strong> — <a href="https://www.strugglecare.com/resources" rel="noopener noreferrer">https://www.strugglecare.com/resources</a>。<code>C（框架与示例）｜转引，本步未核实</code>。照护任务不是道德问题，而是功能问题。她以厨房为例：过去认为必须一直保持“干净厨房”，几乎做不到；改成每天让厨房“能运转”，目标变成具体、有限的几项：当天够用的干净餐具、足够清出安全备餐的台面、能到水槽和一个炉眼、垃圾桶已清空、有干净毛巾、没有虫害或细菌并已处理食物垃圾等。“干净厨房”可以花几小时，但功能厨房只需有限清单；目标是 function，不是完美。页面嵌入 5 Things Tidying 视频，并链接付费工作簿、商店和 1:1 整理师推荐。<strong>边界：</strong> 厨房条件是举例，不是经过验证的清单；没有“一个周末”排程或维持率；商业和联盟链接不纳入方法证据。</li><li><strong>S17｜5 Things Tidying method（YouTube）</strong> — <a href="https://www.youtube.com/watch?v=Pe9NBn67yxU" rel="noopener noreferrer">https://www.youtube.com/watch?v=Pe9NBn67yxU</a>。<code>C/D（从业者做法，仅简介）｜转引，本步未核实</code>。本次上游只读取了页面标题与公开简介：任何房间只有五类东西——Trash、Dishes、Laundry、Things with a place、Things without a place；按类别清理更容易保持任务，避免瘫痪和不堪重负。<strong>边界：</strong> 自动字幕请求返回 429，未取得逐字稿；不能确认视频中对第 4、5 类的具体处理顺序、例子或措辞；无效果数据。</li><li><strong>S18｜Declutter Checklist</strong> — <a href="https://www.strugglecare.com/declutter-checklist" rel="noopener noreferrer">https://www.strugglecare.com/declutter-checklist</a>。<code>无正文｜转引，本步未核实</code>。这是领取页，不是正文页；页面称有 34 步免费清理清单，帮助把整理拆成容易管理的步骤，并提供温和的去留建议；可按“a little each day, each week, or even each month”来做；领取方式是加入购物车并结账、发送到邮箱，不需信用卡。<strong>边界：</strong> 正文被邮箱结账流程挡住；未领取、未读到 34 步；不能确认其是否适合一个周末，也不能当作内容证据。</li></ul>
+<h3>3.4 Institute for Challenging Disorganization（S19–S21）：正文缺失，不可用</h3>
+<p>以下三篇只有标题和链接，03 正文在 S19 处截断，本步也未取得正文。<strong>不得概括其论点，不得根据标题演绎：“系统为何不持久”“杂乱可能不只是杂乱”“慢性失序还是懒惰”只是标题提示，不是内容证据。</strong></p>
+<ul><li><strong>S19｜Why Organizing Systems Don&#x27;t Stick</strong> — <a href="https://www.challengingdisorganization.org/why-organizing-systems-dont-stick/" rel="noopener noreferrer">https://www.challengingdisorganization.org/why-organizing-systems-dont-stick/</a>。<code>证据不足</code></li><li><strong>S20｜When Clutter Isn&#x27;t About Clutter</strong> — <a href="https://www.challengingdisorganization.org/when-clutter-isnt-about-clutter/" rel="noopener noreferrer">https://www.challengingdisorganization.org/when-clutter-isnt-about-clutter/</a>。<code>证据不足</code></li><li><strong>S21｜Is It Chronic Disorganization or Just Laziness?</strong> — <a href="https://www.challengingdisorganization.org/is-it-chronic-disorganization-or-just-laziness/" rel="noopener noreferrer">https://www.challengingdisorganization.org/is-it-chronic-disorganization-or-just-laziness/</a>。<code>证据不足</code></li></ul>
+<p><strong>来源独立性提醒：</strong> S01–S07 属同一作者，S08–S12 属同一作者，S13–S18 属同一作者；S09 又直接引用 Dana 的 container concept。不同作者之间的相似说法只能叫“从业者经验汇合”，不能叫“多项独立研究验证”。</p>
+<hr>
+<h2>4. 可引用的推论及其边界</h2>
+<p>以下均为成稿可用的<strong>推论或建议措辞</strong>，不是来源原话。每条都注明依据与不可越过的边界。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">可写入成稿的推论</th><th scope="col" class="align-left">依据（均为 C/D，转引未核实）</th><th scope="col" class="align-left">证据强度与边界</th></tr></thead><tbody><tr><td class="align-left">I1</td><td class="align-left">一个周末的现实目标，是把房间拉回可用并改变导致堆积的条件；它不能单独保证以后不复乱。</td><td class="align-left">S11、S12、S15、S16；以及本批材料缺少直接追踪研究。</td><td class="align-left">综合判断＋证据缺口；不是疗效结论；不得写成“研究证明一次整理可防复乱”。</td></tr><tr><td class="align-left">I2</td><td class="align-left">复乱更可能由三件事叠加：物品流入超过空间容量；归位路径费力或不显眼；只靠偶发大扫除而缺少日常复位。</td><td class="align-left">S05、S06、S07、S11、S15。</td><td class="align-left">C/D 经验汇合，不是因果证明；无流行率或占比；不能排除心理、健康、居住条件；用“更可能”“从业者反复指出”。</td></tr><tr><td class="align-left">I3</td><td class="align-left">周末过程本身应避免把旧乱变成更大的中间混乱：保留物尽快归位，必须中断时先收尾。</td><td class="align-left">S02、S03、S07、S10、S17。</td><td class="align-left">过程设计原则；没有比较不同流程的效果；S17 仅简介；不得写成唯一正确顺序。</td></tr><tr><td class="align-left">I4</td><td class="align-left">容器或空间上限、“一进一出”、“先腾空间再进新物”，是可操作的容量规则，但不是经实验验证的定律。</td><td class="align-left">S05、S06、S09、S12。</td><td class="align-left">同一作者链，S09 引用 Dana，不独立；无长期追踪；点名归属，不用“研究显示”。</td></tr><tr><td class="align-left">I5</td><td class="align-left">周末后的低门槛日常复位，是多个从业者共同提出的维持层；但“5 分钟/10 分钟/21 件/30 天”是经验处方，不是验证剂量。</td><td class="align-left">S07、S11、S15、S12。</td><td class="align-left">无依从性或复乱率数据；不能承诺；不能写成“21 天养成习惯”。</td></tr><tr><td class="align-left">I6</td><td class="align-left">用“房间能否正常运转”而不是“看起来完美”定义成功，更可操作，也有助于减少羞耻感。</td><td class="align-left">S14、S15、S16、S08、S01。</td><td class="align-left">概念、自述或框架，非疗效结论；不是心理治疗；用“一种更有帮助的衡量方式”。</td></tr><tr><td class="align-left">I7</td><td class="align-left">整理系统要适配居住者的习惯、体力、时间与生活变化，不能把别人的收纳方式当普遍标准。</td><td class="align-left">S08、S09、S15、S11。</td><td class="align-left">Clutterbug 四风格未经验证；ADHD 为自我披露，不作诊断；不得暗示读者有身心障碍。</td></tr><tr><td class="align-left">I8</td><td class="align-left">合住或共有空间里，先协商规则、尊重他人物品处置权，是动手前提。</td><td class="align-left">01 的暂定前提；S12 仅示夫妻先分开判断再快速复核。</td><td class="align-left">规范性与安全边界，非实证结论；本批无共有空间协商研究；涉法律或冲突找专业；绝不建议擅自处理他人物品。</td></tr><tr><td class="align-left">I9</td><td class="align-left">不应把“周末冲刺”和“日常维持”对立成二选一；应按截止期限、人力、物品量和生活条件组合。</td><td class="align-left">S10、S11、S12。</td><td class="align-left">来源内部有冲突，并列条件；不裁决哪种更好；极端案例不能当普通基准。</td></tr></tbody></table></div>
+<p><strong>总体缺口：</strong> 本批材料不能支持“某个具体方法被证明能降低复乱率”，也不能支持“一次周末整理无效”。正确的写法是：<strong>可以解释为什么值得做、应改变哪些条件、哪些做法有从业者经验支持；但长期维持的直接证据不足。</strong></p>
+<hr>
+<h2>5. 来源冲突与张力：并列呈现，不取平均</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">议题</th><th scope="col" class="align-left">一方公开陈述</th><th scope="col" class="align-left">另一方公开陈述</th><th scope="col" class="align-left">成稿处理</th></tr></thead><tbody><tr><td class="align-left">周末是否应高强度集中清理</td><td class="align-left">S12：有卖房截止期限，48 小时处理全屋多空间、2,000 多件物品。</td><td class="align-left">S11：明确说“cleaning is not a weekend marathon”，主张每天 5–10 分钟；S10 也说没有在 72 小时内修好人生。</td><td class="align-left">条件不同：S12 有极端截止、配偶和运输资源，且结尾也承认并非一劳永逸；S11 反对的是长期只靠周末大扫除。两者并列，不裁决“周末冲刺”是否更好。</td></tr><tr><td class="align-left">整理时要不要把东西全部取出</td><td class="align-left">S09：衣物重置先把挂着的衣服取出，再像购物一样挂回。</td><td class="align-left">S03：明确反对把每件东西拉出来堆满地板。</td><td class="align-left">范围可能不同：S09 取出的是挂着的一类衣物，S03 反对的是把整个空间倒空；没有比较两种做法的效果。给条件，不写成普遍规则。</td></tr><tr><td class="align-left">要不要设暂存箱</td><td class="align-left">S09：暂时不合身但想保留的，放进床下一个单一容器，满了必须再筛。</td><td class="align-left">S03：不设 Keep Box，不允许 Keep Pile；决定留下的立即归位。</td><td class="align-left">来源目的和对象不同；无证据判断孰优。成稿如提及，应并列两种取舍及各自风险，不给“标准答案”。</td></tr></tbody></table></div>
+<hr>
+<h2>6. 逐条写作约束（必须满足）</h2>
+<h3>A. 主张与范围</h3>
+<ol><li><strong>开头先给条件化结论。</strong> 必须让读者看到：一个周末可以改善当前功能、为维持创造条件；但不能保证长期不复乱；直接证据不足。禁止“彻底解决”“从此不乱”“一次整理终身整齐”。</li><li><strong>不使用无来源的效果数字。</strong> 不得写“降低 X% 复乱”“保证 X 周/月”“X 小时必完成”。不得把 S12 的 48 小时/2,000 件、S10 的三天、S09 的 30 分钟当作普通单人单间的标准；01 的 8–14 小时只能标为“策划假设”。</li><li><strong>写清适用前提和不适用边界。</strong> 至少覆盖：对物品有主要处置权、非临床囤积且房间可进入操作、一般健康、低预算、单人为主或已协商。前提不成立时，要说明应调整哪条结论或停止自行处理。</li><li><strong>区分周末产出与维持结果。</strong> 不能拿“周末看起来整齐”冒充“以后不复乱”；1–4 周和四项观察指标只是工作定义，不得写成临床标准或研究结论。</li><li><strong>不越界。</strong> 不提供诊断、治疗、药物、法律、租约、消防、化学品安全或搬运安全的专业结论；不推荐品牌、商品或购买链接；不展开装修、定制柜、水电。S09 中的 IKEA、Dollar Store 等和 S16 的商业链接均不采纳。</li></ol>
+<h3>B. 证据与引用</h3>
+<ol><li><strong>禁用证据升级表述。</strong> 全文不得出现“研究表明”“科学证明”“专家一致认为”“临床数据显示”。本批只有 C/D 级来源。成稿阶段如新增 A/B 级来源，必须实际打开核对并注明；不得用搜索摘要冒充原文。</li><li><strong>点名引用必须可追溯，并保留核验状态。</strong> 每个“某人说/做”必须附本文件对应公开链接；不得写“我们已核实原文”。成稿应在首次点名或文末“证据说明”中写明：来源为公开从业者内容，属 C/D 级经验或框架；内容转引自调研笔记，本步未独立复核，链接供读者查证。如不接受这一标注，就删去具体点名和引语，不得继续声称某人说过。</li><li><strong>S19–S21 不可用。</strong> 不得引用其观点，不得根据标题推测。S17 不得写第 4、5 类的具体处理顺序；S18 不得写 34 步内容；S04 的“guarantee”不得当事实；S13 的执照和 S01/S08 的履历均不得写成已独立核验。</li><li><strong>不要把互证当验证。</strong> 同一作者多篇算一条来源链；S09 引用 Dana 不算独立证据。三位从业者说法相近，只能写“从业者经验汇合”，不能写“多项研究证实”。</li><li><strong>强制区分来源陈述与综合推论。</strong> 跨来源组合出的判断须用“综合来看”“更合理的做法是”“综合建议”等标记，禁止写成来源原话、书摘或研究结论。</li></ol>
+<h3>C. 数字、冲突与未核实说法</h3>
+<ol><li><strong>数字必须带原始语境。</strong> 5 分钟、5–10 分钟、21 件、30 天、30 分钟衣物重置、48 小时/2,000 多件、“a couple of hours”等，均为自述、经验处方或特定案例；不得通用化，不得把“a couple of hours”换算成精确工时，不得与 8–14 小时假设混成“研究基准”。</li><li><strong>冲突必须并列。</strong> 涉及周末强度、是否全部取出、是否设暂存箱时，至少交代双方条件，不取平均，不宣布唯一正确方法；若篇幅迫使只选一边，必须用“在……条件下可考虑”，并说明另一边为何存在。</li><li><strong>未核实流行说法不得写成事实。</strong> “21 天养成习惯”“整理必须大量扔东西”“买了收纳盒就会整齐”等，本批材料没有完成核验；要么不写，要么在出现时明确标“本步未核实/证据不足”。不得编造研究来反驳，也不得把从业者经验写成对这些说法的“科学裁决”。</li></ol>
+<h3>D. 建议、安全与语气</h3>
+<ol><li><strong>方法建议要标注性质。</strong> 可直接介绍来源中的做法（如两个问题、五分类、功能清单、每日复位），但须点名并标明“经验/框架”；跨来源组合出的行动清单必须标“综合建议/条件化示例”，不保证效果，也不冒充任何来源的完整教程。</li><li><strong>不制造新的事实。</strong> 不虚构研究、书名、作者观点、案例、统计数字、页码或引语。S14 只是书籍介绍页，不等于读过书；S17 只是视频简介，不等于看过完整视频。</li><li><strong>合住与同意。</strong> 不得建议未经同意处理他人物品；共有物品先协商；涉及租约、消防、继承或财产争议时咨询相应专业人士。不把“偷偷扔掉别人的东西”写成妙招。</li><li><strong>安全与求助边界。</strong> 涉及囤积、重度卫生或虫害、结构安全、身心困扰、搬运/登高/化学品风险时，写明“本回答不替代专业意见，必要时寻求相应专业帮助”。不得用 C/D 级博客当作医疗或安全权威依据，也不得给出无出处的化学品混用、毒性或搬运安全结论。</li><li><strong>去羞耻、非诊断。</strong> 不用“懒”“不自律”“失败者”等道德评判；不把杂乱等同于精神疾病。提执行功能或生活变化时，不得暗示读者有 ADHD、抑郁或焦虑；Cas 的 ADHD 只是自我披露，不是诊断材料。</li><li><strong>必须让读者能落地。</strong> 至少回答第 1.2 节的五个问题：为什么复乱、周末能做什么、应改变什么条件、周末后怎么维持、怎么验收及何时求助。语言具体、短句、少术语；不写成空泛鸡汤或学术摘要。</li><li><strong>文末必须有“证据说明”。</strong> 说明来源类型（公开从业者博客、视频简介、概念框架）、证据等级（C/D）、没有 A/B 级对照研究、没有直接追踪“一次性周末整理后复乱”的研究，以及具体链接。不得省略这一节，也不得把它写成“权威认证”。</li></ol>
+<h3>E. 禁止写法与建议改写</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">禁止写法</th><th scope="col" class="align-left">建议改写</th></tr></thead><tbody><tr><td class="align-left">“一次整理，终身不乱。”</td><td class="align-left">“一个周末更现实的目标，是把房间拉回可用，并减少几个让物品继续堆积的条件。”</td></tr><tr><td class="align-left">“研究表明，杂乱的主因是东西太多。”</td><td class="align-left">“多位从业者反复指出，物品流入超过容量是重要背景；但这属于经验汇合，不是因果研究。”</td></tr><tr><td class="align-left">“每天 5 分钟就能保证不复乱。”</td><td class="align-left">“有从业者把每天 5 分钟归位当作维持练习；是否需要 5 分钟、能否长期见效，缺少验证。”</td></tr><tr><td class="align-left">“用 Clutterbug 四型找到你的整理人格。”</td><td class="align-left">“有人按习惯差异提出四种整理风格；本批材料未见验证，也不能替代对自身时间、体力和生活条件的判断。”</td></tr></tbody></table></div>
+<hr>
+<h2>7. 建议结构（供成稿参考，不是强制标题）</h2>
+<ol><li><strong>开头：条件化结论。</strong> 一个周末能改善什么、不能保证什么；先给读者现实预期。</li><li><strong>为什么总是复乱。</strong> 用 I2 解释三个条件；所有判断标明 C/D 级经验汇合。</li><li><strong>一个周末的现实边界。</strong> 周末产出与维持结果分开；不设无来源的工时或效果承诺。</li><li><strong>周末可以改变的条件。</strong> 容量规则、归位路径、过程收尾；点明是经验/综合建议，并呈现冲突。</li><li><strong>周末之后。</strong> 低门槛日常复位是多个从业者提出的维持层；具体剂量未验证。</li><li><strong>怎么判断有效。</strong> 用工作定义的四项指标；1–4 周观察窗不等于研究结论。</li><li><strong>适用边界与求助。</strong> 合住、处置权、健康安全、临床问题、法律问题的边界。</li><li><strong>证据说明。</strong> 来源、等级、核验限制、无 A/B 研究、直接追踪不足。</li></ol>
+<hr>
+<h2>8. 证据缺口清单：写作者不要补脑</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">原计划的子任务</th><th scope="col" class="align-left">当前可得情况</th><th scope="col" class="align-left">成稿处理</th></tr></thead><tbody><tr><td class="align-left">T1 定义“复乱”与成功指标</td><td class="align-left">只有本文件的工作定义，无验证过的量表或研究</td><td class="align-left">标明“工作定义”，不写成临床或学术标准</td></tr><tr><td class="align-left">T2 复乱的成因证据</td><td class="align-left">只有 C/D 级从业者说法汇合；未取得环境心理学、作业治疗等原始研究</td><td class="align-left">用“更可能”“从业者反复指出”，不写“科学证明主因”</td></tr><tr><td class="align-left">T3 “一个周末”能完成什么</td><td class="align-left">无可靠工时基准；只有 S09、S10、S12 三个条件各异的自述案例和 01 的策划假设</td><td class="align-left">不量化承诺；需要时说明“证据不足”；不能把极端案例普通化</td></tr><tr><td class="align-left">T4 整理后维持与复乱的证据</td><td class="align-left">无直接追踪研究；只有日常复位的从业者经验</td><td class="align-left">明确“长期维持的直接证据不足”；不用一般习惯形成研究冒充整理研究</td></tr><tr><td class="align-left">T5 场景差异与限制</td><td class="align-left">未系统调研租房、合住、小面积、宿舍等条件</td><td class="align-left">只写一般边界；具体场景结论标“证据不足/需另核”</td></tr><tr><td class="align-left">T6 风险与红线</td><td class="align-left">本批没有可用的公共卫生、安全或医疗机构资料</td><td class="align-left">只作边界提示；不给具体医学、化学品、搬运安全结论；建议咨询专业</td></tr><tr><td class="align-left">T7 流行说法核查</td><td class="align-left">保留的上游内容未完成逐项核查</td><td class="align-left">“21 天”“必须大量扔”“买收纳盒就整齐”等一律标未核实或省略</td></tr></tbody></table></div>
+<hr>
+<h2>9. 成稿前自检</h2>
+<ul><li>[ ] 开头是否给出“能改善当前状态，但不能保证长期不复乱”的条件化结论？</li><li>[ ] 是否通篇没有“研究表明/科学证明/专家一致认为”等升级表述？</li><li>[ ] 每个点名引用是否带链接，并保留“转引/未独立复核”的说明？</li><li>[ ] S19–S21 是否完全未用于观点？S17、S18 是否没有超出已读范围？</li><li>[ ] 所有数字是否保留条件，未被写成普遍基准或保证剂量？</li><li>[ ] 周末强度、全部取出、暂存箱等冲突是否并列呈现，而非擅自裁决？</li><li>[ ] 是否把综合推论标成“综合建议/综合判断”，没有冒充来源原话？</li><li>[ ] 是否避开商品推荐、医疗诊断、法律、消防、租约和化学品安全结论？</li><li>[ ] 是否写明合住协商、处置权、健康安全和求助边界？</li><li>[ ] 文末是否有“证据说明”，并说明来源等级与直接证据缺口？</li><li>[ ] 是否至少回答了第 1.2 节的五个问题，且没有把“周末整齐”等同于“以后不复乱”？</li></ul>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>05 最终上下文 · 怎么做一次不漏信息的岗位交接？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么做一次不漏信息的岗位交接？ · 六步成稿</p>
+  <h1><span class="step-no">05</span> 最终上下文</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link" href="04-synthesis.html"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link is-active" href="05-final-context.html" aria-current="page"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-05">
+<h1>05 最终上下文：怎么做一次不漏信息的岗位交接？</h1>
+<p>&gt; <strong>给成稿步骤的交付说明</strong>
+&gt; - 本文件是成稿步骤的直接输入，可单独使用，无须依赖前序文件。
+&gt; - 证据来源沿用 03 步实际打开并核对的公开一手页面，共 <strong>3 个来源集群、6 个链接（S01–S06）</strong>。本步未新增检索，未重新抓取页面，未读取任何本地文件，也未把 S07、S08 当作已核实来源。
+&gt; - 本步研究日期为 <strong>2026-12-21</strong>。凡 S03、S04、S05、S06 未直接验证、仅为外推的内容，本文件均标明“综合推论”或“待补”，带编号的论断只表示对应编号所指向的来源。
+&gt; - 成稿面向读者时，不得出现“本步”“上游”“03-research”“S01”等内部流程语言；来源编号只可用于内部核对，正式成稿须写出结论名称与可点击链接。</p>
+<hr>
+<h2>一、读者画像（推定，未经用户确认）</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">项目</th><th scope="col" class="align-left">推定内容</th><th scope="col" class="align-left">对成稿的要求</th></tr></thead><tbody><tr><td class="align-left"><strong>核心读者</strong></td><td class="align-left">对一次计划内岗位交接负总责的直线主管或团队负责人；也可能正是即将交出或接手岗位的人。熟悉业务，但不是知识管理、HR 或患者安全专家。</td><td class="align-left">全文围绕“他/她明天要做什么、怎么做、做到什么程度算完成”来写；给角色分工、动作、产出物和判断标准，不铺陈理论谱系。</td></tr><tr><td class="align-left"><strong>次要读者</strong></td><td class="align-left">交出方（离岗、转岗、轮岗、退休或长期替岗者）、接收方（继任者或接任同事）、被指定的协助同事，以及可能被要求“把交接做规范”的 HR 或运营人员。</td><td class="align-left">语言要让双方都能直接照做，不能只站在管理者视角发号施令。</td></tr><tr><td class="align-left"><strong>读者处境</strong></td><td class="align-left">已知有人要离开或转岗；交接窗口有限；可能已经安排了一次交接会或一份清单；担心“人走了，活断掉”；需要向自己的上级或组织证明交接可控。</td><td class="align-left">默认读者正处于“一次交接即将开始或正在进行”的状态，不花篇幅科普“为什么要做交接”。</td></tr><tr><td class="align-left"><strong>常见误解</strong></td><td class="align-left">① 文件交了、会开了、签字了＝交接完成；② 清单越长越好，最好有标准模板；③ “零遗漏”可以被承诺；④ 交接主要是离岗者一个人的事。</td><td class="align-left">开头正面回应并重构“不漏”和“交接完成”；全文用机制解释为什么不能只靠单一动作，而不是嘲讽读者。</td></tr><tr><td class="align-left"><strong>核心诉求</strong></td><td class="align-left">到底要交哪些信息？怎么交？谁负责？怎么证明接收方接得住？交接后发现问题怎么办？能不能保证绝对不漏？</td><td class="align-left">五个问题都要在正文有明确着落；其中“绝对不漏”要给诚实回答，不能回避。</td></tr><tr><td class="align-left"><strong>未确认变量</strong></td><td class="align-left">行业与岗位风险等级、组织规模、交接窗口、监管与保密要求、现有模板与系统、一对一还是多对多、谁负责判定完成。</td><td class="align-left">开篇用一小段采用默认口径；提醒高风险、强监管岗位需同场景规范；不得擅自假设医疗、航空、互联网等特定行业背景。</td></tr><tr><td class="align-left"><strong>阅读期待</strong></td><td class="align-left">结论先行、步骤可执行、有验收口径、证据边界诚实；接受表格、清单化和短段落；拒绝空泛原则和学术综述。</td><td class="align-left">正文紧凑，证据服务于建议，不逐篇介绍研究设计。</td></tr><tr><td class="align-left"><strong>读者不需要</strong></td><td class="align-left">企业级知识管理、文档治理、组织设计、继任计划、招聘选拔、绩效薪酬、法律合规意见、软件选型、账号开通回收的技术操作。</td><td class="align-left">不展开、不跑题；这些内容在边界声明中一句排除即可。</td></tr></tbody></table></div>
+<p><strong>媒体与语气</strong>：中文 Markdown 文章；短句、主动语态、少术语；关键动作可检查；不喊口号，不标题党。</p>
+<hr>
+<h2>二、问题界定与成稿口径</h2>
+<h3>2.1 正文总论点（建议在开头 2–3 段内出现）</h3>
+<p>&gt; <strong>严格说，没有来源能证明一次岗位交接“绝对不漏”；可行的目标是：关键项不遗漏、接收方能独立履职、责任有明确承接。做法是把交接做成一条“可核对闭环”，而不是一张清单或一场会。</strong></p>
+<p>这条总论点包含三层：</p>
+<ol><li><strong>“不漏”是相对概念</strong>：相对于事先明确的关键项集合，做到无关键项遗漏、无实质失真、无责任悬空，且接收方实际能用；不是“组织里所有可能存在的信息一个字节不少”。</li><li><strong>“完成”是能力与责任概念</strong>：不是交接会开完或文件签收完，而是接收方能在约定观察期内独立承担常规工作和已识别的关键异常，主管确认责任转移，关键上下游不出现可归因中断。</li><li><strong>方法是闭环</strong>：定责定范围 → 做可查找的交付包 → 口头双向核对 → 观察与验收 → 接管后继续补漏 → 复盘并更新工具包。每个环节都有来源依据，但整条闭环用于普通岗位交接属于<strong>综合推论</strong>。</li></ol>
+<h3>2.2 默认口径（成稿开篇须声明）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">要素</th><th scope="col" class="align-left">默认含义</th></tr></thead><tbody><tr><td class="align-left">交接对象</td><td class="align-left">组织内一个具体岗位或角色，默认一名主要交出方对一名主要接收方；多对多视为多个交接接口，分别做。</td></tr><tr><td class="align-left">“一次”的范围</td><td class="align-left">从交接启动到责任被确认转移，并在约定观察期内接收方能独立履职；不是“一场会”“一份文档”。</td></tr><tr><td class="align-left">信息范围</td><td class="align-left">不只文件资料，还包括在办状态、例外判断、关系渠道、权限、未了义务等；成稿可用六类扫描：<strong>职责与目标、任务与状态、流程与判断、关系与渠道、资产与权限、义务与约束</strong>。该六类是本稿操作框架，<strong>不是来源验证过的必备清单</strong>。</td></tr><tr><td class="align-left">不发生渠道</td><td class="align-left">计划内离职、转岗、轮岗、退休、长期替岗；交接中心是不覆盖突发请假、失联、无预警离职、危机接管等非计划交接；不覆盖跨组织、并购剥离、外包切换等跨组织交接。</td></tr><tr><td class="align-left">完成判定</td><td class="align-left">关键项接收方可找到、说清或能独立办理，主管确认责任承接，观察期按约定运行。</td></tr><tr><td class="align-left">问题本质</td><td class="align-left">信息完整、理解可用、责任连续、结果可验证四者的组合问题，而不只是文档写全。</td></tr></tbody></table></div>
+<h3>2.3 成稿必须交付的五样东西</h3>
+<ol><li>对“绝对零遗漏”的正面回应，以及“不漏”和“交接完成”的重新定义。</li><li>一套按时间顺序展开的可执行闭环：每一步写明<strong>做什么、谁负责、产出物、完成标志</strong>。</li><li>一套可操作的验收口径：验收时看什么、未解决项如何关闭、谁确认责任转移。</li><li>清楚的证据说明：哪些是来源直接报告，哪些是本稿外推建议，哪些没有证据。</li><li>简短的边界段：普通岗位直接证据缺失、场景存在差异、支持期等参数没有现成答案，以及保密合规约束。</li></ol>
+<hr>
+<h2>三、可用证据清单（带链接）</h2>
+<h3>3.1 来源总览</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">编号</th><th scope="col" class="align-left">来源、发布者与时间</th><th scope="col" class="align-left">链接</th><th scope="col" class="align-left">类型与场景</th><th scope="col" class="align-left">核对状态（03 步，2026-12-21）</th></tr></thead><tbody><tr><td class="align-left">S01</td><td class="align-left"><strong>Knowledge Retention and Transfer Toolkit</strong>；NHS Knowledge and Library Services；页面修改时间 2025-02-24</td><td class="align-left"><a href="https://library.nhs.uk/knowledge-retention-and-transfer-toolkit/" rel="noopener noreferrer">https://library.nhs.uk/knowledge-retention-and-transfer-toolkit/</a></td><td class="align-left">知识保留与转移工具箱；一般组织知识转移，无行业限定</td><td class="align-left">正文完整核对；所链模板未打开</td></tr><tr><td class="align-left">S02</td><td class="align-left"><strong>Leavers’ Toolkit</strong> 案例；Rachel Cooke，Surrey and Sussex Healthcare NHS Trust；2016 年 4 月案例</td><td class="align-left"><a href="https://library.hee.nhs.uk/knowledge-mobilisation/knowledge-mobilisation-toolkit/case-studies/leavers-toolkit" rel="noopener noreferrer">https://library.hee.nhs.uk/knowledge-mobilisation/knowledge-mobilisation-toolkit/case-studies/leavers-toolkit</a></td><td class="align-left">NHS 离岗与内部转岗实践案例；<strong>唯一直接谈到离岗/转岗的来源</strong></td><td class="align-left">正文完整核对；页面最后复审 2023-06-09，下次复审 2024-06-09，<strong>已过期待核</strong></td></tr><tr><td class="align-left">S03</td><td class="align-left">O’Toole JK, Starmer AJ, Calaman S, et al. <strong>I-PASS Mentored Implementation Handoff Curriculum: Implementation Guide and Resources</strong>. *MedEdPORTAL*. 2018;14:10736. doi:10.15766/mep_2374-8265.10736；PMCID: PMC6342372；PMID: 30800936</td><td class="align-left"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6342372/" rel="noopener noreferrer">https://pmc.ncbi.nlm.nih.gov/articles/PMC6342372/</a></td><td class="align-left">I-PASS 实施指南与资源；医院患者班次交接</td><td class="align-left">HTML 全文、作者、资金、许可信息完整核对；附件 zip（S07）未下载</td></tr><tr><td class="align-left">S04</td><td class="align-left"><strong>Strategy 3: Nurse Bedside Shift Report</strong>；AHRQ；最后复审 2017 年 12 月，最初创建 2013 年 6 月</td><td class="align-left"><a href="https://www.ahrq.gov/patient-safety/patients-families/engagingfamilies/strategy3/index.html" rel="noopener noreferrer">https://www.ahrq.gov/patient-safety/patients-families/engagingfamilies/strategy3/index.html</a></td><td class="align-left">护士床边交接策略页与工具入口；护理班次交接</td><td class="align-left">正文完整；页面所列工具文档未逐一打开（S06 手册除外）；时效待注意</td></tr><tr><td class="align-left">S05</td><td class="align-left"><strong>Guide to Patient and Family Engagement in Hospital Quality and Safety</strong>；AHRQ；最后复审 2023 年 3 月，最初创建 2012 年 9 月</td><td class="align-left"><a href="https://www.ahrq.gov/patient-safety/patients-families/engagingfamilies/index.html" rel="noopener noreferrer">https://www.ahrq.gov/patient-safety/patients-families/engagingfamilies/index.html</a></td><td class="align-left">患者与家属参与指南总览；医院场景</td><td class="align-left">正文完整；“Impact Case Studies”入口未打开</td></tr><tr><td class="align-left">S06</td><td class="align-left"><strong>Nurse Bedside Shift Report Implementation Handbook</strong>；AHRQ；20 页 PDF；03 未记录发布或复审日期</td><td class="align-left"><a href="https://www.ahrq.gov/sites/default/files/wysiwyg/professionals/systems/hospital/engagingfamilies/strategy3/Strat3_Implement_Hndbook_508.pdf" rel="noopener noreferrer">https://www.ahrq.gov/sites/default/files/wysiwyg/professionals/systems/hospital/engagingfamilies/strategy3/Strat3_Implement_Hndbook_508.pdf</a></td><td class="align-left">护理床边交接实施手册</td><td class="align-left">03 记录全部 20 页文本已读，但交付本步的笔记在“敏感诊断或检验结果……”处<strong>截断</strong>；三份配套工具文档未逐一打开</td></tr></tbody></table></div>
+<p><strong>未纳入证据的两个链接：</strong></p>
+<ul><li><strong>S07</strong>：<a href="https://pmc.ncbi.nlm.nih.gov/articles/instance/6342372/bin/mep-14-10736-s001.zip" rel="noopener noreferrer">https://pmc.ncbi.nlm.nih.gov/articles/instance/6342372/bin/mep-14-10736-s001.zip</a>。S03 文末 27.1 MB 附件压缩包，未下载、未解压、未核对内部模板与量表。<strong>待补，成稿不得引用其内容。</strong></li><li><strong>S08</strong>：<a href="https://www.ahrq.gov/sites/default/files/wysiwyg/professionals/systems/hospital/engagingfamilies/strategy3/Strat3_Tool_2_Nurse_Chklst_508.pdf" rel="noopener noreferrer">https://www.ahrq.gov/sites/default/files/wysiwyg/professionals/systems/hospital/engagingfamilies/strategy3/Strat3_Tool_2_Nurse_Chklst_508.pdf</a>。AHRQ 护士交接清单工具链接；03 对应笔记在截断部分缺失，内容未核对。<strong>待补，成稿不得引用其内容。</strong></li></ul>
+<h3>3.2 逐来源可引用事实与限制</h3>
+<p>以下链接均来自 03 步实际打开核对。03 笔记未记录逐页页码，成稿引用时<strong>不要编造页码</strong>；可写“页面正文”“实施手册第 1–3 步”“挑战处理部分”“来源说明栏”等已核对的位置。</p>
+<h4>S01｜Knowledge Retention and Transfer Toolkit（NHS）</h4>
+<p><strong>链接：</strong> <a href="https://library.nhs.uk/knowledge-retention-and-transfer-toolkit/" rel="noopener noreferrer">https://library.nhs.uk/knowledge-retention-and-transfer-toolkit/</a></p>
+<p>可支撑的原文事实：</p>
+<ul><li>知识转移应尽早开始，并尽早把活动排入日程。</li><li>离开者自认为重要的知识与团队真正想了解的内容可能不同，应先问团队。</li><li>应与直线主管确定优先项及“合理行动”，并指定一名关键同事协助。</li><li>活动产出应放进团队可访问的集中位置。</li><li>页面强调这些活动是工具集合，<strong>“不是清单，而是工具箱”</strong>，按需选择组合。</li><li>提供 16 类活动，成稿可按需选用，不必全列：<ul><li>规划与资料类：知识优先级与转移计划；实体交接文件夹（页脚标注文件路径）；整理关键邮件为实际文档；关键联系人清单（含内部、外部及背景/用途）；岗位年度日历（年度活动、时间节点、参与者）；专业术语表；整理共享盘并另留“独特文件结构指南”；未完成工作说明；常用资源清单；交接指南（操作指南、最佳实践、流程说明）；“我的 FAQ”（最常被同事问到的 5 个问题）。</li><li>互动与隐性知识类：与主管或合适同事做引出式访谈；面向团队的开放问答“Audience with…”（提前让团队准备问题，可结合最后一次团队会）；知识交流（团队各列“最想知道的 10 件事”和“你需要知道的 10 件事”，约 1 小时现场对表回答，成员记笔记；线上则用记录/转录功能并存入共享位置）；针对特定领域的大师课（留下带注释 PPT）；与关键同事安排教练或“接力棒传递”式 1:1。</li></ul></li></ul>
+<p>不能用来支撑：</p>
+<ul><li>不能写成“已证明能减少遗漏或缩短上手时间”：这是工具集合，不是结果研究。</li><li>没有给出完成标准、验收人、观察期、遗漏率。</li><li>所链模板未打开，不得描述模板条目。</li><li>页面有“75% 的组织知识通过邮件传递、离岗删邮箱即丢失”一类说法，但该段没有引文或链接，<strong>未核实，严禁当作统计使用</strong>。</li></ul>
+<h4>S02｜Leavers’ Toolkit 案例（NHS，2016）</h4>
+<p><strong>链接：</strong> <a href="https://library.hee.nhs.uk/knowledge-mobilisation/knowledge-mobilisation-toolkit/case-studies/leavers-toolkit" rel="noopener noreferrer">https://library.hee.nhs.uk/knowledge-mobilisation/knowledge-mobilisation-toolkit/case-studies/leavers-toolkit</a></p>
+<p>可支撑的原文事实：</p>
+<ul><li>作者 Rachel Cooke，来自 Surrey and Sussex Healthcare NHS Trust，案例时间为 2016 年。</li><li>起因：图书馆服务与知识管理负责人从组织内做法中观察到，人员离开时，工作优先事项、联系人、理解、背景和文件随人而去，继任者难以及时接手；负责人与 HR 讨论，HR 同意存在需求。</li><li>做法：把若干工具和技术整合成一套工具箱，其中“一些由本地创建，一些来自别处”；工具箱供<strong>离开者与主管共同使用</strong>，目标是让继任者容易获取离岗者的知识和理解，减少因缺乏连续性造成的时间与费用损失。</li><li>结果（案例自述）：工具箱已被该 Trust 内多个部门用于离岗人员，也用于内部转岗人员；案例称，转岗者经常被拉回原岗位解释信息；HR 随后要求把工具箱纳入 Trust 的 Leavers’ Policy。</li></ul>
+<p>不能用来支撑：</p>
+<ul><li>只有署名实践叙述，<strong>没有</strong>部门数量、使用率、遗漏项、上手时间、差错率、成本变化等结果数据。</li><li>没有列出 2016 年工具箱具体包含哪些工具，也未说明其与 2025 年 S01 是否为同一版本或直接迭代。</li><li>页面“下次复审日期”为 2024-06-09，截至调研日期已过，现行性待核。</li><li>不能写成“NHS 已证明”或“NHS 强制要求”。</li></ul>
+<p><strong>成稿中的合理用途：</strong>唯一可用来支撑“岗位交接需要主管参与、不是离岗者一个人的事”“接管后仍可能被拉回解释，需要后续支持窗口”的来源；也是“工具箱可用于离岗或内部转岗”的实践例证。</p>
+<h4>S03｜I-PASS Mentored Implementation Handoff Curriculum（2018）</h4>
+<p><strong>链接：</strong> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6342372/" rel="noopener noreferrer">https://pmc.ncbi.nlm.nih.gov/articles/PMC6342372/</a></p>
+<p>可支撑的原文事实：</p>
+<ul><li>出处：O’Toole JK, Starmer AJ, Calaman S, et al. *MedEdPORTAL*. 2018 Aug 3;14:10736. doi:10.15766/mep_2374-8265.10736。许可：Creative Commons Attribution-NonCommercial-Share Alike 4.0。</li><li>定位：结构化交接项目不是单张表，而是“机构支持 + 需求评估 + 培训 + 一线骨干 + 现场观察 + 数据指标 + 书面/电子工具改造 + 宣传 + 持续改进与推广”的组合；指南主要供站点负责人使用，包括住院项目主任、科室负责人、总住院医师、教师、质量改进负责人等。</li><li>资源：88 页实施指南及配套 Word 版本、培训组织提示、实施步骤汇总；配套内容包括交接需求评估调查、实施时间线与分工工具、交出方/接收方/打印交接件评估工具、前线人员与站点骨干调查、PDSA 工作表、培训评估表、沟通计划工作表。</li><li>使用节奏：全面实施前 3–6 个月重点读第一至三部分；前 1–3 个月读课程、交接观察和打印交接件部分；前 1–2 个月读宣传活动与骨干发动部分；上线及之后读阻力应对、维持、持续改进和推广部分。</li><li>实施评估数据（指南自身的项目评估）：32 个北美站点把指南作为实施资源，均与住院医师培训项目相关；指南用于 2015–2017 年 477 小时导师电话讨论；第二轮站点调查中 85%（N=34）评价指南质量和版式“很好/优秀”；约 9,608 人作为原始 I-PASS 研究及实施项目第一波 16 个站点的参与者接受过培训。站点负责人的匿名引述称，指南在向机构领导争取支持、制定时间线、上线后做 PDSA 循环时最有用。</li><li>页面引言<strong>转述</strong>原始 I-PASS Handoff Bundle 研究（其参考文献 17，NEJM 2014）：“9 家机构、10,740 例住院患者，医疗差错由每 100 例入院 24.5 降至 18.8（下降 23%，p &lt; .001）；可预防不良事件由 4.7 降至 3.3（下降 30%，p &lt; .001）；每例患者口头交接时间由 2.4 分钟对 2.5 分钟（p = .55）。”</li><li>限制与声明：指南篇幅初看令人生畏；当时仅提供 PDF，表格、图和附录不易提取；PDF 没有在线课程链接；对指南影响的评估从属于整个项目，且缺少认知访谈和正式可用性评估。</li><li>利益关系：<code>Disclosures</code> 栏原文是 <strong>“None to report.”</strong>；作者与 I-PASS Patient Safety Institute、课程版权、顾问费、股权等关系列在 <code>Funding/Support</code> 栏：West 是 I-PASS Patient Safety Institute 联合创始人并持股；Landrigan 持有 I-PASS Curriculum 版权并有付费/其他支持；Calaman、Patel、Rosenbluth、Srivastava、Starmer 等亦存在顾问费、其他支持或费用关系；多位作者获 AHRQ 资助。</li></ul>
+<p>不能用来支撑：</p>
+<ul><li><strong>23% 医疗差错下降、30% 可预防不良事件下降不是 2018 年实施指南自身的效果</strong>，而是 S03 对原始研究的转述；原始论文本次未核对。</li><li>32 个站点、477 小时、85% 评价、9,608 人培训均属于实施与评价数据，不是“减少了交接遗漏”的效果证据。</li><li>场景是医院住院患者班次交接，不能直接推导办公室岗位离任交接的效果。</li><li>附件 zip 未打开，<strong>不得写 I-PASS 每个字母的含义、评估工具具体条目、评分方法、评分者间一致性或信效度</strong>。</li><li>不得把指南写成“单张表”或“简单清单”。</li></ul>
+<h4>S04｜Strategy 3: Nurse Bedside Shift Report（AHRQ）</h4>
+<p><strong>链接：</strong> <a href="https://www.ahrq.gov/patient-safety/patients-families/engagingfamilies/strategy3/index.html" rel="noopener noreferrer">https://www.ahrq.gov/patient-safety/patients-families/engagingfamilies/strategy3/index.html</a></p>
+<p>可支撑的原文事实：</p>
+<ul><li>页面称护士班次交接必须成功传递信息，才能防止不良事件和医疗差错；患者和家属可以参与，使护理交接更安全有效。</li><li>页面把所属指南称为“经测试的、循证的资源”，用于帮助医院与患者、家属合作改善质量与安全。</li><li>工具组合包括：实施手册（见 S06）、患者/家属说明单、床边交接清单、护士培训幻灯片与讲解要点、3 分 10 秒视频；Word 和 PowerPoint 可编辑，供医院本地化。</li></ul>
+<p>不能用来支撑：</p>
+<ul><li>本页没有试点设计、结局指标、效应量或“循证”所依据的原始效果报告链接；不能写成“AHRQ 已证明可减少差错/遗漏”。</li><li>所列工具文档本次未逐一打开，不能描述清单具体条目。</li><li>最后复审为 2017 年 12 月，时效待注意。</li></ul>
+<h4>S05｜Guide to Patient and Family Engagement（AHRQ）</h4>
+<p><strong>链接：</strong> <a href="https://www.ahrq.gov/patient-safety/patients-families/engagingfamilies/index.html" rel="noopener noreferrer">https://www.ahrq.gov/patient-safety/patients-families/engagingfamilies/index.html</a></p>
+<p>可支撑的原文事实：</p>
+<ul><li>指南聚焦四个策略：患者/家属作为顾问参与；从入院起改善患者、家属和医务人员沟通；通过护士床边交接报告实现安全连续性；在整个住院期间让患者/家属参与出院计划。</li><li>开发前先做环境扫描，检查现有文献、工具和资源，并识别尚缺的材料。</li><li>AHRQ 称指南在 <strong>3 家医院试点</strong>，并根据患者、家属、卫生专业人员和医院管理者的反馈修订；页面提供环境扫描报告和“Impact Case Studies”入口，但本页未给出试点效果数值、样本量或对照设计。</li></ul>
+<p>不能用来支撑：</p>
+<ul><li>“3 家医院试点并修订”只能证明经过形成性测试，不能证明患者结局改善或交接遗漏减少。</li><li>“Impact Case Studies”未打开，不能引用其中案例。</li><li>最后复审为 2023 年 3 月。</li></ul>
+<h4>S06｜Nurse Bedside Shift Report Implementation Handbook（AHRQ，20 页 PDF）</h4>
+<p><strong>链接：</strong> <a href="https://www.ahrq.gov/sites/default/files/wysiwyg/professionals/systems/hospital/engagingfamilies/strategy3/Strat3_Implement_Hndbook_508.pdf" rel="noopener noreferrer">https://www.ahrq.gov/sites/default/files/wysiwyg/professionals/systems/hospital/engagingfamilies/strategy3/Strat3_Implement_Hndbook_508.pdf</a></p>
+<p>可支撑的原文事实（截至 03 笔记截断处）：</p>
+<ul><li>理由：患者定义“谁是我的家属”、谁可以参加床边交接；患者和家属有权受邀参加；他们在场能听到上一班发生了什么、下一步护理计划，并可提问、补充信息。</li><li>手册转引文献称：超过 70% 的不良事件与照护者之间或照护者与患者之间的沟通断裂有关；某研究显示交接班期间跌倒由每月 1–2 次降到 6 个月 1 次；也有研究报告交接时间、加班时间下降。<strong>这些是手册转引文献的例子，不是 AHRQ 试点自身的效应量，原论文未核对。</strong></li><li><strong>第 1 步：组建多学科团队并评估。</strong> 团队包括医院领导、护士、关键临床/管理人员、患者和家属顾问；评估探视政策、当前交接流程和意见；设定有时限、可测量的目标，例如“6 个月内 95% 护士实施床边交接”。</li><li><strong>第 2 步：确定本地实施方式。</strong> 确定一名主要联系人；可先做 10 分钟全体患者概览/安全简报，再逐床交接；考虑语言服务；由护士和患者/家属顾问共同本地化清单、说明单和培训；培训使用三种以上学习策略（讲授、示范、反馈、角色扮演、看视频或观摩）。</li><li><strong>第 3 步：实施与评估。</strong> 入院当天由护士或工作人员讲解并发放说明单；每次换班用清单；前 2 周密集观察并由管理者/骨干给予个别反馈，之后例如第 2、4 个月继续定期观察；用表格或数据库记录；收集护士、患者、家属反馈；先在一个病区试点，修订后再推广。</li><li>挑战处理：交接还承载同事社交、宣泄情绪等非正式功能——听取顾虑，另找替代渠道；担心耗时——手册要求床边交接应快速，<strong>不超过 5 分钟</strong>；隐私/HIPAA——手册称床边交接属于治疗和正常运营，不构成违规，并举 Advocate Trinity 在含半私密病房的 29 床病区实施为例，但敏感信息仍需另行处理；敏感诊断或检验结果——不应在床边交接中首次告知；必要时先出房间交接，或在床边只……（03 笔记在此截断，后半不明）。</li></ul>
+<p><strong>截断与不能支撑：</strong></p>
+<ul><li>03 交给本步的笔记从 S06 后半截断，<strong>不得补写截断部分</strong>；不得描述三个配套工具文档的具体条目。</li><li>场景是医院护理床边交接，不是岗位交接。</li><li>95% 是<strong>实施率目标示例</strong>，不是信息完整率或零遗漏率。</li><li>不超过 5 分钟是护理床边交接的要求，不能设为办公室岗位交接上限。</li><li>70%、跌倒变化、交接/加班时间下降均为转引文献，不能写成 AHRQ 试点结果。</li><li>HIPAA 讨论是美国医院床边交接背景，不能作为其他行业/法域的合规结论，也不能证明“交出所有信息都合法”。</li></ul>
+<h3>3.3 数字与说法归属速查（写作时逐条对照）</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">说法或数字</th><th scope="col" class="align-left">正确归属</th><th scope="col" class="align-left">成稿允许的写法</th><th scope="col" class="align-left">禁止写法</th></tr></thead><tbody><tr><td class="align-left">23% 医疗差错下降、30% 可预防不良事件下降；24.5→18.8、4.7→3.3；2.4 vs 2.5 分钟</td><td class="align-left">S03 <strong>转述</strong>原始 I-PASS Handoff Bundle 研究（S03 参考文献 17，NEJM 2014）；原始论文未核对</td><td class="align-left">“I-PASS 实施指南页面引述原始 I-PASS Handoff Bundle 研究称……；该原始论文本次未核对。”</td><td class="align-left">“2018 年 I-PASS 实施指南使差错下降 23%”“已证实可减少岗位交接遗漏”</td></tr><tr><td class="align-left">32 个北美站点、477 小时导师通话、85%（N=34）评价很好/优秀、约 9,608 人受训</td><td class="align-left">S03 自身实施项目评估数据</td><td class="align-left">说明这是实施与评价数据，不是交接效果</td><td class="align-left">用来证明指南能减少差错或遗漏</td></tr><tr><td class="align-left">95% 护士实施床边交接</td><td class="align-left">S06 中“有时限、可测量的目标”示例</td><td class="align-left">作为“目标要具体、有时限”的示例，并注明是护理场景实施率</td><td class="align-left">写成信息完整率、零遗漏率或岗位交接验收标准</td></tr><tr><td class="align-left">床边交接不超过 5 分钟</td><td class="align-left">S06 对护理床边交接的要求</td><td class="align-left">不写成岗位交接时长标准；如需提及，须标明是护理场景且不可移植</td><td class="align-left">“岗位交接最好控制在 5 分钟内”</td></tr><tr><td class="align-left">超过 70% 不良事件与沟通断裂有关；跌倒 1–2 次/月→6 个月 1 次；交接/加班时间下降</td><td class="align-left">S06 转引文献的示例，非 AHRQ 试点结果；原论文未核对</td><td class="align-left">建议正文不用；如用，必须写明“手册转引文献示例，原研究未核对”</td><td class="align-left">“AHRQ 研究发现 70% 不良事件由交接造成”</td></tr><tr><td class="align-left">75% 组织知识通过邮件传递</td><td class="align-left">S01 页面出现但无引文或链接，<strong>未核实</strong></td><td class="align-left">不使用</td><td class="align-left">任何统计引用</td></tr><tr><td class="align-left">工具箱用于多个部门离岗和内部转岗；转岗者常被拉回原岗解释；HR 要求纳入 Leavers’ Policy</td><td class="align-left">S02 案例自述，无结果数据</td><td class="align-left">“NHS 2016 年案例报告称……”并附链接</td><td class="align-left">“数据显示多数转岗者……”“NHS 已证明有效”</td></tr><tr><td class="align-left">AHRQ 资源“经测试、循证”；3 家医院试点并修订</td><td class="align-left">S04 页面标签 / S05 形成性试点</td><td class="align-left">分开表述为“页面自称”“开发阶段试点并据反馈修订”</td><td class="align-left">“AHRQ 已证明能改善结局/杜绝遗漏”</td></tr></tbody></table></div>
+<h3>3.4 待补与明确证据缺口</h3>
+<p>以下内容<strong>没有</strong>已核实证据，成稿不得补写，可在边界段概括提及：</p>
+<ul><li>普通办公室岗位交接的遗漏率、差错率、接管时间、成本变化或闭环效果的直接数据。</li><li>可审计的“岗位信息遗漏”定义、验证过的量表、评分方法或核对表条目。</li><li>谁最终判定“交接完成”、未完成事项如何处置、验收责任如何划分的统一规定。</li><li>接管后支持期应多长、复查几次、长期知识保持情况。</li><li>各组件（清单、口头问答、观察反馈、接管后支持）是否有必要及各自的增量贡献。</li><li>离岗者、接收人、主管投入工时及组织成本核算。</li><li>普通岗位中人事、法务、客户隐私、商业秘密在交接包和口头问答中的具体边界。</li><li>未打开的材料：S07 附件压缩包、S08 护士清单、S01 所链模板、S03 附件内评估工具与量表、S04 所列工具文档与视频、S05 的 Impact Case Studies、S06 三份配套工具文档及后半截断内容。</li><li>S06 转引的所有原始文献，以及 S03 转述的原始 I-PASS 研究论文。</li><li>S02 的 2016 年工具箱与 2025 年 S01 是否为同一版本或迭代关系。</li><li>S02、S04 等旧页面的当前有效性；标注日期不等于自动失效，但应标“时效待核”。</li></ul>
+<hr>
+<h2>四、可引用的推论及其边界</h2>
+<h3>4.1 核心综合推论</h3>
+<p>&gt; <strong>岗位交接可采用“可核对闭环”：主管定责，接收方先提问题，交出方交付可查找的资料，双方口头核对，主管或指定骨干观察验收，接管后按问题日志继续补漏并更新工具包。</strong></p>
+<ul><li>每个组件都有来源做法为依据：S01 的“先问团队、主管定优先项、指定关键同事、交付资料并口头/互动传递”；S02 的“离开者与主管共同使用工具箱、转岗后被拉回”；S03 的“需求评估、现场观察、评估工具、PDSA”；S06 的“分步实施、密集观察、反馈、定期复查、先试点再推广”。</li><li><strong>整条闭环用于普通岗位离任交接属于外推，尚未被任何来源直接验证；不能写成“已证实有效”或“可保证零遗漏”。</strong></li></ul>
+<h3>4.2 闭环六步：可写内容与边界</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">环节</th><th scope="col" class="align-left">可直接依据的来源做法</th><th scope="col" class="align-left">可写进成稿的推论做法</th><th scope="col" class="align-left">边界与禁止声称</th></tr></thead><tbody><tr><td class="align-left"><strong>1. 交接前定责、定范围</strong></td><td class="align-left">S01：尽早开始并排期；先问团队；与主管定优先项及合理行动；指定一名关键同事。S02：工具箱由离开者与主管共同使用。S03：需求评估、实施时间线与分工工具。</td><td class="align-left">主管指定交接责任人、接收人和一名熟悉业务的协助同事；接收方先列“最想问的问题清单”；交出方补“最容易随人走的内容清单”；双方确认关键项、优先级、排除项和验收时点。</td><td class="align-left">“具体谁该承担什么”没有统一答案；不能编造标准角色分工或“必须成立某委员会”；“合理行动”不是固定标准。</td></tr><tr><td class="align-left"><strong>2. 做可查找的交付包</strong></td><td class="align-left">S01：未完成工作说明、关键联系人及背景、年度日历、独特文件结构指南、FAQ、术语表、关键邮件转文档、常用资源清单；成果放团队可访问的集中位置；不是清单而是工具箱。</td><td class="align-left">建统一入口，归档或链接上述材料；每项未完成工作写清现状、下一步、卡点、对接人；不把关键信息留在私人邮箱或零散聊天记录里；按岗位选择工具并记录不采用理由。</td><td class="align-left">不得称“16 类必须全做”或“NHS 推荐的标准清单”；S01 未验证检索效率或遗漏下降；具体模板内容未核对，不得编造。</td></tr><tr><td class="align-left"><strong>3. 口头双向核对</strong></td><td class="align-left">S01：1:1、团队开放问答、“各列 10 件事”现场对表，成员记笔记并存共享位置。S06：患者/家属可听、可问、可补充（医院场景）。</td><td class="align-left">接收方按问题清单主导提问，交出方回答；当场记录未解决问题；不把“讲过一遍”当作已交接；笔记进统一位置。</td><td class="align-left">来源的“接收方”分别是同事、临床人员、患者/家属，不能直接互换；没有直接证据证明“接收方主导提问”在办公室能降低遗漏率；不得写成已验证的“复述回读”机制。</td></tr><tr><td class="align-left"><strong>4. 观察与验收</strong></td><td class="align-left">S03：现场观察交接、使用评估工具、收集数据、PDSA。S06：前 2 周密集观察、管理者/骨干个别反馈，之后定期复查；先试点再推广。</td><td class="align-left">主管或指定骨干观察真实交接或关键任务讲解，听取接收方复述与提问，当场指出缺项；未解决问题进入遗留清单，明确接手人和关闭条件。</td><td class="align-left">观察频率、时长没有办公室答案；不能移植“前 2 周”“第 2、4 个月”；评估工具条目与评分未核对，不得编写；不能声称观察一次就能保证不漏。</td></tr><tr><td class="align-left"><strong>5. 接管后继续补漏</strong></td><td class="align-left">S02：转岗者经常被拉回原岗解释信息。S01：与关键同事安排“接力棒”式 1:1。S06：后续定期观察和反馈。</td><td class="align-left">设明确的支持窗口和固定复查点，保留问题日志；由指定同事接手后续疑问；直到接收方能独立处理关键任务再关闭重点事项。</td><td class="align-left"><strong>支持窗口多长、复查几次，来源没有给出岗位答案</strong>；S02 只是自述，不能证明该做法降低返工；不得给出未经来源支持的天数。</td></tr><tr><td class="align-left"><strong>6. 复盘并更新工具包</strong></td><td class="align-left">S03：PDSA、持续改进。S06：先试点、修订后再推广。</td><td class="align-left">用遗留清单和接管后问题更新 FAQ、联系人清单、未完成工作说明，方便下一任。</td><td class="align-left">PDSA/试点推广来自医院质量改进场景；无证据证明能防止办公室岗位重复出错；不夸大长期收益。</td></tr></tbody></table></div>
+<h3>4.3 建议验收口径（综合推论，未验证，可用于试点）</h3>
+<ul><li><strong>遗漏的操作定义</strong>：在约定验收时点，接收方问题清单或交接清单中的某项，接收方<strong>找不到、说不清或不能独立办理</strong>。</li><li><strong>三张表对账</strong>：<ol><li>交出方交付清单；</li><li>接收方问题清单；</li><li>接管后实际问题日志。</li></ol></li><li><strong>关闭规则</strong>：未解决项不因“已经口头说明”自动关闭；每项须有接手人、状态和关闭依据；主管确认责任转移。</li><li><strong>适用范围</strong>：可把六类扫描框架（职责与目标、任务与状态、流程与判断、关系与渠道、资产与权限、义务与约束）用来生成前两张表，并记录不适用项及理由。</li><li><strong>边界</strong>：这是一套本稿提出的操作化口径，不是已验证量表；没有来源报告普通岗位的遗漏率或证明该口径能实现零遗漏。只能写成“可作为组织试点和内部对账的起点”。</li></ul>
+<h3>4.4 不得越界的推论</h3>
+<ul><li>不得写“研究证明，采用可核对闭环可减少办公室交接遗漏（或差错、返工）X%”。</li><li>不得把六类信息、三张表、闭环六步称为“标准”“量表”“循证方案”。</li><li>不得把“接管后支持到能独立履职”写成已有固定观察期或固定复查次数。</li><li>不得把 S03 的医院班次交接效果外推到办公室岗位离任交接。</li><li>不得把“患者/家属参与床边交接”直接改写成“让客户、家属或外部人员参加岗位交接”；在普通岗位中，可靠的推论只到“接收方参与并提问”这一层。</li><li>不得把“多学科团队”直接等同于“必须成立跨部门委员会”；也无法从来源推出 HR、主管、交接双方之间唯一正确的责任划分。</li><li>不得从 S02 推出“所有转岗者都会被拉回原岗”或“纳入政策就能解决问题”。</li><li>不得给出法律、劳动、隐私或行业合规结论；只能把保密合规作为边界约束。</li></ul>
+<hr>
+<h2>五、逐条写作约束</h2>
+<p>以下约束按“必须做到/不得违反”执行。成稿完成后须逐条自检。</p>
+<h3>A. 答案定位与范围</h3>
+<ul><li><strong>C01 结论先行</strong>：开头 2–3 段内正面回答原问题：不能承诺可证明的“绝对不漏”；可以做到关键项可核对闭环、接收方独立履职、责任有承接。不得用“证据不足”作为不给做法的挡箭牌。</li><li><strong>C02 不做标题党承诺</strong>：标题与首段不得写“100% 不漏”“零遗漏交接法”“从此不再漏信息”。可以保留原问题作为引子，但须立刻限定口径。</li><li><strong>C03 明确默认假设</strong>：开篇用简短一段声明默认口径：计划内、岗位或角色级、默认一对一接口、完整交接周期、信息包括六类扫描维度。未提供行业、窗口、监管等变量时不得擅自假想具体行业。</li><li><strong>C04 控制边界</strong>：明确多对多拆成多个交接接口；不展开非计划交接、跨组织交接、入职培训、招聘绩效继任、法律意见、IT 优化操作细节、零遗漏保证、企业知识管理宏大议题。</li><li><strong>C05 六类框架标明出处性质</strong>：六类信息扫描维度须写成“本稿用来发起问题清单的操作框架”或“综合建议”，不得写成“研究证明必须移交的六类”或某机构标准。</li><li><strong>C06 信息不只文件</strong>：在“交什么”部分必须涵盖任务状态、判断与例外、关系渠道、未了义务、权限等非文档信息；但使用“可包括、按岗位裁减并记录理由”，不写“必须全部移交”，不把 16 类或六类变成强制全量清单。</li></ul>
+<h3>B. 证据、链接与归属</h3>
+<ul><li><strong>C07 只用六个链接</strong>：正文只能引用 S01–S06 的六个公开链接；不得新增、替换来源，也不得凭记忆补充其他研究、法规或工具。S07、S08 以及所有未打开附件不得用于任何事实断言。</li><li><strong>C08 来源可追溯</strong>：每处“某机构称/某案例显示/某手册要求”都要写出结论名称或短名称并附可点击链接；内部 S 编号可在来源表辅助对照，但不得让读者去猜“S03 是什么”。</li><li><strong>C09 三类表述可辨</strong>：成稿须让读者分清：①来源直接报告；②本稿外推建议（例如“以下是基于上述来源外推的岗位交接做法，尚未在普通岗位场景验证”）；③无证据或待补。不能用混写让建议看起来像来源结论。</li><li><strong>C10 不外借包装</strong>：不得把本稿提出的六步、三张表、问题清单、验收口径包装成 NHS、I-PASS、AHRQ 的工具、量表或标准；也不得描述任何未核对的模板条目。</li><li><strong>C11 数字归属铁律</strong>：执行 3.3 表的全部规则。重点：23%/30% 是 S03 转述原始研究，不是 2018 指南自身效果；95% 是实施率目标示例，不是完整率；5 分钟是护理床边交接要求，不是办公室时限；70%/跌倒变化是 S06 转引文献，不是 AHRQ 试点结果；75% 禁用；S02 无结果数据；S04 的“经测试、循证”只是页面标签；S05 的 3 家医院试点是形成性测试。</li><li><strong>C12 慎用因果与效果词</strong>：对来源做法只用“报告、称、提供、用于、描述了”等；不得用“证明、确保、显著减少、彻底解决”修饰非效果证据。对综合推论用“可、建议、可作为试点”，不用“必然、保证、已被验证”。</li><li><strong>C13 保留利益关系</strong>：若以较大篇幅引用 I-PASS/S03 的实施规模或效果数据，应在来源说明中注明：<code>Disclosures</code> 写“None to report.”，但 <code>Funding/Support</code> 列有作者与 I-PASS Patient Safety Institute 的顾问、持股或费用关系，West 为联合创始人并持股，Landrigan 持有 I-PASS Curriculum 版权；不夸大、不隐瞒、不以此否定研究本身。</li><li><strong>C14 保持时效口径</strong>：S02 下次复审 2024-06-09 已过，S04 最后复审 2017-12，S05 最后复审 2023-03，S01 修改于 2025-02-24，S03 为 2018 年文献。不得把未经核实“仍现行”的页面称为“最新规范”。</li><li><strong>C15 原始研究须注明未回查</strong>：若保留 23%/30% 作为背景，必须写明“据 S03 转述原始 I-PASS Handoff Bundle 研究；该原始论文本次未核对”，并限定场景为医院住院患者班次交接。更稳妥的做法是放来源限制说明，不放在正文主要论据位置。</li><li><strong>C16 截断与未读内容不补写</strong>：不得解释 I-PASS 每个字母、评估工具条目、评分和信效度；不得描述 S06 截断后的敏感信息处理细节；不得描述 S08 清单内容；不得描述附件压缩包内容。</li></ul>
+<h3>C. 可操作性与验收</h3>
+<ul><li><strong>C17 每步四要素</strong>：闭环每一步都写清“做什么、谁负责、产出物、完成标志（或本步结束条件）而不仅是做动作”。责任角色至少涉及主管、交出方、接收方、指定协助同事；HR 作为可选支持，不硬性分配未经证据支持的职责。</li><li><strong>C18 交付包具体要求</strong>：交付包建议至少覆盖统一入口/索引、未完成工作现状说明（现状、下一步、卡点、对接人）、关键联系人及背景、年度日历、独特文件结构指南、FAQ/术语表、关键邮件或文件归档、常用资源；强调成果集中可访问、不依赖私人邮箱和零散聊天记录。均标注为外推与可按岗位裁剪。</li><li><strong>C19 口头核对规则</strong>：写清由接收方按问题清单主导提问、交出方回答、当场记录未决项、笔记存入共享位置；“讲过一遍不等于已交接”。可提团队问答或“各列 10 件事”作为可选形式，不强制。</li><li><strong>C20 验收动作具体</strong>：须包含主管或指定骨干观察/核查关键交接、接收方复述与提问、缺项当场指出、未决项进入遗留清单并指定接手人。不得给出统一观察天数、观察次数或移植“前 2 周”；如以 S06 为例，必须标明是护理床边交接场景示例。</li><li><strong>C21 接管后支持有明确做法、无虚构参数</strong>：写“设明确支持窗口和固定复查点、保留问题日志、指定协助同事接手疑问、直到接收方能独立处理关键任务再关闭重点事项”；同时写明“窗口多长、复查几次来源没有给岗位答案，由组织按复杂度与风险确定”。</li><li><strong>C22 保密合规是约束不是障碍</strong>：提醒按组织制度区分可共享、受限和不可交出的信息；敏感内容走单独渠道；权限按最小必要；不给法律意见。若提 S06 的隐私处理，须说明那是美国医院床边交接背景，不构成合规依据。</li><li><strong>C23 不造精确数字</strong>：不编造支持期天数、观察次数上限、工时、成本、遗漏率、通过率、成功率、满意度改善等。示例数字必须标明“仅为示例，需本地设定”。</li><li><strong>C24 必须回答“何时算完成”</strong>：给出可操作的关闭条件：关键项接收方能找到、说清或独立办理；主管确认责任承接；遗留事项有归属和关闭依据；未解决项不因口头说明自动关闭。明确这是本稿建议口径，不是已验证量表。</li><li><strong>C25 必须保留简短边界段</strong>：至少说明普通岗位直接效果证据缺失、多数来源是医院交接场景、不能保证绝对不漏、支持期与验收责任等参数没有现成答案、未核对模板/附件。边界段要精炼，不写成学术文献综述。</li></ul>
+<h3>D. 表达、结构与格式</h3>
+<ul><li><strong>C26 读者语言</strong>：中文、短句、主动语态、少术语。首次出现英文缩写时给中文说明或直接不用；PDSA 可写成“计划—执行—检查—处理的小步改进循环”。避免堆砌“知识转移、隐性知识、闭环沟通”等术语而不解释。</li><li><strong>C27 不带内部流程痕迹</strong>：成稿不得出现“本步、上游、01/03/04、证据级、综合推论（可作为内部思考，但读者面建议改成‘外推建议’）、S01 等单独编号”。来源表可保留编号，但须有名称和链接。</li><li><strong>C28 采用实用文章结构</strong>：建议按第六节结构；不要写成论文或研究综述，不要以研究设计与样本量开头，不要把证据介绍放在做法之前。证据依据可随建议出现，也可集中放文末“依据、限制与来源”。</li><li><strong>C29 格式清晰</strong>：Markdown；标题层级分明；步骤使用编号；可用表格呈现角色分工、三张表对账、数字归属注记；段落短；关键提醒可加粗但勿满篇加粗；链接可点击。</li><li><strong>C30 篇幅建议</strong>：正文约 1800–2800 汉字（不含来源清单），以平台要求为准；不得为了压缩篇幅删掉边界段、归属说明或验收口径。</li><li><strong>C31 结尾落到行动</strong>：结尾给读者一个最小起点或完成判据，不喊口号。例如：“如果交接即将开始：主管先定责任人与协助同事；接收方先列问题；建统一交付入口；约定第一次验收时点与遗留项关闭规则。”该段须属于建议性质。</li><li><strong>C32 成稿自检</strong>：交付前逐项核对第六节自检表；任何一项不通过先修改，不输出。</li></ul>
+<hr>
+<h2>六、建议成稿结构（供写作步骤采用，可微调）</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">部分</th><th scope="col" class="align-left">建议内容</th><th scope="col" class="align-left">必须出现</th><th scope="col" class="align-left">避免</th></tr></thead><tbody><tr><td class="align-left"><strong>标题与开头结论</strong></td><td class="align-left">保留原问题可；开头直接给总论点：不能承诺可证明的“绝对不漏”，可行的是关键项可核对闭环，直到接收方独立履职、责任有承接。</td><td class="align-left">诚实回应“零遗漏”；正面给出方法方向</td><td class="align-left">标题党；长篇讲“没有证据所以没法回答”</td></tr><tr><td class="align-left"><strong>先统一口径</strong></td><td class="align-left">一段说明“一次交接”是完整周期而非一场会；“不漏”是相对关键项集合；默认计划内、岗位级、一对一接口；多对多拆接口；明确不覆盖范围。</td><td class="align-left">默认假设；范围边界；六类扫描框架及其性质</td><td class="align-left">把六类说成来源标准；展开宏大知识管理</td></tr><tr><td class="align-left"><strong>为什么只靠清单/会议/签字不够</strong></td><td class="align-left">简明解释：信息随人走（S01/S02 观察）；接收方未被验证；责任未转移；交接后仍可能被拉回解释（S02）；因此需要闭环。控制在较短篇幅。</td><td class="align-left">与后面的闭环步骤衔接；必要时点出场景证据有限</td><td class="align-left">罗列各研究设计；嘲讽读者；堆砌理论</td></tr><tr><td class="align-left"><strong>核心做法：可核对闭环六步</strong></td><td class="align-left">正文主体。按“交接前定责定范围 → 交付包 → 口头双向核对 → 观察验收 → 接管后补漏 → 复盘更新”展开；每步含做什么、谁负责、产出物、完成标志；把来源依据自然嵌入或加小注。</td><td class="align-left">六步（可合并相邻步骤但不能缺环节）；每步可操作；每步来源依据与外推性质</td><td class="align-left">只给原则不给动作；声称某一步已被证明减少遗漏；给未经核实的模板条目</td></tr><tr><td class="align-left"><strong>怎样算交接完成</strong></td><td class="align-left">给出遗漏操作定义、三张表对账、未决项关闭规则、主管确认责任转移；说明可作为试点口径。</td><td class="align-left">可检查的验收标准；明确是建议而非验证量表</td><td class="align-left">写“签收即完成”；给出无来源的通过率；声称用了就零遗漏</td></tr><tr><td class="align-left"><strong>敏感信息与合规边界</strong></td><td class="align-left">短小节：按组织制度区分可共享/受限/不可交出；敏感信息另走渠道；账号权限最小必要；不给法律意见；来源中的隐私处理属美国医院场景。</td><td class="align-left">保密约束；不越界法律结论</td><td class="align-left">写“什么都应共享”；直接下 HIPAA/劳动法结论</td></tr><tr><td class="align-left"><strong>证据说明与边界</strong></td><td class="align-left">集中说明：来源直接报告了什么、哪些是外推、哪些待补；列出主要限制与利益关系；附来源清单与链接。可把 3.4 的缺口压缩为 3–4 句。</td><td class="align-left">三类表述可辨；关键数字归属；场景差异；缺口；链接</td><td class="align-left">把外推写成来源结论；把二手转引当 AHRQ 结果；堆满文献综述</td></tr><tr><td class="align-left"><strong>结尾行动建议</strong></td><td class="align-left">给 3–4 个“现在就能做”的动作或第一次验收前检查项，呼应闭环。</td><td class="align-left">读者可立即开始；建议性质</td><td class="align-left">喊口号；给出无依据时间表</td></tr></tbody></table></div>
+<p><strong>可直接采用的开头句（示例，可调整）：</strong></p>
+<p>&gt; 先说结论：一次岗位交接无法被证明“绝对不漏”。但只要把“不漏”限定在事先确认的关键项上，把交接做成一条可核对的闭环——有人定责、资料可查、口头核对、观察验收、接管后继续补漏——就能把“人走活断”的风险降到可管理、可发现、可追补的程度。</p>
+<p><strong>可直接采用的结尾动作（示例）：</strong></p>
+<p>&gt; 如果交接就在眼前，先做四件事：主管指定交出方、接收方和一名熟悉业务的协助同事；接收方先列最想问的问题；建一个团队可访问的统一交付入口；约定第一次验收时点和遗留项的关闭规则。不要把“讲过一遍”或“签过字”当作结束，直到接收方能在关键事项上独立办理，且每项未了事项都有明确承接人。</p>
+<hr>
+<h2>七、成稿前自检表（逐项核对，全部通过再交付）</h2>
+<ul><li>[ ] 开头 2–3 段内是否正面回答了“如何做”，并诚实限定“不能承诺绝对零遗漏”？</li><li>[ ] 是否声明了默认口径（计划内、岗位级、一对一接口、完整周期）和不覆盖范围？</li><li>[ ] 六类信息框架是否明确标注为本稿操作框架/推论，而非来源标准？</li><li>[ ] 是否只使用了 S01–S06 的六个链接，没有新增来源？</li><li>[ ] 每处“某方称/某案例报告/某手册要求”是否附有可点击链接和可对照的来源名称？</li><li>[ ] 23%/30% 是否归回 S03 转述的原始 I-PASS 研究，没有写成 2018 指南自身效果？</li><li>[ ] 95% 是否只作实施率目标示例，没有写成完整率或验收标准？</li><li>[ ] 5 分钟、70%、跌倒变化等是否没有被移植为办公室岗位标准或 AHRQ 试点结果？</li><li>[ ] 是否完全避开了无出处的 75% 说法？</li><li>[ ] S06 截断后的敏感信息细节、S07、S08、I-PASS 字母含义与工具条目、各类模板内容，是否都没有编造？</li><li>[ ] 闭环六步和验收口径是否明确标注为外推建议、未在普通岗位验证？</li><li>[ ] 每一步是否写清了“做什么、谁负责、产出物、完成标志”？</li><li>[ ] 是否明确回答了“什么时候算交接完成”，且没有承诺零遗漏？</li><li>[ ] 是否说明了支持窗口长度、复查频率等来源没有给出岗位答案？</li><li>[ ] 是否保留了保密合规边界，但没有给出法律结论？</li><li>[ ] 是否没有出现“本步、上游、01/03/04、S01 等内部流程语言”？（来源表编号可作为辅助，但须有名称和链接。）</li><li>[ ] 篇幅是否紧凑、步骤是否可直接照做、证据说明是否没有压过主体？</li><li>[ ] 是否没有给任何来源强加其未验证的效果结论？</li></ul>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>

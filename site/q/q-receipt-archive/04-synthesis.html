@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="牛逼How：AI 辅助整理的方法指南，仅作方法参考。">
+<title>04 综合 · 怎么建立一套省时的票据与报销归档系统？ · 牛逼How</title>
+<style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #211c16;
+  --muted: #6d655a;
+  --line: #e5dccd;
+  --accent: #b8441c;
+  --accent-dark: #8e3112;
+  --accent-soft: #fbe8dc;
+  --teal: #1d665d;
+  --teal-soft: #e3f1ec;
+  --amber: #855810;
+  --amber-soft: #fbf0d6;
+  --danger-soft: #fde8e4;
+  --shadow: 0 16px 44px rgba(65, 45, 22, .08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 8% -8%, #fde4d2 0, transparent 34rem),
+    radial-gradient(circle at 100% 0, #e2f0e9 0, transparent 30rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: .08em; }
+a:hover { color: var(--accent-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid rgba(184, 68, 28, .35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.shell { width: min(980px, calc(100% - 32px)); margin: 0 auto; }
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 26px 0 12px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; }
+.brand:hover { color: var(--ink); }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: var(--ink); color: #fff7ec; font-size: 18px; line-height: 1;
+  box-shadow: 4px 4px 0 rgba(184, 68, 28, .22);
+}
+.brand-name { font-size: 1.22rem; letter-spacing: .02em; }
+.header-note { color: var(--muted); font-size: .8rem; letter-spacing: .1em; }
+.hero {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 24px;
+  padding: clamp(24px, 5vw, 48px); box-shadow: var(--shadow); margin-top: 10px;
+}
+.kicker { margin: 0 0 10px; color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3.15rem); line-height: 1.22; letter-spacing: -.02em; }
+.lede { margin: 14px 0 0; max-width: 44rem; color: #4d453c; font-size: clamp(1rem, 2vw, 1.08rem); }
+.disclaimer {
+  margin: 20px 0 0; padding: 13px 16px; border-radius: 12px;
+  background: var(--amber-soft); border: 1px solid #f0dfb9; color: #5f430e;
+  font-size: .9rem; line-height: 1.7;
+}
+.disclaimer.compact { margin-top: 14px; font-size: .86rem; }
+.disclaimer strong { color: #4d3508; }
+.stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  margin-top: 24px;
+}
+.stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: #fbf8f2;
+}
+.stat-value { font-size: 1.65rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.stat-label { color: var(--muted); font-size: .82rem; }
+.stat-done .stat-value { color: var(--teal); }
+.stat-pending .stat-value { color: var(--amber); }
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin: 28px 0 8px;
+}
+.search-wrap { flex: 1 1 280px; position: relative; }
+.search-wrap::before {
+  content: "⌕"; position: absolute; left: 15px; top: 50%; transform: translateY(-52%);
+  color: var(--muted); font-size: 1.25rem; pointer-events: none;
+}
+#search {
+  width: 100%; padding: 13px 16px 13px 42px; border-radius: 999px;
+  border: 1px solid #d9cdbb; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 1rem; box-shadow: 0 6px 18px rgba(65, 45, 22, .05);
+}
+#search::placeholder { color: #948a7d; }
+.toolbar-actions { display: flex; gap: 8px; }
+.toolbar button {
+  border: 1px solid #d9cdbb; background: rgba(255, 253, 248, .7); color: #554b40;
+  padding: 9px 13px; border-radius: 999px; font: inherit; font-size: .84rem; cursor: pointer;
+}
+.toolbar button:hover { border-color: var(--accent); color: var(--accent-dark); }
+.result-count { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+.tree { display: flex; flex-direction: column; gap: 14px; }
+.category {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(65, 45, 22, .045); overflow: hidden;
+}
+.category > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 20px; font-weight: 700; user-select: none;
+}
+.category > summary::-webkit-details-marker { display: none; }
+.category > summary::before {
+  content: "＋"; display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 24px; height: 24px; margin-right: 2px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: .9rem; line-height: 1;
+}
+.category[open] > summary::before { content: "－"; }
+.category > summary:hover { background: #fdf9f2; }
+.cat-name { flex: 1 1 auto; font-size: 1.06rem; }
+.cat-meta { flex: 0 0 auto; color: var(--muted); font-size: .8rem; font-weight: 500; white-space: nowrap; }
+.cat-body { border-top: 1px solid var(--line); padding: 4px 20px 14px; }
+.category-sub { margin: 12px 0 4px; box-shadow: none; background: #fcf9f3; }
+.category-sub > summary { padding: 11px 14px; font-size: .95rem; }
+.category-sub .cat-body { padding: 2px 12px 8px; }
+.leaves { list-style: none; margin: 0; padding: 0; }
+.leaf { padding: 14px 2px; border-bottom: 1px dashed #e7decf; }
+.leaf:last-child { border-bottom: none; }
+.leaf-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.leaf-title { font-weight: 700; font-size: 1.02rem; line-height: 1.55; text-decoration: none; }
+a.leaf-title:hover { text-decoration: underline; }
+.leaf-title.is-pending { color: #5b5349; }
+.leaf-note { margin: 5px 0 0; color: #5f574d; font-size: .9rem; }
+.leaf-aliases { margin: 4px 0 0; color: #8a7f71; font-size: .8rem; }
+.tag {
+  display: inline-flex; align-items: center; flex: 0 0 auto;
+  padding: 2px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; line-height: 1.7;
+  white-space: nowrap;
+}
+.tag-done { background: var(--teal-soft); color: #165249; border: 1px solid #c5e2d8; }
+.tag-pending { background: var(--amber-soft); color: #70490a; border: 1px solid #eed9ad; }
+.empty {
+  margin: 8px 0 0; padding: 30px 20px; text-align: center; color: var(--muted);
+  background: var(--paper); border: 1px dashed #d7cbb9; border-radius: var(--radius);
+}
+.site-footer { margin: 34px 0 0; padding: 22px 0 38px; border-top: 1px solid rgba(166, 146, 119, .28); color: var(--muted); font-size: .84rem; }
+.site-footer p { margin: 5px 0; }
+.site-footer strong { color: #4d4439; }
+.back-link { margin: 6px 0 18px; font-size: .9rem; }
+.back-link a { text-decoration: none; font-weight: 600; }
+.back-link.bottom { margin: 28px 0 0; }
+.page-head {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4vw, 36px); box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-head h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.5rem); line-height: 1.28; letter-spacing: -.015em; }
+.page-head .lead-note { margin: 12px 0 0; color: #5f574d; }
+.steps {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  margin: 18px 0 20px;
+}
+.step-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 253, 248, .78);
+  color: #51483d; text-decoration: none; line-height: 1.4; min-width: 0;
+}
+.step-link:hover { border-color: #d6b39e; color: var(--accent-dark); background: #fffaf3; }
+.step-link.is-active { background: var(--ink); border-color: var(--ink); color: #fff8ee; }
+.step-no { font-size: .72rem; font-weight: 700; letter-spacing: .08em; opacity: .7; }
+.step-label { font-size: .86rem; font-weight: 700; overflow-wrap: anywhere; }
+.guide-body, .markdown {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(22px, 4.2vw, 44px); box-shadow: 0 10px 30px rgba(65, 45, 22, .05);
+}
+.markdown { margin-top: 0; overflow-wrap: anywhere; }
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown h1, .markdown h2, .markdown h3, .markdown h4, .markdown h5, .markdown h6 {
+  line-height: 1.35; letter-spacing: -.01em; color: #1d1813; margin: 1.55em 0 .55em;
+}
+.markdown h1 { font-size: 1.85rem; padding-bottom: .35em; border-bottom: 2px solid var(--accent-soft); }
+.markdown h2 { font-size: 1.42rem; padding-bottom: .25em; border-bottom: 1px solid var(--line); }
+.markdown h3 { font-size: 1.16rem; color: #463c31; }
+.markdown h4, .markdown h5, .markdown h6 { font-size: 1rem; color: #51463a; }
+.markdown p { margin: .85em 0; }
+.markdown ul, .markdown ol { margin: .8em 0; padding-left: 1.5em; }
+.markdown li { margin: .28em 0; }
+.markdown li > ul, .markdown li > ol { margin: .25em 0; }
+.markdown strong { font-weight: 750; color: #1a1510; }
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: .88em; background: #f4eee4; border: 1px solid #eadfce; border-radius: 6px;
+  padding: .1em .36em; overflow-wrap: anywhere;
+}
+.markdown pre {
+  margin: 1em 0; padding: 16px 18px; border-radius: 12px; background: #201b16; color: #f8f1e6;
+  overflow-x: auto; line-height: 1.65; border: 1px solid #352d25;
+}
+.markdown pre code { background: transparent; border: none; padding: 0; color: inherit; font-size: .86rem; white-space: pre; overflow-wrap: normal; }
+.markdown hr { border: none; border-top: 1px dashed #d8cbb8; margin: 1.6em 0; }
+.markdown a { overflow-wrap: anywhere; }
+.table-wrap { width: 100%; overflow-x: auto; margin: 1em 0; border: 1px solid var(--line); border-radius: 12px; }
+.markdown table, .source-table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fffdf9; }
+.markdown th, .markdown td, .source-table th, .source-table td {
+  padding: 10px 13px; border-bottom: 1px solid #eee5d8; text-align: left; vertical-align: top;
+}
+.markdown thead th, .source-table thead th { background: #f8f2e8; color: #4b4136; font-weight: 700; white-space: nowrap; }
+.markdown tbody tr:last-child td, .source-table tbody tr:last-child td { border-bottom: none; }
+.markdown .align-center { text-align: center; }
+.markdown .align-right { text-align: right; }
+.markdown .align-left { text-align: left; }
+.sources {
+  margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 22px;
+  padding: clamp(20px, 4vw, 32px); box-shadow: 0 10px 30px rgba(65, 45, 22, .04);
+}
+.sources h2 { margin: 0 0 12px; font-size: 1.3rem; }
+.source-id { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .86rem; white-space: nowrap; font-weight: 700; }
+.source-table td a, .source-urls a { overflow-wrap: anywhere; }
+.source-urls { margin: 10px 0 0; padding-left: 1.25em; }
+.source-urls li { margin: 5px 0; }
+.source-note { margin: 12px 0 0; color: var(--muted); font-size: .82rem; }
+.notice { margin: 0 0 12px; padding: 11px 14px; border-radius: 10px; background: #f7f2e9; border: 1px solid var(--line); color: #55493a; font-size: .88rem; }
+.notice.warn { background: var(--amber-soft); border-color: #eed9ad; color: #65460c; }
+.muted { color: var(--muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  .header-note { display: none; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .category > summary { padding: 14px 15px; }
+  .cat-body { padding: 2px 15px 10px; }
+}
+@media (max-width: 460px) {
+  .shell { width: min(100% - 22px, 980px); }
+  .hero { border-radius: 18px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leaf-head { flex-direction: column; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="site-header">
+  <a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">牛</span><span class="brand-name">牛逼How</span></a>
+  <span class="header-note">方法指南 · 静态站</span>
+</header>
+<main>
+<p class="back-link"><a href="index.html">← 返回指南</a></p>
+<header class="page-head">
+  <p class="eyebrow">怎么建立一套省时的票据与报销归档系统？ · 六步成稿</p>
+  <h1><span class="step-no">04</span> 综合</h1>
+  <p class="disclaimer compact"><strong>说明：</strong>本站内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论；请以各指南正文中的证据边界与提示为准，来源链接不代表经过独立核实。</p>
+</header>
+<nav class="steps" aria-label="六步成稿"><a class="step-link" href="01-clarify.html"><span class="step-no">01</span><span class="step-label">澄清</span></a><a class="step-link" href="02-practitioners.html"><span class="step-no">02</span><span class="step-label">从业者</span></a><a class="step-link" href="03-research.html"><span class="step-no">03</span><span class="step-label">研究</span></a><a class="step-link is-active" href="04-synthesis.html" aria-current="page"><span class="step-no">04</span><span class="step-label">综合</span></a><a class="step-link" href="05-final-context.html"><span class="step-no">05</span><span class="step-label">最终上下文</span></a><a class="step-link" href="index.html#step-06"><span class="step-no">06</span><span class="step-label">指南</span></a></nav>
+<article class="markdown" id="step-04">
+<h1>04 综合：票据与报销归档系统如何省时</h1>
+<p>&gt; <strong>引用状态说明</strong>：本步为案头综合，未新增网页查阅；运行环境未允许重新打开链接。下文 S1–S5 的链接与事实均转引自 03 调研记录，<strong>本步未重新打开核对，统一标注为“未核实”</strong>。因此，“证据级”只表示 03 记录中能定位到原文的直接记载；“互证”只表示两个以上来源在同一点上相互吻合，不代表本步已做独立验证。来源编号和链接见文末。</p>
+<h2>一、结论先行</h2>
+<p><strong>能够成立的，是操作层面的判断，不是省时幅度。</strong></p>
+<ol><li><strong>票据进入归档前需要统一整理规则</strong>，否则应在扫描或线上查询之前就被拦截。S1、S2 都记载了平铺、不遮挡、按 A4 整理等要求；S2 直接把“粘贴方式、签字位置错误”列为造成退单的问题。<strong>这是两源互证的证据级做法，但“因而省时”仍是推论。</strong></li><li><strong>影像化通常是分批推进，并保留例外通道</strong>，不是所有票据一次性全部上线。S2 设置新旧粘贴方式切换期限并列出不影像化类型；S3 按凭证日期顺序扫描、按半年度推进，2025 年以前档案仍现场查阅。<strong>这是两源互证的证据级做法。</strong></li><li><strong>线上检索依赖索引、权限和授权，且数字档案不总是完整可查</strong>。S3 要求非项目负责人查询项目凭证时先取得项目负责人授权；S4 说明全局搜索只返回用户有权限查看的对象。S1、S3 都公开了查询入口，但入口存在不等于所有历史或所有票据都能在线取得。</li><li><strong>“上了系统就省时”没有数据支撑。</strong> 四个来源均未给出上线前后处理时间、查档时间、退回或补扫率、维护工时的成对数据。页面中的“方便查询”“提高效率”属于目的或效果表述，不能当作实测结果。</li></ol>
+<h2>二、哪些来源能够互证</h2>
+<h3>2.1 可以互证的三点</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">可互证判断</th><th scope="col" class="align-left">来源中的吻合点</th><th scope="col" class="align-left">证据类型</th><th scope="col" class="align-left">不能据此推出</th></tr></thead><tbody><tr><td class="align-left">入口整理决定后续能否顺利影像化和查询</td><td class="align-left">S1：小票平铺粘贴、不遮挡、留空隙；未按要求粘贴的单据无法在线查看。S2：改为 A4 纸平铺，并明确粘贴、签字位置错误会产生退单。</td><td class="align-left">证据级·两源互证</td><td class="align-left">不能推出统一粘贴材料清单，也不能推出退单率下降多少</td></tr><tr><td class="align-left">影像化是分批、带范围和切换边界的持续过程</td><td class="align-left">S2：列出影像化范围、暂不影像化类型和旧方式截止日期。S3：按凭证日期顺序扫描，分上、下半年归档，以前年度档案仍现场查阅。</td><td class="align-left">证据级·两源互证</td><td class="align-left">不能推出所有单位都应先扫描历史档案，或每半年完成一批</td></tr><tr><td class="align-left">检索能力与权限、线下补充路径同时存在</td><td class="align-left">S1、S3：均给出财务系统线上查询路径。S3：项目查询需授权，历史档案现场查。S4：搜索按用户权限过滤。</td><td class="align-left">证据级·两源及以上互证</td><td class="align-left">不能推出各系统字段相同、授权流程相同或线上替代全部线下档案</td></tr></tbody></table></div>
+<p>这里的三项互证只发生在共同的操作原则上。具体细则各不相同：S1 对浆糊、液体胶水以及禁用固体胶、透明胶、双面胶、订书器给出要求；S2 对多张 A4 纸使用曲别针或燕尾夹、自助投递使用透明文件袋给出要求。<strong>这些是各自单位的规则，不能合并成一套通用标准。</strong></p>
+<h3>2.2 目前只有单一来源支撑的做法</h3>
+<ul><li><strong>S1 的粘贴版面细则</strong>：左侧留约 3 厘米、票据间留空隙、同类票据未贴满可续贴他类、票据大于或等于 A4 时用小夹子夹合。仅见于该校指南。</li><li><strong>S2 的范围、投递与切换安排</strong>：自助投递柜、透明文件袋、扫码投递，以及 2024-05-01 起只接收新要求粘贴的票据。仅见于该校通知。</li><li><strong>S3 的批次、授权与效力表述</strong>：按凭证日期顺序扫描、非项目负责人需项目授权、电子档案与现场纸质档案“具有同等效力”。前两项是该校操作记录；“同等效力”是该校通知的自身表述，未见独立确认。</li><li><strong>S4、S5 的技术机制</strong>：OCR、可检索 PDF/A、往来方、类型、标签、ASN、日期等字段、保存视图、校验值重复检测、默认摄入并警告、可配置为拒绝重复文件，以及明文储存风险提示和备份建议。这些是 Paperless-ngx 项目文档或仓库说明，<strong>没有高校票据实测，也不是报销实施案例</strong>。</li></ul>
+<h2>三、哪些内容不能互证</h2>
+<ol><li><strong>高校通知与软件文档属于不同层面，不能相互证明。</strong> S1–S3 说明机构如何要求整理、扫描、查询和授权；S4–S5 说明通用文档系统能做什么。没有任何来源显示这些高校实际采用了 Paperless-ngx，也没有来源把 S4 的字段、OCR 或重复件机制放进高校凭证流程中验证。</li><li><strong>来源没有完成前后对比或独立评估。</strong> 三个高校来源都是机构发布的实施说明，不能当作第三方效果评估；S4–S5 是项目自述，不能证明票据识别质量。</li><li><strong>没有共同的计量口径。</strong> 没有来源定义“一张票据的处理时间”是否包含贴票、签字、扫描、质检、补扫、归档上架；也没有统一“查档时间”的起止点。因此即使各来源有零散数字，也不能直接横向比较；而目前连这些数字也未公开。</li><li><strong>软件通用能力不能自动变成报销规则。</strong> S4 明确未覆盖审批、支付、记账、会计凭证号关联等报销专属流程。高校来源也未说明票据影像如何与报销单、支付记录和会计凭证号建立关联。<strong>这个断点只能由综合推论补足，不能被现有来源证明。</strong></li></ol>
+<h2>四、来源差异、歧义与并列张力</h2>
+<p>以下并列呈现，不作评分、排序或加权。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">事项</th><th scope="col" class="align-left">来源中的不同表述</th><th scope="col" class="align-left">综合处理</th></tr></thead><tbody><tr><td class="align-left">哪些账务纳入影像化</td><td class="align-left">S2 先说影像化范围为校本部财务核算报销凭证及代管记账的基金会、工会账务凭证，紧接着又称代管记账单位因财务软件不同“当时暂无法”影像化；03 记录本身在此存在表述歧义。</td><td class="align-left"><strong>未核实原文，不作单方面解释。</strong> 上线前必须把纳入、排除、暂缓三类清单分别列明。</td></tr><tr><td class="align-left">自动收件与重复控制</td><td class="align-left">S4 默认不拒绝重复文件，摄入并记录警告；也可配置为摄入时删除重复文件并使任务失败。03 记录未说明被删除的是新件还是既有件。</td><td class="align-left">两种模式并列，不判断哪种更优。前者可能留下重复件待人工巡查，后者可能带来误删风险；阈值和删除对象需先试验确认。</td></tr><tr><td class="align-left">线上可得与例外</td><td class="align-left">S1 称未按要求粘贴的单据无法在线查看；S2 列有暂不影像化类型；S3 称以前年度档案仍须现场查阅。</td><td class="align-left">不构成来源冲突，而是共同说明“线上”有覆盖边界。系统必须保留例外清单和线下路径，不能假设全量可查。</td></tr><tr><td class="align-left">电子影像的效力</td><td class="align-left">S3 称线上电子档案与现场纸质档案具有同等效力；其他来源没有验证或反驳。</td><td class="align-left">仅作为该机构通知的表述并列记录。本文不作法律、税务、会计或档案合规判断。</td></tr><tr><td class="align-left">效率表述与效果数据</td><td class="align-left">S1、S2、S3 都把方便查询、便于结项审计或减少退单作为目的；但没有来源给出成对耗时、退回率或返工率。</td><td class="align-left">目的表述与实测结果分开，不把前者改写成“已经省时”。</td></tr><tr><td class="align-left">同一张票据的重复识别</td><td class="align-left">S4 的重复判断基于校验值：新文件与原文件或归档版本校验值相同才警告。</td><td class="align-left">文件校验值相同只能识别“相同文件”，不能据此认定“同一张发票只报销一次”；照片、扫描件、PDF 可能并非同一文件，需另行设计发票号核对和人工复核。这是综合推论。</td></tr></tbody></table></div>
+<h2>五、证据缺口</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">缺口</th><th scope="col" class="align-left">目前知道什么</th><th scope="col" class="align-left">尚不知道什么</th><th scope="col" class="align-left">对系统设计的影响</th></tr></thead><tbody><tr><td class="align-left">实际省时幅度</td><td class="align-left">有操作要求和效果目的表述</td><td class="align-left">上线前后端到端时间、查档时间、退回率、补扫率、维护工时</td><td class="align-left">无法承诺节省比例，只能先建基线再试点</td></tr><tr><td class="align-left">工时转移给谁</td><td class="align-left">提到粘贴、退单、扫描、授权等环节</td><td class="align-left">谁贴票、谁扫描、谁质检、谁补扫、谁维护；各岗位工时</td><td class="align-left">中央扫描可能减少经办人时间，却增加财务或档案人员工作量，总工时未必下降</td></tr><tr><td class="align-left">当前有效性</td><td class="align-left">S1、S2、S3 分别发布于 2023、2024、2025 年</td><td class="align-left">2026 年入口、范围、标准和流程是否变化</td><td class="align-left">不能直接把旧页面当作现行制度</td></tr><tr><td class="align-left">中文票据识别质量</td><td class="align-left">S4 支持 OCR、字段检索和自动匹配</td><td class="align-left">中文发票、出租车票、表格类票据的准确率、召回率和人工修正量</td><td class="align-left">OCR 只能先作辅助录入，不能未经抽检直接信任</td></tr><tr><td class="align-left">重复件处理准确率</td><td class="align-left">S4 默认警告、可配置拒绝</td><td class="align-left">误报率、漏报率、人工巡查量、删除对象</td><td class="align-left">重复件需独立异常队列，不能只依赖校验值</td></tr><tr><td class="align-left">扫描后原件与备份</td><td class="align-left">S1、S2、S3 有交接或存档安排；S4 建议按 ASN 存原件并做好备份</td><td class="align-left">原件保存条件、电子备份频率、恢复演练、迁移和访问日志</td><td class="align-left">必须把纸质原件位置、电子备份和恢复责任写入流程</td></tr><tr><td class="align-left">非影像化与异常票据</td><td class="align-left">S2 列出部分排除类型，S3 保留现场查档</td><td class="align-left">模糊件、缺页件、超大件、无法识别件的处理时限和责任</td><td class="align-left">需要例外台账和线下检索路径，否则系统会留下盲区</td></tr><tr><td class="align-left">留存与合规</td><td class="align-left">只有机构自身说法和通用安全提示</td><td class="align-left">特定法域的留存期限、原件要求、审计接受度</td><td class="align-left">超出本文范围，须由单位专业岗位确认</td></tr><tr><td class="align-left">附件和样例</td><td class="align-left">03 已记录部分附件、微信指导、示例图片未核对</td><td class="align-left">具体版面、操作细节和异常样例</td><td class="align-left">不能根据未核对附件补充规则</td></tr></tbody></table></div>
+<h2>六、综合推论：一套省时系统的最小闭环</h2>
+<p>以下均为<strong>综合推论</strong>，是把来源中的碎片连接成可执行结构，不是任何单一来源已经验证的方案。</p>
+<p>省时的来源大概率是，<strong>在入口处减少退单和补扫、在查询时减少翻找、在归档时减少重复和丢失</strong>；同时，成本会向粘贴、扫描、质检、元数据补全、授权和维护转移。因此，系统设计要把这些新增工时也算进去，而不是只计算“查档变快”或“纸箱变少”。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="align-left">模块</th><th scope="col" class="align-left">可执行做法</th><th scope="col" class="align-left">依据状态</th><th scope="col" class="align-left">仍需验证</th></tr></thead><tbody><tr><td class="align-left">1. 规则单</td><td class="align-left">先列明纳入影像化的票据、排除类型、新旧截止日期、退回标准和例外通道，并公布到经办人</td><td class="align-left">S2、S3 有类似边界；合并成规则单属于推论</td><td class="align-left">当前制度是否仍有效</td></tr><tr><td class="align-left">2. 入口检查</td><td class="align-left">票据平铺、不重叠、不遮挡关键信息；小票按单位要求固定在 A4 上，大票按单位规则夹合；投递前按清单检查</td><td class="align-left">S1、S2 有直接操作要求</td><td class="align-left">哪些规则真正减少退单，需按本单位数据验证</td></tr><tr><td class="align-left">3. 批次扫描</td><td class="align-left">先处理当前报销批次，再按需补录历史档案；按凭证日期或业务批次编号，形成“扫描批次—凭证—原件盒号”的对应关系</td><td class="align-left">S3 有日期顺序和分批做法；“先当前后历史”属于推论</td><td class="align-left">批次大小、扫描岗位和质检比例</td></tr><tr><td class="align-left">4. 双编号</td><td class="align-left">电子端用凭证号或报销批次号定位，纸质端用 ASN 或盒号定位；扫描后按编号上架，不按经手人记忆存放</td><td class="align-left">S4 推荐 ASN 与原件分架存放；用于报销场景属于推论</td><td class="align-left">编号规则能否与现有财务系统兼容</td></tr><tr><td class="align-left">5. 最小索引</td><td class="align-left">至少能查到：日期、金额、往来方、票据类型、报销单或项目、凭证号、ASN 或原件位置、页数、扫描或异常状态</td><td class="align-left">S4 证明通用文档可建此类字段；报销专属字段属于推论</td><td class="align-left">字段是否足够支持实际查询</td></tr></tbody></table></div>
+<p>（该行因内部信息或联系方式的公开审核而省略，本地原稿保留。）
+| 7. 权限与查询 | 按项目或岗位授权，查询留痕；非授权人员不因能搜索就自动可见全部内容 | S3 有项目授权，S4 有权限过滤 | 授权由谁维护、离职和项目结束后如何收回，来源未说明 |
+| 8. 备份与连续性 | 电子档案放在受控设备上并做备份，定期演练恢复；是否使用明文存储、能否加密和谁有管理权限须先确认 | S4、S5 有明文储存风险提示和备份建议 | 恢复时间、备份覆盖范围、系统迁移办法 |
+| 9. 基线测量 | 试点前后用同一口径统计：批次端到端时间、退单和补扫次数、单次查档时间、重复件人工处理量、各岗位投入工时 | 来源均未提供；属于为补缺口而设的推论 | 是否真的省时、省了谁的时间、是否只是转移了工时 |</p>
+<p><strong>落地顺序的推论</strong>：先用手工规则、批次号、ASN 和字段表跑通一个结算周期，再决定是否引入 OCR 或文档系统。工具能自动建议标签、往来方和类型，但 S4 本身也提醒用户接受或拒绝建议；在票据规则和编号未稳定前直接上自动识别，可能把入口错误放大成检索错误。</p>
+<h2>七、结论边界</h2>
+<p>这批来源足以支持以下设计判断：<strong>先统一入口，再分批影像化；用编号连接电子件与纸质原件；用字段和权限支撑检索；对暂不影像化、模糊、缺页和重复作例外处理；最后用本单位基线检验是否真的省时。</strong></p>
+<p>这批来源<strong>不足以支持</strong>以下结论：使用了某种系统就能节省某个百分比的时间；OCR 已能准确处理中文票据；电子影像已满足特定留存或审计要求；校验值去重等于防止重复报销；线上查询可以完全取代纸质原件管理。涉及税务、法律、会计和档案合规的事项，均超出本文范围。</p>
+<h2>来源链接</h2>
+<p>以下均为 03 记录中实际查阅过的公开页面；<strong>本步未重新打开，均属未核实</strong>。</p>
+<ul><li><strong>S1</strong>：重庆工商大学财务处，《智能报销服务指南（三）：会计凭证影像化攻略》，2023-11-13。</li></ul>
+<p>https://fo.ctbu.edu.cn/info/1048/3455.htm</p>
+<ul><li><strong>S2</strong>：中国石油大学（北京）财务处，《关于实施会计凭证影像化的通知》，2024-04-25。</li></ul>
+<p>https://www.cup.edu.cn/cwc/tzgg/business/c1610bbf091948fb947c08e28ab2ed0a.htm</p>
+<ul><li><strong>S3</strong>：西安科技大学财务处，《财务处关于开通会计凭证影像化档案线上查询的通知》，2025-09-26。</li></ul>
+<p>https://cwc.xust.edu.cn/info/1017/4990.htm</p>
+<ul><li><strong>S4</strong>：Paperless-ngx，《Basic Usage》文档，<code>main</code> 分支，无固定版本日期。</li></ul>
+<p>https://github.com/paperless-ngx/paperless-ngx/blob/main/docs/usage.md</p>
+<ul><li><strong>S5</strong>：Paperless-ngx 项目仓库说明。</li></ul>
+<p>https://github.com/paperless-ngx/paperless-ngx</p>
+</article>
+<p class="back-link bottom"><a href="index.html">← 返回指南首页</a></p>
+</main>
+<footer class="site-footer">
+  <p><strong>牛逼How</strong> · 内容由 AI 辅助整理，仅作方法参考，不构成专业审核或专业结论。</p>
+  <p>来源与证据边界请以正文为准；列出链接不代表经过独立核实。</p>
+  <p class="footer-nav"><a href="../../index.html">← 返回全部题目</a></p>
+</footer>
+</div>
+</body>
+</html>
